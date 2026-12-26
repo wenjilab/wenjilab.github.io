@@ -1,17 +1,17 @@
-// 两个一级入口共用当前方案。所有记录均留在本次页面内。
+// 两个一级入口共用当前方案。仅保存已确认的个人数据。
 let lastAuthor='cases',lastPractice=activeId,lastLoadPage='form';
 const isAuthoring=()=>['cases','form','docs'].includes(page);
 const newKey=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
 function sidebar(){
- const work=wk(),dirty=savedStates.get(work)!==stateStamp(work),active=isAuthoring()?'build':'evaluate',num=S.metrics(p()).assessed;
+ const work=wk(),active=isAuthoring()?'build':'evaluate',num=S.metrics(p()).assessed;
  $('nav').innerHTML=`<div class="brand"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><defs><linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7eacc9"/><stop offset="1" stop-color="#466f98"/></linearGradient></defs><rect width="44" height="44" rx="13" fill="url(#logo-grad)"/><path d="M17 8H27V17H36V27H27V36H17V27H8V17H17Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 22H15L18 18L21 27L25 15L28 22H39" stroke="#4e7da4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>问迹 <span lang="en">WENJI</span></strong><small>护理问诊教学与评价</small></div></div>
  <div class="navtitle">工作区</div><nav aria-label="主要功能">${navs.map(([id,name,ic])=>'<button '+act('area',id)+' class="'+(active===id?'current':'')+'" '+(active===id?'aria-current="page"':'')+'>'+icon(ic)+name+'</button>').join('')}</nav>
  <div class="sidecase"><div class="between"><small>${work.demo?'演示方案':'当前方案'}</small>${ib('settings','修改方案','settings')}</div>
  <button class="side-name" ${act('plans')} title="切换已打开的方案">${esc(stageLabel())}${icon('swap')}</button>
  <div class="side-count"><span><b>${num}</b> 个考点</span><span><b>${included().length}</b> 份问诊</span></div>
- <button class="side-save" ${act('bundle')}>${icon('download')} 保存当前方案</button></div>
+ <button class="side-save" ${act('bundle')}>${icon('download')} 导出当前方案</button></div>
  <div class="navspace"></div><svg class="side-pulse" viewBox="0 0 200 46" fill="none" aria-hidden="true"><path d="M0 24H43Q48 24 51 19T59 24H77L83 31L91 4L99 43L107 24H124Q132 12 140 24H200" stroke="#648bab" stroke-width="1.3"/><circle cx="107" cy="24" r="3" fill="#527c9a"/></svg><div class="helper"><button ${act('theory')}>${icon('book')}设计依据</button><button ${act('files')}>${icon('folder')}方案与文件</button></div>
- <div class="local-state${dirty?' dirty':''}"><i></i>${dirty?'本方案未保存':'本地处理'}<span>v${APP_VERSION}</span></div>`;
+ ${localArchive.indicator()}`;
 }
 function head(title,desc,bar=''){
  const author=isAuthoring(),tabsHere=author?[['cases','选择病例'],['form','问诊清单'],['docs','病历与提示词']]:[['data','问诊记录'],['charts','图表总览'],['detail','考点明细'],['compare','记录对比'],['review','病历对照'],['draft','采集病历']];
@@ -22,7 +22,7 @@ function head(title,desc,bar=''){
  <div class="row controls">${bar}${ib('full','切换全屏','expand')}</div></header>
  <div class="between tabbar phase"><div class="tabs">${tabsHere.map(([k,n],i)=>'<button class="btn '+(tab===k?'active':'')+'" '+act('phase',k)+(tab===k?' aria-current="step"':'')+'>'+(author?'<span class="step-no">'+fmt(i+1)+'</span>':'')+n+'</button>').join('')}</div>
  <div class="meta">${meta}</div></div>
- ${wk().demo?'<div class="demo-warning between wrap"><span>当前为慢阻肺模拟示例，与自己的问诊记录分开保存。</span>'+btn('returnPractice','返回我的方案','swap','link')+'</div>':''}`
+ ${wk().demo?'<div class="demo-warning between wrap"><span>当前为慢阻肺模拟示例，示例修改仅本次有效，不计入个人记录。</span>'+btn('returnPractice','返回我的方案','swap','link')+'</div>':''}`
 }
 function caseLine(){return '<button class="link caseName" '+act('plans')+' title="切换方案">'+esc(p().department||'自建病例')+'<span>/</span>'+esc(stageLabel())+'<span class="case-version">'+esc(versionText(p()))+'</span>'+icon('swap')+'</button>'}
 function plansDialog(){
@@ -71,7 +71,7 @@ function authorChecks(){
 function uploadPanel(){
  return `<section class="panel importpanel">
  <div class="intake-main"><div class="row"><span class="square">${icon('speech')}</span><h2>导入问诊对话</h2></div>
- <p class="sub">把 AISP 的逐轮对话粘贴到这里，或选择 UTF-8 格式的 TXT 文件。请仅使用脱敏模拟问诊。</p>
+ <p class="sub">把 AISP 的逐轮对话粘贴到这里，或选择 UTF-8 格式的 TXT 文件。请仅使用脱敏模拟问诊。导入后自动保存在本机，共用电脑请在使用后清除本地数据。</p>
  <label id="dropzone" tabindex="0" for="textFile"><span>${icon('upload')}</span><b>选择或拖入 TXT 文件</b><small>支持批量导入，每个文件对应一份记录</small></label>
  <div class="row wrap">${btn('paste','粘贴问诊文本','plus','primary')}${btn('load','打开已有方案','folder')}</div></div>
  <div class="intake-side"><div class="between wrap"><h3>本次评价</h3>${btn('plans','切换','swap','link')}</div>
@@ -125,11 +125,12 @@ async function copyLocal(text,id){
  try{await navigator.clipboard.writeText(text);inform('已复制')}
  catch{const el=$(id);try{const range=document.createRange();range.selectNodeContents(el);window.getSelection().removeAllRanges();window.getSelection().addRange(range);if(document.execCommand('copy'))return inform('已复制')}catch{}inform('请选中内容后复制，电脑可按 Ctrl+C')}
 }
-function saveLocal(full){
- const obj=full?{...wk(),schema:'nursing-lab/1',versions:recordVersions(p())}:p(),txt=JSON.stringify(obj,null,2);
+function fullPlan(w){return {...w,schema:'nursing-lab/1',versions:recordVersions(w.p)}}
+function saveLocal(full,w=wk()){
+ const obj=full?fullPlan(w):w.p,txt=JSON.stringify(obj,null,2);
  if(new Blob([txt]).size>16000000)throw Error('方案超过 16 MB，请分批保存。');
- download(stageLabel()+(full?'_完整方案':'_病例配置')+'.json',txt,'application/json');
- if(full){markSaved();sidebar()}shut();inform(full?'已请求下载当前完整方案，请核对文件。':'已请求下载配置，不含问诊记录。')
+ download((w===wk()?stageLabel():w.p.title)+(full?'_完整方案':'_病例配置')+'.json',txt,'application/json');
+ if(full){markSaved(w);sidebar()}shut();inform(full?'已请求下载当前完整方案，请核对文件。':'已请求下载配置，不含问诊记录。')
 }
 const savedStates=new WeakMap();
 function stateStamp(w){return JSON.stringify([w.p,w.custom,w.sessions])}

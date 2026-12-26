@@ -30,7 +30,7 @@ function caseCards(){
  const list=visibleCases();
  if(!list.length){
   const none=typeCat==='已收藏'&&!bookmarks.size;
-  return '<div class="panel">'+empty(none?'还没有收藏病例':'未找到匹配的病例',none?'点击病例右上角的星标，即可在本次使用中快速找到。':'可更换关键词，或清除筛选条件后再试。',btn('resetCases',none?'浏览全部病例':'清除筛选','grid','soft'))+'</div>'
+  return '<div class="panel">'+empty(none?'还没有收藏病例':'未找到匹配的病例',none?'点击病例右上角的星标，即可在这里快速找到。':'可更换关键词，或清除筛选条件后再试。',btn('resetCases',none?'浏览全部病例':'清除筛选','grid','soft'))+'</div>'
  }
  let heading=caseQuery.trim()||deptFilter||typeCat!=='全部'?`<div class="match-line row" role="status">${list.length} 个病例 ${btn('resetCases','清除筛选','x','link')}</div>`:'';
  return heading+'<div class="case-grid '+(caseDisplay==='list'?'as-list':'')+'">'+list.map(v=>{
@@ -38,10 +38,10 @@ function caseCards(){
   const chief=selected?p().chief:matchingSpace(v)?.[1].p.chief||v.chiefs[0];
   return `<article class="case-item${selected?' selected':''}">
   <button class="case-main" ${act('setup',v.id)}>
-   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span>${esc(v.dept)}${localCases.has(v.id)?'<span class="is-active">本地预览</span>':v.version!=='1.0.0'?'<span class="case-version">v'+esc(v.version)+'</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
+   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span>${esc(v.dept)}${localCases.has(v.id)?'<span class="is-active">本地模板</span>':v.version!=='1.0.0'?'<span class="case-version">v'+esc(v.version)+'</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
    <strong>${esc(v.dx)}</strong><span class="case-chief" title="${esc(chief)}">${esc(chief)}</span><span class="case-arrow">${icon('chevron')}</span>
   </button>
-  <button class="bookmark iconbtn" ${act('bookmark',v.id)} title="${name}（仅本次打开有效）" aria-label="${name} ${esc(v.dx)}" aria-pressed="${star}">${icon('star')}</button></article>`
+  <button class="bookmark iconbtn" ${act('bookmark',v.id)} title="${name}" aria-label="${name} ${esc(v.dx)}" aria-pressed="${star}">${icon('star')}</button></article>`
  }).join('')+'</div>';
 }
 function changeBookmark(id){
@@ -52,7 +52,7 @@ function changeBookmark(id){
  $('caselist').innerHTML=caseCards();
  const item=[...document.querySelectorAll('[data-a="bookmark"]')].find(el=>el.dataset.v===id);
  if(item)item.focus({preventScroll:true});
- inform(remove?'已取消收藏':'已加入本次收藏，关闭页面后清空')
+ localArchive.capture();inform(remove?'已取消收藏':'已加入收藏')
 }
 
 function setup(id){

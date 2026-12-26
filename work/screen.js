@@ -14,11 +14,11 @@ function dataList(){
  if(!arr.length)return empty(wk().sessions.length?'未找到匹配记录':'该病例尚无问诊记录','支持带角色标记的脱敏模拟问答。',wk().sessions.length?btn('resetData','清除筛选'):btn('paste','粘贴问答','plus','primary'));
  return `<div class="scroll"><table class="dtable"><thead><tr><th>纳入</th><th>记录名称</th><th>轮数</th><th>完整性</th><th>资料充分</th><th>待澄清</th><th>待复核</th><th>操作</th></tr></thead><tbody>${arr.map(s=>{
  const r=analysis(s),c=counts(r.rows),n=eligible(r.rows).length;
- return `<tr class="${s.included?'':'faded'}"><td><input type="checkbox" aria-label="纳入${esc(s.title)}" data-incl="${esc(s.id)}" ${s.included?'checked':''}></td><td><button class="namebtn"${act('viewRaw',s.id)}>${esc(s.title)}<small>${isSample(s)?s.id+' · 模拟问诊':'本次导入'}${s.id===wk().sid?'　当前查看':''}</small></button></td><td>${r.turns.length}</td><td>${s.complete?'完整':'片段'}</td><td>${n?(c.review===n?'待复核':c.ok+' / '+n):'—'}</td><td>${c.partial}</td><td>${c.review}</td><td><div class="row tight">${btn('viewRaw','原文','','link',s.id)}${s.included?btn('viewResult','看结果','','link',s.id):''}${isSample(s)?'':ib('remove','移除记录','hide',s.id)}</div></td></tr>`
+ return `<tr class="${s.included?'':'faded'}"><td><input type="checkbox" aria-label="纳入${esc(s.title)}" data-incl="${esc(s.id)}" ${s.included?'checked':''}></td><td><button class="namebtn"${act('viewRaw',s.id)}>${esc(s.title)}<small>${isSample(s)?s.id+' · 模拟问诊':'个人记录'}${s.id===wk().sid?'　当前查看':''}</small></button></td><td>${r.turns.length}</td><td>${s.complete?'完整':'片段'}</td><td>${n?(c.review===n?'待复核':c.ok+' / '+n):'—'}</td><td>${c.partial}</td><td>${c.review}</td><td><div class="row tight">${btn('viewRaw','原文','','link',s.id)}${s.included?btn('viewResult','看结果','','link',s.id):''}${isSample(s)?'':ib('remove','移除记录','hide',s.id)}</div></td></tr>`
  }).join('')}</tbody></table></div><div class="toolbar row wrap">${btn('inclAll','纳入筛选结果','','soft')}${btn('exclAll','排除筛选结果')}<span class="muted">匹配 ${arr.length} 份</span></div>`
 }
 function pasteDialog(){
- modal('粘贴问诊文本',`<p>每行标注说话人。支持护生、护士、患者、AISP、家属等角色。请先去除真实身份信息。</p><label>记录名称<input class="wide" maxlength="64" id="recordName" placeholder="如　小组 1 · 第一次练习"></label><label>逐轮问答<textarea id="rawText" rows="9" spellcheck="false" placeholder="护生：您这几天咳痰吗？&#10;患者：有，咳的是黄痰。">${esc(draftText)}</textarea></label><div id="pastePreview" aria-live="polite"></div><label class="check"><input id="recordFull" disabled type="checkbox">已核实这是完整问诊，保留了全部问答</label>${note('问诊片段可回查已获得的资料，不能直接判为漏问。新记录只在当前页面中处理。')}<div id="pasteErr" role="alert"></div>`,btn('close','取消')+btn('addRecord','解析并查看结果','chart','primary'))
+ modal('粘贴问诊文本',`<p>每行标注说话人。支持护生、护士、患者、AISP、家属等角色。请先去除真实身份信息。</p><label>记录名称<input class="wide" maxlength="64" id="recordName" placeholder="如　小组 1 · 第一次练习"></label><label>逐轮问答<textarea id="rawText" rows="9" spellcheck="false" placeholder="护生：您这几天咳痰吗？&#10;患者：有，咳的是黄痰。">${esc(draftText)}</textarea></label><div id="pastePreview" aria-live="polite"></div><label class="check"><input id="recordFull" disabled type="checkbox">已核实这是完整问诊，保留了全部问答</label>${note('问诊片段可回查已获得的资料，不能直接判为漏问。确认后请留意本地保存状态。共用电脑请在使用后清除本地数据。')}<div id="pasteErr" role="alert"></div>`,btn('close','取消')+btn('addRecord','解析并查看结果','chart','primary'))
 }
 function newRecord(title,raw,complete){
  if(!raw.trim())throw Error('请先填写问诊原文。');
@@ -125,7 +125,8 @@ function referencePage(){
  '<h4>结果如何判读</h4><p>资料充分程度仅描述本次信息采集。待澄清表示有提问或信息但不完整，待复核表示需教师回看，确认漏问需由教师标记。问答记录中同一项只计一次。</p><p>网络中的虚线提示待核对或已确认的缺口。线长不表示因果、强度或先后顺序。少于三个或超过八个主题时，雷达图切换为条形图。</p><h4>清单与病例</h4><p>系统以护理入院问诊清单为基础，按专科和病例配置考点。当前目录有 '+N.ordered.length+' 个专科、'+CATALOG.cases.length+' 个模拟病例。各专科可自动判读的范围不同。</p><p>慢阻肺演示记录按内置规则判读。其他专科按编号定位或由教师关联原话。编辑问法和最低要求后仍需人工复核，页面没有调用外部模型。</p><h4>理论依据与研究先例</h4>'+refs.map(([title,au,desc,doi])=>`<div class="ref"><a target="_blank" rel="noopener noreferrer" href="https://doi.org/${doi}">${title} · ${au}</a><p>${desc}</p></div>`).join('')+`<details><summary>教学使用与复核建议</summary>${ruleSheet.map(q=>'<p><b>'+esc(q.name)+'</b>　'+esc(q.text)+'</p>').join('')}</details>`,btn('close','关闭','','primary'),'drawer')
 }
 function filesDialog(){
- modal('方案与文件',`<p>数据只保留在本次打开的页面中。关闭前请逐个保存需要继续使用的方案。</p>
+ modal('方案与文件',`<p><strong>${localArchive.message()}</strong>。保留重要记录或换设备时，请下载完整方案。</p>
+ ${btn('localData','本地数据管理','archive','choice')}
  ${btn('catalogTools','病例库管理','grid','choice')}
  ${btn('newCaseFile','导出标准病例（JSON）','file','choice')}
  ${btn('bundle','保存当前完整方案（JSON）','download','choice')}
@@ -144,8 +145,7 @@ function resultCsv(all){
  for(const s of all?included():[cur()])for(const r of analysis(s).rows)a.push([stageLabel(),s.title,isSample(s)?'模拟':'导入',s.complete?'完整':'片段',r.code,r.id,r.group,r.name,states[r.status],r.value,r.reason,r.evidence.join('、'),r.context.join('、'),eligible([r]).length?'是':'否',s.manual[r.id]?'是':'否',...Object.values(recordVersions(p()))]);
  csv(stageLabel()+(all?'_纳入记录':'_'+cur().title)+'_逐项判定',a)
 }
-function loadPlan(data){
- if(data?.schema===CASE_SPEC){stageDefinitions([data]);return}
+function decodePlan(data){
  if(data?.versions&&(data.versions.rules!==RULES_VERSION||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
  let full=data.schema==='nursing-lab/1',v=full?data.p:data,pp=S.validateImport(v),w=makeWork(pp);
  if(full){
@@ -166,6 +166,11 @@ function loadPlan(data){
  }
  w.demo=w.sessions.length>0&&w.sessions.every(isSample);
  if(w.sessions.some(isSample)&&!w.demo)for(const r of w.sessions)if(isSample(r))r.included=false;
+ return w
+}
+function loadPlan(data){
+ if(data?.schema===CASE_SPEC){stageDefinitions([data]);return}
+ const w=decodePlan(data);
  const id='draft-'+newKey();spaces.set(id,w);markSaved(w);
  caseChange(id,lastLoadPage==='data'?(w.sessions.some(s=>s.included)?'results':'data'):'form');inform('已独立打开，原方案保留。')
 }
