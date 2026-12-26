@@ -107,7 +107,7 @@ function ratingGuide(index){
 function welcomePage(){
  const recent=recentEditing(),draft=recent&&localArchive.hasDraft(recent);
  const tools=btn('catalogTools','病例库管理','grid');
- const actions=btn('nav','从病例库开始','folder','primary','cases')+btn('create','自建病历','plus')+
+ const actions=btn('nav','从病例库开始','trail','primary','cases')+btn('create','自建病历','plus')+
   (recent?btn('continueRecent',draft?'恢复上次草稿':'继续上次编辑','clock','link'):'');
  return landing(false,tools,actions)
 }
@@ -119,41 +119,29 @@ function evaluationHome(){
 }
 function landing(rating,tools,actions){
  const title=rating?'问诊评价':'病历编制',steps=rating?ratingSteps:welcomeSteps;
- const hint=rating?'搜索本机问诊记录或病历名称':'模糊搜索诊断、简称、拼音、专科或主诉';
- const info=rating?'问诊原文与评价结果仅保存在本机。请使用脱敏的模拟问诊资料。':'编辑中的病历每 5 分钟自动保存到本机。共用电脑时，请在使用后清除个人数据。';
+ const hint=rating?'搜索本机问诊记录或病历名称':'搜索专科、诊断、主诉或拼音';
+ const info=rating?'问诊原文与评价结果仅保存在本机。请使用脱敏的模拟问诊资料。':'编辑中的病历每 5 分钟自动保存至本机。';
  return `<section class="welcome ${rating?'welcome-evaluation':'welcome-author'}">
- <header class="top"><div class="heading"><h1>${title}</h1></div>
- <div class="row controls">${tools+btn('load','导入方案','upload')+ib('full','切换全屏','expand')}</div></header>
+ <header class="top site-head"><div class="site-title">${classroom.sideButton()}<div class="heading"><h1>${title}</h1></div></div>
+ <div class="row controls">${tools+btn('load','导入方案','upload')+classroom.buttons()}</div></header>
  <section class="welcome-hero">
- <div class="welcome-sky" aria-hidden="true">${traceArt(rating)}</div>
+ <div class="welcome-sky" aria-hidden="true"></div>
  <h2 class="wordmark" aria-label="问迹 WENJI">${brandMark()}<span>问迹<small lang="en">WENJI</small></span></h2>
  <p class="brand-line">让每一次问诊，都有迹可循。</p>
  <div class="welcome-search" role="search">
  <div class="welcome-box">${icon('search')}<input id="welcomeSearch" type="search" role="combobox" aria-controls="welcomeResults" aria-autocomplete="list" aria-expanded="false" aria-label="${hint}" placeholder="${hint}" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100">
- <button type="button" id="welcomeFind" aria-label="${rating?'查找问诊记录':'查找病历'}" title="搜索">${icon('arrowRight')}</button></div>
+ <kbd aria-hidden="true">/</kbd><button type="button" id="welcomeFind" aria-label="${rating?'查找问诊记录':'查找病历'}" title="搜索"><span>搜索</span>${icon('arrowRight')}</button></div>
  <div id="welcomePopup" hidden><div id="welcomeCount" role="status"></div><div id="welcomeResults" aria-label="搜索结果" role="listbox"></div></div>
  </div>
  <div class="welcome-actions">${actions}</div>
  </section>
  <section class="welcome-steps"><div class="between"><h2>${rating?'评价':'编制'}指南</h2>${rating?btn('localData','本地问诊存档','archive','link'):btn('demo','查看问诊评价示例','chart','link')}</div>
  <div class="welcome-grid">${steps.map(([ic,label,detail],i)=>`<button class="welcome-step" ${act(rating?'ratingGuide':'guide',i)}>
- <span class="welcome-step-icon">${icon(ic)}</span><span><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
+ <span class="welcome-step-icon">${lessonArt(rating,i)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span><span class="guide-num" aria-hidden="true">${fmt(i+1)}</span>${icon('chevron')}</button>`).join('')}</div>
  </section>
  <div class="welcome-info">${icon('shield')}<span>${info}</span>
  ${rating?btn('theory','评价依据','arrowRight','link'):btn('localData','管理本地数据','arrowRight','link')}</div>
  </section>`
-}
-// The traces are decorative, never patient data. Keep the centre clear for the brand and search.
-function traceArt(rating){
- const paths=Array.from({length:16},(_,i)=>{
-  const y=342+6*i;
-  return `<path d="M-12 ${y} C120 ${210+i*12} 230 ${525-i*5} 455 ${436+i*4} S780 ${379+i*13} 956 ${346+i*8} S1110 ${240+i*14} 1220 ${274+i*8}"/>`
- }).join('');
- const signal=rating?
-  '<path d="M0 187H55L95 155L134 180L186 126L224 158H278M925 168H994L1043 132L1086 163L1140 107H1200"/><circle cx="95" cy="155" r="5"/><circle cx="134" cy="180" r="5"/><circle cx="186" cy="126" r="6"/><circle cx="1043" cy="132" r="6"/><circle cx="1086" cy="163" r="5"/><circle cx="1140" cy="107" r="6"/>':
-  '<path d="M0 171H57Q65 171 70 164T84 164Q88 171 96 171H114L125 189 140 112 157 213 170 171H190Q200 171 209 157T230 157Q237 171 255 171H309M890 151H943Q951 151 957 145T969 145Q975 151 981 151H1007L1017 165 1030 107 1048 193 1060 151H1083Q1092 151 1099 141T1119 141Q1127 151 1135 151H1200"/><circle cx="57" cy="171" r="5"/><circle cx="1135" cy="151" r="5"/>';
- return `<svg viewBox="0 0 1200 480" preserveAspectRatio="none" fill="none"><g stroke="currentColor" stroke-width="1" opacity=".29">${paths}</g>
- <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" opacity=".66">${signal}</g></svg>`
 }
 // Search the local catalogue and user-assigned titles only. No URL or search history.
 function welcomeMatches(rating,query){

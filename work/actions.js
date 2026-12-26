@@ -4,6 +4,9 @@ document.addEventListener('click',async e=>{
  try{
  switch(a){
  case 'nav':if(v==='docs')docTab='patient';if(v==='results'&&page!=='results'){analysisTab='charts';clearFilters()}goto(v);break;
+ case 'present':classroom.toggle();break;
+ case 'foldSide':classroom.fold();break;
+ case 'scale':classroom.rescale(Number(v));break;
  case 'full':try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{inform('可使用浏览器全屏快捷键 F11')}break;
  case 'close':stagedLibrary=null;pendingFiles=[];shut();break;
  case 'theory':case 'logic':referencePage();break;

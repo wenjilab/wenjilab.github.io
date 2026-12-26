@@ -1,13 +1,14 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,/*MARK_URI*/"><meta name="theme-color" content="#e6eff6"><meta name="description" content="问迹 · 护理问诊教学与评价系统。选择专科与模拟病例，编制问诊清单，筛选记录，回查问答证据并查看可视化结果。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,/*MARK_URI*/"><meta name="theme-color" content="#f6f9fd"><meta name="description" content="问迹 · 护理问诊教学与评价系统。选择专科与模拟病例，编制问诊清单，筛选记录，回查问答证据并查看可视化结果。">
 <meta name="application-name" content="问迹 WENJI">
 <title>问迹 WENJI · 护理问诊教学与评价系统</title>
 <style>/*CSS*/</style></head>
 <body>
+<div id="lectureStrip" role="region" aria-label="课堂演示工具" hidden></div>
 <aside id="nav" aria-label="问迹工作台"></aside><div id="storageWarning" role="alert" hidden></div><main id="app"><noscript>问迹需要启用 JavaScript 才能打开病例和评价问诊。</noscript></main>
-<dialog id="pop"></dialog><div role="status" id="msg" hidden></div>
+<dialog id="pop" aria-labelledby="dialogHeading"></dialog><div role="status" id="msg" hidden></div>
 <div id="saveToast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <input hidden id="caseFile" type="file" multiple accept=".json,application/json">
 <input hidden id="projectFile" type="file" accept=".json,application/json">

@@ -5,7 +5,7 @@ function recentPanel(area,expanded,n,chosen,rows){
  <div class="editing-head"><div>${title} <span>${n}</span></div>
  <button id="editingToggle" ${act('toggle'+area)} aria-expanded="${expanded}" aria-controls="editingContents">${title} · ${n} ${icon('down')}</button>
  ${n?'<button id="editingSelect" '+act('select'+area)+'>'+(chosen===n?'取消全选':'全选')+'</button>':''}</div>
- <div id="editingContents"><div class="editing-list">${rows||'<div class="editing-empty">'+icon(author?'pages':'chart')+'<span>'+title+'的'+item+'会显示在这里</span></div>'}</div>
+ <div id="editingContents"><div class="editing-list">${rows||'<div class="editing-empty">'+lessonArt(!author,0)+'<span>'+(author?'编辑过的病历会显示在这里':'评价过的问诊会显示在这里')+'</span></div>'}</div>
  <button class="editing-clear" title="只移除列表条目，保留本地存档" ${act('clear'+area)} ${n?'':'disabled'}>${icon('clearList')}<span id="editingClearText">${chosen?'清除所选（'+chosen+'）':'清空列表'}</span></button></div>
  </section>`
 }

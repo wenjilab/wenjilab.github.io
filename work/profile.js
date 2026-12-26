@@ -59,5 +59,5 @@ function profilePanel(){
  const cell=c=>'<button type="button" '+act('edit',c.id)+' title="编辑'+profileFields[c.code]+'"><small>'+profileFields[c.code]+'</small><strong>'+esc(c.value||'待填写')+'</strong></button>';
  const cells=items.map(cell).join('');
  const reroll=wk().sessions.length?'':btn('reroll','重新生成','swap','link');
- return '<section class="panel patient-info"><div class="between wrap"><h3>患者一般资料</h3><div class="row wrap"><span>模拟资料 · 点击字段可编辑</span>'+reroll+'</div></div><div class="patient-fields">'+cells+'</div></section>'
+ return '<section class="panel patient-info"><div class="between wrap profile-head"><h3>'+icon('user')+'患者一般资料 <small>模拟</small></h3><div class="row wrap"><span>点击字段可编辑</span>'+reroll+'</div></div><div class="patient-fields">'+cells+'</div></section>'
 }
