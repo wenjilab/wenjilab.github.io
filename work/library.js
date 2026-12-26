@@ -183,7 +183,7 @@ function caseExportDialog(revise=false){
  const code='case-'+newKey().replace(/-/g,'').slice(0,12).toLowerCase();
  const title=d?.dx||q.title,chief=q.chief||S.state(q,S.chiefId(q))?.value||'';
  modal('导出标准病例',`<div class="lib-export">
- <p>仅导出病例模板、考点、披露方式和建议问法。文件不包含问诊记录、复核意见或个人得分。</p>
+ <p>仅导出病例模板、考点、披露方式和建议问法。文件不包含问诊记录、复核意见或个人得分。${hasProfile(q)?'一般资料保留生成条件，下次新建时重新生成；如需保存当前患者，请导出个人方案。':''}</p>
  ${canRevise?'<label>保存方式'+sel('releaseMode',[['new','新增独立病例'],['revise','修订当前模板 · v'+esc(d.version)]],revise?'revise':'new','保存方式','wide')+'</label>':d?note('当前方案没有对应的最新模板，只能另存为独立病例。'):''}
  <div class="twocol"><label>病例编号<input id="releaseId" class="wide" maxlength="63" data-new-id="${esc(code)}" value="${esc(code)}"></label>
  <label>模板版本<input id="releaseVersion" class="wide" value="1.0.0" maxlength="20"></label></div>
@@ -224,6 +224,12 @@ function makeTeachingCase(q,custom,form){
   config:{title:changedTitle?form.dx:q.title,audience:q.audience,entries,custom:copyObj(custom)}
  };
  if(base?.reporter)x.reporter=base.reporter;
+ if(!changedTitle&&base?.aliases)x.aliases=copyObj(base.aliases);
+ if(hasProfile(q)){
+  // A shared template gets constraints and disclosure settings, never the generated identity.
+  x.profile=copyObj(base?.profile||defaultProfile);
+  for(const {id} of profileItems(q))if(entries[id]){delete entries[id].value;delete entries[id].note}
+ }
  validateCase(x);
  const candidate=S.createFromTemplate(x.id,chosen,x);
  S.patient(candidate);S.reference(candidate);

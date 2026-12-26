@@ -1,0 +1,3438 @@
+[
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 176,
+    "id": "mitral-regurgitation",
+    "dept": "心脏外科",
+    "dx": "二尖瓣关闭不全（重度反流）",
+    "aliases": [
+      "二尖瓣反流",
+      "二尖瓣返流",
+      "MR",
+      "ejbgbbq",
+      "erjianbanguanbibuquan",
+      "erjianbanfanliu",
+      "ejbfl"
+    ],
+    "profile": {
+      "min": 46,
+      "max": 72,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "活动后气短半年，近2周加重",
+      "劳力性气促6个月，近2周伴心悸"
+    ],
+    "openings": [
+      "我走快了就喘，这两周更明显了。",
+      "这半年一活动就气短，近两周心还直跳。"
+    ],
+    "basis": "结合瓣膜病指南与反流症状资料，区分活动性气促、平卧不适及心悸，核对反流程度和日常活动受限情况。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "H01.02",
+        "气短的演变",
+        "症状",
+        "半年前爬坡才喘，这两周走平路也出现了。"
+      ],
+      [
+        "H03.03",
+        "平路行走距离",
+        "病史",
+        "以前一口气能走一公里，现在走二百米就得停一下。"
+      ],
+      [
+        "H01.05",
+        "睡眠体位和缓解办法",
+        "症状",
+        "这阵子垫两个枕头睡才舒服。"
+      ],
+      [
+        "B04.01",
+        "心悸发作",
+        "症状",
+        "近两周走快了心就扑通扑通跳，歇一会儿会好。"
+      ],
+      [
+        "B04.04",
+        "静息症状与晕厥",
+        "症状",
+        "现在坐着不喘，也没晕倒过。"
+      ],
+      [
+        "C01.02",
+        "既往心脏病史",
+        "病史",
+        "以前体检就说我的心脏瓣膜关不严。"
+      ],
+      [
+        "C04.01",
+        "当前用药",
+        "病史",
+        "平时吃呋塞米消肿，药盒带着呢。"
+      ],
+      [
+        "P06.02",
+        "双下肢水肿",
+        "资料",
+        "入院查体见双踝轻度凹陷性水肿。"
+      ],
+      [
+        "P10.01",
+        "心脏超声",
+        "资料",
+        "门诊超声示二尖瓣后叶脱垂伴重度反流，左房扩大。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG208",
+        "Heart valve disease presenting in adults: investigation and management",
+        "https://www.nice.org.uk/guidance/ng208"
+      ],
+      [
+        "South Tees Hospitals NHS",
+        "About mitral regurgitation - South Tees Hospitals NHS Foundation Trust",
+        "https://www.southtees.nhs.uk/services/heart-chest/structural-heart-services/mitral-valve-treatment-mitral-teer/about-mitral-regurgitation/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 177,
+    "id": "multivessel-cad",
+    "dept": "心脏外科",
+    "dx": "冠状动脉粥样硬化性心脏病（多支病变，稳定型心绞痛）",
+    "aliases": [
+      "冠心病",
+      "心绞痛",
+      "冠脉搭桥",
+      "CABG",
+      "CAD",
+      "gxb",
+      "guanzhuangdongmaizhouyangyinghuaxingxinzangbing",
+      "gzdmzyyhxxzb",
+      "guanxinbing",
+      "xinjiaotong",
+      "xjt",
+      "guanmaidaqiao",
+      "gmdq"
+    ],
+    "profile": {
+      "min": 54,
+      "max": 77,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "劳累后胸闷3个月",
+      "反复活动后胸骨后压迫感3个月"
+    ],
+    "openings": [
+      "这三个月一走快了胸口就发闷。",
+      "我胸口像压了东西，一干重活就这样，有三个月了。"
+    ],
+    "basis": "参照稳定型心绞痛指南，关注诱因、发作模式是否变化、活动耐量与用药核对；手术适应证由专科评估。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "I03.01",
+        "发作部位及放射",
+        "症状",
+        "胸口正中间最明显，有时候左上臂也酸。"
+      ],
+      [
+        "I03.03",
+        "疼痛性质",
+        "症状",
+        "像有块石头压着，不是针扎一样的疼。"
+      ],
+      [
+        "I03.02",
+        "频率与持续时间",
+        "症状",
+        "每周两三次，每次三四分钟，这几周都差不多。"
+      ],
+      [
+        "I03.04",
+        "与活动和休息的关系",
+        "症状",
+        "快走或赶车会犯，停下来歇一会儿就好了。"
+      ],
+      [
+        "B04.04",
+        "静息痛与发作变化",
+        "症状",
+        "安静时没疼过，最近也没变频繁，现在没有胸闷。"
+      ],
+      [
+        "H03.04",
+        "上下楼梯",
+        "病史",
+        "上到二楼得停一停，爬楼不敢提东西。"
+      ],
+      [
+        "C01.02",
+        "合并慢病",
+        "病史",
+        "血压和血脂都高了好几年。"
+      ],
+      [
+        "C04.01",
+        "抗血小板与降脂药",
+        "病史",
+        "我在吃阿司匹林和阿托伐他汀。"
+      ],
+      [
+        "P10.01",
+        "冠状动脉造影报告",
+        "资料",
+        "本周造影提示前降支、回旋支及右冠状动脉多处重度狭窄。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · CG126",
+        "Stable angina: management",
+        "https://www.nice.org.uk/guidance/cg126"
+      ],
+      [
+        "NHS",
+        "Coronary heart disease - Symptoms",
+        "https://www.nhs.uk/conditions/coronary-heart-disease/symptoms/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 178,
+    "id": "ascending-aortic-aneurysm",
+    "dept": "心脏外科",
+    "dx": "升主动脉瘤（未破裂）",
+    "aliases": [
+      "胸主动脉瘤",
+      "升主动脉扩张",
+      "TAA",
+      "szdml",
+      "shengzhudongmailiu",
+      "xiongzhudongmailiu",
+      "xzdml",
+      "shengzhudongmaikuozhang",
+      "szdmkz"
+    ],
+    "profile": {
+      "min": 45,
+      "max": 70,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "体检发现升主动脉增宽2年，复查提示增宽加重1周",
+      "发现胸部大血管扩张2年，复查后入院评估"
+    ],
+    "openings": [
+      "两年前查出大血管变粗，上周复查说又宽了。",
+      "我胸口那根大血管两年前就查出变宽了，这回来做评估。"
+    ],
+    "basis": "参照主动脉疾病指南与患者资料，追溯影像变化、血压管理、家族史及突发胸背痛等警示症状。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B06.01",
+        "首次发现经过",
+        "症状",
+        "两年前单位体检做胸部CT时发现的。"
+      ],
+      [
+        "B06.02",
+        "近期复查反馈",
+        "症状",
+        "上周医生说比过去粗了，具体数字在报告里。"
+      ],
+      [
+        "B04.04",
+        "突发胸背痛或晕厥",
+        "症状",
+        "没有突然胸疼、后背剧痛，也没晕过去。"
+      ],
+      [
+        "H03.05",
+        "平时活动耐量",
+        "病史",
+        "平地散步半小时没觉得胸闷气短。"
+      ],
+      [
+        "C01.03",
+        "高血压病程",
+        "病史",
+        "八年前就查出来血压高了。"
+      ],
+      [
+        "C04.06",
+        "降压药依从性",
+        "病史",
+        "氨氯地平有时早上忙起来会漏服。"
+      ],
+      [
+        "D04.03",
+        "家族类似疾病",
+        "病史",
+        "家里没听说过有人主动脉出过问题。"
+      ],
+      [
+        "K01.01",
+        "对疾病的顾虑",
+        "病史",
+        "现在身体没什么感觉，就怕突然出事。"
+      ],
+      [
+        "P10.02",
+        "主动脉影像与尺寸",
+        "资料",
+        "本周CTA示升主动脉最大径55毫米，未见夹层；同院两年前CTA记录为49毫米。"
+      ]
+    ],
+    "refs": [
+      [
+        "ACC/AHA",
+        "2022 ACC/AHA Guideline for the Diagnosis and Management of Aortic Disease",
+        "https://www.acc.org/Guidelines/Guidelines/2022/11/02/14/08/Aortic-Disease"
+      ],
+      [
+        "Cleveland Clinic",
+        "Thoracic Aortic Aneurysm: Symptoms & Treatment",
+        "https://my.clevelandclinic.org/health/diseases/17552-aorta-thoracic-aortic-aneurysm"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 179,
+    "id": "lung-adenocarcinoma",
+    "dept": "胸外科",
+    "dx": "肺腺癌（右上叶，术前评估）",
+    "aliases": [
+      "肺癌",
+      "肺恶性肿瘤",
+      "非小细胞肺癌",
+      "NSCLC",
+      "fa",
+      "fxa",
+      "feixianai",
+      "feiai",
+      "feiexingzhongliu",
+      "fexzl",
+      "feixiaoxibaofeiai",
+      "fxxbfa"
+    ],
+    "profile": {
+      "min": 46,
+      "max": 75,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "持续咳嗽2个月，痰中带血丝1周",
+      "咳嗽2个月，近1周间断血痰"
+    ],
+    "openings": [
+      "咳嗽两个多月了，最近痰里能看见血丝。",
+      "我咳了两个月，最近一周有几回咳出带血的痰。"
+    ],
+    "basis": "参考肺癌症状及评估指南，核对咯血特征、呼吸储备和营养变化，将组织学结论与患者自述分开。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "H01.01",
+        "咳嗽表现",
+        "症状",
+        "这两个月总是干咳，偶尔才有痰。"
+      ],
+      [
+        "H01.03",
+        "痰液及血量",
+        "症状",
+        "痰不多，白黏痰里夹着几条细血丝，不是一口一口的血。"
+      ],
+      [
+        "B03.04",
+        "出血频次",
+        "症状",
+        "这一周早上咳的时候见过三回。"
+      ],
+      [
+        "B04.04",
+        "急性呼吸不适",
+        "症状",
+        "现在坐着没觉得憋气，也没胸痛。"
+      ],
+      [
+        "D01.03",
+        "吸烟年限",
+        "病史",
+        "烟抽了二十五年，一天十来支。"
+      ],
+      [
+        "D01.04",
+        "戒烟时间",
+        "病史",
+        "去年就不抽了。"
+      ],
+      [
+        "F08.02",
+        "非意愿体重变化",
+        "病史",
+        "最近两个月轻了三公斤，我没减肥。"
+      ],
+      [
+        "H03.04",
+        "爬楼耐量",
+        "病史",
+        "一口气上两层楼会气短，得停一会儿。"
+      ],
+      [
+        "P10.01",
+        "病理与部位核实",
+        "资料",
+        "本周右肺上叶病灶穿刺病理报告为腺癌，临床分期待专科核对。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG122",
+        "Lung cancer: diagnosis and management",
+        "https://www.nice.org.uk/guidance/ng122"
+      ],
+      [
+        "NHS",
+        "Symptoms of lung cancer",
+        "https://www.nhs.uk/conditions/lung-cancer/symptoms/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 180,
+    "id": "esophageal-carcinoma",
+    "dept": "胸外科",
+    "dx": "食管鳞状细胞癌",
+    "aliases": [
+      "食道癌",
+      "食管癌",
+      "吞咽困难",
+      "sga",
+      "sda",
+      "shiguanlinzhuangxibaoai",
+      "sglzxba",
+      "shidaoai",
+      "shiguanai",
+      "tunyankunnan",
+      "tykn"
+    ],
+    "profile": {
+      "min": 52,
+      "max": 75,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "进行性吞咽困难3个月",
+      "进食梗阻感3个月，近2周加重"
+    ],
+    "openings": [
+      "三个月前吃馒头发堵，现在连软饭也难咽。",
+      "吃东西堵在胸口有三个月了，这两周更厉害。"
+    ],
+    "basis": "依据食管癌疾病资料与食管胃癌指南，评估进食质地、误吸线索、营养风险与食管镜病理来源。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "F04.02",
+        "固液吞咽差异",
+        "病史",
+        "起先是馒头咽不下，这两周软米饭也堵，喝水还行。"
+      ],
+      [
+        "B03.01",
+        "梗阻位置",
+        "症状",
+        "感觉卡在胸口正中间。"
+      ],
+      [
+        "F05.01",
+        "食物反流",
+        "症状",
+        "有时刚吃下去的东西会返到嘴里。"
+      ],
+      [
+        "B04.04",
+        "饮水呛咳或呕血",
+        "症状",
+        "喝水没呛过，也没吐过血。"
+      ],
+      [
+        "F02.02",
+        "实际摄入量",
+        "病史",
+        "现在吃稀饭为主，一顿只能吃原来的一半。"
+      ],
+      [
+        "F08.02",
+        "体重下降",
+        "病史",
+        "这三个月没刻意减肥却瘦了六公斤。"
+      ],
+      [
+        "C01.02",
+        "消化道既往史",
+        "病史",
+        "以前有过反酸，没得过脑卒中。"
+      ],
+      [
+        "E05.02",
+        "进食照护需求",
+        "病史",
+        "我想知道吃饭时怎么坐才不容易呛着。"
+      ],
+      [
+        "P10.01",
+        "胃镜及病理",
+        "资料",
+        "本次胃镜示食管中段管腔狭窄，活检提示鳞状细胞癌。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG83",
+        "Oesophago-gastric cancer: assessment and management in adults",
+        "https://www.nice.org.uk/guidance/ng83"
+      ],
+      [
+        "NHS",
+        "Symptoms of oesophageal cancer",
+        "https://www.nhs.uk/conditions/oesophageal-cancer/symptoms/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 181,
+    "id": "pleural-empyema",
+    "dept": "胸外科",
+    "dx": "肺炎后右侧脓胸",
+    "aliases": [
+      "胸膜腔积脓",
+      "胸膜感染",
+      "脓胸",
+      "nx",
+      "feiyanhouyoucenongxiong",
+      "fyhycnx",
+      "xiongmoqiangjinong",
+      "xmqjn",
+      "xiongmoganran",
+      "xmgr",
+      "nongxiong"
+    ],
+    "profile": {
+      "min": 34,
+      "max": 72,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "肺炎后反复发热10天，右胸痛4天",
+      "发热10天，伴右胸吸气痛4天"
+    ],
+    "openings": [
+      "肺炎以后烧了十天，这四天右边胸口也疼。",
+      "我发烧十天了，四天前开始一吸气右胸就疼。"
+    ],
+    "basis": "按胸膜感染指南及脓胸疾病资料设置发热、胸膜性疼痛、排痰困难和引流管护理情境。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B03.04",
+        "发热规律",
+        "症状",
+        "这十天总是下午烧得明显，晚上出汗。"
+      ],
+      [
+        "I03.04",
+        "疼痛诱因",
+        "症状",
+        "一深吸气或咳嗽，右胸就像被扎了一下。"
+      ],
+      [
+        "H01.03",
+        "痰液变化",
+        "症状",
+        "每天能咳出来几口黄黏痰。"
+      ],
+      [
+        "H01.05",
+        "排痰困难",
+        "症状",
+        "咳起来疼，只敢轻轻咳，感觉痰堵着。"
+      ],
+      [
+        "B04.04",
+        "咯血与突发呼吸变化",
+        "症状",
+        "没有咳血，也没突然喘不上气。"
+      ],
+      [
+        "B06.03",
+        "近期治疗",
+        "症状",
+        "十天前按肺炎输过抗生素，昨天放了胸管。"
+      ],
+      [
+        "H04.02",
+        "体位活动协助",
+        "病史",
+        "翻身要有人帮我照看着管子，怕拽着。"
+      ],
+      [
+        "P10.01",
+        "胸腔穿刺记录",
+        "资料",
+        "昨日右侧胸腔穿刺抽出脓性液体，培养结果待回报。"
+      ],
+      [
+        "P08.03",
+        "引流观察",
+        "资料",
+        "本班记录右侧胸腔引流管固定完整，有浑浊黄白色液体引出。"
+      ]
+    ],
+    "refs": [
+      [
+        "British Thoracic Society",
+        "BTS guideline for pleural disease in adults",
+        "https://www.brit-thoracic.org.uk/clinical-resources/guidelines/pleural-disease/"
+      ],
+      [
+        "MedlinePlus",
+        "Empyema: MedlinePlus Medical Encyclopedia",
+        "https://medlineplus.gov/ency/article/000123.htm"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 182,
+    "id": "intracranial-meningioma",
+    "dept": "神经外科",
+    "dx": "左额部脑膜瘤（影像拟诊）",
+    "aliases": [
+      "颅内脑膜瘤",
+      "脑肿瘤",
+      "nml",
+      "zuoebunaomoliu",
+      "zebnml",
+      "luneinaomoliu",
+      "lnnml",
+      "naozhongliu",
+      "nzl"
+    ],
+    "profile": {
+      "min": 40,
+      "max": 72,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "间断头痛4个月，右手乏力2周",
+      "头痛反复4个月，近2周右手持物不稳"
+    ],
+    "openings": [
+      "这几个月老头疼，最近两周右手还没劲。",
+      "头疼有四个月了，最近半个月右手常拿不稳东西。"
+    ],
+    "basis": "参照脑膜瘤症状与影像评估资料，追问局灶功能变化和安全隐患，区分影像倾向与组织病理。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "I03.02",
+        "头痛进展",
+        "症状",
+        "四个月前偶尔疼，这阵子几乎每天早上都疼。"
+      ],
+      [
+        "I03.01",
+        "头痛部位",
+        "症状",
+        "主要是左边额头胀痛。"
+      ],
+      [
+        "B04.01",
+        "右手无力表现",
+        "症状",
+        "两周前右手开始使不上劲，端杯子会滑落。"
+      ],
+      [
+        "B04.04",
+        "抽搐和意识障碍",
+        "症状",
+        "从来没抽搐过，也没有突然失去意识。"
+      ],
+      [
+        "H07.02",
+        "精细动作",
+        "病史",
+        "小扣子得让家里人帮我系。"
+      ],
+      [
+        "C02.01",
+        "既往神经外科手术",
+        "病史",
+        "以前没开过颅。"
+      ],
+      [
+        "C04.04",
+        "近期止痛药",
+        "病史",
+        "昨晚头痛时吃过一次对乙酰氨基酚。"
+      ],
+      [
+        "P03.01",
+        "入院时意识",
+        "资料",
+        "入院观察神志清楚，应答切题。"
+      ],
+      [
+        "P10.01",
+        "头颅影像",
+        "资料",
+        "昨日增强MRI见左额凸面硬膜基底占位，倾向脑膜瘤，邻近脑组织水肿。"
+      ]
+    ],
+    "refs": [
+      [
+        "EANO",
+        "EANO guideline on the diagnosis and management of meningiomas",
+        "https://www.eano.eu/publications/eano-guidelines/eano-guideline-on-the-diagnosis-and-management-of-meningiomas/"
+      ],
+      [
+        "Mayo Clinic",
+        "Meningioma – Symptoms and causes",
+        "https://www.mayoclinic.org/diseases-conditions/meningioma/symptoms-causes/syc-20355643"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 183,
+    "id": "chronic-subdural",
+    "dept": "神经外科",
+    "dx": "慢性硬膜下血肿",
+    "aliases": [
+      "慢性硬脑膜下血肿",
+      "CSDH",
+      "ymxxz",
+      "manxingyingmoxiaxuezhong",
+      "mxymxxz",
+      "manxingyingnaomoxiaxuezhong",
+      "mxynmxxz"
+    ],
+    "profile": {
+      "min": 66,
+      "max": 84,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "头部磕碰后5周，近10天头痛、走路不稳",
+      "头痛伴步态不稳10天，有5周前头部外伤史"
+    ],
+    "openings": [
+      "五周前摔了一跤，这十天头疼，走路打晃。",
+      "我头疼、走不稳十天了，前些日子磕过头。"
+    ],
+    "basis": "依据慢性硬膜下血肿照护指南，关注轻微外伤后的迟发症状、抗凝用药和再次跌倒风险。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "C02.04",
+        "外伤时间及经过",
+        "病史",
+        "五周前在浴室滑倒碰了左边脑袋，当时没昏过去。"
+      ],
+      [
+        "B03.07",
+        "受伤后的症状间隔",
+        "症状",
+        "过了好几个星期都还好，十天前才慢慢开始疼。"
+      ],
+      [
+        "H08.02",
+        "步态及平衡",
+        "病史",
+        "这十天走路容易往右偏，转身时差点摔了。"
+      ],
+      [
+        "H04.01",
+        "目前行走协助",
+        "病史",
+        "过去能独自买菜，现在得有人在旁边扶着。"
+      ],
+      [
+        "B04.04",
+        "呕吐和抽搐",
+        "症状",
+        "最近没吐，也没抽过。"
+      ],
+      [
+        "C01.02",
+        "心脏病史",
+        "病史",
+        "我有房颤。"
+      ],
+      [
+        "C04.01",
+        "抗凝药使用",
+        "病史",
+        "每天吃华法林，今天早上还吃过。"
+      ],
+      [
+        "P03.02",
+        "定向表现",
+        "资料",
+        "分诊记录可正确回答姓名、地点和当天日期。"
+      ],
+      [
+        "P10.01",
+        "头颅CT",
+        "资料",
+        "急诊CT示左额顶部新月形低密度影，报告提示慢性硬膜下血肿。"
+      ]
+    ],
+    "refs": [
+      [
+        "British Journal of Neurosurgery",
+        "Clinical practice guidelines for the care of patients with a chronic subdural haematoma: multidisciplinary recommendations from presentation to recovery",
+        "https://pubmed.ncbi.nlm.nih.gov/39523882/"
+      ],
+      [
+        "NHS",
+        "Subdural haematoma",
+        "https://www.nhs.uk/conditions/subdural-haematoma/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 184,
+    "id": "aneurysmal-sah",
+    "dept": "神经外科",
+    "dx": "动脉瘤性蛛网膜下腔出血（急诊评估中）",
+    "aliases": [
+      "蛛网膜下腔出血",
+      "SAH",
+      "雷击样头痛",
+      "zwmxqcx",
+      "dongmailiuxingzhuwangmoxiaqiangchuxue",
+      "dmlxzwmxqcx",
+      "zhuwangmoxiaqiangchuxue",
+      "leijiyangtoutong",
+      "ljytt"
+    ],
+    "profile": {
+      "min": 36,
+      "max": 66,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "突发剧烈头痛2小时，伴呕吐",
+      "突发持续性剧烈头痛2小时"
+    ],
+    "openings": [
+      "两小时前头一下子疼得受不了，还吐了。",
+      "大概两小时前突然头疼，一直没缓过来。"
+    ],
+    "basis": "以急诊团队已接诊、患者清醒可简短应答为前提。依据蛛网膜下腔出血指南，重点核对起病至高峰时间、意识变化及影像记录，问诊不得延误急救。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B02.01",
+        "发病时点",
+        "症状",
+        "大约两个小时前。"
+      ],
+      [
+        "B02.02",
+        "发病情境",
+        "症状",
+        "当时正弯腰收拾东西。"
+      ],
+      [
+        "B02.03",
+        "达到疼痛高峰的时间",
+        "症状",
+        "就一下子，几秒钟就疼到最厉害了。"
+      ],
+      [
+        "I03.03",
+        "强度与性质",
+        "症状",
+        "像脑袋要炸开了，最疼的时候十分。"
+      ],
+      [
+        "F05.02",
+        "呕吐与头痛先后",
+        "症状",
+        "头疼后不久就吐了两次。"
+      ],
+      [
+        "B04.04",
+        "短暂意识丧失",
+        "症状",
+        "我一直知道周围发生的事，没晕过去。"
+      ],
+      [
+        "C04.01",
+        "抗栓药核对",
+        "病史",
+        "平时只吃降压药，没吃抗凝药或阿司匹林。"
+      ],
+      [
+        "P03.03",
+        "入院瞳孔记录",
+        "资料",
+        "急诊记录双瞳等大等圆，对光反射存在。"
+      ],
+      [
+        "P10.01",
+        "急诊影像",
+        "资料",
+        "CT示基底池蛛网膜下腔出血，CTA提示前交通动脉瘤，出血来源待团队复核。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG228",
+        "Subarachnoid haemorrhage caused by a ruptured aneurysm: diagnosis and management",
+        "https://www.nice.org.uk/guidance/ng228"
+      ],
+      [
+        "NHS",
+        "Subarachnoid haemorrhage",
+        "https://www.nhs.uk/conditions/subarachnoid-haemorrhage/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 185,
+    "id": "knee-osteoarthritis",
+    "dept": "骨科",
+    "dx": "膝骨关节炎（右膝）",
+    "aliases": [
+      "退行性膝关节病",
+      "膝关节退变",
+      "KOA",
+      "xggjy",
+      "xiguguanjieyan",
+      "tuixingxingxiguanjiebing",
+      "txxxgjb",
+      "xiguanjietuibian",
+      "xgjtb"
+    ],
+    "profile": {
+      "min": 56,
+      "max": 78,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "右膝反复疼痛4年，近3个月加重",
+      "活动后右膝痛4年，近3个月行走受限"
+    ],
+    "openings": [
+      "右膝疼四年了，最近三个月上下楼更费劲。",
+      "我走路右膝就痛，四年了，这三个月走不远。"
+    ],
+    "basis": "结合骨关节炎指南，以活动痛、晨僵、步行能力和个人功能目标组织问诊。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "I03.04",
+        "疼痛与负重关系",
+        "症状",
+        "下楼、蹲下再起来最痛，坐下歇会儿好一些。"
+      ],
+      [
+        "I03.03",
+        "活动时疼痛强度",
+        "症状",
+        "平地走大约四分，下楼有七分。"
+      ],
+      [
+        "B03.04",
+        "晨起僵硬持续时间",
+        "症状",
+        "早上膝盖发僵，走动十来分钟就开了。"
+      ],
+      [
+        "B04.04",
+        "红热和急性外伤",
+        "症状",
+        "膝盖没红没发热，最近也没摔碰。"
+      ],
+      [
+        "H03.03",
+        "步行耐力",
+        "病史",
+        "以前能走半小时，现在走五分钟就得休息。"
+      ],
+      [
+        "H04.03",
+        "辅具使用",
+        "病史",
+        "出门就得拄手杖。"
+      ],
+      [
+        "C04.05",
+        "自行用药",
+        "病史",
+        "买过外用双氯芬酸凝胶，疼时抹一点。"
+      ],
+      [
+        "E05.03",
+        "功能目标",
+        "病史",
+        "想自己走到小区门口买菜，不想总麻烦家里。"
+      ],
+      [
+        "P10.01",
+        "既有负重位影像",
+        "资料",
+        "本周右膝负重位片见内侧关节间隙变窄及骨赘。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG226",
+        "Osteoarthritis in over 16s: diagnosis and management",
+        "https://www.nice.org.uk/guidance/ng226"
+      ],
+      [
+        "NHS",
+        "Osteoarthritis - Symptoms",
+        "https://www.nhs.uk/conditions/osteoarthritis/symptoms/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 186,
+    "id": "carpal-tunnel-syndrome",
+    "dept": "骨科",
+    "dx": "右侧腕管综合征",
+    "aliases": [
+      "腕管综合症",
+      "正中神经卡压",
+      "CTS",
+      "wgzhz",
+      "youcewanguanzonghezheng",
+      "ycwgzhz",
+      "wanguanzonghezheng",
+      "zhengzhongshenjingkaya",
+      "zzsjky"
+    ],
+    "profile": {
+      "min": 32,
+      "max": 65,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "右手手指麻木半年，夜间加重1个月",
+      "右手桡侧手指麻木6个月，近1个月麻醒"
+    ],
+    "openings": [
+      "我右手麻了半年，这一个月晚上更厉害。",
+      "右边几个手指麻了六个月，这个月老是半夜麻醒。"
+    ],
+    "basis": "按腕管综合征资料设置正中神经分布区不适，追问夜间症状、诱因及精细动作受限，查阅已完成的检查。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "J03.02",
+        "感觉异常分布",
+        "症状",
+        "右边大拇指、食指和中指最麻。"
+      ],
+      [
+        "B04.04",
+        "小指及颈部症状",
+        "症状",
+        "小指不麻，也没有从脖子一路串下来的痛。"
+      ],
+      [
+        "B03.06",
+        "诱发姿势",
+        "症状",
+        "握着手机、手腕弯久了就麻得厉害。"
+      ],
+      [
+        "B03.05",
+        "缓解方式",
+        "症状",
+        "甩甩手能好一阵子。"
+      ],
+      [
+        "I01.02",
+        "夜间醒来",
+        "病史",
+        "这一个月夜里能被麻醒两三次。"
+      ],
+      [
+        "H07.02",
+        "精细动作困难",
+        "病史",
+        "右手解衬衫扣子慢了很多。"
+      ],
+      [
+        "C01.02",
+        "代谢病史",
+        "病史",
+        "我有糖尿病五年了。"
+      ],
+      [
+        "J03.04",
+        "既往辅具",
+        "症状",
+        "两周前开始戴护腕，夜里有点帮助。"
+      ],
+      [
+        "P10.01",
+        "神经电生理",
+        "资料",
+        "上周报告提示右正中神经腕段传导减慢。"
+      ]
+    ],
+    "refs": [
+      [
+        "AAOS",
+        "Management of Carpal Tunnel Syndrome",
+        "https://www.aaos.org/globalassets/quality-and-practice-resources/carpal-tunnel/carpal-tunnel-2024/cts-cpg.pdf"
+      ],
+      [
+        "NHS",
+        "Carpal tunnel syndrome",
+        "https://www.nhs.uk/conditions/carpal-tunnel-syndrome/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 187,
+    "id": "distal-radius-fracture",
+    "dept": "骨科",
+    "dx": "左桡骨远端骨折",
+    "aliases": [
+      "手腕骨折",
+      "桡骨下端骨折",
+      "DRF",
+      "rgydgz",
+      "zuoraoguyuanduanguzhe",
+      "zrgydgz",
+      "shouwanguzhe",
+      "swgz",
+      "raoguxiaduanguzhe",
+      "rgxdgz"
+    ],
+    "profile": {
+      "min": 55,
+      "max": 80,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "跌倒后左腕肿痛3小时",
+      "左手撑地后腕痛、活动受限3小时"
+    ],
+    "openings": [
+      "三小时前摔了一跤，左手腕肿得厉害。",
+      "摔倒时左手撑了一下，手腕痛得动不了，有三小时了。"
+    ],
+    "basis": "依据桡骨远端骨折评估资料，梳理致伤机制、感觉和末梢循环，了解优势手、自理与再跌倒风险。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B02.02",
+        "受伤机制",
+        "症状",
+        "在门口绊到地垫，向前摔倒时用左手撑了地。"
+      ],
+      [
+        "B04.04",
+        "伴发头外伤和意识变化",
+        "症状",
+        "没撞到头，也没晕。"
+      ],
+      [
+        "I03.03",
+        "静息和活动疼痛",
+        "症状",
+        "左手腕不动也有五分，一动就有八分。"
+      ],
+      [
+        "J03.01",
+        "伤后指端感觉",
+        "症状",
+        "手指目前都能感觉到，没发麻。"
+      ],
+      [
+        "H05.01",
+        "进食能力",
+        "病史",
+        "我是左撇子，现在用右手拿勺子不太习惯。"
+      ],
+      [
+        "H08.01",
+        "既往跌倒",
+        "病史",
+        "半年前在卫生间滑过一次，那次没受伤。"
+      ],
+      [
+        "C01.02",
+        "骨质疏松史",
+        "病史",
+        "去年做骨密度检查说我有骨质疏松。"
+      ],
+      [
+        "P05.01",
+        "皮肤及指端检查",
+        "资料",
+        "急诊记录左腕局部肿胀，皮肤完整，左手指端温暖，指甲床再充盈约2秒。"
+      ],
+      [
+        "P10.01",
+        "腕部X线",
+        "资料",
+        "左腕正侧位片提示桡骨远端骨折伴背侧移位。"
+      ]
+    ],
+    "refs": [
+      [
+        "AAOS/ASSH",
+        "Management of Distal Radius Fractures",
+        "https://www.aaos.org/globalassets/quality-and-practice-resources/distal-radius/drfcpg.pdf"
+      ],
+      [
+        "AAOS OrthoInfo",
+        "Distal Radius Fractures (Broken Wrist) - OrthoInfo - AAOS",
+        "https://www.orthoinfo.org/bodypart/hand-wrist/distal-radius-fractures-broken-wrist"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 188,
+    "id": "adult-umbilical-hernia",
+    "dept": "普通外科",
+    "dx": "成人脐疝",
+    "aliases": [
+      "肚脐疝",
+      "脐部包块",
+      "qs",
+      "chengrenqishan",
+      "crqs",
+      "duqishan",
+      "dqs",
+      "qibubaokuai",
+      "qbbk"
+    ],
+    "profile": {
+      "min": 35,
+      "max": 65,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "脐部可复性包块1年，近1个月不适",
+      "脐部突起1年，近1个月用力时胀痛"
+    ],
+    "openings": [
+      "肚脐鼓个包有一年了，最近一个月有点难受。",
+      "一使劲肚脐就鼓起来，有一年了，这个月还发胀。"
+    ],
+    "basis": "按成人脐疝资料设计包块动态变化、腹压诱因与梗阻警示症状的鉴别问诊。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B03.01",
+        "包块位置",
+        "症状",
+        "正好在肚脐眼儿那块。"
+      ],
+      [
+        "B03.06",
+        "隆起的诱因",
+        "症状",
+        "咳嗽和拎重东西的时候就鼓得明显。"
+      ],
+      [
+        "B03.05",
+        "能否回纳",
+        "症状",
+        "躺下来休息一会儿就自己平了。"
+      ],
+      [
+        "I03.03",
+        "疼痛程度",
+        "症状",
+        "用力时胀痛两三分，平时没什么感觉。"
+      ],
+      [
+        "B04.04",
+        "急性卡顿和呕吐",
+        "症状",
+        "没有卡住回不去的情况，也没吐过。"
+      ],
+      [
+        "G02.02",
+        "排便用力",
+        "病史",
+        "平时大便比较干，经常得使劲。"
+      ],
+      [
+        "C02.01",
+        "腹部手术史",
+        "病史",
+        "肚子上没做过手术。"
+      ],
+      [
+        "H02.04",
+        "生活影响",
+        "病史",
+        "现在买米只能分几次往家里提。"
+      ],
+      [
+        "P10.01",
+        "腹壁超声",
+        "资料",
+        "门诊动态超声示脐环处约1.5厘米缺损，加压时脂肪组织向外膨出。"
+      ]
+    ],
+    "refs": [
+      [
+        "EHS/AHS",
+        "Guidelines for treatment of umbilical and epigastric hernias from the European Hernia Society and Americas Hernia Society",
+        "https://europeanherniasociety.eu/guidelines-for-treatment-of-umbilical-and-epigastric-hernias-from-the-european-hernia-society-and-americas-hernia-society/"
+      ],
+      [
+        "NHS",
+        "Umbilical hernia",
+        "https://www.nhs.uk/conditions/umbilical-hernia/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 189,
+    "id": "pilonidal-sinus",
+    "dept": "普通外科",
+    "dx": "骶尾部藏毛窦伴局部感染",
+    "aliases": [
+      "骶尾部毛窦",
+      "藏毛窦",
+      "毛发窦",
+      "cmd",
+      "diweibucangmaodoubanjubuganran",
+      "dwbcmdbjbgr",
+      "diweibumaodou",
+      "dwbmd",
+      "cangmaodou",
+      "maofadou",
+      "mfd"
+    ],
+    "profile": {
+      "min": 19,
+      "max": 36,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "臀沟上端反复流脓半年，红肿3天",
+      "骶尾部反复渗液6个月，近3天疼痛"
+    ],
+    "openings": [
+      "屁股沟上面反复流脓半年了，这三天又红又肿。",
+      "尾骨那儿半年来老是流水，这三天一坐下就疼。"
+    ],
+    "basis": "参考藏毛窦指南，区分臀沟上端窦道和肛周病变，兼顾局部感染复发、坐位及隐私照护。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B03.01",
+        "病变与肛门位置",
+        "症状",
+        "在屁股沟最上头，离肛门还有一段。"
+      ],
+      [
+        "B03.04",
+        "既往流脓频率",
+        "症状",
+        "半年里这样发作过三回。"
+      ],
+      [
+        "B03.02",
+        "渗液性状",
+        "症状",
+        "内裤上有黄稠的东西，偶尔混一点血。"
+      ],
+      [
+        "I03.04",
+        "疼痛与坐姿",
+        "症状",
+        "坐硬椅子特别疼，侧着躺好一些。"
+      ],
+      [
+        "B04.04",
+        "全身不适",
+        "症状",
+        "没觉得发冷或发热。"
+      ],
+      [
+        "C02.02",
+        "既往处理",
+        "病史",
+        "三个月前在那里切开排过脓，后来又肿了。"
+      ],
+      [
+        "H06.04",
+        "清洁与换药困难",
+        "病史",
+        "自己看不见那块，换纱布得有人帮。"
+      ],
+      [
+        "E04.03",
+        "隐私需求",
+        "病史",
+        "检查时能不能先拉好帘子，只露出要看的地方。"
+      ],
+      [
+        "P07.03",
+        "伤口评估记录",
+        "资料",
+        "今日外科检查见臀沟上端中线小孔，周围红肿，少许脓性分泌物。"
+      ]
+    ],
+    "refs": [
+      [
+        "ESCP",
+        "European Society of Coloproctology guidelines for the management of pilonidal disease",
+        "https://pubmed.ncbi.nlm.nih.gov/39397672/"
+      ],
+      [
+        "NHS",
+        "Pilonidal sinus",
+        "https://www.nhs.uk/conditions/pilonidal-sinus/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 190,
+    "id": "subcutaneous-lipoma",
+    "dept": "普通外科",
+    "dx": "肩背部皮下脂肪瘤（拟诊）",
+    "aliases": [
+      "脂肪瘤",
+      "皮下肿物",
+      "zfl",
+      "jianbeibupixiazhifangliu",
+      "jbbpxzfl",
+      "zhifangliu",
+      "pixiazhongwu",
+      "pxzw"
+    ],
+    "profile": {
+      "min": 30,
+      "max": 65,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "发现左肩背部包块3年，近半年增大",
+      "肩背部肿物3年，近期背包时受压不适"
+    ],
+    "openings": [
+      "左肩后面有个包三年了，这半年看着变大了。",
+      "肩后头那个包有三年了，最近背包压着有点难受。"
+    ],
+    "basis": "以脂肪瘤常见表现为线索，结合软组织肿块识别指南，记录增大速度和深浅等信息；不得凭触感直接判定良恶性。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B02.02",
+        "发现情境",
+        "症状",
+        "三年前洗澡摸到的。"
+      ],
+      [
+        "B03.01",
+        "具体部位",
+        "症状",
+        "左肩后头，正好在背带压着的地方。"
+      ],
+      [
+        "B03.02",
+        "包块触感",
+        "症状",
+        "摸起来软软的，推一推能动。"
+      ],
+      [
+        "B03.07",
+        "体积变化",
+        "症状",
+        "以前大概花生米那么大，近半年慢慢长到核桃大小。"
+      ],
+      [
+        "B04.04",
+        "皮肤变化与疼痛",
+        "症状",
+        "没破、没流东西，不碰它也不疼。"
+      ],
+      [
+        "C02.01",
+        "局部既往手术",
+        "病史",
+        "那个地方以前没开过刀。"
+      ],
+      [
+        "B07.07",
+        "生活功能",
+        "症状",
+        "背双肩包觉得硌，抬手穿衣服没问题。"
+      ],
+      [
+        "K01.01",
+        "对性质的担忧",
+        "病史",
+        "最近变大了，我担心会是恶性的。"
+      ],
+      [
+        "P10.01",
+        "软组织超声报告",
+        "资料",
+        "昨日超声示左肩背皮下边界清楚的椭圆形肿物，长径3.6厘米，考虑脂肪瘤，性质待核。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG12",
+        "Suspected cancer: recognition and referral",
+        "https://www.nice.org.uk/guidance/ng12"
+      ],
+      [
+        "NHS",
+        "Lipoma",
+        "https://www.nhs.uk/conditions/lipoma/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 191,
+    "id": "rectal-adenocarcinoma",
+    "dept": "结直肠外科",
+    "dx": "直肠腺癌（术前评估）",
+    "aliases": [
+      "直肠癌",
+      "直肠肿瘤",
+      "zca",
+      "zhichangxianai",
+      "zcxa",
+      "zhichangai",
+      "zhichangzhongliu",
+      "zczl"
+    ],
+    "profile": {
+      "min": 48,
+      "max": 73,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "排便习惯改变3个月，间断便血1个月",
+      "便次增多3个月，伴黏液血便1个月"
+    ],
+    "openings": [
+      "三个月前排便就不太对，这个月还带血。",
+      "近三个月总想上厕所，最近一个月大便里有黏液和血。"
+    ],
+    "basis": "依据直肠癌资料及结直肠癌指南，关注排便基线、便血和体重变化，评估患者对潜在造口的理解与顾虑。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "G01.01",
+        "原排便习惯",
+        "病史",
+        "以前每天早起一次，成形便。"
+      ],
+      [
+        "G01.02",
+        "当前频次与形态",
+        "病史",
+        "现在一天四五次，量少、比以前细。"
+      ],
+      [
+        "G02.03",
+        "便血特征",
+        "病史",
+        "近一个月有几次大便里混着暗红的血，还有黏液。"
+      ],
+      [
+        "G02.02",
+        "排便不尽感",
+        "病史",
+        "刚解完还想再去，总觉得没排干净。"
+      ],
+      [
+        "B04.04",
+        "梗阻相关阴性表现",
+        "症状",
+        "今天还有排气，没吐，也没有明显腹胀。"
+      ],
+      [
+        "F08.02",
+        "近期体重变化",
+        "病史",
+        "三个月里无意间瘦了四公斤。"
+      ],
+      [
+        "D04.03",
+        "直系亲属相关病史",
+        "病史",
+        "我父亲六十多岁时查出过肠癌。"
+      ],
+      [
+        "K02.02",
+        "潜在造口顾虑",
+        "病史",
+        "听说可能要在肚子上挂袋子，怕以后出门不方便。"
+      ],
+      [
+        "P10.01",
+        "肠镜活检资料",
+        "资料",
+        "近期肠镜见直肠距肛缘约7厘米处肿物，活检示腺癌，分期待核。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG151",
+        "Colorectal cancer",
+        "https://www.nice.org.uk/guidance/ng151"
+      ],
+      [
+        "ASCRS",
+        "Rectal Cancer",
+        "https://www.fascrs.org/Web/Web/Patients/Diseases-and-Conditions/A-Z/Rectal-Cancer.aspx"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 192,
+    "id": "anal-fistula",
+    "dept": "结直肠外科",
+    "dx": "肛瘘",
+    "aliases": [
+      "肛管直肠瘘",
+      "肛周流脓",
+      "gl",
+      "ganglou",
+      "gangguanzhichanglou",
+      "ggzcl",
+      "gangzhouliunong",
+      "gzln"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 53,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "肛周反复流脓4个月",
+      "肛门旁反复肿痛、渗液4个月"
+    ],
+    "openings": [
+      "肛门边上有个小口，四个月来老流脓。",
+      "这四个月肛门边上时不时就肿，流出东西又好一点。"
+    ],
+    "basis": "结合肛瘘指南与患者资料，核对脓肿病史、引流规律、控便功能及皮肤照护。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B03.01",
+        "外口位置",
+        "症状",
+        "就在肛门左边，离肛门口约两指宽。"
+      ],
+      [
+        "B03.07",
+        "局部肿痛与流脓顺序",
+        "症状",
+        "先鼓一个痛包，破了流脓以后疼得轻些。"
+      ],
+      [
+        "B03.02",
+        "分泌物特征",
+        "症状",
+        "有黄白色的脓，有时有臭味。"
+      ],
+      [
+        "B04.04",
+        "全身感染线索",
+        "症状",
+        "这几天没发烧，也没打寒战。"
+      ],
+      [
+        "C02.02",
+        "既往脓肿手术",
+        "病史",
+        "半年前同一边有个脓包，在医院切开排过脓。"
+      ],
+      [
+        "C01.02",
+        "肠道病史",
+        "病史",
+        "以前没查出过克罗恩病。"
+      ],
+      [
+        "G03.01",
+        "控便功能",
+        "病史",
+        "现在大便和放屁都能控制住。"
+      ],
+      [
+        "H06.03",
+        "会阴皮肤照护",
+        "病史",
+        "经常湿乎乎的，周围发痒，一天得换几次垫子。"
+      ],
+      [
+        "P10.01",
+        "盆腔MRI",
+        "资料",
+        "昨日盆腔MRI提示左侧肛周瘘管，未见明确脓腔。"
+      ]
+    ],
+    "refs": [
+      [
+        "ASCRS",
+        "The American Society of Colon and Rectal Surgeons Clinical Practice Guidelines for the Management of Anorectal Abscess, Fistula-in-Ano, and Rectovaginal Fistula",
+        "https://pubmed.ncbi.nlm.nih.gov/35732009/"
+      ],
+      [
+        "NHS",
+        "Anal fistula",
+        "https://www.nhs.uk/conditions/anal-fistula/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 193,
+    "id": "anal-fissure",
+    "dept": "结直肠外科",
+    "dx": "肛裂",
+    "aliases": [
+      "肛门裂口",
+      "排便痛",
+      "ganglie",
+      "gl",
+      "gangmenliekou",
+      "gmlk",
+      "paibiantong",
+      "pbt"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 55,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "排便时肛门撕裂样疼痛3周，伴少量鲜血",
+      "便时及便后肛痛3周，间断便纸带血"
+    ],
+    "openings": [
+      "三周来一解大便肛门就像裂开了，纸上还有点血。",
+      "上完厕所还要疼好久，已经三周了，有时擦出血。"
+    ],
+    "basis": "结合肛裂指南和疾病资料，评估疼痛与排便的关系、便血形式以及因怕痛而延迟如厕的行为。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B02.05",
+        "起病诱因",
+        "症状",
+        "三周前解了一次很硬的大便，之后就开始疼。"
+      ],
+      [
+        "I03.03",
+        "疼痛性质与强度",
+        "症状",
+        "排出来那会儿像刀割，得有七分。"
+      ],
+      [
+        "I03.02",
+        "便后疼痛时间",
+        "症状",
+        "解完还有火辣辣的感觉，约一小时才好。"
+      ],
+      [
+        "G02.03",
+        "血色与血量",
+        "病史",
+        "有时纸上几滴鲜红的血，没混到大便里。"
+      ],
+      [
+        "G01.02",
+        "排便频率和性状",
+        "病史",
+        "两三天一次，硬得像一颗颗小球。"
+      ],
+      [
+        "B04.04",
+        "肛周脓液和发热",
+        "症状",
+        "没流过脓，也没发烧。"
+      ],
+      [
+        "C04.05",
+        "通便药使用",
+        "病史",
+        "最近自己买过开塞露，用过一次。"
+      ],
+      [
+        "G01.04",
+        "害怕排便的影响",
+        "病史",
+        "有了便意也想忍着，怕又疼。"
+      ],
+      [
+        "P10.01",
+        "肛门专科检查",
+        "资料",
+        "今日门诊视诊见肛管后正中线浅表纵行裂口。"
+      ]
+    ],
+    "refs": [
+      [
+        "ASCRS",
+        "The American Society of Colon and Rectal Surgeons Clinical Practice Guidelines for the Management of Anal Fissures",
+        "https://pubmed.ncbi.nlm.nih.gov/36321851/"
+      ],
+      [
+        "NHS",
+        "Anal fissure",
+        "https://www.nhs.uk/conditions/anal-fissure/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 194,
+    "id": "symptomatic-gallstones",
+    "dept": "肝胆胰外科",
+    "dx": "症状性胆囊结石（胆绞痛）",
+    "aliases": [
+      "胆石症",
+      "胆囊结石",
+      "胆绞痛",
+      "dnjs",
+      "胆结石",
+      "zhengzhuangxingdannangjieshi",
+      "zzxdnjs",
+      "danshizheng",
+      "dsz",
+      "dannangjieshi",
+      "danjiaotong",
+      "djt",
+      "danjieshi",
+      "djs"
+    ],
+    "profile": {
+      "min": 31,
+      "max": 66,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "间歇右上腹痛3个月，昨晚再次发作",
+      "餐后右上腹痛反复3个月"
+    ],
+    "openings": [
+      "右边肋骨底下反复疼了三个月，昨晚又疼了一回。",
+      "这三个月好几回吃完饭右上腹就疼。"
+    ],
+    "basis": "参考胆石症指南，关注反复疼痛的诱因、发作间期、伴随症状和炎症或梗阻警示表现。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "I03.01",
+        "部位和放射",
+        "症状",
+        "右边肋骨下最痛，有时牵到右边肩胛骨下面。"
+      ],
+      [
+        "I03.02",
+        "发作时长及频率",
+        "症状",
+        "三个月里发作了四次，每次四十分钟到一个小时。"
+      ],
+      [
+        "I03.04",
+        "与进食的关系",
+        "症状",
+        "有几次都是吃完红烧肉这类油腻的东西后犯的。"
+      ],
+      [
+        "I03.03",
+        "发作强度",
+        "症状",
+        "昨晚最厉害时七分，现在不疼了。"
+      ],
+      [
+        "F05.01",
+        "消化道伴随反应",
+        "症状",
+        "疼的时候恶心，但没有吐。"
+      ],
+      [
+        "B04.04",
+        "发热及黄疸",
+        "症状",
+        "没发烧，眼白也没黄过。"
+      ],
+      [
+        "C01.02",
+        "既往胆石病史",
+        "病史",
+        "两年前体检说胆囊里有小石头，当时没不舒服。"
+      ],
+      [
+        "F01.02",
+        "饮食调整",
+        "病史",
+        "现在尽量少吃油腻的菜，怕又疼起来。"
+      ],
+      [
+        "P10.01",
+        "胆囊及胆管超声",
+        "资料",
+        "今日超声见胆囊内多发可移动强回声伴声影，未见明显胆囊壁增厚或胆总管扩张。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · CG188",
+        "Gallstone disease: diagnosis and management",
+        "https://www.nice.org.uk/guidance/cg188"
+      ],
+      [
+        "NHS",
+        "Gallstones",
+        "https://www.nhs.uk/conditions/gallstones/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 195,
+    "id": "common-bile-duct-stone",
+    "dept": "肝胆胰外科",
+    "dx": "胆总管结石伴梗阻性黄疸",
+    "aliases": [
+      "胆管结石",
+      "胆道梗阻",
+      "胆总管结石",
+      "dzgjs",
+      "danzongguanjieshibangengzuxinghuangdan",
+      "dzgjsbgzxhd",
+      "danguanjieshi",
+      "dgjs",
+      "dandaogengzu",
+      "ddgz",
+      "danzongguanjieshi"
+    ],
+    "profile": {
+      "min": 40,
+      "max": 73,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "右上腹痛5天，眼黄、尿色深2天",
+      "间断上腹痛5天，伴黄疸2天"
+    ],
+    "openings": [
+      "右上腹疼了五天，这两天眼白发黄，小便颜色也深。",
+      "胃口上头偏右疼了五天，近两天眼睛发黄。"
+    ],
+    "basis": "结合胆总管结石资料与内镜评估指南，梳理腹痛和胆汁淤积表现的时序，核对感染警示表现、影像及手术史。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B03.07",
+        "症状出现顺序",
+        "症状",
+        "五天前右上腹开始一阵阵疼，三天后家里人发现我眼白黄了。"
+      ],
+      [
+        "G04.03",
+        "尿色变化",
+        "病史",
+        "这两天小便像浓茶。"
+      ],
+      [
+        "G01.02",
+        "大便颜色",
+        "病史",
+        "昨天那次大便颜色明显比平常浅。"
+      ],
+      [
+        "B04.01",
+        "皮肤瘙痒",
+        "症状",
+        "昨天起全身有点痒，尤其夜里。"
+      ],
+      [
+        "B04.04",
+        "寒战、高热或意识异常",
+        "症状",
+        "没发过高烧，没打寒战，脑子一直清楚。"
+      ],
+      [
+        "C02.02",
+        "胆道手术史",
+        "病史",
+        "三年前因为结石切过胆囊。"
+      ],
+      [
+        "I01.02",
+        "睡眠影响",
+        "病史",
+        "昨晚因为痒醒了两回。"
+      ],
+      [
+        "P10.02",
+        "肝胆实验室结果",
+        "资料",
+        "今日化验示总胆红素98微摩尔/升、直接胆红素78微摩尔/升。"
+      ],
+      [
+        "P10.01",
+        "胆道影像核对",
+        "资料",
+        "本次磁共振胰胆管成像示胆总管下段结石，上游胆管扩张。"
+      ]
+    ],
+    "refs": [
+      [
+        "ASGE",
+        "ASGE guideline on the role of endoscopy in the evaluation and management of choledocholithiasis",
+        "https://www.asge.org/docs/default-source/default-document-library/piis0016510718331626-%282%29.pdf"
+      ],
+      [
+        "MedlinePlus",
+        "Choledocholithiasis: MedlinePlus Medical Encyclopedia",
+        "https://medlineplus.gov/ency/article/000274.htm"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 196,
+    "id": "acute-pancreatitis",
+    "dept": "肝胆胰外科",
+    "dx": "急性胰腺炎",
+    "aliases": [
+      "胰腺炎",
+      "上腹痛",
+      "AP",
+      "jxyxy",
+      "jixingyixianyan",
+      "yixianyan",
+      "yxy",
+      "shangfutong",
+      "sft"
+    ],
+    "profile": {
+      "min": 29,
+      "max": 65,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "持续上腹痛伴呕吐8小时",
+      "上腹痛向背部放射8小时"
+    ],
+    "openings": [
+      "肚子上面一直疼，还吐了，差不多八个小时。",
+      "八小时前上腹突然开始疼，一直连到背后。"
+    ],
+    "basis": "依据急性胰腺炎临床资料，问及疼痛、进食饮水和尿量变化、胆石及饮酒史，避免仅凭单一生活习惯推断病因。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "I03.01",
+        "疼痛部位及放射",
+        "症状",
+        "上腹正中最疼，像往后背钻。"
+      ],
+      [
+        "I03.02",
+        "起病和变化",
+        "症状",
+        "八小时前突然开始疼，后来一直没停。"
+      ],
+      [
+        "I03.04",
+        "体位对疼痛的影响",
+        "症状",
+        "躺平更疼，弯点腰会舒服一点。"
+      ],
+      [
+        "F05.03",
+        "呕吐次数及内容",
+        "症状",
+        "吐了三次，开始是食物，后来是黄水，没有血。"
+      ],
+      [
+        "F05.04",
+        "液体摄入",
+        "症状",
+        "早上想喝水，喝两口就吐了。"
+      ],
+      [
+        "G04.02",
+        "尿量变化",
+        "病史",
+        "从疼起来到现在只解了一次小便，比平时少。"
+      ],
+      [
+        "C01.02",
+        "胆石相关病史",
+        "病史",
+        "体检说过我有胆囊结石。"
+      ],
+      [
+        "D02.05",
+        "近期饮酒",
+        "病史",
+        "平时偶尔喝啤酒，近一个月没有喝。"
+      ],
+      [
+        "P10.02",
+        "胰酶化验及参考范围",
+        "资料",
+        "入院血脂肪酶为760 U/L，本院参考上限60 U/L。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG104",
+        "Pancreatitis – Recommendations",
+        "https://www.nice.org.uk/guidance/ng104"
+      ],
+      [
+        "NHS",
+        "Acute pancreatitis",
+        "https://www.nhs.uk/conditions/acute-pancreatitis/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 197,
+    "id": "gastric-adenocarcinoma",
+    "dept": "胃肠外科",
+    "dx": "胃腺癌（术前营养评估）",
+    "aliases": [
+      "胃癌",
+      "胃恶性肿瘤",
+      "wa",
+      "wxa",
+      "weixianai",
+      "weiai",
+      "weiexingzhongliu",
+      "wexzl"
+    ],
+    "profile": {
+      "min": 48,
+      "max": 76,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "餐后上腹胀3个月，体重下降2个月",
+      "早饱、上腹不适3个月，近2个月消瘦"
+    ],
+    "openings": [
+      "三个月前吃完饭就胀，最近两个月人瘦了不少。",
+      "这三个月一吃就饱，两个月来体重一直掉。"
+    ],
+    "basis": "参考胃癌症状及食管胃癌评估指南，以早饱、摄入量、体重变化与营养支持需求为评估主线。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B03.02",
+        "餐后不适特点",
+        "症状",
+        "吃一点就觉得上腹顶着，饭后更明显。"
+      ],
+      [
+        "F02.02",
+        "进食量变化",
+        "病史",
+        "以前能吃一碗饭，现在最多吃小半碗。"
+      ],
+      [
+        "F05.01",
+        "恶心、呕吐",
+        "症状",
+        "偶尔有点恶心，还没吐过。"
+      ],
+      [
+        "B04.04",
+        "出血线索",
+        "症状",
+        "没吐过血，也没见过黑色大便。"
+      ],
+      [
+        "F08.01",
+        "体重基线及来源",
+        "病史",
+        "两个月前在家称是六十五公斤，昨天同一个秤称是六十公斤。"
+      ],
+      [
+        "F08.03",
+        "减重意愿",
+        "病史",
+        "没想减肥，是实在吃不下。"
+      ],
+      [
+        "C01.02",
+        "既往胃病",
+        "病史",
+        "以前胃镜说有慢性胃炎。"
+      ],
+      [
+        "E03.01",
+        "术前照护顾虑",
+        "病史",
+        "最想知道术前这几天吃不下饭怎么办。"
+      ],
+      [
+        "P10.01",
+        "术前病理报告",
+        "资料",
+        "本周胃镜提示胃窦部溃疡型病灶，活检病理示腺癌。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG83",
+        "Oesophago-gastric cancer: assessment and management in adults",
+        "https://www.nice.org.uk/guidance/ng83"
+      ],
+      [
+        "NHS",
+        "Symptoms of stomach cancer",
+        "https://www.nhs.uk/conditions/stomach-cancer/symptoms/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 198,
+    "id": "adhesive-small-bowel-obstruction",
+    "dept": "胃肠外科",
+    "dx": "粘连性小肠梗阻（病因拟诊）",
+    "aliases": [
+      "黏连性肠梗阻",
+      "肠阻塞",
+      "SBO",
+      "cgs",
+      "nianlianxingxiaochanggengzu",
+      "nlxxcgz",
+      "nianlianxingchanggengzu",
+      "nlxcgz",
+      "changzusai",
+      "czs"
+    ],
+    "profile": {
+      "min": 36,
+      "max": 76,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "阵发性腹痛、腹胀1天，停止排气排便16小时",
+      "腹胀痛24小时，伴呕吐12小时"
+    ],
+    "openings": [
+      "肚子胀痛一天了，已经十六个小时没放屁也没大便。",
+      "昨天开始肚子又胀又疼，十二小时前还吐了。"
+    ],
+    "basis": "依据粘连性肠梗阻指南与腹腔粘连疾病资料，追问既往腹部手术史、呕吐与肠道排空、体液丢失和腹痛性质变化。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "I03.02",
+        "疼痛发作规律",
+        "症状",
+        "从昨天起肚脐周围一阵阵绞着疼，间隔十来分钟。"
+      ],
+      [
+        "B03.07",
+        "腹胀进展",
+        "症状",
+        "开始肚子有点鼓，后来裤腰都紧了。"
+      ],
+      [
+        "G01.02",
+        "末次排气排便",
+        "病史",
+        "最后一次放屁和解大便都在十六小时前。"
+      ],
+      [
+        "F05.03",
+        "呕吐频次与性状",
+        "症状",
+        "这十二小时吐了四次，开始是饭菜，后来是黄绿色的水。"
+      ],
+      [
+        "B04.04",
+        "持续剧痛或便血",
+        "症状",
+        "两阵疼之间能缓下来，没有便血。"
+      ],
+      [
+        "C02.02",
+        "既往腹部手术",
+        "病史",
+        "六年前阑尾穿孔做过开腹手术。"
+      ],
+      [
+        "G04.02",
+        "尿量趋势",
+        "病史",
+        "今天只尿了一点，颜色也深。"
+      ],
+      [
+        "H08.02",
+        "起立时不适",
+        "病史",
+        "刚才想去厕所，坐起来就头晕，得有人陪。"
+      ],
+      [
+        "P10.01",
+        "影像中的梗阻线索",
+        "资料",
+        "本次腹部CT提示小肠扩张伴液气平面及右下腹移行点，未见明确占位；粘连病因待外科核实。"
+      ]
+    ],
+    "refs": [
+      [
+        "WSES",
+        "Bologna guidelines for diagnosis and management of adhesive small bowel obstruction (ASBO): 2017 update of the evidence-based guidelines from the world society of emergency surgery ASBO working group",
+        "https://pmc.ncbi.nlm.nih.gov/articles/PMC6006983/"
+      ],
+      [
+        "NIDDK",
+        "Abdominal Adhesions",
+        "https://www.niddk.nih.gov/health-information/digestive-diseases/abdominal-adhesions"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 199,
+    "id": "perforated-duodenal-ulcer",
+    "dept": "胃肠外科",
+    "dx": "十二指肠溃疡穿孔（急诊拟诊）",
+    "aliases": [
+      "消化性溃疡穿孔",
+      "胃肠穿孔",
+      "十二指肠穿孔",
+      "kyck",
+      "shierzhichangkuiyangchuankong",
+      "sezckyck",
+      "xiaohuaxingkuiyangchuankong",
+      "xhxkyck",
+      "weichangchuankong",
+      "wcck",
+      "shierzhichangchuankong",
+      "sezcck"
+    ],
+    "profile": {
+      "min": 28,
+      "max": 68,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "突发上腹剧痛3小时，迅速波及全腹",
+      "上腹突发刀割样痛3小时"
+    ],
+    "openings": [
+      "三个小时前上腹突然特别疼，没多久整个肚子都疼。",
+      "我肚子上面一下子像被刀割了一样，疼了三小时了。"
+    ],
+    "basis": "结合穿孔性消化性溃疡指南，按急诊团队已介入的情境核实发病时序、用药和末次进食。病因需综合检查确认，不因模拟问诊延误处理。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B02.03",
+        "起病方式",
+        "症状",
+        "三小时前在家坐着，突然就疼得直不起身。"
+      ],
+      [
+        "B03.07",
+        "痛区变化",
+        "症状",
+        "起先是上腹，过了不到半小时全肚子都痛。"
+      ],
+      [
+        "I03.03",
+        "疼痛性质与强度",
+        "症状",
+        "像刀割一样，一直疼，得有九分。"
+      ],
+      [
+        "I03.04",
+        "体动影响",
+        "症状",
+        "一动或者一咳嗽就更疼。"
+      ],
+      [
+        "B04.04",
+        "呕血与黑便",
+        "症状",
+        "没有吐血，今天大便也不是黑色。"
+      ],
+      [
+        "C01.02",
+        "既往溃疡史",
+        "病史",
+        "两年前胃镜说有十二指肠溃疡。"
+      ],
+      [
+        "C04.05",
+        "近期自行用药",
+        "病史",
+        "这周腰疼，自己买了布洛芬吃了几天。"
+      ],
+      [
+        "F01.02",
+        "末次进食与饮水",
+        "病史",
+        "距现在六小时前吃过一碗面，四小时前喝过水，此后没吃没喝。"
+      ],
+      [
+        "P10.01",
+        "急诊影像资料",
+        "资料",
+        "急诊腹部CT见膈下游离气体，十二指肠球部周围脂肪间隙模糊，穿孔部位待核。"
+      ]
+    ],
+    "refs": [
+      [
+        "WSES",
+        "Perforated and bleeding peptic ulcer: WSES guidelines",
+        "https://pubmed.ncbi.nlm.nih.gov/31921329/"
+      ],
+      [
+        "NIDDK",
+        "Peptic Ulcers (Stomach or Duodenal Ulcers)",
+        "https://www.niddk.nih.gov/health-information/digestive-diseases/peptic-ulcers-stomach-ulcers/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 200,
+    "id": "lower-extremity-pad",
+    "dept": "血管外科",
+    "dx": "下肢动脉粥样硬化闭塞症（间歇性跛行）",
+    "aliases": [
+      "下肢动脉硬化闭塞症",
+      "外周动脉疾病",
+      "PAD",
+      "ASO",
+      "jxxbx",
+      "xiazhidongmaizhouyangyinghuabisaizheng",
+      "xzdmzyyhbsz",
+      "xiazhidongmaiyinghuabisaizheng",
+      "xzdmyhbsz",
+      "waizhoudongmaijibing",
+      "wzdmjb"
+    ],
+    "profile": {
+      "min": 56,
+      "max": 80,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "步行后右小腿酸痛1年，近2个月加重",
+      "右下肢间歇性跛行1年，步行距离缩短2个月"
+    ],
+    "openings": [
+      "右腿走一段就酸疼，有一年了，这两个月走得更近了。",
+      "我走走停停有一年了，最近两个月走不了多远就得歇。"
+    ],
+    "basis": "参考下肢动脉疾病指南，量化跛行距离，区分活动性疼痛与静息症状，并关注足部皮肤及动脉评估记录。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "I03.01",
+        "疼痛位置",
+        "症状",
+        "就在右小腿肚子那块。"
+      ],
+      [
+        "I03.04",
+        "诱发缓解规律",
+        "症状",
+        "走快了容易发紧，站着歇三五分钟又能走了。"
+      ],
+      [
+        "H03.03",
+        "无痛步行距离变化",
+        "病史",
+        "一年前能走五百米，这两个月一百来米就得停。"
+      ],
+      [
+        "B04.04",
+        "静息痛和夜间痛",
+        "症状",
+        "坐着不疼，晚上也没疼醒过。"
+      ],
+      [
+        "C01.02",
+        "代谢病史",
+        "病史",
+        "有十多年糖尿病了。"
+      ],
+      [
+        "D01.01",
+        "吸烟情况",
+        "病史",
+        "现在还抽烟，每天十支左右。"
+      ],
+      [
+        "H06.04",
+        "足部照护困难",
+        "病史",
+        "弯腰看不到脚底，自己很少仔细看。"
+      ],
+      [
+        "P05.01",
+        "足部皮肤现状",
+        "资料",
+        "入院查体右足较左足凉，双足未见溃疡或坏疽。"
+      ],
+      [
+        "P10.02",
+        "静息踝肱指数",
+        "资料",
+        "门诊血管检查报告示静息踝肱指数右侧0.63、左侧1.04。"
+      ]
+    ],
+    "refs": [
+      [
+        "ACC/AHA 等",
+        "2024 ACC/AHA/AACVPR/APMA/ABC/SCAI/SVM/SVN/SVS/SIR/VESS Guideline for the Management of Lower Extremity Peripheral Artery Disease",
+        "https://www.acc.org/Guidelines/Guidelines/2024/05/14/11/09/2024-Lower-Extremity-Peripheral-Artery-Disease"
+      ],
+      [
+        "NHS",
+        "Peripheral arterial disease (PAD)",
+        "https://www.nhs.uk/conditions/peripheral-arterial-disease-pad/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 201,
+    "id": "lower-limb-varicosities",
+    "dept": "血管外科",
+    "dx": "下肢静脉曲张（左侧大隐静脉反流）",
+    "aliases": [
+      "大隐静脉曲张",
+      "静脉功能不全",
+      "jmqz",
+      "xiazhijingmaiquzhang",
+      "xzjmqz",
+      "dayinjingmaiquzhang",
+      "dyjmqz",
+      "jingmaigongnengbuquan",
+      "jmgnbq"
+    ],
+    "profile": {
+      "min": 34,
+      "max": 64,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "左小腿浅静脉迂曲5年，酸胀半年",
+      "左小腿青筋隆起5年，伴久站后沉重感6个月"
+    ],
+    "openings": [
+      "左腿上青筋鼓起来五年了，这半年站久了发胀。",
+      "小腿上那几条青筋有五年了，近半年站久了腿很沉。"
+    ],
+    "basis": "结合静脉曲张指南，关注重力相关症状、皮肤改变、出血史和自我照护，核对超声反流记录。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B03.01",
+        "曲张静脉分布",
+        "症状",
+        "主要在左小腿里面，像一条条弯曲的蚯蚓。"
+      ],
+      [
+        "B03.06",
+        "与姿势和时段的关系",
+        "症状",
+        "连着站一两个小时就觉得腿沉，傍晚明显。"
+      ],
+      [
+        "B03.05",
+        "体位缓解",
+        "症状",
+        "把腿抬起来歇一会儿会轻些。"
+      ],
+      [
+        "B04.01",
+        "伴随皮肤不适",
+        "症状",
+        "左脚踝那圈有时很痒，最近颜色深了。"
+      ],
+      [
+        "B04.04",
+        "破溃、出血及急性肿痛",
+        "症状",
+        "没烂过，也没出过血，最近没有突然肿痛。"
+      ],
+      [
+        "C01.02",
+        "既往静脉血栓",
+        "病史",
+        "没有查出过腿上长血栓。"
+      ],
+      [
+        "E02.03",
+        "压力袜使用困难",
+        "病史",
+        "以前配过弹力袜，自己穿上很费劲，常常穿不平。"
+      ],
+      [
+        "P06.02",
+        "下肢观察",
+        "资料",
+        "入院见左小腿内侧浅静脉迂曲，左内踝周围色素沉着。"
+      ],
+      [
+        "P10.01",
+        "下肢静脉超声",
+        "资料",
+        "门诊超声示左大隐静脉反流，深静脉通畅。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · CG168",
+        "Varicose veins: diagnosis and management",
+        "https://www.nice.org.uk/guidance/cg168"
+      ],
+      [
+        "NHS",
+        "Varicose veins",
+        "https://www.nhs.uk/conditions/varicose-veins/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 202,
+    "id": "infrarenal-aortic-aneurysm",
+    "dept": "血管外科",
+    "dx": "肾下型腹主动脉瘤（未破裂）",
+    "aliases": [
+      "腹主动脉扩张",
+      "腹主动脉瘤",
+      "AAA",
+      "fzdml",
+      "shenxiaxingfuzhudongmailiu",
+      "sxxfzdml",
+      "fuzhudongmaikuozhang",
+      "fzdmkz",
+      "fuzhudongmailiu"
+    ],
+    "profile": {
+      "min": 66,
+      "max": 81,
+      "unit": "岁",
+      "sex": "男"
+    },
+    "chiefs": [
+      "体检发现腹主动脉瘤2周",
+      "腹部超声发现大血管扩张2周，入院评估"
+    ],
+    "openings": [
+      "两周前查体发现肚子里的大血管鼓了个包。",
+      "我没觉得不舒服，两周前做超声说大血管变粗了。"
+    ],
+    "basis": "参照腹主动脉瘤指南，核对无症状发现经过、急性变化、吸烟和家族史、生活自理情况及影像测量信息。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B06.01",
+        "发现方式",
+        "症状",
+        "两周前体检做腹部超声发现的，不是因为疼才查的。"
+      ],
+      [
+        "B04.04",
+        "新发腹背痛或晕厥",
+        "症状",
+        "没有突然肚子疼或腰背疼，也没晕过。"
+      ],
+      [
+        "C01.02",
+        "既往高血压",
+        "病史",
+        "有十五年高血压。"
+      ],
+      [
+        "C04.01",
+        "当前降压用药",
+        "病史",
+        "每天早上吃氨氯地平。"
+      ],
+      [
+        "D01.03",
+        "累计吸烟年限",
+        "病史",
+        "从年轻时一直抽了三十多年。"
+      ],
+      [
+        "D01.04",
+        "戒烟时间",
+        "病史",
+        "五年前戒的烟。"
+      ],
+      [
+        "D04.03",
+        "家族类似疾病",
+        "病史",
+        "我哥哥以前也因为腹主动脉瘤做过手术。"
+      ],
+      [
+        "H04.01",
+        "平时活动自理",
+        "病史",
+        "平常买菜、做饭都能自己来，不用人扶。"
+      ],
+      [
+        "P10.02",
+        "腹主动脉影像",
+        "资料",
+        "本周CTA示肾下腹主动脉梭形扩张，最大外径56毫米，未见破裂征象。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · NG156",
+        "Abdominal aortic aneurysm: diagnosis and management",
+        "https://www.nice.org.uk/guidance/ng156"
+      ],
+      [
+        "NHS",
+        "Abdominal aortic aneurysm",
+        "https://www.nhs.uk/conditions/abdominal-aortic-aneurysm/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 203,
+    "id": "postoperative-nausea-vomiting",
+    "dept": "麻醉与围术期医学科",
+    "dx": "术后恶心呕吐（全麻恢复期）",
+    "aliases": [
+      "全麻后恶心呕吐",
+      "PONV",
+      "shexot",
+      "shuhouexinoutu",
+      "quanmahouexinoutu",
+      "qmhexot"
+    ],
+    "profile": {
+      "min": 23,
+      "max": 52,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "chiefs": [
+      "全麻术后恶心40分钟，呕吐2次",
+      "术后恶心伴呕吐40分钟"
+    ],
+    "openings": [
+      "醒来后恶心了四十分钟，已经吐了两次。",
+      "术后这四十分钟一直想吐，也吐过了。"
+    ],
+    "basis": "参照术后恶心呕吐共识和麻醉恢复期资料，核实发作时间、相关危险因素、误吸线索和监测结果；患者已清醒，可短句应答。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "F05.02",
+        "与苏醒时间关系",
+        "症状",
+        "我醒来没多久就开始恶心，到现在大约四十分钟。"
+      ],
+      [
+        "F05.03",
+        "呕吐内容物与频次",
+        "症状",
+        "吐了两次，都是少量清水样的东西，没有血。"
+      ],
+      [
+        "B03.06",
+        "加重因素",
+        "症状",
+        "一转头或者抬起头就更想吐。"
+      ],
+      [
+        "B04.04",
+        "呛咳及呼吸异常",
+        "症状",
+        "吐的时候没呛到，现在不憋气。"
+      ],
+      [
+        "C02.02",
+        "既往术后反应",
+        "病史",
+        "三年前做胆囊手术醒来后也吐得厉害。"
+      ],
+      [
+        "C01.02",
+        "晕动病史",
+        "病史",
+        "我从小就晕车。"
+      ],
+      [
+        "D01.01",
+        "吸烟状态",
+        "病史",
+        "我没抽过烟。"
+      ],
+      [
+        "P03.01",
+        "恢复室意识观察",
+        "资料",
+        "评估时清醒，可准确回答简单问题。"
+      ],
+      [
+        "P09.01",
+        "麻醉和镇痛记录",
+        "资料",
+        "麻醉单示本次为腹腔镜卵巢囊肿剥除术，全身麻醉，恢复期曾静脉使用阿片类镇痛药。"
+      ],
+      [
+        "P02.03",
+        "当前氧合",
+        "资料",
+        "恢复室当次监测鼻导管吸氧下SpO₂ 98%。"
+      ]
+    ],
+    "refs": [
+      [
+        "Anesthesia & Analgesia",
+        "Fifth Consensus Guidelines for the Management of Postoperative Nausea and Vomiting: Executive Summary",
+        "https://pubmed.ncbi.nlm.nih.gov/41237407/"
+      ],
+      [
+        "NHS",
+        "Having an operation (surgery) - After surgery",
+        "https://www.nhs.uk/tests-and-treatments/having-surgery/afterwards/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 204,
+    "id": "post-dural-puncture-headache",
+    "dept": "麻醉与围术期医学科",
+    "dx": "硬脊膜穿刺后头痛（拟诊）",
+    "aliases": [
+      "腰麻后头痛",
+      "穿刺后头痛",
+      "PDPH",
+      "ymhtt",
+      "yingjimochuancihoutoutong",
+      "yjmcchtt",
+      "yaomahoutoutong",
+      "chuancihoutoutong",
+      "cchtt"
+    ],
+    "profile": {
+      "min": 23,
+      "max": 51,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "腰麻术后第2天，坐起后头痛6小时",
+      "体位性头痛6小时，2天前行腰麻"
+    ],
+    "openings": [
+      "腰麻手术后第二天了，今天一坐起来就头疼，已经六小时了。",
+      "两天前打了腰麻，六小时前开始一坐起就头疼。"
+    ],
+    "basis": "结合穿刺后头痛共识，关注与穿刺和体位的时间关系、伴随症状、非典型警示表现及日常活动影响。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "I03.02",
+        "头痛起始与持续",
+        "症状",
+        "昨天还不疼，今天早上第一次坐起来时开始的。"
+      ],
+      [
+        "I03.01",
+        "头痛位置",
+        "症状",
+        "额头和后脑勺都疼，脖子也发紧。"
+      ],
+      [
+        "I03.04",
+        "体位关系",
+        "症状",
+        "一坐起来几分钟就疼，躺下十来分钟明显减轻。"
+      ],
+      [
+        "I03.03",
+        "体位改变前后强度",
+        "症状",
+        "坐着时八分，躺下后只剩一两分。"
+      ],
+      [
+        "B04.01",
+        "伴随听觉症状",
+        "症状",
+        "头疼的时候耳朵里有嗡嗡声。"
+      ],
+      [
+        "B04.04",
+        "警示症状",
+        "症状",
+        "没发烧，也没有突然看不清或单侧手脚没劲。"
+      ],
+      [
+        "C01.02",
+        "既往头痛史",
+        "病史",
+        "以前没有反复头疼的毛病。"
+      ],
+      [
+        "G05.04",
+        "如厕协助",
+        "病史",
+        "坐起来就疼，不敢一个人走到厕所。"
+      ],
+      [
+        "P10.01",
+        "麻醉记录",
+        "资料",
+        "两日前膝关节镜手术麻醉单记录为蛛网膜下腔麻醉，术后无留置硬膜外导管。"
+      ]
+    ],
+    "refs": [
+      [
+        "Regional Anesthesia & Pain Medicine",
+        "Evidence-based clinical practice guidelines on postdural puncture headache: a consensus report from a multisociety international working group",
+        "https://pubmed.ncbi.nlm.nih.gov/37582578/"
+      ],
+      [
+        "Royal College of Anaesthetists",
+        "Risks and side effects – headache after a spinal or epidural anaesthetic | The Royal College of Anaesthetists",
+        "https://www.rcoa.ac.uk/patients/patient-information-resources/anaesthesia-risk/risks-associated-regional-anaesthesia/headache-after-spinal-or-epidural-anaesthetic"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 205,
+    "id": "perioperative-hypothermia",
+    "dept": "麻醉与围术期医学科",
+    "dx": "围术期非计划性低体温（麻醉恢复室）",
+    "aliases": [
+      "术后低体温",
+      "术后寒战",
+      "PACU",
+      "IPH",
+      "wsqdtw",
+      "weishuqifeijihuaxingditiwen",
+      "wsqfjhxdtw",
+      "shuhouditiwen",
+      "shdtw",
+      "shuhouhanzhan",
+      "shhz"
+    ],
+    "profile": {
+      "min": 55,
+      "max": 78,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "全麻术后畏寒、发抖20分钟",
+      "麻醉苏醒后发冷20分钟，伴寒战"
+    ],
+    "openings": [
+      "醒过来一直觉得冷，抖了大概二十分钟。",
+      "术后醒来身上一阵阵发冷，有二十分钟了。"
+    ],
+    "basis": "参照围术期低体温指南，核对测温部位、时间和趋势，区分主观冷感、寒战与客观体温，避免仅凭发抖下结论。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B02.01",
+        "畏寒起始",
+        "症状",
+        "苏醒后不久就觉得特别冷，大概有二十分钟了。"
+      ],
+      [
+        "B03.02",
+        "寒战表现",
+        "症状",
+        "肩膀和腿都在抖，牙齿也打颤。"
+      ],
+      [
+        "B04.04",
+        "伴发呼吸或胸部不适",
+        "症状",
+        "没有胸疼，也没觉得喘不上气。"
+      ],
+      [
+        "I03.03",
+        "术区疼痛",
+        "症状",
+        "肚子上伤口不动的时候有三分，发抖时更疼。"
+      ],
+      [
+        "C02.02",
+        "既往麻醉恢复史",
+        "病史",
+        "五年前做过疝手术，那次醒来也觉得冷。"
+      ],
+      [
+        "E05.02",
+        "当前舒适需要",
+        "病史",
+        "能不能帮我盖严一点，抖得挺难受。"
+      ],
+      [
+        "P02.01",
+        "核对核心温度及心率",
+        "资料",
+        "恢复室当前核心温度35.6℃，心率92次/分。"
+      ],
+      [
+        "P02.04",
+        "测温部位与趋势",
+        "资料",
+        "恢复室监测单示前额零热流法测温，入室时35.5℃，20分钟后35.6℃。"
+      ],
+      [
+        "P09.01",
+        "已有保温记录",
+        "资料",
+        "恢复室护理单记录正在使用充气式保温毯，患者清醒，可自主应答。"
+      ]
+    ],
+    "refs": [
+      [
+        "NICE · CG65",
+        "Hypothermia: prevention and management in adults having surgery",
+        "https://www.nice.org.uk/guidance/cg65"
+      ],
+      [
+        "Moorfields Eye Hospital NHS",
+        "Anaesthesia explained - Moorfields Eye Hospital",
+        "https://www.moorfields.nhs.uk/for-patients/information-hub/anaesthesia-explained"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 206,
+    "id": "alkali-chemical-burn",
+    "dept": "烧伤整形科",
+    "dx": "碱性清洁剂致前臂化学烧伤",
+    "aliases": [
+      "碱烧伤",
+      "化学灼伤",
+      "化学烧伤",
+      "hxss",
+      "jianxingqingjiejizhiqianbihuaxueshaoshang",
+      "jxqjjzqbhxss",
+      "jianshaoshang",
+      "jss",
+      "huaxuezhuoshang",
+      "hxzs",
+      "huaxueshaoshang"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 60,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "右前臂接触碱性清洁剂后灼痛1小时",
+      "右前臂化学品接触后疼痛伴红斑1小时"
+    ],
+    "openings": [
+      "一小时前右胳膊溅了清洁剂，到现在还火辣辣地疼。",
+      "大概一小时前清洁剂溅到右胳膊，皮肤红了，还疼。"
+    ],
+    "basis": "参照化学烧伤疾病资料与烧伤转诊指南，重点核对物质、受累部位、接触和冲洗经过，避免依据痛感推定深度；本情境设在急诊去污评估后。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B02.02",
+        "接触情境",
+        "症状",
+        "在家里打扫厨房时，瓶口一歪，液体溅到了右手臂。"
+      ],
+      [
+        "B02.05",
+        "化学品种类",
+        "症状",
+        "是去油污的液体，瓶子上标着强碱性，家里人带了照片。"
+      ],
+      [
+        "B03.01",
+        "受累区域",
+        "症状",
+        "右边手腕往上这一片，手掌没沾到。"
+      ],
+      [
+        "B06.03",
+        "接触时长和已做处理",
+        "症状",
+        "沾上后不到一分钟就脱掉沾湿的衣服，用流水冲了半个多小时，到急诊后又冲过。"
+      ],
+      [
+        "I03.03",
+        "当前疼痛",
+        "症状",
+        "还是烧灼样疼，现在大约五分。"
+      ],
+      [
+        "B04.04",
+        "眼部及呼吸道症状",
+        "症状",
+        "没溅到眼睛，也没有咳嗽或气短。"
+      ],
+      [
+        "C06.03",
+        "破伤风疫苗接种时间",
+        "病史",
+        "小时候打过疫苗，最近一次破伤风针是什么时候记不清了。"
+      ],
+      [
+        "H07.03",
+        "穿衣协助",
+        "病史",
+        "右边袖子摩擦到就疼，换衣服需要人帮一下。"
+      ],
+      [
+        "P07.03",
+        "伤处观察记录",
+        "资料",
+        "急诊冲洗后评估右前臂掌侧约8厘米×5厘米红斑，局部表皮剥脱，深度待动态评估。"
+      ]
+    ],
+    "refs": [
+      [
+        "American Burn Association",
+        "Burn Patient Referral Guidelines | ABA Burn Care",
+        "https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral"
+      ],
+      [
+        "NHS",
+        "Acid and chemical burns",
+        "https://www.nhs.uk/conditions/acid-and-chemical-burns/"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 207,
+    "id": "low-voltage-electrical-injury",
+    "dept": "烧伤整形科",
+    "dx": "低压电损伤伴手部电烧伤",
+    "aliases": [
+      "电击伤",
+      "电灼伤",
+      "触电",
+      "电烧伤",
+      "djs",
+      "diyadiansunshangbanshoubudianshaoshang",
+      "dydssbsbdss",
+      "dianjishang",
+      "dianzhuoshang",
+      "dzs",
+      "chudian",
+      "dianshaoshang",
+      "dss"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 58,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "接触家用电源后右手疼痛、麻木2小时",
+      "触电后右手指灼痛2小时"
+    ],
+    "openings": [
+      "两小时前碰到漏电的电器，右手又疼又麻。",
+      "我两小时前触电了，右手指头现在还烧着疼。"
+    ],
+    "basis": "结合电损伤资料及转诊指南，评估电源、接触条件、症状和继发外伤，核对心电记录；体表创面大小不能代表内部损伤程度。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "B02.02",
+        "电源及接触环境",
+        "症状",
+        "在家收拾洗衣机旁的插线板，手有点湿，碰到了破损的电线。"
+      ],
+      [
+        "B03.04",
+        "接触持续时间",
+        "症状",
+        "右手像被吸住了几秒钟，后来家里人切断了电源。"
+      ],
+      [
+        "B03.01",
+        "疼痛位置",
+        "症状",
+        "右手食指指腹最疼。"
+      ],
+      [
+        "J03.02",
+        "感觉改变",
+        "症状",
+        "从触电以后右手食指和中指一直有点麻。"
+      ],
+      [
+        "B04.01",
+        "触电后心悸",
+        "症状",
+        "当时心跳很快，持续了几分钟，现在没这个感觉了。"
+      ],
+      [
+        "B04.04",
+        "意识丧失和胸痛",
+        "症状",
+        "当时人是清醒的，一直没有胸疼。"
+      ],
+      [
+        "C02.03",
+        "伴发外伤",
+        "病史",
+        "没从高处摔下来，也没撞到头。"
+      ],
+      [
+        "H05.01",
+        "进食功能",
+        "病史",
+        "右手抓筷子疼，现在得换左手拿勺子。"
+      ],
+      [
+        "P07.03",
+        "局部创面",
+        "资料",
+        "急诊记录右手食指指腹约0.6厘米灰白色皮损，深度未定。"
+      ],
+      [
+        "P10.01",
+        "已有心电资料",
+        "资料",
+        "到院时十二导联心电图为窦性心律，后续观察信息待补。"
+      ]
+    ],
+    "refs": [
+      [
+        "American Burn Association",
+        "Burn Patient Referral Guidelines | ABA Burn Care",
+        "https://www.ameriburn.org/burn-care-team/resources/guidelines-for-burn-patient-referral"
+      ],
+      [
+        "MedlinePlus",
+        "Electrical Injuries",
+        "https://medlineplus.gov/electricalinjuries.html"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "version": "1.0.0",
+    "kind": "custom",
+    "sort": 208,
+    "id": "auricular-keloid",
+    "dept": "烧伤整形科",
+    "dx": "耳垂瘢痕疙瘩（拟诊）",
+    "aliases": [
+      "瘢痕疙瘩",
+      "疤痕疙瘩",
+      "蟹足肿",
+      "keloid",
+      "bhgd",
+      "erchuibanhengeda",
+      "ecbhgd",
+      "banhengeda",
+      "bahengeda",
+      "xiezuzhong",
+      "xzz"
+    ],
+    "profile": {
+      "min": 19,
+      "max": 39,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "chiefs": [
+      "左耳垂穿孔后结节逐渐增大10个月",
+      "左耳垂肿物10个月，伴瘙痒3个月"
+    ],
+    "openings": [
+      "我左耳垂打过耳洞，后来长了个疙瘩，十个月了，还在变大。",
+      "左耳垂这个包长了十个月，最近三个月还总发痒。"
+    ],
+    "basis": "结合瘢痕共识及患者资料，追问损伤至起病的间隔、超出原损伤边界的生长、瘙痒及身体形象困扰。病程、查体及检查结果为模拟教学设定。",
+    "items": [
+      [
+        "C02.04",
+        "既往局部损伤",
+        "病史",
+        "一年前打了耳洞，刚开始没什么事。"
+      ],
+      [
+        "B03.07",
+        "病变生长过程",
+        "症状",
+        "两个月后耳洞旁开始冒小疙瘩，后来长到原来那个小孔外面去了。"
+      ],
+      [
+        "B03.02",
+        "质地颜色",
+        "症状",
+        "摸着很硬，表面光滑，颜色偏红。"
+      ],
+      [
+        "B04.01",
+        "瘙痒及触痛",
+        "症状",
+        "近三个月发痒，压在枕头上还会疼。"
+      ],
+      [
+        "B04.04",
+        "局部感染线索",
+        "症状",
+        "没破，也没流过脓。"
+      ],
+      [
+        "D04.03",
+        "家族类似瘢痕",
+        "病史",
+        "我妈妈肩上也长过类似的厚疤。"
+      ],
+      [
+        "I02.03",
+        "睡姿影响",
+        "病史",
+        "晚上不敢向左边睡，压到就醒。"
+      ],
+      [
+        "K02.03",
+        "身体形象及社交",
+        "病史",
+        "别人一问这个包我就不自在，拍照总躲着左边。"
+      ],
+      [
+        "P05.03",
+        "专科局部检查",
+        "资料",
+        "门诊查体左耳垂约1.6厘米×1.2厘米隆起性结节，质韧，超出原耳洞边界。"
+      ]
+    ],
+    "refs": [
+      [
+        "Japan Scar Workshop",
+        "Diagnosis and Treatment of Keloids and Hypertrophic Scars-Japan Scar Workshop Consensus Document 2018",
+        "https://pubmed.ncbi.nlm.nih.gov/31890718/"
+      ],
+      [
+        "NHS",
+        "Keloid scars",
+        "https://www.nhs.uk/conditions/keloid-scars/"
+      ]
+    ]
+  }
+]

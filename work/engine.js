@@ -272,11 +272,19 @@ const Studio = (() => {
     if(def.config){
       p.title=def.config.title;p.audience=def.config.audience;p.entries=copyObj(def.config.entries);
       if(p.chief!==def.chiefs[0]&&p.entries[chiefId(p)]){delete p.entries[chiefId(p)].value;delete p.entries[chiefId(p)].note}
-      return p
+      return def.profile?seedProfile(p,def):p
     }
     if(def.kind==='copd'){
       p.entries.breath.mode='direct';
-      for(const v of ['history','drug','rr','spo','P02.04','lung'])p.entries[v]={exam:true,mode:bank(p).byId.get(v).source==='document'?'document':'direct'};
+      if(def.profile){
+        // The COPD demonstration keeps its own frozen script and assessment.
+        for(const item of bank(p).items){
+          if(!['P02.04','lung','orders'].includes(item.id))continue;
+          const row=def.items.find(r=>r[0]===item.code);
+          if(row)p.entries[item.id]={exam:true,mode:'document',value:row[3],note:item.name+'：'+row[3]}
+        }
+      }
+      for(const v of ['history','drug','rr','spo','P02.04','lung'])p.entries[v]={...p.entries[v],exam:true,mode:bank(p).byId.get(v).source==='document'?'document':'direct'};
     }else{
       for(const r of def.items){
         const item=bank(p).byId.get(r[0]);
@@ -285,7 +293,7 @@ const Studio = (() => {
       p.entries['B06.06']={exam:false,mode:'document',row:8};
     }
     p.entries[chiefId(p)]={exam:false,mode:'opening',row:9};
-    return p;
+    return def.profile?seedProfile(p,def):p;
   }
   function setChief(p,text){
     if(!definition(p)||!String(text||'').trim())return false;
@@ -399,6 +407,7 @@ const Studio = (() => {
     const family=speaker(p)==='family';
     const all=active(p), lines=['一、病史摘要',family?'本次扮演陪同就诊的患儿家长，以家属观察和转述回答。':'本次扮演接受护理评估的模拟患者。'];
     const oral=all.filter(c=>ready(c)&&c.source===speaker(p));
+    if(hasProfile(p))lines.push(family?'姓名、性别、年龄等患者资料均指患儿。请按已设定的陈述者身份代述，仅在被问及对应信息时回答。':'一般资料按分项规则披露。回答姓名时说“我叫”再接姓名，不要主动列出个人资料。');
     if(oral.length)lines.push('角色已知的病史资料（供模型理解，只有指定时机才向护生披露）', ...oral.map(c=>'· '+c.name+'：'+c.value));
     else lines.push('本方案尚无已设定并开放的口述资料。');
     lines.push('','二、详细提示词',family?'使用照护者的自然口语，仅提供家属了解的事实。':'只扮演患者，使用第一人称和自然口语。','开场白','「'+opening(p)+'」',
@@ -589,16 +598,22 @@ const CaseNavigation = (() => {
   }
   refresh();
   const shortDx = def => def.id==='copd'&&def.dx===DEMO_TEMPLATE.dx?'慢阻肺急性加重（COPD）':def.dx.split(/[（(]/)[0]||def.dx;
-  const aliases={'呼吸与危重症医学科':'呼吸科','消化内科':'胃肠 内镜','心血管内科':'心内 心衰','心脏外科':'心外 心胸','肝胆胰外科':'肝胆外科 胆道 胰腺','内分泌科':'糖尿病','神经内科':'神内 脑梗 脑卒中','重症医学科':'ICU','妇科':'妇产科','产科':'妇产科','麻醉与围术期医学科':'手术室 麻醉科 围手术期','变态反应科':'过敏科','肿瘤科':'肿瘤内科','耳鼻咽喉科':'耳鼻喉科','胃肠外科':'普外','普通外科':'普外','风湿免疫科':'风湿科'};
+  const aliases={'呼吸与危重症医学科':'呼吸科','消化内科':'胃肠 内镜','心血管内科':'心内','心脏外科':'心外 心胸','肝胆胰外科':'肝胆外科 胆道 胰腺','神经内科':'神内','重症医学科':'ICU','妇科':'妇产科','产科':'妇产科','麻醉与围术期医学科':'手术室 麻醉科 围手术期','变态反应科':'过敏科','肿瘤科':'肿瘤内科','耳鼻咽喉科':'耳鼻喉科','胃肠外科':'普外','普通外科':'普外','风湿免疫科':'风湿科'};
+  function rank(c,q){
+    const names=[c.dx,shortDx(c),...(c.aliases||[]),c.id];
+    if(c.id==='copd'&&c.dx===DEMO_TEMPLATE.dx)names.push('COPD','慢阻肺','mzf');
+    return CaseSearch.rank(q,names,[c.dept,...(aliases[c.dept]||'').split(' '),...c.chiefs],true)
+  }
   function match(dept,q,which=null){
-    const value=q.trim().toLowerCase();
-    if(!value)return true;
-    return [dept,aliases[dept],...(which?[which]:(byDept.get(dept)||[])).flatMap(c=>[c.id,c.dx,shortDx(c),...c.chiefs])].join(' ').toLowerCase().includes(value);
+    return which?rank(which,q)>0:(byDept.get(dept)||[]).some(c=>rank(c,q)>0)
+  }
+  function ranked(items,q){
+    return q.trim()?CaseSearch.ranked(items,c=>rank(c,q)):items
   }
   function evidence(def,esc,open=false){
     return '<details class="evidence" '+(open?'open':'')+'><summary>指南与预选依据 <span>'+def.refs.length+' 项来源</span></summary><p>'+esc(def.basis)+'</p><ol>'+def.refs.map(ref=>'<li><a href="'+esc(ref[2])+'" target="_blank" rel="noopener noreferrer">'+esc(ref[1])+'</a><small>'+esc(ref[0])+'</small></li>').join('')+'</ol><div class="basis-note">问诊条目由指南评估要点映射至护理清单。主诉中的时长及示例回答属于模拟病例设定。</div></details>';
   }
-  return {match,groups,ordered,byDept,shortDx,evidence,refresh};
+  return {match,rank,ranked,groups,ordered,byDept,shortDx,evidence,refresh};
 })();
 const glyphs={
     pulse:'<path d="M2 12h5l3-7 4 14 3-7h5"/>',

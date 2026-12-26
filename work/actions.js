@@ -49,11 +49,17 @@ document.addEventListener('click',async e=>{
  case 'category':typeCat=v;deptFilter='';draw();break;
  case 'resetCases':typeCat='全部';caseQuery=deptFilter='';draw();break;
  case 'setup':setup(v);break;
- case 'create':{let id='new-'+Date.now();spaces.set(id,makeWork(S.create('custom')));caseChange(id);scope='all';draw();configure();break}
- case 'adopt':{let k=document.querySelector('input[name="chief"]:checked')?.value,d=S.templates.get(v),text=k==='other'?$('otherChief').value.trim():d.chiefs[k];
+ case 'create':{let id='new-'+Date.now();spaces.set(id,makeWork(seedProfile(S.create('custom'))));caseChange(id);scope='all';draw();configure();break}
+ case 'reroll':{
+ if(wk().demo||wk().sessions.length||!hasProfile(p()))return;
+ if(!confirm('重新生成当前模拟患者的一般资料？将替换上述个人信息，保留病史、主诉、考点和披露设置。'))return;
+ const previous=profileName(p());
+ for(let i=0;i<4;i++){seedProfile(p());if(previous!==profileName(p()))break}
+ p().updated=Date.now();draw();inform('已重新生成模拟患者资料');break}
+ case 'adoptFresh':case 'adopt':{let k=document.querySelector('input[name="chief"]:checked')?.value,d=S.templates.get(v),text=k==='other'?$('otherChief').value.trim():d.chiefs[k];
  if(!text)return inform('请先选择或填写主诉');
  const existing=matchingSpace(d,text);
- if(existing){caseChange(existing[0]);break}
+ if(existing&&a!=='adoptFresh'){caseChange(existing[0]);break}
  const id=spaces.has(v)?'case-'+newKey():v;
  spaces.set(id,startPlan(d,text));caseChange(id);break}
  case 'catalogTools':catalogDialog();break;
@@ -79,7 +85,9 @@ document.addEventListener('click',async e=>{
  case 'restore':{
  if(!confirm('确认更新此病例的考点配置并重置复核结果？'))return;
  let w=wk();if(v==='empty'){for(let c of S.active(p()))if(c.exam)S.setExam(p(),c.id,false)}
- else{let fresh=def()?S.createFromTemplate(def().id,p().chief,def()):initP();fresh.audience=p().audience;fresh.title=p().title;fresh.id=p().id;fresh.department=p().department;w.trial=v==='trial';w.p=makeWork(fresh,w.trial).p;w.custom=copyObj(def()?.config?.custom||{})}
+ else{let fresh=def()?S.createFromTemplate(def().id,p().chief,def()):initP();fresh.audience=p().audience;fresh.title=p().title;fresh.id=p().id;fresh.department=p().department;
+ if(hasProfile(p()))for(const {id} of profileItems(p()))if(p().entries[id])fresh.entries[id]=copyObj(p().entries[id]);
+ w.trial=v==='trial';w.p=makeWork(fresh,w.trial).p;w.custom=copyObj(def()?.config?.custom||{})}
  w.sessions.forEach(s=>s.manual={});shut();scope='exam';section=formQuery='';pageRows=0;clearFilters();draw();break}
  case 'batch':{if(wk().sessions.some(r=>Object.keys(r.manual).length)&&!confirm('批量修改后将重置本方案的复核，请先确认已备份。继续？'))return;let n=S.batch(p(),v);wk().sessions.forEach(s=>s.manual={});shut();draw();inform('已设置 '+n+' 项的披露方式');break}
  case 'formCSV':formCSV();break;

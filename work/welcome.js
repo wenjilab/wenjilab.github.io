@@ -65,7 +65,8 @@ function editingSidebar(){
  const n=editingIds.length,chosen=editingChecks.size;
  const rows=editingIds.map(id=>{
   const w=spaces.get(id),title=w.p.title,selected=id===activeId&&['form','docs','results','data'].includes(page);
-  const sub=localArchive.hasDraft(id)?'有待确认的草稿':w.p.chief||w.p.department||'自建病历';
+  const who=profileName(w.p);
+  const sub=localArchive.hasDraft(id)?'有待确认的草稿':(who?who+' · ':'')+(w.p.chief||w.p.department||'自建病历');
   return '<div class="editing-row'+(selected?' is-current':'')+'">'+
     '<input type="checkbox" data-editing="'+esc(id)+'" aria-label="选择病历 '+esc(title)+'" '+(editingChecks.has(id)?'checked':'')+'>'+
     '<button '+act('resumeEditing',id)+' title="'+esc(title+' · '+sub)+'" '+(selected?'aria-current="true"':'')+'>'+
@@ -118,7 +119,7 @@ function evaluationHome(){
 }
 function landing(rating,tools,actions){
  const title=rating?'问诊评价':'病历编制',steps=rating?ratingSteps:welcomeSteps;
- const hint=rating?'搜索本机问诊记录或病历名称':'搜索专科、诊断、主诉或本机病历';
+ const hint=rating?'搜索本机问诊记录或病历名称':'模糊搜索诊断、简称、拼音、专科或主诉';
  const info=rating?'问诊原文与评价结果仅保存在本机。请使用脱敏的模拟问诊资料。':'编辑中的病历每 5 分钟自动保存到本机。共用电脑时，请在使用后清除个人数据。';
  return `<section class="welcome ${rating?'welcome-evaluation':'welcome-author'}">
  <header class="top"><div class="heading"><h1>${title}</h1></div>
@@ -156,23 +157,24 @@ function traceArt(rating){
 }
 // Search the local catalogue and user-assigned titles only. No URL or search history.
 function welcomeMatches(rating,query){
- const q=query.trim().toLowerCase(),items=[];
- const matches=(...fields)=>fields.join(' ').toLowerCase().includes(q);
+ const items=[];
  for(const [id,w] of localArchive.list()){
-  const plan=w.p;
+  const plan=w.p,who=profileName(plan);
   if(rating){
    for(const s of w.sessions){
-    if(!s.included||!matches(s.title,plan.title,plan.department))continue;
-    items.push(['resumeRating',ratingKey(id,s.id),s.title||'未命名问诊',plan.title,'chart'])
+    if(!s.included)continue;
+    items.push(['resumeRating',ratingKey(id,s.id),s.title||'未命名问诊',[who,plan.title].filter(Boolean).join(' · '),'chart',
+      CaseSearch.rank(query,[s.title,plan.title,who],[plan.department])])
    }
-  }else if(matches(plan.title,plan.department,plan.chief)){
-   items.push(['resumeEditing',id,plan.title,localArchive.hasDraft(id)?'本机草稿':'本机病历','pen'])
+  }else{
+   items.push(['resumeEditing',id,plan.title,[who,localArchive.hasDraft(id)?'本机草稿':'本机病历'].filter(Boolean).join(' · '),'pen',
+     CaseSearch.rank(query,[plan.title,who],[plan.department,plan.chief])])
   }
  }
  if(!rating)for(const d of S.templates.values()){
-  if(N.match(d.dept,q,d))items.push(['setup',d.id,d.dx,d.dept,'folder'])
+  items.push(['setup',d.id,d.dx,d.dept,'folder',N.rank(d,query)])
  }
- return items
+ return CaseSearch.ranked(items,item=>item[5])
 }
 function hideWelcomeMatches(){
  const box=$('welcomePopup');

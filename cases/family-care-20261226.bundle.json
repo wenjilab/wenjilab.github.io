@@ -1,0 +1,3760 @@
+[
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "lactational-mastitis",
+    "dept": "乳腺外科",
+    "dx": "哺乳期乳腺炎（拟诊）",
+    "aliases": [
+      "急性乳腺炎",
+      "乳房红肿",
+      "产后乳腺炎",
+      "rxy",
+      "buruqiruxianyan",
+      "brqrxy",
+      "jixingruxianyan",
+      "jxrxy",
+      "rufanghongzhong",
+      "rfhz",
+      "chanhouruxianyan",
+      "chrxy"
+    ],
+    "profile": {
+      "min": 24,
+      "max": 37,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 239,
+    "version": "1.0.0",
+    "chiefs": [
+      "左乳红肿疼痛1天，伴发热半天",
+      "哺乳期左乳胀痛1天，今晨起发热"
+    ],
+    "openings": [
+      "从昨天起左边乳房又红又疼。",
+      "给孩子喂奶时左边胀得疼，今天还发烧了。"
+    ],
+    "basis": "参照乳腺炎谱系资料，关注喂养变化、单侧红痛与全身不适，避免由发热直接推定细菌感染。",
+    "refs": [
+      [
+        "Academy of Breastfeeding Medicine",
+        "Clinical Protocol #36: The Mastitis Spectrum, Revised 2022",
+        "https://www.bfmed.org/assets/ABM%20Protocol%20%2336.pdf"
+      ],
+      [
+        "NHS",
+        "Mastitis",
+        "https://www.nhs.uk/conditions/mastitis/"
+      ]
+    ],
+    "items": [
+      [
+        "D06.06",
+        "产后周数及喂养方式",
+        "病史",
+        "孩子出生五周了，平时都是我自己喂母乳。",
+        "patient"
+      ],
+      [
+        "B02.05",
+        "症状出现前喂养间隔变化",
+        "症状",
+        "前天夜里孩子睡得久，隔了七个小时才喂。",
+        "patient"
+      ],
+      [
+        "B03.01",
+        "红肿的侧别和位置",
+        "症状",
+        "左边靠外上方有一片发红，右边没事。",
+        "patient"
+      ],
+      [
+        "I03.03",
+        "疼痛性质及程度",
+        "症状",
+        "不碰也胀痛，喂奶时有六分疼。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "发热、寒战及酸痛",
+        "症状",
+        "今天早上觉得冷，浑身酸痛。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "有无流脓或破溃",
+        "症状",
+        "皮肤没破，也没看见脓。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "本次用药情况",
+        "病史",
+        "今天还没用过药，也没吃消炎药。",
+        "patient"
+      ],
+      [
+        "E01.03",
+        "对哺乳的担忧",
+        "病史",
+        "最担心宝宝吃不饱，又怕影响孩子。",
+        "patient"
+      ],
+      [
+        "P02.01",
+        "分诊时体温及脉搏",
+        "资料",
+        "分诊记录：耳温38.3℃，脉搏98次/分。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "breast-abscess",
+    "dept": "乳腺外科",
+    "dx": "乳腺脓肿（哺乳期，拟诊）",
+    "aliases": [
+      "乳房脓肿",
+      "乳腺感染",
+      "rxnz",
+      "ruxiannongzhong",
+      "rufangnongzhong",
+      "rfnz",
+      "ruxianganran",
+      "rxgr"
+    ],
+    "profile": {
+      "min": 25,
+      "max": 39,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 240,
+    "version": "1.0.0",
+    "chiefs": [
+      "右乳红痛6天，局部肿块增大3天",
+      "右乳痛6天，伴发热、局部包块3天"
+    ],
+    "openings": [
+      "右边乳房痛了快一周，这几天还鼓起个包。",
+      "右边痛了六天，三天前开始发烧，还摸到个包。"
+    ],
+    "basis": "根据乳腺脓肿与哺乳期乳腺炎资料，突出局部包块进展、既往处理及超声资料核对。",
+    "refs": [
+      [
+        "Academy of Breastfeeding Medicine",
+        "Clinical Protocol #36: The Mastitis Spectrum, Revised 2022",
+        "https://www.bfmed.org/assets/ABM%20Protocol%20%2336.pdf"
+      ],
+      [
+        "NHS",
+        "Breast abscess",
+        "https://www.nhs.uk/conditions/breast-abscess/"
+      ]
+    ],
+    "items": [
+      [
+        "B03.07",
+        "从红痛到出现包块的过程",
+        "症状",
+        "六天前先红了一片，三天前摸到小包，今天更大了。",
+        "patient"
+      ],
+      [
+        "B03.01",
+        "包块位置",
+        "症状",
+        "在右边乳头外侧，靠近腋窝的方向。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "发热及变化",
+        "症状",
+        "这三天一到晚上就发热，最高量到三十八度七。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "皮肤是否破溃流液",
+        "症状",
+        "还没有破，也没流东西。",
+        "patient"
+      ],
+      [
+        "D06.06",
+        "当前哺乳情况",
+        "病史",
+        "宝宝两个月，一直是母乳和奶粉混着喂。",
+        "patient"
+      ],
+      [
+        "B06.01",
+        "首次就医时间及地点",
+        "症状",
+        "两天前去过社区门诊。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期抗感染用药",
+        "病史",
+        "门诊给了头孢氨苄，已经吃了两天，药盒我带着。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "疼痛对抱婴及睡眠的影响",
+        "症状",
+        "一抱孩子就碰着痛，昨晚醒了好几次。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "乳腺超声检查记录",
+        "资料",
+        "今日超声：右乳外侧约3.2×2.1厘米复杂液性区，周围组织水肿。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "invasive-breast-cancer",
+    "dept": "乳腺外科",
+    "dx": "乳腺浸润性癌（术前评估）",
+    "aliases": [
+      "乳腺癌",
+      "乳癌",
+      "浸润性乳腺癌",
+      "rxa",
+      "ruxianjinrunxingai",
+      "rxjrxa",
+      "ruxianai",
+      "ruai",
+      "jinrunxingruxianai",
+      "jrxrxa"
+    ],
+    "profile": {
+      "min": 43,
+      "max": 68,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 241,
+    "version": "1.0.0",
+    "chiefs": [
+      "左乳无痛性肿块2个月，穿刺确诊1周",
+      "发现左乳肿块2个月，拟手术入院"
+    ],
+    "openings": [
+      "左边乳房摸到硬块两个月了，穿刺后让我来准备手术。",
+      "我来准备做左边乳房的手术，硬块是两个月前发现的。"
+    ],
+    "basis": "参照乳腺癌症状资料及手术相关指南，区分患者理解与病理证据，评估上肢功能基线和心理支持需求。",
+    "refs": [
+      [
+        "NICE · NG101",
+        "Early and locally advanced breast cancer: diagnosis and management",
+        "https://www.nice.org.uk/guidance/ng101/chapter/Recommendations"
+      ],
+      [
+        "NHS",
+        "Symptoms of breast cancer in women",
+        "https://www.nhs.uk/conditions/breast-cancer-in-women/symptoms-of-breast-cancer-in-women/"
+      ]
+    ],
+    "items": [
+      [
+        "B02.02",
+        "首次发现肿块的情境",
+        "症状",
+        "两个月前洗澡时无意间摸到的。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "肿块触感及疼痛",
+        "症状",
+        "摸着硬硬的，不怎么动，也不疼。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "乳房外观有无变化",
+        "症状",
+        "最近抬手能看到那一块皮肤有个浅窝。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "有无乳头溢液或出血",
+        "症状",
+        "内衣上没看到血，也没流过水。",
+        "patient"
+      ],
+      [
+        "B06.02",
+        "患者对穿刺结果的理解",
+        "症状",
+        "上周医生说是恶性的，分期我还不清楚。",
+        "patient"
+      ],
+      [
+        "C02.01",
+        "既往乳房或腋窝手术史",
+        "病史",
+        "以前乳房和腋下都没动过手术。",
+        "patient"
+      ],
+      [
+        "H07.01",
+        "术侧上肢功能与穿衣能力",
+        "症状",
+        "两手都能举过头顶，自己穿套头衫没问题。",
+        "patient"
+      ],
+      [
+        "K02.02",
+        "身体形象方面的顾虑",
+        "病史",
+        "我怕术后两边看起来差别很大。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核查术侧与组织病理",
+        "资料",
+        "一周前粗针穿刺报告：左乳浸润性癌，非特殊类型。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "gestational-diabetes",
+    "dept": "产科",
+    "dx": "妊娠期糖尿病（孕28周）",
+    "aliases": [
+      "妊糖",
+      "GDM",
+      "糖耐量异常",
+      "rsqtnb",
+      "renshenqitangniaobing",
+      "rentang",
+      "tangnailiangyichang",
+      "tnlyc"
+    ],
+    "profile": {
+      "min": 24,
+      "max": 39,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 242,
+    "version": "1.0.0",
+    "chiefs": [
+      "孕28周，发现血糖升高1周",
+      "孕28周，糖耐量试验异常1周"
+    ],
+    "openings": [
+      "我怀孕二十八周，上周糖耐量检查没过。",
+      "产检发现血糖高了一个星期，我来学怎么监测。"
+    ],
+    "basis": "参考妊娠期糖尿病评估资料，聚焦孕周、孕前血糖情况、试验报告及监测困难。示例不用于设定临床诊断阈值。",
+    "refs": [
+      [
+        "NICE · NG3",
+        "Diabetes in pregnancy: management from preconception to the postnatal period",
+        "https://www.nice.org.uk/guidance/ng3/resources/diabetes-in-pregnancy-management-of-diabetes-and-its-complications-from-preconception-to-the-postnatal-period-51038446021#page=13"
+      ],
+      [
+        "NHS",
+        "Gestational diabetes",
+        "https://www.nhs.uk/conditions/gestational-diabetes/"
+      ]
+    ],
+    "items": [
+      [
+        "D06.05",
+        "孕产史与孕周",
+        "病史",
+        "这是第一次怀孕，今天刚满二十八周。",
+        "patient"
+      ],
+      [
+        "B06.02",
+        "发现高血糖的检查经过",
+        "症状",
+        "上周一早空着肚子去医院，喝糖水前后抽了三次血。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "多饮、体重骤降等表现",
+        "症状",
+        "没觉得特别渴，体重也没突然下降。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "孕前糖尿病病史",
+        "病史",
+        "怀孕前体检血糖正常，从没诊断过糖尿病。",
+        "patient"
+      ],
+      [
+        "D04.03",
+        "糖尿病家族史",
+        "病史",
+        "我妈妈有糖尿病。",
+        "patient"
+      ],
+      [
+        "F01.01",
+        "三餐与加餐习惯",
+        "症状",
+        "早饭吃粥和馒头，下午常喝一杯甜奶茶。",
+        "patient"
+      ],
+      [
+        "E02.03",
+        "居家血糖记录的困难",
+        "病史",
+        "刚拿到血糖仪，餐后从什么时候开始计时我搞不清。",
+        "patient"
+      ],
+      [
+        "B04.03",
+        "近期胎动变化",
+        "症状",
+        "宝宝每天都在动，跟往常差不多。",
+        "patient"
+      ],
+      [
+        "P10.02",
+        "产检糖耐量试验及采样时间",
+        "资料",
+        "孕27周75克口服葡萄糖耐量试验：静脉血浆葡萄糖空腹5.8、1小时10.7、2小时8.8毫摩尔/升。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "placenta-previa",
+    "dept": "产科",
+    "dx": "前置胎盘伴产前出血（孕33周）",
+    "aliases": [
+      "前置胎盘",
+      "无痛性阴道流血",
+      "qztt",
+      "qianzhitaipanbanchanqianchuxue",
+      "qztpbcqcx",
+      "qianzhitaipan",
+      "qztp",
+      "wutongxingyindaoliuxue",
+      "wtxydlx"
+    ],
+    "profile": {
+      "min": 26,
+      "max": 38,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 243,
+    "version": "1.0.0",
+    "chiefs": [
+      "孕33周，无痛性阴道流血1小时",
+      "孕33周，突发鲜红色阴道流血1小时"
+    ],
+    "openings": [
+      "我怀孕三十三周，一小时前突然出血了。",
+      "我没觉得肚子痛，可内裤上突然都是鲜血。"
+    ],
+    "basis": "依据前置胎盘出血特征设计急诊情境，优先识别出血、循环变化和胎动，不能因无痛而延迟紧急评估。",
+    "refs": [
+      [
+        "RCOG",
+        "Placenta praevia, placenta accreta and vasa praevia",
+        "https://www.rcog.org.uk/for-the-public/browse-our-patient-information/placenta-praevia-placenta-accreta-and-vasa-praevia"
+      ]
+    ],
+    "items": [
+      [
+        "B02.02",
+        "出血时的活动",
+        "症状",
+        "一小时前在家坐着看电视，突然觉得下面湿了。",
+        "patient"
+      ],
+      [
+        "B03.03",
+        "颜色、出血量及是否仍在出血",
+        "症状",
+        "鲜红色，一小时湿了大半片卫生巾，现在还有一点流。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "有无腹痛、规律宫缩或流液",
+        "症状",
+        "肚子不痛，也没一阵阵发紧，没流清水。",
+        "patient"
+      ],
+      [
+        "B04.03",
+        "出血后的胎动",
+        "症状",
+        "来医院路上还感觉到孩子在动。",
+        "patient"
+      ],
+      [
+        "H08.02",
+        "有无头晕或站立不稳",
+        "症状",
+        "下车站起来时有点发晕，没晕倒。",
+        "patient"
+      ],
+      [
+        "D06.05",
+        "孕产史及分娩方式",
+        "病史",
+        "现在是第二胎，上一胎是剖宫产。",
+        "patient"
+      ],
+      [
+        "B06.02",
+        "本人对产检结果的了解",
+        "症状",
+        "上次做B超医生说胎盘位置很低。",
+        "patient"
+      ],
+      [
+        "P02.02",
+        "急诊血压与呼吸",
+        "资料",
+        "急诊接诊记录：血压106/68毫米汞柱，呼吸20次/分。",
+        "document"
+      ],
+      [
+        "P10.01",
+        "既往超声胎盘与宫颈内口关系",
+        "资料",
+        "孕32周超声报告：胎盘下缘覆盖宫颈内口。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "hyperemesis-gravidarum",
+    "dept": "产科",
+    "dx": "妊娠剧吐（孕10周，拟诊）",
+    "aliases": [
+      "严重孕吐",
+      "HG",
+      "rsjt",
+      "renshenjutu",
+      "yanzhongyuntu",
+      "yzyt"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 37,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 244,
+    "version": "1.0.0",
+    "chiefs": [
+      "孕10周，恶心呕吐3周，加重2天",
+      "孕10周，反复呕吐3周，进食困难2天"
+    ],
+    "openings": [
+      "我怀孕十周了，最近两天吐得连水也喝不下。",
+      "吐了三个星期，这两天吃一点就吐。"
+    ],
+    "basis": "参照孕期恶心呕吐及妊娠剧吐指南，记录进食饮水能力、尿量、体重及活动受限，同时核实其他病因线索。",
+    "refs": [
+      [
+        "RCOG · Green-top 69",
+        "The Management of Nausea and Vomiting of Pregnancy and Hyperemesis Gravidarum",
+        "https://www.rcog.org.uk/guidance/browse-all-guidance/green-top-guidelines/the-management-of-nausea-and-vomiting-of-pregnancy-and-hyperemesis-gravidarum-green-top-guideline-no-69/"
+      ],
+      [
+        "RCOG",
+        "Pregnancy sickness (nausea and vomiting of pregnancy and hyperemesis gravidarum)",
+        "https://www.rcog.org.uk/media/jg3ejmlr/pi_pregnancy-sickness_2024-v12.pdf#page=1"
+      ]
+    ],
+    "items": [
+      [
+        "B03.07",
+        "症状起始与近两日变化",
+        "症状",
+        "怀孕七周开始晨起吐，两天前变成一整天都吐。",
+        "patient"
+      ],
+      [
+        "F05.02",
+        "过去24小时呕吐次数",
+        "症状",
+        "昨天白天吐了七次，夜里又吐了两次。",
+        "patient"
+      ],
+      [
+        "F05.03",
+        "呕吐物外观",
+        "症状",
+        "刚开始是吃下的东西，后来只有酸水，没血。",
+        "patient"
+      ],
+      [
+        "F05.04",
+        "液体和食物能否保留",
+        "症状",
+        "连喝几口水都会吐，饭也基本咽不下。",
+        "patient"
+      ],
+      [
+        "G04.02",
+        "尿量和排尿次数变化",
+        "症状",
+        "从昨晚到现在只尿过一次，量很少。",
+        "patient"
+      ],
+      [
+        "F08.02",
+        "体重趋势",
+        "症状",
+        "三周前五十五公斤，昨天在家称只有五十二公斤。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "腹痛、腹泻及发热情况",
+        "症状",
+        "肚子不疼，也没拉肚子或发烧。",
+        "patient"
+      ],
+      [
+        "H08.02",
+        "站立时是否头晕",
+        "症状",
+        "一站起来眼前发黑，得扶住东西。",
+        "patient"
+      ],
+      [
+        "D06.05",
+        "既往妊娠和类似症状",
+        "病史",
+        "上次怀孕也吐过，没这次厉害。",
+        "patient"
+      ],
+      [
+        "P02.01",
+        "初诊体温与脉搏",
+        "资料",
+        "分诊记录：体温36.7℃，脉搏108次/分。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "infant-bronchiolitis",
+    "dept": "儿科",
+    "dx": "婴儿毛细支气管炎（拟诊）",
+    "aliases": [
+      "毛支炎",
+      "毛细支气管炎",
+      "喘憋",
+      "mxzqgy",
+      "yingermaoxizhiqiguanyan",
+      "yemxzqgy",
+      "maozhiyan",
+      "mzy",
+      "maoxizhiqiguanyan",
+      "chuanbie"
+    ],
+    "profile": {
+      "min": 4,
+      "max": 9,
+      "unit": "月",
+      "sex": "不限"
+    },
+    "reporter": "family",
+    "sort": 245,
+    "version": "1.0.0",
+    "chiefs": [
+      "流涕咳嗽3天，喘憋伴吃奶减少1天",
+      "咳嗽3天，气促1天"
+    ],
+    "openings": [
+      "宝宝咳了三天，从昨天起呼吸快了，奶也喝得少了。",
+      "孩子咳嗽后开始喘，今天吃奶总得停下来。"
+    ],
+    "basis": "参照儿童毛细支气管炎指南，结合喘憋、进食比例、尿量及呼吸暂停史评估风险，实测氧饱和度单列。",
+    "refs": [
+      [
+        "NICE · NG9",
+        "Bronchiolitis in children: diagnosis and management",
+        "https://www.nice.org.uk/guidance/ng9/chapter/Recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B03.07",
+        "上呼吸道症状与喘憋的顺序",
+        "症状",
+        "三天前先流鼻涕咳嗽，昨天才开始呼吸急。",
+        "family"
+      ],
+      [
+        "H01.01",
+        "家长听到或看到的呼吸异常",
+        "症状",
+        "听着呼噜呼噜的，吸气时肋骨下边往里陷。",
+        "family"
+      ],
+      [
+        "B04.04",
+        "呼吸暂停或口唇发青情况",
+        "症状",
+        "没看到停着不喘气，嘴唇也没发青。",
+        "family"
+      ],
+      [
+        "F02.02",
+        "一次奶量与平时相比",
+        "症状",
+        "平时一顿一百五十毫升，现在只能喝六七十毫升。",
+        "family"
+      ],
+      [
+        "H01.04",
+        "气促对喂养的影响",
+        "症状",
+        "吸几口就要松开奶嘴换气。",
+        "family"
+      ],
+      [
+        "G04.02",
+        "近半天湿尿布数量",
+        "症状",
+        "十二个小时换了两片湿尿布，平时有四五片。",
+        "family"
+      ],
+      [
+        "C01.02",
+        "早产或既往心肺疾病",
+        "病史",
+        "孩子足月出生，没查出过心肺疾病。",
+        "family"
+      ],
+      [
+        "P02.02",
+        "分诊安静时呼吸频率",
+        "资料",
+        "分诊记录：安静时呼吸62次/分。",
+        "document"
+      ],
+      [
+        "P02.03",
+        "室内空气下氧饱和度",
+        "资料",
+        "同次分诊脉搏血氧饱和度93%，未吸氧。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "viral-croup",
+    "dept": "儿科",
+    "dx": "急性喉气管炎（哮吼，拟诊）",
+    "aliases": [
+      "犬吠样咳嗽",
+      "急性喉炎",
+      "croup",
+      "xh",
+      "jixinghouqiguanyan",
+      "jxhqgy",
+      "quanfeiyanghaisou",
+      "qfyhs",
+      "jixinghouyan",
+      "jxhy"
+    ],
+    "profile": {
+      "min": 2,
+      "max": 4,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "family",
+    "sort": 246,
+    "version": "1.0.0",
+    "chiefs": [
+      "流涕2天，犬吠样咳嗽伴声嘶6小时",
+      "夜间突发声嘶、特殊咳声6小时"
+    ],
+    "openings": [
+      "孩子夜里咳得像小狗叫，声音也哑了。",
+      "昨晚孩子突然咳得很响，哭起来嗓子是哑的。"
+    ],
+    "basis": "结合哮吼的咳声、声嘶及吸气异响，辨别安静或哭闹时的呼吸表现，核实吞咽和异物线索。",
+    "refs": [
+      [
+        "NHS",
+        "Croup",
+        "https://www.nhs.uk/conditions/croup/"
+      ]
+    ],
+    "items": [
+      [
+        "B02.04",
+        "发病前有无感冒表现",
+        "症状",
+        "前两天流清鼻涕，偶尔咳一声。",
+        "family"
+      ],
+      [
+        "B03.02",
+        "咳声和哭声特点",
+        "症状",
+        "咳起来像小狗叫，哭的声音发哑。",
+        "family"
+      ],
+      [
+        "H01.02",
+        "异响在安静和哭闹时的差别",
+        "症状",
+        "一哭闹吸气就有尖声，安静时听不太出来。",
+        "family"
+      ],
+      [
+        "B02.05",
+        "发作时是否有进食或异物呛入",
+        "症状",
+        "孩子睡着时开始咳的，没见呛过东西。",
+        "family"
+      ],
+      [
+        "B04.04",
+        "有无流涎、吞咽困难或发绀",
+        "症状",
+        "能咽口水，没一直流口水，嘴也没发紫。",
+        "family"
+      ],
+      [
+        "F07.03",
+        "夜间饮水情况",
+        "症状",
+        "昨晚只肯喝了几口温水。",
+        "family"
+      ],
+      [
+        "C01.02",
+        "以往类似发作或气道病史",
+        "病史",
+        "以前感冒没这样咳过，也没说过气管有问题。",
+        "family"
+      ],
+      [
+        "P04.01",
+        "安静状态下呼吸费力程度",
+        "资料",
+        "接诊观察：安静时无明显胸壁凹陷，哭闹时可闻吸气性喉鸣。",
+        "document"
+      ],
+      [
+        "P02.03",
+        "分诊指脉氧",
+        "资料",
+        "分诊记录：未吸氧时脉搏血氧饱和度97%。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "child-uti",
+    "dept": "儿科",
+    "dx": "儿童尿路感染（拟诊）",
+    "aliases": [
+      "小儿泌尿系感染",
+      "儿童尿感",
+      "UTI",
+      "nlgr",
+      "ertongniaoluganran",
+      "etnlgr",
+      "xiaoerminiaoxiganran",
+      "xemnxgr",
+      "ertongniaogan",
+      "etng"
+    ],
+    "profile": {
+      "min": 4,
+      "max": 6,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "family",
+    "sort": 247,
+    "version": "1.0.0",
+    "chiefs": [
+      "尿频、尿痛2天，发热1天",
+      "发热1天，伴尿频尿痛2天"
+    ],
+    "openings": [
+      "这两天孩子老跑厕所，说尿尿疼，昨天开始发烧。",
+      "孩子从昨天发热，之前就一直说尿尿疼。"
+    ],
+    "basis": "依据儿童尿路感染指南，关注排尿症状、发热、既往病史及便秘，区分尿试纸与培养证据。",
+    "refs": [
+      [
+        "NICE · NG224",
+        "Urinary tract infection in under 16s: diagnosis and management",
+        "https://www.nice.org.uk/guidance/ng224/resources/urinary-tract-infection-in-under-16s-diagnosis-and-management-pdf-66143835667141#page=5"
+      ]
+    ],
+    "items": [
+      [
+        "G05.01",
+        "排尿时的具体不适",
+        "症状",
+        "孩子每次尿的时候都说下面刺痛。",
+        "family"
+      ],
+      [
+        "G04.01",
+        "白天排尿次数变化",
+        "症状",
+        "平常一天五六次，这两天白天隔半小时就要去。",
+        "family"
+      ],
+      [
+        "G04.03",
+        "尿色、气味变化",
+        "症状",
+        "尿有些混，闻着比平时重，没看见血。",
+        "family"
+      ],
+      [
+        "B03.07",
+        "排尿异常与发热先后",
+        "症状",
+        "先喊尿疼，过了一天才发烧。",
+        "family"
+      ],
+      [
+        "B04.04",
+        "腰背痛、寒战与呕吐",
+        "症状",
+        "没喊腰疼，没哆嗦，也没吐。",
+        "family"
+      ],
+      [
+        "G02.02",
+        "大便性状与排便间隔",
+        "症状",
+        "平常三四天才拉一次，拉出来一粒粒的。",
+        "family"
+      ],
+      [
+        "C01.02",
+        "既往尿路感染及泌尿系异常",
+        "病史",
+        "以前没得过尿路感染，也没查出肾脏问题。",
+        "family"
+      ],
+      [
+        "C04.01",
+        "留尿前是否使用抗菌药",
+        "病史",
+        "昨晚用了对乙酰氨基酚退烧，没用抗生素。",
+        "family"
+      ],
+      [
+        "P02.01",
+        "发热实测值",
+        "资料",
+        "就诊时耳温38.5℃，心率116次/分。",
+        "document"
+      ],
+      [
+        "P10.02",
+        "尿检标本与试纸结果",
+        "资料",
+        "今日清洁中段尿：白细胞酯酶阳性、亚硝酸盐阳性，尿培养待报。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "pelvic-endometriosis",
+    "dept": "妇科",
+    "dx": "盆腔子宫内膜异位症（拟诊）",
+    "aliases": [
+      "内异症",
+      "痛经",
+      "子宫内膜异位",
+      "zgnmywz",
+      "penqiangzigongneimoyiweizheng",
+      "pqzgnmywz",
+      "neiyizheng",
+      "nyz",
+      "tongjing",
+      "zigongneimoyiwei",
+      "zgnmyw"
+    ],
+    "profile": {
+      "min": 23,
+      "max": 43,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 248,
+    "version": "1.0.0",
+    "chiefs": [
+      "进行性痛经3年，近半年加重",
+      "经期下腹痛3年，近半年伴排便痛"
+    ],
+    "openings": [
+      "这三年一来月经就肚子疼，半年里更厉害了。",
+      "来月经时下腹疼，最近半年上厕所也疼。"
+    ],
+    "basis": "根据子宫内膜异位症指南，关注周期性盆腔痛与肠道症状、生活影响及生育意愿，影像结果单独核实。",
+    "refs": [
+      [
+        "NICE · NG73",
+        "Endometriosis: diagnosis and management",
+        "https://www.nice.org.uk/guidance/ng73/resources/endometriosis-diagnosis-and-management-pdf-1837632548293#page=12"
+      ]
+    ],
+    "items": [
+      [
+        "D05.03",
+        "月经周期",
+        "病史",
+        "平常二十八到三十天来一次，很规律。",
+        "patient"
+      ],
+      [
+        "D05.06",
+        "痛经出现与加重的过程",
+        "病史",
+        "三年前开始痛经，这半年每次都得躺下休息。",
+        "patient"
+      ],
+      [
+        "I03.02",
+        "疼痛与经期的关系",
+        "症状",
+        "来之前一天就疼，到月经第三天才慢慢轻下来。",
+        "patient"
+      ],
+      [
+        "I03.03",
+        "峰值疼痛程度",
+        "症状",
+        "最疼像被拧着，十分里有八分。",
+        "patient"
+      ],
+      [
+        "G02.01",
+        "排便痛是否随经期出现",
+        "症状",
+        "只有经期大便时下腹坠痛，平时没有。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "有无发热及异常分泌物",
+        "症状",
+        "没发过烧，白带也没异味。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "以往经期止痛用药",
+        "病史",
+        "每次很痛就吃布洛芬，最近不太管用了。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "症状对生活的影响",
+        "症状",
+        "经期头两天基本出不了门。",
+        "patient"
+      ],
+      [
+        "M01.04",
+        "生育相关咨询需求",
+        "病史",
+        "我以后想要孩子，想知道会不会受影响。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "超声检查与附件影像",
+        "资料",
+        "近期盆腔超声报告：左卵巢内3.8厘米囊性灶，内部细密低回声，性质待核。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "ovarian-cyst",
+    "dept": "妇科",
+    "dx": "卵巢囊肿（右侧，性质待核）",
+    "aliases": [
+      "卵巢囊性包块",
+      "附件囊肿",
+      "lcnz",
+      "luanchaonangzhong",
+      "luanchaonangxingbaokuai",
+      "lcnxbk",
+      "fujiannangzhong",
+      "fjnz"
+    ],
+    "profile": {
+      "min": 24,
+      "max": 44,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 249,
+    "version": "1.0.0",
+    "chiefs": [
+      "右下腹坠胀1个月，超声发现右侧囊肿3天",
+      "腹胀伴右下腹不适1个月"
+    ],
+    "openings": [
+      "右下腹发胀一个月了，三天前查出个囊肿。",
+      "这一个月总觉得腹胀，右下边坠得慌。"
+    ],
+    "basis": "参照绝经前卵巢囊肿资料，区分缓慢出现的压迫症状与突发剧痛、恶心呕吐等急性变化。",
+    "refs": [
+      [
+        "RCOG",
+        "Ovarian cysts before the menopause",
+        "https://www.rcog.org.uk/media/ml0hcsxk/pi-ovarian-cysts-before-the-menopause.pdf#page=1"
+      ],
+      [
+        "NHS",
+        "Ovarian cyst",
+        "https://www.nhs.uk/conditions/ovarian-cyst/"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "不适的部位",
+        "症状",
+        "主要在右侧小肚子，没传到腰背。",
+        "patient"
+      ],
+      [
+        "I03.03",
+        "坠胀感与痛感程度",
+        "症状",
+        "像有东西坠着，不算太疼，差不多三分。",
+        "patient"
+      ],
+      [
+        "B03.07",
+        "一个月内的变化",
+        "症状",
+        "开始偶尔胀，最近一周几乎每天都感觉得到。",
+        "patient"
+      ],
+      [
+        "G04.01",
+        "有无尿频或夜尿变化",
+        "症状",
+        "白天跑厕所比以前多了两三趟，晚上还好。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "近期突发剧痛、恶心呕吐或晕厥",
+        "症状",
+        "没突然痛得厉害，也没吐过或晕过。",
+        "patient"
+      ],
+      [
+        "D05.04",
+        "末次月经",
+        "病史",
+        "末次月经是两周前来的。",
+        "patient"
+      ],
+      [
+        "C02.01",
+        "既往妇科手术",
+        "病史",
+        "以前没做过妇科手术。",
+        "patient"
+      ],
+      [
+        "E01.03",
+        "对囊肿性质及手术的担忧",
+        "病史",
+        "我怕要切掉整个卵巢。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "超声报告侧别及形态",
+        "资料",
+        "三天前超声：右卵巢约6.1厘米单房无回声区，壁薄，未见明确实性部分。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "ectopic-gestation",
+    "dept": "妇科",
+    "dx": "异位妊娠（疑似输卵管妊娠）",
+    "aliases": [
+      "宫外孕",
+      "异位妊娠",
+      "输卵管妊娠",
+      "gwy",
+      "yiweirenshen",
+      "ywrs",
+      "gongwaiyun",
+      "shuluanguanrenshen",
+      "slgrs"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 39,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 250,
+    "version": "1.0.0",
+    "chiefs": [
+      "停经7周，阴道少量出血2天，左下腹痛4小时",
+      "左下腹痛4小时，伴停经及阴道流血"
+    ],
+    "openings": [
+      "月经七周没来了，前天开始出血，今天左边肚子痛。",
+      "左边小肚子痛了四个小时，这两天还有点出血。"
+    ],
+    "basis": "参照异位妊娠症状资料，核实停经、妊娠试验、疼痛和失血线索。疑似病例需及时评估，不以单次检查独立定性。",
+    "refs": [
+      [
+        "NHS",
+        "Ectopic pregnancy: Symptoms",
+        "https://www.nhs.uk/conditions/ectopic-pregnancy/symptoms/"
+      ],
+      [
+        "NHS",
+        "Ectopic pregnancy",
+        "https://www.nhs.uk/conditions/ectopic-pregnancy/"
+      ]
+    ],
+    "items": [
+      [
+        "D05.04",
+        "末次月经与平时周期",
+        "病史",
+        "上次来月经是七周前，以前大概二十八天一次。",
+        "patient"
+      ],
+      [
+        "B06.02",
+        "居家妊娠试验的时间及结果",
+        "症状",
+        "一周前用早孕试纸测到两条线。",
+        "patient"
+      ],
+      [
+        "B03.03",
+        "出血颜色及估计量",
+        "症状",
+        "这两天是褐色的，护垫上每次沾一点儿。",
+        "patient"
+      ],
+      [
+        "I03.01",
+        "腹痛部位和放射痛",
+        "症状",
+        "左下腹疼，肩膀没疼。",
+        "patient"
+      ],
+      [
+        "I03.02",
+        "疼痛经过",
+        "症状",
+        "四小时前开始一阵一阵疼，现在一直疼。",
+        "patient"
+      ],
+      [
+        "H08.02",
+        "头晕或意识丧失",
+        "症状",
+        "起身有点晕，还没晕倒过。",
+        "patient"
+      ],
+      [
+        "C02.02",
+        "既往输卵管手术",
+        "病史",
+        "两年前右边宫外孕，做手术切了右侧输卵管。",
+        "patient"
+      ],
+      [
+        "P02.02",
+        "分诊血压和呼吸",
+        "资料",
+        "接诊血压102/66毫米汞柱，呼吸20次/分。",
+        "document"
+      ],
+      [
+        "P10.01",
+        "妊娠位置有关超声所见",
+        "资料",
+        "急诊超声：宫内未见明确孕囊，左侧附件区混合回声团，盆腔少量积液，需进一步评估。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "late-onset-neonatal-infection",
+    "dept": "新生儿科",
+    "dx": "新生儿晚发型感染（疑诊）",
+    "aliases": [
+      "新生儿败血症待排",
+      "新生儿感染",
+      "xsegr",
+      "xinshengerwanfaxingganran",
+      "xsewfxgr",
+      "xinshengerbaixuezhengdaipai",
+      "xsebxzdp",
+      "xinshengerganran"
+    ],
+    "profile": {
+      "min": 7,
+      "max": 21,
+      "unit": "天",
+      "sex": "不限"
+    },
+    "reporter": "family",
+    "sort": 251,
+    "version": "1.0.0",
+    "chiefs": [
+      "吃奶减少、反应变差8小时",
+      "嗜睡伴喂养困难8小时"
+    ],
+    "openings": [
+      "宝宝从早上起不太肯吃奶，叫着也不像平常那么有劲。",
+      "孩子这几个小时总睡，叫醒了也只吃一点。"
+    ],
+    "basis": "参照新生儿晚发型感染指标，家属描述与测量资料分开，识别反应、体温、喂养及呼吸变化。急症模拟不得延误评估。",
+    "refs": [
+      [
+        "NICE · NG195",
+        "Neonatal infection: antibiotics for prevention and treatment",
+        "https://www.nice.org.uk/guidance/ng195/resources/neonatal-infection-antibiotics-for-prevention-and-treatment-pdf-66142083827653#page=25"
+      ]
+    ],
+    "items": [
+      [
+        "B03.07",
+        "精神与吃奶变化的先后",
+        "症状",
+        "昨晚吃奶还正常，早上先是睡得久，叫醒了也不肯好好吃。",
+        "family"
+      ],
+      [
+        "F02.02",
+        "本次奶量与平日对比",
+        "症状",
+        "平时一顿大约六十毫升，最近两顿都只喝了十来毫升。",
+        "family"
+      ],
+      [
+        "B07.01",
+        "唤醒难易和哭声变化",
+        "症状",
+        "以前换尿布就大声哭，今天只哼两声又睡了。",
+        "family"
+      ],
+      [
+        "G04.02",
+        "湿尿布变化",
+        "症状",
+        "这八小时只有一片尿布有点湿。",
+        "family"
+      ],
+      [
+        "B04.04",
+        "抽动、呼吸暂停及发绀情况",
+        "症状",
+        "没看到抽动，也没看到停着不呼吸或发紫。",
+        "family"
+      ],
+      [
+        "C01.01",
+        "出生孕周及出院前情况",
+        "病史",
+        "足月出生的，之前一直能吃能睡。",
+        "family"
+      ],
+      [
+        "C04.01",
+        "发病后用药",
+        "病史",
+        "到现在还没给宝宝用药。",
+        "family"
+      ],
+      [
+        "P02.01",
+        "实测体温及心率",
+        "资料",
+        "接诊复测：腋温38.2℃，心率172次/分。",
+        "document"
+      ],
+      [
+        "P04.01",
+        "接诊时呼吸状态",
+        "资料",
+        "观察安静时呼吸急促，偶有呻吟，呼吸64次/分。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "transient-tachypnea-newborn",
+    "dept": "新生儿科",
+    "dx": "新生儿暂时性呼吸急促（拟诊）",
+    "aliases": [
+      "新生儿湿肺",
+      "新生儿一过性呼吸急促",
+      "TTN",
+      "xsesf",
+      "xinshengerzanshixinghuxijicu",
+      "xsezsxhxjc",
+      "xinshengershifei",
+      "xinshengeryiguoxinghuxijicu",
+      "xseygxhxjc"
+    ],
+    "profile": {
+      "min": 1,
+      "max": 1,
+      "unit": "天",
+      "sex": "不限"
+    },
+    "reporter": "family",
+    "sort": 252,
+    "version": "1.0.0",
+    "chiefs": [
+      "出生后不久呼吸急促，已持续1天",
+      "气促伴鼻翼扇动1天"
+    ],
+    "openings": [
+      "孩子出生没多久就喘得快，到今天还有点快。",
+      "昨天刚出生的时候我就看孩子鼻子一扇一扇的。"
+    ],
+    "basis": "参照新生儿暂时性呼吸急促资料，关注分娩背景、早期气促及变化，结合病历资料与感染等其他病因鉴别。",
+    "refs": [
+      [
+        "MSD Manual Professional Edition",
+        "Transient Tachypnea of the Newborn",
+        "https://www.msdmanuals.com/professional/pediatrics/respiratory-problems-in-neonates/transient-tachypnea-of-the-newborn"
+      ]
+    ],
+    "items": [
+      [
+        "B02.01",
+        "出生至出现异常的大致间隔",
+        "症状",
+        "不到一小时我就注意到孩子呼吸比别的宝宝快。",
+        "family"
+      ],
+      [
+        "B03.02",
+        "家属观察到的呼吸表现",
+        "症状",
+        "小肚子一下一下起伏得很快，鼻孔跟着一张一合。",
+        "family"
+      ],
+      [
+        "B03.07",
+        "与昨日相比有何变化",
+        "症状",
+        "今天看着比昨天慢一些，还没完全缓下来。",
+        "family"
+      ],
+      [
+        "B04.04",
+        "观察期间是否有发紫或呼吸暂停",
+        "症状",
+        "我看孩子的时候没发现嘴发紫，也没见呼吸停下来。",
+        "family"
+      ],
+      [
+        "C01.01",
+        "出生孕周及分娩方式",
+        "病史",
+        "怀孕三十八周多，没发动就按计划剖宫产了。",
+        "family"
+      ],
+      [
+        "F09.01",
+        "目前喂养方式",
+        "症状",
+        "孩子还在新生儿病房，护士告诉我现在从静脉补液，没直接吃奶。",
+        "family"
+      ],
+      [
+        "E03.01",
+        "家属对喂养与观察的需求",
+        "病史",
+        "我想知道什么时候可以试着喂奶，喂的时候要看什么。",
+        "family"
+      ],
+      [
+        "P04.01",
+        "呼吸频率和胸壁表现",
+        "资料",
+        "出生后24小时观察记录：安静时呼吸66次/分，轻微鼻翼扇动。",
+        "document"
+      ],
+      [
+        "P10.01",
+        "胸部影像及来源",
+        "资料",
+        "出生后胸片报告：双肺纹理增多，叶间裂可见少量积液影，需结合临床。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "newborn-hypoglycaemia",
+    "dept": "新生儿科",
+    "dx": "新生儿低血糖（监测期）",
+    "aliases": [
+      "新生儿低血糖症",
+      "血糖偏低",
+      "xsedxt",
+      "xinshengerdixuetang",
+      "xinshengerdixuetangzheng",
+      "xsedxtz",
+      "xuetangpiandi",
+      "xtpd"
+    ],
+    "profile": {
+      "min": 1,
+      "max": 1,
+      "unit": "天",
+      "sex": "不限"
+    },
+    "reporter": "family",
+    "sort": 253,
+    "version": "1.0.0",
+    "chiefs": [
+      "出生后血糖偏低1天，伴吸吮乏力",
+      "吸吮乏力1天，生后筛查血糖低"
+    ],
+    "openings": [
+      "昨天护士说宝宝血糖低，吃奶也没什么力气。",
+      "孩子吃奶的时候没劲，出生以后检查说血糖低了。"
+    ],
+    "basis": "参照高风险新生儿血糖监测声明，结合出生背景、喂养、症状和检测时间解释资料。低值为响应处置前的模拟记录。",
+    "refs": [
+      [
+        "Canadian Paediatric Society",
+        "The screening and management of newborns at risk for low blood glucose",
+        "https://cps.ca/en/documents/position/newborns-at-risk-for-low-blood-glucose"
+      ]
+    ],
+    "items": [
+      [
+        "B02.01",
+        "首次得知低血糖的时间",
+        "症状",
+        "出生两个多小时，护士测完就告诉我们有点低。",
+        "family"
+      ],
+      [
+        "B03.02",
+        "吸吮力度与维持情况",
+        "症状",
+        "含上奶嘴只吸几下就松了，得反复叫醒。",
+        "family"
+      ],
+      [
+        "B04.01",
+        "当时有无抖动",
+        "症状",
+        "刚开始小手轻轻地抖过一阵。",
+        "family"
+      ],
+      [
+        "B04.04",
+        "有无抽搐、发紫或呼吸暂停",
+        "症状",
+        "没看见全身抽，也没看到憋气发紫。",
+        "family"
+      ],
+      [
+        "C01.01",
+        "出生孕周和出生体重",
+        "病史",
+        "足月生的，出生时四公斤一。",
+        "family"
+      ],
+      [
+        "B04.03",
+        "医护询问的孕期高血糖背景",
+        "症状",
+        "怀孕时查出妊娠糖尿病，产检本带来了。",
+        "family"
+      ],
+      [
+        "B06.04",
+        "初步处理后的变化",
+        "症状",
+        "护士和医生当时就处理了，后来孩子清醒些了。",
+        "family"
+      ],
+      [
+        "E03.01",
+        "家长关注的复查与喂养问题",
+        "病史",
+        "我想知道怎么判断吃够了、还需要复查几次。",
+        "family"
+      ],
+      [
+        "P10.02",
+        "生后初次低值及标本类型",
+        "资料",
+        "生后2小时留取血样，实验室血浆葡萄糖1.9毫摩尔/升，采血后即已处置。",
+        "document"
+      ],
+      [
+        "P10.03",
+        "后续血糖复测的时间和来源",
+        "资料",
+        "新生儿监测单：生后24小时喂奶前血糖3.5毫摩尔/升，仍在观察。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "ovulatory-pcos",
+    "dept": "生殖医学科",
+    "dx": "多囊卵巢综合征（排卵障碍评估）",
+    "aliases": [
+      "PCOS",
+      "多囊卵巢",
+      "月经稀发",
+      "dnlczhz",
+      "duonangluanchaozonghezheng",
+      "duonangluanchao",
+      "dnlc",
+      "yuejingxifa",
+      "yjxf"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 34,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 254,
+    "version": "1.0.0",
+    "chiefs": [
+      "月经稀发3年，备孕8个月",
+      "月经不规律3年，近1年伴痤疮"
+    ],
+    "openings": [
+      "这几年月经总隔很久才来，最近准备要宝宝。",
+      "我月经一直不准，近一年脸上痘也多了。"
+    ],
+    "basis": "依据多囊卵巢综合征资料，综合周期、雄激素相关表现及代谢线索。超声表现不单独作为诊断依据。",
+    "refs": [
+      [
+        "WHO",
+        "Polycystic ovary syndrome",
+        "https://www.who.int/news-room/fact-sheets/detail/polycystic-ovary-syndrome"
+      ]
+    ],
+    "items": [
+      [
+        "D05.03",
+        "月经周期与年次数",
+        "病史",
+        "这三年一般隔五六十天来一次，去年一共来了六次。",
+        "patient"
+      ],
+      [
+        "D05.04",
+        "末次月经及是否验孕",
+        "病史",
+        "上次是六周前，这两天验过没有怀孕。",
+        "patient"
+      ],
+      [
+        "B04.03",
+        "痤疮和毛发生长变化",
+        "症状",
+        "下巴痘痘变多了，嘴唇上面的汗毛也比以前粗。",
+        "patient"
+      ],
+      [
+        "F08.02",
+        "近期体重变化",
+        "症状",
+        "一年重了六公斤，最近称是七十公斤。",
+        "patient"
+      ],
+      [
+        "D06.06",
+        "备孕情况及哺乳状态",
+        "病史",
+        "没在哺乳，没避孕大约八个月了。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "有无乳头溢乳",
+        "症状",
+        "没有自己流奶的情况。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近半年激素药使用",
+        "病史",
+        "半年里没用过避孕药，也没用促排卵的药。",
+        "patient"
+      ],
+      [
+        "D04.03",
+        "家人糖代谢异常史",
+        "病史",
+        "爸爸有二型糖尿病。",
+        "patient"
+      ],
+      [
+        "K01.01",
+        "对生育的焦虑",
+        "病史",
+        "我越看排卵试纸越紧张，不知道什么时候有排卵。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "生殖门诊检查资料",
+        "资料",
+        "门诊记录：血清总睾酮高于本实验室女性参考上限，甲状腺功能和泌乳素在参考范围。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "recurrent-pregnancy-loss",
+    "dept": "生殖医学科",
+    "dx": "复发性流产（孕前评估）",
+    "aliases": [
+      "复发性妊娠丢失",
+      "反复流产",
+      "RPL",
+      "ffxlc",
+      "fufaxingliuchan",
+      "fufaxingrenshendiushi",
+      "ffxrsds",
+      "fanfuliuchan",
+      "fflc"
+    ],
+    "profile": {
+      "min": 26,
+      "max": 39,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 255,
+    "version": "1.0.0",
+    "chiefs": [
+      "既往连续3次早期妊娠丢失，末次流产后4个月",
+      "3年内自然流产3次，拟再次备孕"
+    ],
+    "openings": [
+      "我连续三次怀孕都没保住，上次到现在四个月了。",
+      "三年里流产三次了，我想了解再怀孕前还要查什么。"
+    ],
+    "basis": "参考复发性妊娠丢失指南，先核实每次妊娠经过和可得记录，再了解现状、顾虑及隐私需求。原因尚待评估。",
+    "refs": [
+      [
+        "ESHRE",
+        "Recurrent pregnancy loss",
+        "https://www.eshre.eu/guidelines-and-legal/guidelines/recurrent-pregnancy-loss"
+      ],
+      [
+        "NHS",
+        "Miscarriage",
+        "https://www.nhs.uk/conditions/miscarriage/"
+      ]
+    ],
+    "items": [
+      [
+        "D06.05",
+        "逐次核实孕周、结局及既往分娩",
+        "病史",
+        "这三次分别在八周、九周和十周自然流产，以前没有生过孩子。",
+        "patient"
+      ],
+      [
+        "C02.02",
+        "既往宫腔操作情况",
+        "病史",
+        "第二次流产后做过一次清宫，另外两次没有手术。",
+        "patient"
+      ],
+      [
+        "D06.06",
+        "当前有无再次妊娠",
+        "病史",
+        "这四个月一直在避孕，现在没有怀孕。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "近期异常出血或持续腹痛",
+        "症状",
+        "最近没有异常出血，肚子也不痛。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "甲状腺疾病及血栓病史",
+        "病史",
+        "没查出过甲状腺病，也没得过血栓。",
+        "patient"
+      ],
+      [
+        "D04.03",
+        "家族类似妊娠经历",
+        "病史",
+        "我知道的近亲里没有连续流产的。",
+        "patient"
+      ],
+      [
+        "K01.02",
+        "再次备孕的主要心理负担",
+        "病史",
+        "一想到再做早孕B超就害怕，又怕是自己的错。",
+        "patient"
+      ],
+      [
+        "M02.04",
+        "沟通与隐私偏好",
+        "病史",
+        "我想先单独说，讨论下一步时再请家人进来。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "既往妊娠的证明材料",
+        "资料",
+        "既往三次门诊记录均有宫内妊娠超声资料及后续自然流产记录，未见病因结论。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "ovarian-hyperstimulation",
+    "dept": "生殖医学科",
+    "dx": "卵巢过度刺激综合征（取卵后，疑诊）",
+    "aliases": [
+      "OHSS",
+      "卵巢过度刺激",
+      "lcgdcj",
+      "luanchaoguoducijizonghezheng",
+      "lcgdcjzhz",
+      "luanchaoguoduciji"
+    ],
+    "profile": {
+      "min": 24,
+      "max": 37,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 256,
+    "version": "1.0.0",
+    "chiefs": [
+      "取卵后5天，进行性腹胀3天",
+      "取卵后腹胀3天，伴尿量减少1天"
+    ],
+    "openings": [
+      "我五天前取了卵，这三天肚子越来越胀。",
+      "取完卵肚子越来越大，昨天开始尿也少了。"
+    ],
+    "basis": "依据卵巢过度刺激综合征资料，以促排与取卵时间、液体平衡及呼吸和血栓警示表现为评估重点。需及时临床评估。",
+    "refs": [
+      [
+        "RCOG",
+        "Ovarian hyperstimulation syndrome (OHSS)",
+        "https://www.rcog.org.uk/for-the-public/browse-our-patient-information/ovarian-hyperstimulation-syndrome/"
+      ]
+    ],
+    "items": [
+      [
+        "B06.03",
+        "促排及取卵时间",
+        "症状",
+        "打了十天促排针，五天前取卵，还没移植。",
+        "patient"
+      ],
+      [
+        "B03.07",
+        "腹胀与时间的关系",
+        "症状",
+        "取完卵第二天开始胀，这两天裤腰都扣不上了。",
+        "patient"
+      ],
+      [
+        "F08.02",
+        "短期体重趋势",
+        "症状",
+        "我一直早上空腹称，三天里从五十四变成五十七公斤。",
+        "patient"
+      ],
+      [
+        "G04.02",
+        "近24小时排尿量",
+        "症状",
+        "昨天开始尿少，用带刻度的杯子量了一天，大概五百毫升。",
+        "patient"
+      ],
+      [
+        "F05.01",
+        "恶心呕吐及进食情况",
+        "症状",
+        "有点恶心，饭只吃了半碗，没吐。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "气短、胸痛及单侧小腿异常",
+        "症状",
+        "没胸痛气短，两条小腿也没一边肿一边疼。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "既往卵巢疾病",
+        "病史",
+        "门诊以前说我有多囊卵巢综合征。",
+        "patient"
+      ],
+      [
+        "B07.07",
+        "活动和日常照护的影响",
+        "症状",
+        "腹胀得弯腰穿鞋都困难，得有人帮忙。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "超声所见及检查时间",
+        "资料",
+        "今日生殖科超声：双侧卵巢增大，盆腹腔可见游离液。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "papillary-thyroid-cancer",
+    "dept": "甲状腺外科",
+    "dx": "甲状腺乳头状癌（术前评估）",
+    "aliases": [
+      "甲状腺癌",
+      "PTC",
+      "甲乳癌",
+      "jzxrtza",
+      "jiazhuangxianrutouzhuangai",
+      "jiazhuangxianai",
+      "jzxa",
+      "jiaruai",
+      "jra"
+    ],
+    "profile": {
+      "min": 29,
+      "max": 63,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 257,
+    "version": "1.0.0",
+    "chiefs": [
+      "发现右侧颈前肿块2个月，穿刺结果提示恶性1周",
+      "颈前无痛性肿块2个月，拟手术入院"
+    ],
+    "openings": [
+      "两个月前摸到脖子前面有个小疙瘩，上周拿到穿刺报告。",
+      "右边脖子有个不疼的包，医生让我来准备手术。"
+    ],
+    "basis": "根据甲状腺癌表现与诊断资料，记录术前嗓音、吞咽和呼吸基线，患者转述与细胞学报告分开。",
+    "refs": [
+      [
+        "American Thyroid Association",
+        "Thyroid Cancer",
+        "https://www.thyroid.org/thyroid-cancer/"
+      ],
+      [
+        "NHS",
+        "Symptoms of thyroid cancer",
+        "https://www.nhs.uk/conditions/thyroid-cancer/symptoms/"
+      ],
+      [
+        "NCI",
+        "Thyroid Cancer",
+        "https://www.cancer.gov/types/thyroid"
+      ]
+    ],
+    "items": [
+      [
+        "B02.02",
+        "发现肿块的情境",
+        "症状",
+        "两个月前洗脸时顺手摸到的。",
+        "patient"
+      ],
+      [
+        "B03.01",
+        "肿块位置",
+        "症状",
+        "在脖子正面偏右，领口上面一点。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "肿物触感与疼痛",
+        "症状",
+        "摸着挺硬，按着倒是不痛。",
+        "patient"
+      ],
+      [
+        "B04.03",
+        "术前声音基线",
+        "症状",
+        "说话声音跟平时一样，没变哑。",
+        "patient"
+      ],
+      [
+        "F04.01",
+        "固体及液体吞咽情况",
+        "症状",
+        "吃馒头喝水都顺，不会呛。",
+        "patient"
+      ],
+      [
+        "H01.02",
+        "平卧及活动时呼吸",
+        "症状",
+        "能平躺，走快了也不觉得憋。",
+        "patient"
+      ],
+      [
+        "C02.01",
+        "既往颈部手术",
+        "病史",
+        "以前脖子上没开过刀。",
+        "patient"
+      ],
+      [
+        "E01.03",
+        "对术后功能的顾虑",
+        "病史",
+        "最担心手术以后声音变了。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核实穿刺侧别与病理提示",
+        "资料",
+        "上周右叶细针穿刺细胞学：Bethesda VI类，符合乳头状癌，最终分型待术后病理。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "graves-thyrotoxicosis",
+    "dept": "甲状腺外科",
+    "dx": "格雷夫斯病（甲亢复发，术前评估）",
+    "aliases": [
+      "Graves病",
+      "甲状腺功能亢进",
+      "弥漫性毒性甲状腺肿",
+      "甲亢",
+      "jk",
+      "geleifusibing",
+      "glfsb",
+      "jiazhuangxiangongnengkangjin",
+      "jzxgnkj",
+      "mimanxingduxingjiazhuangxianzhong",
+      "mmxdxjzxz",
+      "jiakang"
+    ],
+    "profile": {
+      "min": 24,
+      "max": 49,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 258,
+    "version": "1.0.0",
+    "chiefs": [
+      "甲亢病史3年，心悸手抖再发2个月",
+      "反复心悸伴怕热3年，近2个月复发"
+    ],
+    "openings": [
+      "甲亢三年了，前两个月心慌和手抖又来了。",
+      "这两个月又像以前那样心跳快，还特别怕热。"
+    ],
+    "basis": "参考Graves病外科评估及甲亢资料，关注既往控制、药物使用、眼部症状及当前心率，不凭患者自觉好转确认手术条件。",
+    "refs": [
+      [
+        "American Thyroid Association",
+        "Surgical Management of Graves’ Disease",
+        "https://www.thyroid.org/surgical-management-graves-disease/"
+      ],
+      [
+        "NHS",
+        "Overactive thyroid (hyperthyroidism)",
+        "https://www.nhs.uk/Conditions/overactive-thyroid-hyperthyroidism/"
+      ],
+      [
+        "NICE · NG145",
+        "Thyroid disease: assessment and management",
+        "https://www.nice.org.uk/guidance/ng145/chapter/recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "C01.03",
+        "首诊与复发经过",
+        "病史",
+        "三年前确诊，吃药后缓过来，两个月前又复发。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "心悸发生时的感受和诱因",
+        "症状",
+        "坐着不动也会突然觉得心跳快。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "怕热、出汗与手抖",
+        "症状",
+        "别人不热我就出汗，拿筷子时手发抖。",
+        "patient"
+      ],
+      [
+        "J02.01",
+        "近期眼部症状",
+        "症状",
+        "近来眼睛发胀干涩，看东西没重影。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "发热、胸痛与晕厥",
+        "症状",
+        "这段时间没发热、没胸痛，也没晕倒。",
+        "patient"
+      ],
+      [
+        "F08.02",
+        "体重变化",
+        "症状",
+        "两个月轻了四公斤，吃得比原来还多。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "目前抗甲状腺药物",
+        "病史",
+        "现在又在吃甲巯咪唑，带着处方单。",
+        "patient"
+      ],
+      [
+        "E01.03",
+        "对手术的主要顾虑",
+        "病史",
+        "害怕术前心跳一直快，担心手术要延期。",
+        "patient"
+      ],
+      [
+        "P02.01",
+        "术前静息脉搏及体温",
+        "资料",
+        "入院静息脉搏102次/分，体温36.8℃。",
+        "document"
+      ],
+      [
+        "P10.01",
+        "核实甲状腺功能与抗体",
+        "资料",
+        "一周前化验：游离甲状腺素升高，促甲状腺激素降低，促甲状腺激素受体抗体阳性。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "substernal-goitre",
+    "dept": "甲状腺外科",
+    "dx": "胸骨后甲状腺肿伴压迫表现",
+    "aliases": [
+      "胸骨后甲状腺肿",
+      "甲状腺肿大",
+      "气管受压",
+      "xghjzxz",
+      "xiongguhoujiazhuangxianzhongbanyapobiaoxian",
+      "xghjzxzbypbx",
+      "xiongguhoujiazhuangxianzhong",
+      "jiazhuangxianzhongda",
+      "jzxzd",
+      "qiguanshouya",
+      "qgsy"
+    ],
+    "profile": {
+      "min": 47,
+      "max": 72,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 259,
+    "version": "1.0.0",
+    "chiefs": [
+      "颈前增粗5年，平卧憋气1个月",
+      "颈部增粗5年，近1个月吞咽不畅、平卧气短"
+    ],
+    "openings": [
+      "脖子粗了好几年，最近躺平了觉得憋。",
+      "最近一个月吃干的东西有点堵，平躺也不舒服。"
+    ],
+    "basis": "依据甲状腺肿与非恶性甲状腺增大相关资料，询问气道、体位与吞咽影响，结合影像而非仅凭颈部外观判断压迫。",
+    "refs": [
+      [
+        "NHS",
+        "Goitre",
+        "https://www.nhs.uk/conditions/goitre/"
+      ],
+      [
+        "NICE · NG145",
+        "Thyroid disease: assessment and management",
+        "https://www.nice.org.uk/guidance/ng145/chapter/recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B03.07",
+        "颈部增粗与不适的进展",
+        "症状",
+        "五年前开始衣领发紧，近一个月才觉得影响呼吸。",
+        "patient"
+      ],
+      [
+        "H01.02",
+        "体位与憋气的关系",
+        "症状",
+        "一躺平就像领子勒着，坐起来好些。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "有无静坐气促或吸气异响",
+        "症状",
+        "坐着不觉得喘，也没听到呼吸有尖声。",
+        "patient"
+      ],
+      [
+        "F04.02",
+        "固体与液体吞咽差别",
+        "症状",
+        "吃干馒头时堵在脖子下头，喝水没事。",
+        "patient"
+      ],
+      [
+        "I02.03",
+        "平卧不适对睡眠的影响",
+        "症状",
+        "现在睡觉要垫两个枕头，平躺会憋醒。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "有无声音改变",
+        "症状",
+        "家里人说我讲话的声音没有变化。",
+        "patient"
+      ],
+      [
+        "C02.01",
+        "颈胸部手术史",
+        "病史",
+        "以前颈部和胸口都没动过手术。",
+        "patient"
+      ],
+      [
+        "E05.02",
+        "检查体位的协助需求",
+        "病史",
+        "做检查要躺下时请先跟我说，我怕突然憋气。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "影像提示的延伸范围与气道关系",
+        "资料",
+        "近期颈胸部CT：甲状腺下极向胸骨后延伸，气管受压向右偏移。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "primary-hypothyroidism",
+    "dept": "内分泌科",
+    "dx": "原发性甲状腺功能减退症",
+    "aliases": [
+      "甲减",
+      "甲状腺功能低下",
+      "甲状腺机能减退",
+      "jj",
+      "yuanfaxingjiazhuangxiangongnengjiantuizheng",
+      "yfxjzxgnjtz",
+      "jiajian",
+      "jiazhuangxiangongnengdixia",
+      "jzxgndx",
+      "jiazhuangxianjinengjiantui",
+      "jzxjnjt"
+    ],
+    "profile": {
+      "min": 30,
+      "max": 62,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 260,
+    "version": "1.0.0",
+    "chiefs": [
+      "怕冷、乏力4个月，近1个月便秘",
+      "乏力伴怕冷4个月，体重增加"
+    ],
+    "openings": [
+      "这几个月总觉得冷，干什么都提不起劲。",
+      "最近没多吃，体重却涨了，还特别怕冷。"
+    ],
+    "basis": "参照甲状腺功能减退评估资料，联合症状进展、排便、体重及药物史核对甲状腺功能。",
+    "refs": [
+      [
+        "NHS",
+        "Underactive thyroid (hypothyroidism)",
+        "https://www.nhs.uk/conditions/underactive-thyroid-hypothyroidism/"
+      ],
+      [
+        "NICE · NG145",
+        "Thyroid disease: assessment and management",
+        "https://www.nice.org.uk/guidance/ng145/chapter/recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B02.03",
+        "乏力的起病方式",
+        "症状",
+        "四个月来慢慢变得没力气，不是突然发作。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "怕冷和皮肤变化",
+        "症状",
+        "在屋里也得比别人多穿一件，皮肤发干。",
+        "patient"
+      ],
+      [
+        "G02.02",
+        "便秘起始与排便困难",
+        "症状",
+        "近一个月三四天才解一次，便很硬。",
+        "patient"
+      ],
+      [
+        "F08.02",
+        "体重增长情况",
+        "症状",
+        "四个月里重了三公斤，食量没增加。",
+        "patient"
+      ],
+      [
+        "H03.04",
+        "活动耐力的影响",
+        "症状",
+        "过去上三楼没事，现在上一层就想歇。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "有无晕厥、静息气促",
+        "症状",
+        "没晕过，坐着休息时不气短。",
+        "patient"
+      ],
+      [
+        "C02.01",
+        "甲状腺手术史",
+        "病史",
+        "没做过甲状腺手术。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "甲状腺相关用药",
+        "病史",
+        "目前没吃过补充甲状腺激素的药。",
+        "patient"
+      ],
+      [
+        "P10.02",
+        "门诊甲状腺功能化验",
+        "资料",
+        "本周门诊检验：促甲状腺激素18.2毫国际单位/升，游离甲状腺素7.1皮摩尔/升，分别标为高、低。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "primary-adrenal-insufficiency",
+    "dept": "内分泌科",
+    "dx": "原发性肾上腺皮质功能减退症（拟诊）",
+    "aliases": [
+      "艾迪生病",
+      "Addison病",
+      "肾上腺功能不全",
+      "adsb",
+      "yuanfaxingshenshangxianpizhigongnengjiantuizheng",
+      "yfxssxpzgnjtz",
+      "aidishengbing",
+      "shenshangxiangongnengbuquan",
+      "ssxgnbq"
+    ],
+    "profile": {
+      "min": 26,
+      "max": 56,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 261,
+    "version": "1.0.0",
+    "chiefs": [
+      "乏力、食欲减退3个月，起立头晕1周",
+      "进行性乏力3个月，伴体重下降、皮肤变深"
+    ],
+    "openings": [
+      "最近三个月总没劲，这星期站起来还会晕。",
+      "我越来越没力气，人瘦了，皮肤也变黑了。"
+    ],
+    "basis": "参照肾上腺功能不全指南，围绕体位症状、食欲、皮肤改变和糖皮质激素暴露询问，核查血压与电解质，不据单一表现确诊。",
+    "refs": [
+      [
+        "NICE · NG243",
+        "Adrenal insufficiency: identification and management",
+        "https://www.nice.org.uk/guidance/ng243/resources/adrenal-insufficiency-identification-and-management-pdf-66143954919877#page=9"
+      ],
+      [
+        "NHS",
+        "Addison’s disease",
+        "https://www.nhs.uk/conditions/addisons-disease/"
+      ]
+    ],
+    "items": [
+      [
+        "B03.07",
+        "乏力发展与活动影响",
+        "症状",
+        "三个月前只是下午累，现在早上起来也没劲。",
+        "patient"
+      ],
+      [
+        "H08.02",
+        "体位相关头晕表现",
+        "症状",
+        "这周从床边站起来经常眼前发黑，坐回去能缓过来。",
+        "patient"
+      ],
+      [
+        "F02.02",
+        "进食量及口味变化",
+        "症状",
+        "只能吃原来一半，最近特别想吃咸的东西。",
+        "patient"
+      ],
+      [
+        "F08.03",
+        "是否主动减重",
+        "症状",
+        "没有减肥，三个月轻了五公斤。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "皮肤颜色变化",
+        "症状",
+        "家里人说我脸色深了，手掌纹也变黑了。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "有无呕吐、腹泻或意识丧失",
+        "症状",
+        "没吐、没拉肚子，也没晕倒。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期糖皮质激素用药及停药",
+        "病史",
+        "没长期吃激素药，也没刚停过这种药。",
+        "patient"
+      ],
+      [
+        "P02.02",
+        "就诊时血压和呼吸",
+        "资料",
+        "静卧血压96/62毫米汞柱，呼吸18次/分。",
+        "document"
+      ],
+      [
+        "P10.02",
+        "电解质及内分泌资料",
+        "资料",
+        "今日血钠128、血钾5.3毫摩尔/升，晨间皮质醇低于参考范围，进一步检查待回报。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "pituitary-prolactinoma",
+    "dept": "内分泌科",
+    "dx": "垂体泌乳素瘤（拟诊）",
+    "aliases": [
+      "泌乳素腺瘤",
+      "高泌乳素血症",
+      "垂体瘤",
+      "mrsl",
+      "chuitimirusuliu",
+      "ctmrsl",
+      "mirusuxianliu",
+      "mrsxl",
+      "gaomirusuxuezheng",
+      "gmrsxz",
+      "chuitiliu",
+      "ctl"
+    ],
+    "profile": {
+      "min": 23,
+      "max": 40,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 262,
+    "version": "1.0.0",
+    "chiefs": [
+      "停经5个月，乳房溢乳2个月",
+      "非哺乳期双乳溢乳2个月，伴停经5个月"
+    ],
+    "openings": [
+      "没怀孕却几个月不来月经，这两个月还有奶水。",
+      "我没喂孩子，两边乳房却有白色液体流出来。"
+    ],
+    "basis": "依据泌乳素瘤临床资料，核实月经、生育和用药背景、头痛与视野症状，区分高泌乳素与病因诊断。",
+    "refs": [
+      [
+        "NIDDK",
+        "Prolactinoma",
+        "https://www.niddk.nih.gov/health-information/endocrine-diseases/prolactinoma"
+      ]
+    ],
+    "items": [
+      [
+        "D05.04",
+        "末次月经与以往情况",
+        "病史",
+        "以前每月都来，最后一次是五个月前。",
+        "patient"
+      ],
+      [
+        "D06.06",
+        "当前妊娠及哺乳情况",
+        "病史",
+        "没在哺乳，门诊查过说没怀孕。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "溢液时间、侧别和外观",
+        "症状",
+        "两个月前注意到的，两边都有乳白色液体，没血。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "头痛的性质",
+        "症状",
+        "最近有时额头发胀，不是突然剧痛。",
+        "patient"
+      ],
+      [
+        "J02.01",
+        "有无视野变窄或复视",
+        "症状",
+        "两边的东西看得见，也不重影。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "可能影响泌乳素的用药",
+        "病史",
+        "没吃抗精神病药，近来没用止吐药。",
+        "patient"
+      ],
+      [
+        "E04.03",
+        "检查时的隐私需求",
+        "病史",
+        "检查乳房前请把帘子拉好，先告诉我会怎么检查。",
+        "patient"
+      ],
+      [
+        "P10.02",
+        "两次复测的泌乳素水平",
+        "资料",
+        "两次晨间抽血泌乳素均高于本实验室参考上限，妊娠试验阴性。",
+        "document"
+      ],
+      [
+        "P10.01",
+        "影像资料",
+        "资料",
+        "垂体增强磁共振报告：垂体左侧约6毫米异常强化灶，需结合激素结果判断。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "adult-obesity",
+    "dept": "临床营养科",
+    "dx": "成人肥胖症（体重管理初评）",
+    "aliases": [
+      "肥胖",
+      "单纯性肥胖",
+      "体重管理",
+      "fpz",
+      "chengrenfeipangzheng",
+      "crfpz",
+      "feipang",
+      "danchunxingfeipang",
+      "dcxfp",
+      "tizhongguanli",
+      "tzgl"
+    ],
+    "profile": {
+      "min": 26,
+      "max": 50,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 263,
+    "version": "1.0.0",
+    "chiefs": [
+      "体重持续增加3年，近半年活动耐力下降",
+      "体重增加3年，近半年上楼易疲劳"
+    ],
+    "openings": [
+      "这三年体重一直往上涨，现在上楼都很费劲。",
+      "一直想控制体重，近半年爬一层楼就得歇。"
+    ],
+    "basis": "参考我国肥胖症诊疗指南，将体重变化与饮食、活动、睡眠及体重管理目标结合，使用同期实测身高体重。",
+    "refs": [
+      [
+        "国家卫生健康委",
+        "关于印发肥胖症诊疗指南（2024年版）的通知",
+        "https://app.www.gov.cn/govdata/gov/202410/21/520851/article.html"
+      ],
+      [
+        "国家卫生健康委 · 中国医学基金会转载",
+        "肥胖症诊疗指南（2024年版）",
+        "https://www.cmf.org.cn/home/news/view/article_id/879.html"
+      ]
+    ],
+    "items": [
+      [
+        "F08.02",
+        "近三年体重变化",
+        "症状",
+        "三年前大约七十二公斤，现在快九十公斤。",
+        "patient"
+      ],
+      [
+        "F01.01",
+        "一日三餐和零食情况",
+        "症状",
+        "早餐常不吃，晚饭量大，睡前还会吃饼干。",
+        "patient"
+      ],
+      [
+        "F07.02",
+        "甜饮料的实际摄入量",
+        "症状",
+        "平均每天一瓶五百毫升的含糖饮料。",
+        "patient"
+      ],
+      [
+        "H02.03",
+        "久坐和运动情况",
+        "症状",
+        "白天大半时间坐着，回家后也不怎么活动。",
+        "patient"
+      ],
+      [
+        "H03.04",
+        "上楼时的耐力变化",
+        "症状",
+        "半年前还能连上三层，现在一层就腿酸，要歇会儿。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "活动时有无胸痛或晕厥",
+        "症状",
+        "活动时没有胸痛，也没晕倒过。",
+        "patient"
+      ],
+      [
+        "I01.05",
+        "夜间打鼾和呼吸暂停",
+        "症状",
+        "家里人说我鼾声挺响，有没有憋气我不清楚。",
+        "patient"
+      ],
+      [
+        "C04.05",
+        "既往自行使用减重产品",
+        "病史",
+        "以前买过代餐粉，喝了半个月就停了。",
+        "patient"
+      ],
+      [
+        "E05.03",
+        "最希望恢复的日常能力",
+        "病史",
+        "我想先做到能一口气走到三楼。",
+        "patient"
+      ],
+      [
+        "P01.01",
+        "同时测量身高和体重",
+        "资料",
+        "今日营养门诊脱鞋轻衣实测：身高170厘米，体重89.0公斤。",
+        "document"
+      ],
+      [
+        "P01.04",
+        "核对实测数据计算的BMI",
+        "资料",
+        "营养评估单：BMI为30.8千克/平方米，按89.0÷1.70²计算。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "coeliac-disease",
+    "dept": "临床营养科",
+    "dx": "乳糜泻（确诊后膳食评估）",
+    "aliases": [
+      "乳糜泻",
+      "麸质相关肠病",
+      "腹腔病",
+      "celiac",
+      "rmx",
+      "rumixie",
+      "fuzhixiangguanchangbing",
+      "fzxgcb",
+      "fuqiangbing",
+      "fqb"
+    ],
+    "profile": {
+      "min": 20,
+      "max": 48,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 264,
+    "version": "1.0.0",
+    "chiefs": [
+      "反复腹胀腹泻半年，确诊乳糜泻1个月",
+      "腹泻伴体重下降半年，调整膳食1个月"
+    ],
+    "openings": [
+      "半年里总拉肚子，上个月才查明原因，吃饭很犯难。",
+      "改了一个月饮食，还是时不时拉肚子。"
+    ],
+    "basis": "参照乳糜泻及其膳食资料，核实既往诊断、摄入变化、含麸质食物和交叉接触线索。不能只凭进食后的不适下诊断。",
+    "refs": [
+      [
+        "NIDDK",
+        "Eating, Diet, & Nutrition for Celiac Disease",
+        "https://www.niddk.nih.gov/health-information/digestive-diseases/celiac-disease/eating-diet-nutrition"
+      ],
+      [
+        "NHS",
+        "Coeliac disease",
+        "https://www.nhs.uk/conditions/coeliac-disease/"
+      ]
+    ],
+    "items": [
+      [
+        "G02.03",
+        "腹泻次数与粪便性状",
+        "症状",
+        "以前每天四五次稀便，有时浮在水面，现在一天两三次。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "腹胀及进食的关系",
+        "症状",
+        "饭后肚子胀，下午比早上明显。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "近期有无发热或便血",
+        "症状",
+        "没发热，大便也没见红。",
+        "patient"
+      ],
+      [
+        "F08.02",
+        "半年内体重变化",
+        "症状",
+        "半年前六十公斤，最近只有五十五公斤。",
+        "patient"
+      ],
+      [
+        "B06.02",
+        "既往诊断与检查经历",
+        "症状",
+        "一个月前抽血做了胃镜，还取了小肠组织，医生说是乳糜泻。",
+        "patient"
+      ],
+      [
+        "F01.02",
+        "无麸质膳食执行情况",
+        "症状",
+        "我把面条馒头换成米饭了，但做菜的调料没仔细看过。",
+        "patient"
+      ],
+      [
+        "F01.04",
+        "共同备餐与交叉接触",
+        "症状",
+        "家里人还吃面食，和面盛菜用的案板是同一块。",
+        "patient"
+      ],
+      [
+        "E03.01",
+        "读标签与外出就餐的需求",
+        "病史",
+        "我想学会看配料表，也不知道在外面吃饭怎么问。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "既往检查和诊断来源",
+        "资料",
+        "一个月前消化科记录：无麸质饮食开始前乳糜泻相关抗体阳性，十二指肠活检提示绒毛萎缩，临床诊断乳糜泻。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "short-bowel-syndrome",
+    "dept": "临床营养科",
+    "dx": "短肠综合征（肠切除后营养随访）",
+    "aliases": [
+      "短肠综合征",
+      "短肠",
+      "肠功能衰竭",
+      "SBS",
+      "dczhz",
+      "duanchangzonghezheng",
+      "duanchang",
+      "changgongnengshuaijie",
+      "cgnsj"
+    ],
+    "profile": {
+      "min": 32,
+      "max": 67,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 265,
+    "version": "1.0.0",
+    "chiefs": [
+      "小肠广泛切除后4个月，持续稀便伴体重下降",
+      "腹泻、体重下降4个月，近2天尿量减少"
+    ],
+    "openings": [
+      "小肠切掉一大段后老拉稀，四个月下来瘦了不少。",
+      "手术后一直拉肚子，最近两天连尿都变少了。"
+    ],
+    "basis": "依据短肠综合征与营养支持资料，联系手术范围、吸收不足、液体丢失与居家支持能力，核对现有营养通路。",
+    "refs": [
+      [
+        "NIDDK",
+        "Short Bowel Syndrome",
+        "https://www.niddk.nih.gov/health-information/digestive-diseases/short-bowel-syndrome"
+      ],
+      [
+        "NICE · CG32",
+        "Nutrition support for adults: oral nutrition support, enteral tube feeding and parenteral nutrition",
+        "https://www.nice.org.uk/guidance/cg32/resources/guidance-nutrition-support-in-adults-pdf-975383198917#page=12"
+      ]
+    ],
+    "items": [
+      [
+        "C02.02",
+        "手术时间、原因与本人理解",
+        "病史",
+        "四个月前肠子缺血坏死，切掉了很长一段小肠。",
+        "patient"
+      ],
+      [
+        "G02.03",
+        "每日排便次数和性状",
+        "症状",
+        "一天大约七八次水样便，吃完饭后更明显。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "近两日有无发热、脓血便",
+        "症状",
+        "没发烧，便里没看到脓血。",
+        "patient"
+      ],
+      [
+        "F08.02",
+        "体重下降幅度",
+        "症状",
+        "手术前六十八公斤，这周称只有六十公斤了。",
+        "patient"
+      ],
+      [
+        "G04.02",
+        "近期尿量变化",
+        "症状",
+        "这两天一天只尿三次，每次也没多少。",
+        "patient"
+      ],
+      [
+        "H08.02",
+        "起身时有无不稳",
+        "症状",
+        "这两天上完厕所站起来会头晕，得靠墙扶一会儿。",
+        "patient"
+      ],
+      [
+        "F09.01",
+        "现有营养途径",
+        "症状",
+        "白天能吃一些，晚上还要通过手臂的管子输营养液。",
+        "patient"
+      ],
+      [
+        "F09.04",
+        "居家营养支持管理困难",
+        "症状",
+        "配液接管都有人帮忙，我还不会自己处理管子报警。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核查手术切除范围",
+        "资料",
+        "既往手术记录：广泛小肠切除，剩余小肠约90厘米，结肠保留并恢复连续性。",
+        "document"
+      ],
+      [
+        "P08.03",
+        "静脉通路现状",
+        "资料",
+        "随访护理记录：右上臂经外周静脉置入中心静脉导管，敷料干燥，穿刺处未见红肿。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "prostate-hyperplasia",
+    "dept": "泌尿外科",
+    "dx": "良性前列腺增生伴下尿路症状",
+    "aliases": [
+      "前列腺增生",
+      "前列腺肥大",
+      "BPH",
+      "qlxzs",
+      "liangxingqianliexianzengshengbanxianiaoluzhengzhuang",
+      "lxqlxzsbxnlzz",
+      "qianliexianzengsheng",
+      "qianliexianfeida",
+      "qlxfd"
+    ],
+    "profile": {
+      "min": 58,
+      "max": 78,
+      "unit": "岁",
+      "sex": "男"
+    },
+    "reporter": "patient",
+    "sort": 266,
+    "version": "1.0.0",
+    "chiefs": [
+      "排尿费力2年，夜尿增多3个月",
+      "尿线变细2年伴夜尿增多3个月"
+    ],
+    "openings": [
+      "小便越来越费劲，近来一个晚上得起好几次。",
+      "这两年尿得细又慢，三个月来夜里总得起来。"
+    ],
+    "basis": "参照良性前列腺增生疾病资料，区分排尿期、储尿期和排尿后表现，补充夜间安全风险及残余尿资料。",
+    "refs": [
+      [
+        "NIDDK",
+        "Enlarged Prostate (Benign Prostatic Hyperplasia)",
+        "https://www.niddk.nih.gov/health-information/urologic-diseases/prostate-problems/enlarged-prostate-benign-prostatic-hyperplasia"
+      ]
+    ],
+    "items": [
+      [
+        "G05.01",
+        "排尿启动、尿线及中断",
+        "症状",
+        "等好一会儿才能尿出来，尿线细，还会断几次。",
+        "patient"
+      ],
+      [
+        "B04.01",
+        "排完后是否仍有尿意",
+        "症状",
+        "刚尿完还想再尿一点，像是没排干净。",
+        "patient"
+      ],
+      [
+        "G04.01",
+        "夜尿次数及近期变化",
+        "症状",
+        "以前夜里一次，近三个月要起三四次。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "有无完全尿闭、尿痛或血尿",
+        "症状",
+        "到现在还能排出来，尿时不疼，也没见血。",
+        "patient"
+      ],
+      [
+        "G05.03",
+        "对夜间睡眠的影响",
+        "症状",
+        "来回跑厕所，后半夜就睡不踏实了。",
+        "patient"
+      ],
+      [
+        "H08.04",
+        "夜间如厕的安全隐患",
+        "症状",
+        "昨晚急着去厕所，没开灯差点被门槛绊倒。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "当前排尿相关用药",
+        "病史",
+        "一个月前开始按门诊开的方子吃坦索罗辛。",
+        "patient"
+      ],
+      [
+        "H08.02",
+        "起身时是否眩晕",
+        "症状",
+        "最近偶尔一起身就发晕，坐一会儿能好。",
+        "patient"
+      ],
+      [
+        "P10.02",
+        "超声及残余尿资料",
+        "资料",
+        "今日泌尿系超声：前列腺增大，自主排尿后即刻膀胱残余尿约125毫升。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "bladder-urothelial-cancer",
+    "dept": "泌尿外科",
+    "dx": "膀胱尿路上皮癌（术后随访）",
+    "aliases": [
+      "膀胱癌",
+      "无痛肉眼血尿",
+      "尿路上皮癌",
+      "pga",
+      "pangguangniaolushangpiai",
+      "pgnlspa",
+      "pangguangai",
+      "wutongrouyanxueniao",
+      "wtryxn",
+      "niaolushangpiai",
+      "nlspa"
+    ],
+    "profile": {
+      "min": 49,
+      "max": 76,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 267,
+    "version": "1.0.0",
+    "chiefs": [
+      "间歇无痛性血尿1个月，膀胱肿瘤电切后10天",
+      "膀胱肿瘤电切后10天，尿色间断发红"
+    ],
+    "openings": [
+      "上个月开始尿里带血，十天前做了电切，今天回来复查。",
+      "膀胱做完手术十天，尿有时还带点红。"
+    ],
+    "basis": "根据膀胱癌血尿表现设计术后随访情境，核实血尿与操作时序、排尿通畅和病理资料。术后血尿不能直接判为复发。",
+    "refs": [
+      [
+        "NCI",
+        "Bladder Cancer Symptoms",
+        "https://www.cancer.gov/types/bladder/symptoms"
+      ]
+    ],
+    "items": [
+      [
+        "B03.07",
+        "血尿首次出现及术后变化",
+        "症状",
+        "一个月前突然尿红，不疼，过几天又清了，术后偶尔淡红。",
+        "patient"
+      ],
+      [
+        "G04.03",
+        "今日尿色和血块情况",
+        "症状",
+        "早上那次像淡红的茶水，没有血块。",
+        "patient"
+      ],
+      [
+        "G05.01",
+        "导尿管拔除后排尿通畅情况",
+        "症状",
+        "出院前拔了管子，现在自己能尿出来，尿线没有变细。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "发热、寒战或下腹胀痛",
+        "症状",
+        "这几天没有发烧、打寒战，也不觉得小肚子胀痛。",
+        "patient"
+      ],
+      [
+        "C02.02",
+        "手术名称及时间",
+        "病史",
+        "十天前从尿道进去把膀胱里的东西切了。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "有无使用抗凝药及抗血小板药",
+        "病史",
+        "最近没用过抗凝的药，也没吃阿司匹林。",
+        "patient"
+      ],
+      [
+        "D01.01",
+        "既往吸烟情况",
+        "病史",
+        "以前吸烟，三年前戒了。",
+        "patient"
+      ],
+      [
+        "L04.04",
+        "对出院后变化的担忧",
+        "病史",
+        "我不知道尿色变成什么样时得赶紧来医院。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核实电切标本的病理报告",
+        "资料",
+        "本次经尿道膀胱肿瘤电切标本：低级别非浸润性乳头状尿路上皮癌。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "stress-urinary-incontinence",
+    "dept": "泌尿外科",
+    "dx": "女性压力性尿失禁（拟诊）",
+    "aliases": [
+      "压力性漏尿",
+      "咳嗽漏尿",
+      "SUI",
+      "ylxnsj",
+      "nuxingyalixingniaoshijin",
+      "nxylxnsj",
+      "yalixinglouniao",
+      "ylxln",
+      "haisoulouniao",
+      "hsln"
+    ],
+    "profile": {
+      "min": 36,
+      "max": 56,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 268,
+    "version": "1.0.0",
+    "chiefs": [
+      "咳嗽时漏尿1年，近3个月加重",
+      "用力时漏尿1年，活动受限3个月"
+    ],
+    "openings": [
+      "以前只在咳得厉害时漏尿，这几个月越来越频繁了。",
+      "一跑步或打喷嚏就会漏尿，现在都不敢运动了。"
+    ],
+    "basis": "参照女性尿失禁指南，辨别腹压增加与尿急诱发的漏尿，结合排尿日记、分娩史和生活影响评估。",
+    "refs": [
+      [
+        "NICE · NG123",
+        "Urinary incontinence and pelvic organ prolapse in women: management",
+        "https://www.nice.org.uk/guidance/ng123/resources/urinary-incontinence-and-pelvic-organ-prolapse-in-women-management-pdf-66141657205189#page=12"
+      ],
+      [
+        "NHS",
+        "Urinary incontinence",
+        "https://www.nhs.uk/conditions/urinary-incontinence/"
+      ]
+    ],
+    "items": [
+      [
+        "G05.02",
+        "漏尿的诱因及频率",
+        "症状",
+        "咳嗽、打喷嚏或者跳起来就漏，最近每天会有两三次。",
+        "patient"
+      ],
+      [
+        "B03.03",
+        "漏尿量与防护用品",
+        "症状",
+        "一次漏几滴到湿一小片，每天要换两块护垫。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "是否先有强烈尿意或伴尿痛",
+        "症状",
+        "漏之前没有突然憋不住的感觉，小便也不痛。",
+        "patient"
+      ],
+      [
+        "G04.01",
+        "日夜排尿次数",
+        "症状",
+        "白天一般六七次，夜里最多一次。",
+        "patient"
+      ],
+      [
+        "D06.05",
+        "分娩史",
+        "病史",
+        "生过两个孩子，都是顺产。",
+        "patient"
+      ],
+      [
+        "C02.01",
+        "既往盆底手术史",
+        "病史",
+        "没做过盆底或尿道手术。",
+        "patient"
+      ],
+      [
+        "H02.04",
+        "活动受限及回避行为",
+        "症状",
+        "这三个月不再去跳操了，出远门也有顾虑。",
+        "patient"
+      ],
+      [
+        "E04.03",
+        "隐私与沟通偏好",
+        "病史",
+        "这事当着别人不好意思说，我想单独聊。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核查排尿日记",
+        "资料",
+        "近3日排尿日记：共记录7次漏尿，均发生在咳嗽或活动时，未记录急迫尿意。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "geriatric-parkinson",
+    "dept": "老年医学科",
+    "dx": "帕金森病（步态与吞咽功能评估）",
+    "aliases": [
+      "震颤麻痹",
+      "帕金森",
+      "PD",
+      "pjsb",
+      "pajinsenbing",
+      "zhenchanmabi",
+      "zcmb",
+      "pajinsen",
+      "pjs"
+    ],
+    "profile": {
+      "min": 66,
+      "max": 82,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 269,
+    "version": "1.0.0",
+    "chiefs": [
+      "帕金森病6年，近3个月起步困难",
+      "动作迟缓6年，近3个月步行困难伴饮水呛咳"
+    ],
+    "openings": [
+      "我得帕金森六年了，最近起步时脚像粘在地上一样。",
+      "我最近走路迈不开步，有时喝水还呛着。"
+    ],
+    "basis": "参考帕金森病资料及成人指南，关注运动波动、转身和吞咽功能，补充给药时点与居家安全信息。",
+    "refs": [
+      [
+        "NICE · NG71",
+        "Parkinson’s disease in adults",
+        "https://www.nice.org.uk/guidance/ng71/evidence/full-guideline-pdf-4538466253#page=150"
+      ],
+      [
+        "WHO",
+        "Parkinson disease",
+        "https://www.who.int/westernpacific/newsroom/fact-sheets/detail/parkinson-disease"
+      ]
+    ],
+    "items": [
+      [
+        "C01.03",
+        "确诊时间及起初表现",
+        "病史",
+        "六年前右手静下来就抖，后来动作越来越慢，神经科说是帕金森病。",
+        "patient"
+      ],
+      [
+        "H03.03",
+        "起步与行走表现",
+        "症状",
+        "这三个月过门槛时容易迈不开步，要停一会儿才走得动。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "与服药时间的关系",
+        "症状",
+        "快到下一次吃药时身体最僵，走起来更费劲。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "日常用药名称",
+        "病史",
+        "我一直吃多巴丝肼片，药盒和清单都带了。",
+        "patient"
+      ],
+      [
+        "C04.04",
+        "最近一次服药时间",
+        "病史",
+        "今天早上七点吃过一次。",
+        "patient"
+      ],
+      [
+        "H08.01",
+        "近期跌倒及受伤情况",
+        "症状",
+        "上周转身时摔了一次，膝盖擦破了点皮，没撞到头。",
+        "patient"
+      ],
+      [
+        "F04.02",
+        "呛咳时的食物性状及频率",
+        "症状",
+        "近三个月喝白水时每周呛两三次，吃稠粥倒没有。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "呛咳后有无持续气促发热",
+        "症状",
+        "咳几声就缓过来，没持续喘，也没发热。",
+        "patient"
+      ],
+      [
+        "H04.02",
+        "需要他人帮助的环节",
+        "症状",
+        "转身或进浴室时最好有人扶我一下。",
+        "patient"
+      ],
+      [
+        "P03.01",
+        "接诊时意识及观察情况",
+        "资料",
+        "接诊神志清楚，能按指令配合，起步迟疑，转身时分多步完成。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "geriatric-alzheimer",
+    "dept": "老年医学科",
+    "dx": "阿尔茨海默病（早期，居家功能评估）",
+    "aliases": [
+      "阿尔兹海默症",
+      "阿尔茨海默症",
+      "认知障碍",
+      "AD",
+      "aechmb",
+      "aercihaimobing",
+      "aerzihaimozheng",
+      "aezhmz",
+      "aercihaimozheng",
+      "aechmz",
+      "renzhizhangai",
+      "rzza"
+    ],
+    "profile": {
+      "min": 68,
+      "max": 84,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "reporter": "patient",
+    "sort": 270,
+    "version": "1.0.0",
+    "chiefs": [
+      "记忆力逐渐下降2年，近半年服药常需提醒",
+      "近事遗忘2年，日常事务处理困难半年"
+    ],
+    "openings": [
+      "我这两年记性差了，好几回记不住药吃没吃。",
+      "刚说过的话我就忘，最近连缴费也得有人帮我。"
+    ],
+    "basis": "依据痴呆评估指南及阿尔茨海默病表现资料，重视日常功能变化、安全风险与补充病史。本人记忆有限，需核对既往记录。",
+    "refs": [
+      [
+        "NICE · NG97",
+        "Dementia: assessment, management and support for people living with dementia and their carers",
+        "https://www.nice.org.uk/guidance/ng97/resources/dementia-assessment-management-and-support-for-people-living-withdementia-and-their-carers-pdf-1837760199109#page=14"
+      ],
+      [
+        "National Institute on Aging",
+        "What Are the Signs of Alzheimer’s Disease?",
+        "https://www.nia.nih.gov/health/alzheimers-symptoms-and-diagnosis/what-are-signs-alzheimers-disease"
+      ]
+    ],
+    "items": [
+      [
+        "J01.01",
+        "哪些记忆功能受影响",
+        "症状",
+        "以前的事记得清，刚把东西放哪儿却常想不起来。",
+        "patient"
+      ],
+      [
+        "J01.02",
+        "有无突然加重或昼夜明显波动",
+        "症状",
+        "是一点点变差的，这几天跟平时差不多，没突然糊涂。",
+        "patient"
+      ],
+      [
+        "J01.03",
+        "近事遗忘造成的安全问题",
+        "症状",
+        "前些天烧水忘了关火，后来有人提醒我才想起来。",
+        "patient"
+      ],
+      [
+        "E02.01",
+        "服药管理与监督",
+        "病史",
+        "自己记不住有没有吃过，近半年由家里人分好药再提醒我。",
+        "patient"
+      ],
+      [
+        "H04.06",
+        "独立处理日常账单的能力",
+        "症状",
+        "以前我自己交水电费，现在怕交两次，得让家人看着。",
+        "patient"
+      ],
+      [
+        "H07.01",
+        "目前穿衣自理能力",
+        "症状",
+        "我还会自己找衣服穿，扣扣子也行。",
+        "patient"
+      ],
+      [
+        "J02.01",
+        "视力听力与交流",
+        "症状",
+        "戴上老花镜能看药袋，说话我听得清。",
+        "patient"
+      ],
+      [
+        "K01.01",
+        "对逐步需要协助的感受",
+        "病史",
+        "我怕给家里添麻烦，也希望能让我自己做点事。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核实既往诊断和资料来源",
+        "资料",
+        "记忆门诊随诊记录：既往诊断早期阿尔茨海默病，已记录近事记忆减退及工具性日常生活能力下降。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "geriatric-osteoporosis",
+    "dept": "老年医学科",
+    "dx": "绝经后骨质疏松症伴椎体压缩性骨折",
+    "aliases": [
+      "骨质疏松",
+      "脆性骨折",
+      "椎体骨折",
+      "gzss",
+      "juejinghouguzhishusongzhengbanzhuitiyasuoxingguzhe",
+      "jjhgzsszbztysxgz",
+      "guzhishusong",
+      "cuixingguzhe",
+      "cxgz",
+      "zhuitiguzhe",
+      "ztgz"
+    ],
+    "profile": {
+      "min": 67,
+      "max": 83,
+      "unit": "岁",
+      "sex": "女"
+    },
+    "reporter": "patient",
+    "sort": 271,
+    "version": "1.0.0",
+    "chiefs": [
+      "弯腰后突发腰背痛5天，翻身困难",
+      "轻微用力后腰背部疼痛5天，活动受限"
+    ],
+    "openings": [
+      "五天前弯腰拿东西时背上一痛，现在翻身都难。",
+      "我没摔跤，就是弯腰后背疼了五天了。"
+    ],
+    "basis": "参照骨质疏松症资料，结合低能量事件、骨折史和骨密度报告，评估疼痛、活动安全和日常照护需求。",
+    "refs": [
+      [
+        "NHS",
+        "Osteoporosis",
+        "https://www.nhs.uk/conditions/osteoporosis/"
+      ]
+    ],
+    "items": [
+      [
+        "B02.02",
+        "疼痛出现时的动作及外力",
+        "症状",
+        "五天前弯腰去拿地上的毛巾，突然就痛了，没有摔倒。",
+        "patient"
+      ],
+      [
+        "I03.01",
+        "疼痛位置及放射情况",
+        "症状",
+        "腰背正中偏上疼，没有串到腿上。",
+        "patient"
+      ],
+      [
+        "I03.03",
+        "静息和活动时的疼痛程度",
+        "症状",
+        "平躺不动有三分，一翻身能到八分。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "新发肢体感觉或大小便异常",
+        "症状",
+        "两条腿没有发麻，也没出现尿不出或失禁。",
+        "patient"
+      ],
+      [
+        "C02.04",
+        "既往轻微外力骨折情况",
+        "病史",
+        "三年前平地滑倒后手腕骨折过。",
+        "patient"
+      ],
+      [
+        "D05.04",
+        "绝经年龄",
+        "病史",
+        "五十岁左右就绝经了。",
+        "patient"
+      ],
+      [
+        "H03.02",
+        "床上翻身及起坐能力",
+        "症状",
+        "平常自己起床，现在翻身和坐起来都得有人帮忙。",
+        "patient"
+      ],
+      [
+        "H08.03",
+        "因担心再次骨折而减少活动",
+        "症状",
+        "现在怕再骨折，连下床上厕所都不敢一个人去。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "既往骨密度与近期影像",
+        "资料",
+        "半年前双能X线骨密度报告：股骨颈T值−2.8。本次磁共振提示第一腰椎新鲜压缩性骨折。",
+        "document"
+      ]
+    ]
+  }
+]
