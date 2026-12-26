@@ -11,6 +11,14 @@ const read = name => fs.readFileSync(path.join(__dirname, '..', 'dist', name));
 const marker = read('data/index.json');
 const catalog = 'data/catalog.' + JSON.parse(marker).revision + '.json';
 const files = new Map([['/', read('index.html')], ['/data/index.json', marker], ['/' + catalog, read(catalog)]]);
+// Reproduce the directory redirects that Pages serves on a direct visit.
+const directory = path.join(__dirname, '..', 'dist');
+for (const file of fs.readdirSync(directory, {recursive:true})) {
+  if (path.basename(file) !== 'index.html' || file === 'index.html') continue;
+  const route = '/' + path.dirname(file).split(path.sep).join('/');
+  files.set(route, null);
+  files.set(route + '/', read(file));
+}
 const failures = [];
 const server = http.createServer((req, res) => {
   if (req.method !== 'GET' || !files.has(req.url)) {
@@ -18,7 +26,8 @@ const server = http.createServer((req, res) => {
     res.writeHead(404).end();
     return;
   }
-  res.writeHead(200, { 'Content-Type': req.url === '/' ? 'text/html; charset=utf-8' : 'application/json',
+  if (files.get(req.url) === null) return res.writeHead(301, {Location:req.url+'/'}).end();
+  res.writeHead(200, { 'Content-Type': req.url.endsWith('/') ? 'text/html; charset=utf-8' : 'application/json',
     'Cache-Control': 'no-store' }).end(files.get(req.url));
 });
 const title = '回归练习 · 原方案';
@@ -332,25 +341,47 @@ async function checkRatings(browser, url) {
 async function checkNavigation(browser,url){
   const ctx=await profile(browser,url);
   const page=await ctx.newPage();
-  const at=async(hash,selector)=>{
-    await page.waitForURL(url.href+hash);
+  const at=async(slug,selector)=>{
+    await page.waitForURL(url.href+slug);
     await page.locator(selector).first().waitFor();
   };
+  for (const [slug,selector] of [['cases','#caselist'],['evaluate','#welcomeSearch'],['demo/detail','[data-a=detail]']]) {
+    await page.goto(url.href+slug);
+    await at(slug,selector);
+    await page.reload();
+    await at(slug,selector);
+  }
   await page.goto(url.href+'#/cases');
-  await at('#/cases','#caselist');
+  await at('cases','#caselist');
   assert.equal(await page.locator('#nav .site-credit a').getAttribute('href'),'mailto:24984@qq.com');
   assert.match(await page.innerText('#nav .site-credit'),/HF FENG/);
+  const logo=page.locator('#nav a.brand img');
+  await logo.hover();
+  assert.equal(await page.locator('#nav a.brand').getAttribute('href'),'/');
+  assert(await logo.evaluate(img=>img.naturalWidth>0&&getComputedStyle(img.closest('a')).textDecorationLine==='none'));
+  await action(page,'versions',undefined,'#nav');
+  const releases=page.locator('#pop .release-entry');
+  assert(await releases.count()>=10);
+  assert.equal(await releases.locator('time[datetime]').count(),await releases.count());
+  assert.equal(await page.innerText('#pop .release-entry[aria-current=true] strong'),await page.innerText('#nav .version-link'));
+  await action(page,'close',undefined,'#pop');
+  await page.setViewportSize({width:375,height:812});
+  await action(page,'versions',undefined,'#app');
+  await releases.last().scrollIntoViewIfNeeded();
+  assert(await page.locator('#pop').evaluate(d=>d.scrollWidth<=d.clientWidth));
+  await action(page,'close',undefined,'#pop');
+  await page.setViewportSize({width:1440,height:960});
   await page.fill('#caseSearch','慢阻肺');
-  assert.equal(page.url(),url.href+'#/cases');
+  assert.equal(page.url(),url.href+'cases');
   await action(page,'setup','copd','#app');
   await action(page,'adopt','copd','#pop');
-  await at('#/build/checklist','.patient-info');
+  await at('build/checklist','.patient-info');
   await action(page,'phase','docs');
-  await at('#/build/documents/patient','#documentText');
+  await at('build/documents/patient','#documentText');
   await page.goBack();
-  await at('#/build/checklist','.patient-info');
+  await at('build/checklist','.patient-info');
   await page.goForward();
-  await at('#/build/documents/patient','#documentText');
+  await at('build/documents/patient','#documentText');
   await action(page,'settings',undefined,'#nav');
   await page.fill('#planTitle','窗口内容保留');
   await page.goBack();
@@ -359,13 +390,13 @@ async function checkNavigation(browser,url){
   await action(page,'home');
   await at('','#welcomeSearch');
   await evaluationHome(page);
-  await at('#/evaluate','#welcomeSearch');
+  await at('evaluate','#welcomeSearch');
   await action(page,'demo');
-  await at('#/demo','#radar');
+  await at('demo','#radar');
   await action(page,'phase','detail');
-  await at('#/demo/detail','[data-a=detail]');
+  await at('demo/detail','[data-a=detail]');
   await page.reload();
-  await at('#/demo/detail','[data-a=detail]');
+  await at('demo/detail','[data-a=detail]');
   assert.ok(await page.locator('.demo-warning').isVisible());
   await action(page,'home');
   await welcome(page);

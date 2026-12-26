@@ -21,7 +21,7 @@ function write(d){
 async function catalogTest(){
  const offline=readScripts(path.join(project,'offline.html')),onlineScript=readScripts(path.join(project,'dist/index.html'));
  const app=makeHarness(),{run,ctx,click,get,document}=app;
- assert(!offline.includes("fetch('./data/"));
+ assert(!offline.includes("fetch(siteRoot+"));
  assert(!onlineScript.includes('const LIBRARY_SEED='));
  assert(read('offline.html').includes("connect-src 'none'"));
  assert(read('dist/index.html').includes("connect-src 'self'"));
@@ -102,14 +102,18 @@ async function catalogTest(){
  write({...revision,version:'1.0.11',raw:'should fail'});rebuild(false);
  // Serve the exact built JS as if under a GitHub project subpath.
  const web=makeHarness(),req=[];let active=batch1,down=false;
+ web.ctx.location=new URL('https://example.test/aisp/demo/detail/');
+ for(const slug of ['cases','evaluate','demo','demo/detail','build/checklist','evaluate/charts']){
+  assert(read('dist/'+slug+'/index.html')===read('dist/index.html'),'missing or stale entry for '+slug)
+ }
  web.ctx.window.setInterval=(fn,period)=>{assert.equal(period,120000);web.ctx.poll=fn;return 1};
  web.ctx.fetch=async(input,opt)=>{
   assert.equal(opt.credentials,'omit');assert.equal(opt.mode,'same-origin');assert.equal(opt.cache,'no-store');
   assert(!opt.body);assert(!opt.method||opt.method==='GET');
   req.push(String(input));
   if(down)throw Error('network offline');
-  if(input==='./data/index.json')return Response.json({schema:'aisp-index/1',revision:active.revision,count:active.cases.length});
-  assert.equal(input,'./data/catalog.'+active.revision+'.json');return Response.json(active);
+  if(input==='/aisp/data/index.json')return Response.json({schema:'aisp-index/1',revision:active.revision,count:active.cases.length});
+  assert.equal(input,'/aisp/data/catalog.'+active.revision+'.json');return Response.json(active);
  };
  await web.run(onlineScript);
  assert.match(web.get('app').innerHTML,/data-a="nav"\s+data-v="cases"/);
@@ -128,7 +132,7 @@ async function catalogTest(){
  await web.click('acceptCatalog');assert.match(web.get('app').innerHTML,/2 个病例/);
  down=true;await web.click('checkCatalog');
  assert.match(web.get('app').innerHTML,/2 个病例/);assert.match(web.get('libraryNotice').innerHTML,/检查失败/);
- assert(req.every(s=>/^\.\/data\/(index|catalog\.[a-f0-9]+)\.json$/.test(s)));
+ assert(req.every(s=>/^\/aisp\/data\/(index|catalog\.[a-f0-9]+)\.json$/.test(s)));
  console.log('Library tests passed: export/import, privacy, multi-version updates, frozen plans, offline failure, addition and removal.');
 }
 catalogTest().catch(e=>{console.error(e.stack?.slice(-1500)||e);process.exitCode=1}).finally(()=>fs.rmSync(directory,{recursive:true,force:true}));
