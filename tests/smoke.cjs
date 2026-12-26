@@ -115,10 +115,12 @@ assert.equal(run('page'),'cases');
 assert.equal((get('app').innerHTML.match(/class="specialty-icon"/g)||[]).length,45);
 assert.ok(get('app').innerHTML.includes('class="scan-art"'));
 // Secondary filters follow the active catalog, including the older compatibility fixture.
-await click('allDepts');
-assert.equal((get('specialtyFilter').innerHTML.match(/data-a="specialty"/g)||[]).length,44);
+assert.equal((get('app').innerHTML.match(/data-a="specialty"/g)||[]).length,44);
+assert.match(run('specialtyRow()'),/data-a="specialty"[^>]*>全部<\/button>/);
+assert.doesNotMatch(run('specialtyRow()'),/data-a="allDepts"/);
 for(const [cat,depts] of run('N.groups')){
  await click('category',cat);
+ if(cat==='外科')assert.match(run('specialtyRow()'),/>全部<[\s\S]*>骨科<[\s\S]*>基本外科<[\s\S]*>肝胆胰外科</);
  assert.equal(run('deptFilter'),'');
  assert.equal((get('app').innerHTML.match(/data-a="specialty"/g)||[]).length,depts.length+1);
  for(const dept of depts){
