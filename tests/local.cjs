@@ -270,6 +270,8 @@ async function checkRatings(browser, url) {
   await page.selectOption('#session','D');
   await evaluationHome(page);
   await page.reload();
+  await checkBrand(page,'evaluate');
+  await action(page,'home');
   await welcome(page);
   assert.deepEqual(await editing(page), editingIds, 'Changing evaluations must not change the list of cases');
   await page.fill('#welcomeSearch', title);
@@ -306,8 +308,7 @@ async function checkRatings(browser, url) {
   assert.equal(await page.locator('#nav input[data-rating]:checked').count(), 0);
   await clear();
   await page.reload();
-  await welcome(page);
-  await evaluationHome(page);
+  await checkBrand(page,'evaluate');
   assert.deepEqual(await keys(), []);
   assert.equal((await history(page)).length, 2, 'Clearing shortcuts must not clear the archive');
   await page.locator('#archiveCards .archive-card').filter({hasText:copy.p.title}).locator('[data-a="resumeLocal"]').click();
@@ -327,6 +328,56 @@ async function checkRatings(browser, url) {
   await saved(page);
   assert(!(await keys()).includes(second));
   await ctx.close();
+}
+async function checkNavigation(browser,url){
+  const ctx=await profile(browser,url);
+  const page=await ctx.newPage();
+  const at=async(hash,selector)=>{
+    await page.waitForURL(url.href+hash);
+    await page.locator(selector).first().waitFor();
+  };
+  await page.goto(url.href+'#/cases');
+  await at('#/cases','#caselist');
+  assert.equal(await page.locator('#nav .site-credit a').getAttribute('href'),'mailto:24984@qq.com');
+  assert.match(await page.innerText('#nav .site-credit'),/HF FENG/);
+  await page.fill('#caseSearch','慢阻肺');
+  assert.equal(page.url(),url.href+'#/cases');
+  await action(page,'setup','copd','#app');
+  await action(page,'adopt','copd','#pop');
+  await at('#/build/checklist','.patient-info');
+  await action(page,'phase','docs');
+  await at('#/build/documents/patient','#documentText');
+  await page.goBack();
+  await at('#/build/checklist','.patient-info');
+  await page.goForward();
+  await at('#/build/documents/patient','#documentText');
+  await action(page,'settings',undefined,'#nav');
+  await page.fill('#planTitle','窗口内容保留');
+  await page.goBack();
+  assert.equal(await page.inputValue('#planTitle'),'窗口内容保留');
+  await action(page,'close',undefined,'#pop');
+  await action(page,'home');
+  await at('','#welcomeSearch');
+  await evaluationHome(page);
+  await at('#/evaluate','#welcomeSearch');
+  await action(page,'demo');
+  await at('#/demo','#radar');
+  await action(page,'phase','detail');
+  await at('#/demo/detail','[data-a=detail]');
+  await page.reload();
+  await at('#/demo/detail','[data-a=detail]');
+  assert.ok(await page.locator('.demo-warning').isVisible());
+  await action(page,'home');
+  await welcome(page);
+  await page.goto(url.href+'#/not-a-page');
+  await at('','#welcomeSearch');
+  await ctx.close();
+  const denied=await profile(browser,url,true);
+  const guest=await denied.newPage();
+  await guest.goto(url.href+'#/evaluate');
+  await state(guest,'error');
+  await checkBrand(guest,'evaluate');
+  await denied.close();
 }
 async function checkTimer(browser, url) {
   const ctx = await profile(browser, url);
@@ -433,6 +484,9 @@ async function check(browser, url) {
   // No prior click on the download button. A reload must retain the manually adjusted score.
   await page.reload();
   await saved(page);
+  await checkBrand(page,'evaluate');
+  assert.equal(await page.locator('#session,#rawText,.stats').count(),0);
+  await action(page,'home');
   await continueRecent(page);
   await verifyReview(page);
   const original = await bundle(page);
@@ -535,6 +589,7 @@ async function check(browser, url) {
       (fs.existsSync(chromium.executablePath()) ? chromium.executablePath() : '/usr/bin/chromium');
     browser = await chromium.launch({executablePath, headless:true});
     const url = new URL('http://127.0.0.1:' + server.address().port + '/');
+    await checkNavigation(browser, url);
     await check(browser, url);
     await checkSidebar(browser, url);
     await checkRatings(browser, url);
