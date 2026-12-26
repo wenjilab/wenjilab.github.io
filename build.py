@@ -1,0 +1,94 @@
+"""Build both a static, read-only catalog site and a single local snapshot."""
+import hashlib
+import json
+from pathlib import Path
+import re
+import subprocess
+
+BASE = Path(__file__).resolve().parent
+WORK = BASE / 'work'
+OUT = BASE / 'dist'
+MODULES = ('model', 'contract', 'ingest', 'engine', 'analysis', 'core', 'scan', 'specialties',
+           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'actions')
+def read(name):
+    return (WORK / name).read_text(encoding='utf-8')
+
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',', ':')).replace(
+        '<',r'\u003c').replace('\u2028',r'\u2028').replace('\u2029',r'\u2029')
+
+def unique_keys(pairs):
+    result = {}
+    for key,value in pairs:
+        if key in result:
+            raise ValueError('重复 JSON 字段 '+key)
+        result[key] = value
+    return result
+
+def read_cases(folder):
+    choices = {}
+    seen = set()
+    all_rows = []
+    for path in sorted(folder.iterdir()):
+        if path.name in {'.gitkeep','.DS_Store'}: continue
+        if path.is_symlink() or not path.is_file() or not path.name.endswith('.json'):
+            raise ValueError(f'{path.name}: cases 目录只允许标准病例 JSON')
+        if path.stat().st_size>2_000_000:
+            raise ValueError(f'{path.name}: 病例文件过大')
+        obj=json.loads(path.read_text(encoding='utf-8-sig'),object_pairs_hook=unique_keys)
+        if not isinstance(obj,dict) or obj.get('schema')!='aisp-case/1':
+            raise ValueError(f'{path.name}: 请勿上传个人方案或问诊记录')
+        key,version=obj['id'],obj['version']
+        if not re.fullmatch('[a-z][a-z0-9_-]{0,62}',key) or not re.fullmatch(r'[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}',version):
+            raise ValueError(f'{path.name}: 病例编号或版本无效')
+        if path.name!=f'{key}--{version}.json':
+            raise ValueError(f'{path.name}: 文件名必须为 {key}--{version}.json')
+        ver=tuple(map(int,version.split('.')))
+        if (key,ver) in seen: raise ValueError(f'{key}: 重复版本')
+        seen.add((key,ver))
+        if key in choices and choices[key][1].get('kind')!=obj.get('kind'):
+            raise ValueError(f'{key}: 同一病例不能改用不同的清单类型')
+        if key not in choices or ver>choices[key][0]:
+            choices[key]=(ver,obj)
+        all_rows.append(obj)
+    if not all_rows: raise ValueError('病例库为空。')
+    # One contract for browser imports, CI and local builds. JSON is data only.
+    script="const LIBRARY_SEED={cases:[all[0]]};\n"+read('model.js')+'\n'+read('contract.js')+"""
+for (const row of all) {
+ try{validateCase(row)}catch(e){console.error(caseFileName(row)+' '+e.message);fail()}
+}
+"""
+    # Use stdin to avoid Windows command line length limits.
+    verify_call="const fs=require('fs'),vm=require('vm'),s=JSON.parse(fs.readFileSync(0,'utf8'));vm.runInNewContext(s.check,{all:s.rows,URL,console,fail:()=>{process.exitCode=1}})"
+    subprocess.run(['node','-e',verify_call],input=encode(dict(check=script,rows=all_rows)).encode(),check=True)
+    return sorted((i[1] for i in choices.values()),key=lambda v:(v['sort'],v['id']))
+
+def build():
+    rows=read_cases(BASE/'cases')
+    rev=hashlib.sha256(encode(rows).encode()).hexdigest()[:16]
+    seed={'schema':'aisp-library/1','revision':rev,'cases':rows}
+    marker={'schema':'aisp-index/1','revision':rev,'count':len(rows)}
+    script='\n'.join(read(n+'.js') for n in MODULES)
+    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library'))
+    page=read('ui.html').replace('/*CSS*/',styles)
+    offline=page.replace('/*JS*/','const getPublished=null;\nconst LIBRARY_SEED='+encode(seed)+';\n'+script)
+    online=page.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',read('online.js')+
+        '\nfunction startWorkspace(LIBRARY_SEED){\n'+script+'\n}\nstartCatalog();')
+    for html in (online,offline):
+        assert html.lower().count('</script>')==1 and 'legacyReport' not in html
+    # Only the publication files are allowed in dist. Never publish an unrelated local directory.
+    data=OUT/'data'
+    data.mkdir(exist_ok=True,parents=True)
+    for f in OUT.iterdir():
+        if f.name not in ('index.html','data','.nojekyll'): raise ValueError('发现额外发布文件 '+f.name)
+    for f in data.iterdir():
+        if not re.fullmatch(r'(index|catalog\.[0-9a-f]{16})\.json',f.name):raise ValueError('额外文件 '+f.name)
+        if f.name.startswith('catalog.') and f.name!='catalog.'+rev+'.json': f.unlink()
+    (data/('catalog.'+rev+'.json')).write_bytes(encode(seed).encode())
+    (data/'index.json').write_bytes(encode(marker).encode())
+    (OUT/'index.html').write_bytes(online.encode())
+    (OUT/'.nojekyll').write_bytes(b'')
+    (BASE/'offline.html').write_bytes(offline.encode())
+    print('catalog:',rev,len(rows),'cases,',len({r['dept'] for r in rows}),'departments')
+if __name__=='__main__':
+    build()
