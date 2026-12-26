@@ -50,13 +50,11 @@ document.addEventListener('click',async e=>{
  case 'caseDisplay':caseDisplay=v==='list'?'list':'card';draw();break;
  case 'bookmark':changeBookmark(v);break;
  case 'category':
-  typeCat=v;deptFilter='';allDeptsOpen=false;draw();
+  typeCat=v;deptFilter='';draw();
   document.querySelector('[data-a="category"][aria-pressed="true"]')?.focus?.({preventScroll:true});break;
  case 'specialty':chooseSpecialty(v);break;
- case 'allDepts':
-  allDeptsOpen=!allDeptsOpen;$('specialtyFilter').innerHTML=specialtyRow();
-  document.querySelector('[data-a="allDepts"]')?.focus?.({preventScroll:true});break;
- case 'resetCases':allDeptsOpen=false;typeCat='全部';caseQuery=deptFilter='';draw();break;
+ case 'shiftDepts':shiftSpecialties(Number(v));break;
+ case 'resetCases':typeCat='全部';caseQuery=deptFilter='';draw();break;
  case 'setup':setup(v);break;
  case 'create':{let id='new-'+Date.now();spaces.set(id,makeWork(seedProfile(S.create('custom'))));caseChange(id);scope='all';draw();configure();break}
  case 'reroll':{
