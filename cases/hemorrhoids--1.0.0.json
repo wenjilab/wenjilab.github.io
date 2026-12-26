@@ -1,0 +1,69 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 39,
+  "id": "hemorrhoids",
+  "dept": "结直肠外科",
+  "dx": "内痔（疑诊，便血来源待核实）",
+  "chiefs": [
+    "排便后反复鲜血3天",
+    "近3天便后手纸带鲜血"
+  ],
+  "items": [
+    [
+      "G02.03",
+      "便血次数、肉眼量、颜色及与排便的关系",
+      "症状",
+      "这三天有几次擦完屁股，纸上有鲜红的血。"
+    ],
+    [
+      "B04.03",
+      "排便时肿物脱出、能否自行回纳",
+      "症状",
+      ""
+    ],
+    [
+      "I03.01",
+      "排便时有无肛门疼痛及其部位",
+      "症状",
+      ""
+    ],
+    [
+      "G02.02",
+      "近期便质、排便费力及久蹲",
+      "症状",
+      "最近大便挺硬，常得坐很久。"
+    ],
+    [
+      "G01.01",
+      "平时排便习惯与频次",
+      "病史",
+      ""
+    ],
+    [
+      "C04.01",
+      "抗凝、抗血小板药和其他相关用药",
+      "病史",
+      ""
+    ],
+    [
+      "P10.01",
+      "核对现有肛门镜或按指征完成的结肠镜报告",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "Hawkins 等 / ASCRS · 2024",
+      "The American Society of Colon and Rectal Surgeons Clinical Practice Guidelines for the Management of Hemorrhoids",
+      "https://www.ascrsu.com/ascrs/view/ASCRS-Evidence-Based-Guidelines-and-Expert-Consensus/3982022/all/Management%20of%20Hemorrhoids%20(2024)"
+    ]
+  ],
+  "basis": "ASCRS强调便血与排便的关系、脱出、症状持续时间和便秘史，并提醒便血需要核实来源；内镜栏仅登记本次已有资料。",
+  "openings": [
+    "这三天我解完大便反复看见鲜红色的血。",
+    "这三天我解完大便，擦的时候纸上有鲜血。"
+  ]
+}

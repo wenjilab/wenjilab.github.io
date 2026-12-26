@@ -1,0 +1,80 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 16,
+  "id": "periodontitis",
+  "dept": "口腔科",
+  "dx": "牙周炎（分期需牙周检查）",
+  "chiefs": [
+    "刷牙时牙龈出血2个月",
+    "牙龈反复出血2个月，刷牙时明显"
+  ],
+  "items": [
+    [
+      "B03.04",
+      "牙龈出血的频次及每次持续情况",
+      "症状",
+      "这两个月刷牙时常看到牙膏泡沫里有血。"
+    ],
+    [
+      "B04.01",
+      "有无牙龈肿胀、口气变化或牙齿松动",
+      "症状",
+      "我觉得后牙边上的牙龈有点肿。"
+    ],
+    [
+      "F03.01",
+      "咀嚼困难或咬物时的疼痛",
+      "症状",
+      ""
+    ],
+    [
+      "F06.02",
+      "日常刷牙和邻面清洁方式、频率",
+      "病史",
+      "我每天晚上刷牙，牙缝平常很少清理。"
+    ],
+    [
+      "D01.01",
+      "吸烟状态",
+      "病史",
+      ""
+    ],
+    [
+      "C01.02",
+      "糖尿病等与牙周状况相关的既往病史",
+      "病史",
+      ""
+    ],
+    [
+      "P05.02",
+      "记录医生观察到的牙龈、口腔黏膜情况",
+      "资料",
+      ""
+    ],
+    [
+      "P10.02",
+      "从牙周检查表核对探诊深度、探诊出血及影像所见",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "SDCEP · 2025",
+      "Prevention and Treatment of Periodontal Diseases in Primary Care, 2nd edition — Patient history",
+      "https://www.periodontalcare.sdcep.org.uk/guidance/assessment/patient-history/"
+    ],
+    [
+      "SDCEP · 2025",
+      "Prevention and Treatment of Periodontal Diseases in Primary Care, 2nd edition — Clinical assessment and diagnosis",
+      "https://www.periodontalcare.sdcep.org.uk/guidance/diagnosis/clinical-assessment-and-diagnosis/"
+    ]
+  ],
+  "basis": "SDCEP将刷牙出血、牙龈肿胀等主诉和口腔卫生、吸烟等风险史列入病史评估。牙周炎分期另查牙周探诊和影像资料。",
+  "openings": [
+    "我刷牙时牙龈容易出血，有两个月了。",
+    "这两个月牙龈反复出血，刷牙时特别明显。"
+  ]
+}

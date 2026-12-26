@@ -1,0 +1,86 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 22,
+  "id": "chronic-kidney",
+  "dept": "肾内科",
+  "dx": "慢性肾脏病（既往病史，近期双踝肿胀）",
+  "chiefs": [
+    "双踝肿胀2周",
+    "双脚踝肿、伴泡沫尿2周"
+  ],
+  "items": [
+    [
+      "B04.03",
+      "踝部肿胀的范围及出现时间",
+      "症状",
+      "晚上脱袜子时发现两个脚踝都有勒痕。"
+    ],
+    [
+      "G04.03",
+      "尿液外观及泡沫变化",
+      "症状",
+      "最近小便后常能看见一层泡沫。"
+    ],
+    [
+      "G04.02",
+      "尿量变化，区分实测和估计",
+      "症状",
+      ""
+    ],
+    [
+      "C01.03",
+      "既往肾脏病诊断、随访和持续时间",
+      "病史",
+      ""
+    ],
+    [
+      "C01.02",
+      "糖尿病或高血压病史",
+      "病史",
+      ""
+    ],
+    [
+      "C04.05",
+      "近期自行服用的止痛药、草药等",
+      "病史",
+      ""
+    ],
+    [
+      "P06.02",
+      "核对水肿查体的侧别、范围与变化",
+      "资料",
+      ""
+    ],
+    [
+      "P10.01",
+      "核对肌酐、估算肾小球滤过率及尿白蛋白肌酐比",
+      "资料",
+      ""
+    ],
+    [
+      "P10.03",
+      "核对历次检查日期，寻找至少3个月的慢性依据",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "改善全球肾脏病预后组织（KDIGO）· 2024",
+      "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+      "https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf"
+    ],
+    [
+      "美国国家糖尿病、消化与肾脏疾病研究所（NIDDK）· 2025",
+      "What Is Chronic Kidney Disease in Adults?",
+      "https://www.niddk.nih.gov/health-information/kidney-disease/chronic-kidney-disease-ckd/what-is-chronic-kidney-disease"
+    ]
+  ],
+  "basis": "KDIGO要求综合肾小球滤过率、尿白蛋白与慢性证据。早期慢性肾脏病往往无症状，本例特指既往有肾病、此次出现水肿的情境。",
+  "openings": [
+    "我两个脚踝都肿了，有两个星期了。",
+    "这两个星期我两边脚踝肿，小便泡沫也多了。"
+  ]
+}

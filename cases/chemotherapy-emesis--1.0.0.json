@@ -1,0 +1,86 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 34,
+  "id": "chemotherapy-emesis",
+  "dept": "肿瘤科",
+  "dx": "化疗相关恶心呕吐（需复核其他可能原因）",
+  "chiefs": [
+    "化疗后恶心、呕吐2天",
+    "化疗后恶心、进食减少2天"
+  ],
+  "items": [
+    [
+      "F05.02",
+      "恶心和呕吐各自起始时间、频次及与化疗的间隔",
+      "症状",
+      "输完药回家那天晚上就觉得恶心，第二天开始吐。"
+    ],
+    [
+      "F05.03",
+      "呕吐物特点、估计量及伴随不适",
+      "症状",
+      ""
+    ],
+    [
+      "F05.04",
+      "能否进食饮水，已采取措施及其效果",
+      "症状",
+      "喝水只能小口喝，一次喝多了我就又想吐。"
+    ],
+    [
+      "F07.03",
+      "与平时相比饮水量如何变化",
+      "症状",
+      ""
+    ],
+    [
+      "B06.03",
+      "本周期化疗的日期及患者所知的方案",
+      "病史",
+      ""
+    ],
+    [
+      "C04.01",
+      "预防及发作后实际服用的止吐药",
+      "病史",
+      ""
+    ],
+    [
+      "G01.02",
+      "末次排便及目前排便情况",
+      "症状",
+      ""
+    ],
+    [
+      "P09.02",
+      "核对化疗和止吐药医嘱的实施时间",
+      "资料",
+      ""
+    ],
+    [
+      "P10.02",
+      "核对已有电解质等检验结果、单位和采样状态",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "美国国家癌症研究所（NCI）· 2025",
+      "Nausea and Vomiting Related to Cancer Treatment (PDQ®)–Health Professional Version",
+      "https://www.cancer.gov/about-cancer/treatment/side-effects/nausea/nausea-hp-pdq"
+    ],
+    [
+      "MASCC / ESMO · 2023年更新",
+      "2023 updated MASCC/ESMO consensus recommendations: prevention of nausea and vomiting following high-emetic-risk antineoplastic agents",
+      "https://link.springer.com/article/10.1007/s00520-023-08221-4"
+    ]
+  ],
+  "basis": "NCI区分化疗后不同时段的症状并关注进食、体液和其他病因，MASCC/ESMO指南为核对化疗方案与预防性止吐用药提供依据。",
+  "openings": [
+    "这次化疗以后，我恶心、呕吐两天了。",
+    "化疗后我恶心，吃得很少，有两天了。"
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 31,
+  "id": "nutrition-risk",
+  "dept": "临床营养科",
+  "dx": "成人营养不良待评估（非意愿性体重下降）",
+  "chiefs": [
+    "胃口变差、体重下降2个月",
+    "进食量减少伴衣服变松2个月"
+  ],
+  "items": [
+    [
+      "F02.02",
+      "当前实际食量与平时相比的变化",
+      "症状",
+      "以前一餐能吃一碗，现在吃半碗就放下了。"
+    ],
+    [
+      "F02.03",
+      "摄入减少的起始时间、持续情况和原因",
+      "症状",
+      ""
+    ],
+    [
+      "F08.02",
+      "体重改变的时间、方向及可核对的幅度",
+      "症状",
+      "这两个月裤腰越来越松，具体少了多少我没称。"
+    ],
+    [
+      "F08.03",
+      "是否有意减重或主动改变饮食",
+      "病史",
+      "我没在减肥，吃得少是因为没胃口。"
+    ],
+    [
+      "F04.01",
+      "有无吞咽困难或饮水呛咳",
+      "病史",
+      ""
+    ],
+    [
+      "F01.03",
+      "既往或当前使用的补充食品、营养补充剂",
+      "病史",
+      ""
+    ],
+    [
+      "P01.01",
+      "核对实测身高及当前体重",
+      "资料",
+      ""
+    ],
+    [
+      "P01.04",
+      "有配对身高、体重时核对BMI",
+      "资料",
+      ""
+    ],
+    [
+      "R05.02",
+      "核对营养风险筛查所需的摄入、体重与疾病背景",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "NICE · 2006，2017年更新",
+      "Nutrition support for adults: oral nutrition support, enteral tube feeding and parenteral nutrition（CG32，1.2节）",
+      "https://www.nice.org.uk/guidance/cg32/resources/guidance-nutrition-support-in-adults-pdf-975383198917#page=11"
+    ],
+    [
+      "GLIM工作组 · 2019",
+      "GLIM criteria for the diagnosis of malnutrition – A consensus report from the global clinical nutrition community",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC6438340/pdf/#page=11"
+    ]
+  ],
+  "basis": "NICE以BMI、非意愿性减重和摄入情况评估风险，GLIM将表型和病因信息共同用于诊断，因此还需核实测量与疾病背景。",
+  "openings": [
+    "我这两个月胃口变差，人也瘦了。",
+    "这两个月我吃得比以前少，衣服穿着也松了。"
+  ]
+}

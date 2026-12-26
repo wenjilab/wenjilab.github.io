@@ -1,0 +1,80 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 40,
+  "id": "appendicitis",
+  "dept": "胃肠外科",
+  "dx": "急性阑尾炎（拟诊）",
+  "chiefs": [
+    "腹痛8小时，近3小时转移至右下腹",
+    "脐周痛8小时，现以右下腹痛为主"
+  ],
+  "items": [
+    [
+      "B03.07",
+      "腹痛起点、转移顺序和目前位置",
+      "症状",
+      "起初肚脐周围疼，近三小时右下腹最疼。"
+    ],
+    [
+      "I03.04",
+      "咳嗽、移动或深呼吸时疼痛是否加重",
+      "症状",
+      "走动或者咳一声，右边就更疼。"
+    ],
+    [
+      "F05.01",
+      "伴随恶心、呕吐及出现时间",
+      "症状",
+      ""
+    ],
+    [
+      "F02.01",
+      "与平时相比的食欲变化",
+      "症状",
+      "这顿饭我一点儿也不想吃。"
+    ],
+    [
+      "C02.01",
+      "过往腹部手术史",
+      "病史",
+      ""
+    ],
+    [
+      "B06.03",
+      "此轮腹痛后已用药物或接受的处理",
+      "病史",
+      ""
+    ],
+    [
+      "P02.01",
+      "核对体温与心率的实测值",
+      "资料",
+      ""
+    ],
+    [
+      "P10.01",
+      "核对已有血常规、炎症指标及腹部超声或CT",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "WSES · 2025版，2026年发表",
+      "Diagnosis and Treatment of Acute Appendicitis: 2025 Edition of the World Society of Emergency Surgery Jerusalem Guidelines",
+      "https://jamanetwork.com/journals/jamasurgery/article-abstract/2844195"
+    ],
+    [
+      "美国 NIDDK · 2021年复核",
+      "Symptoms & Causes of Appendicitis",
+      "https://www.niddk.nih.gov/health-information/digestive-diseases/appendicitis/symptoms-causes"
+    ]
+  ],
+  "basis": "NIDDK列举腹痛转移、活动时加重、食欲下降等常见表现；WSES建议结合临床风险评估和影像，本例保留查证结果的独立栏目。",
+  "openings": [
+    "我肚子疼了八小时，最近三个小时转到右下边了。",
+    "八小时前是肚脐周围疼，现在右下边疼得最明显。"
+  ]
+}

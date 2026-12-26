@@ -1,0 +1,86 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 35,
+  "id": "acute-chest-pain",
+  "dept": "急诊科",
+  "dx": "急性胸痛，疑似急性冠脉综合征",
+  "chiefs": [
+    "胸骨后压迫样疼痛30分钟",
+    "胸闷、胸痛伴出汗30分钟"
+  ],
+  "items": [
+    [
+      "I03.01",
+      "胸痛位置、是否向上肢、下颌或背部放射",
+      "症状",
+      "我胸口正中间像被东西压着，左肩也跟着不舒服。"
+    ],
+    [
+      "I03.02",
+      "准确起始时间、持续情况及当前是否仍痛",
+      "症状",
+      "大概半小时前开始的，到现在还没完全好。"
+    ],
+    [
+      "I03.04",
+      "发作时的活动及休息后变化",
+      "症状",
+      ""
+    ],
+    [
+      "B04.01",
+      "伴随出汗、恶心、气促或晕厥等表现",
+      "症状",
+      "当时我出了一身汗。"
+    ],
+    [
+      "C01.02",
+      "既往冠心病及高血压、糖尿病等危险因素",
+      "病史",
+      ""
+    ],
+    [
+      "C04.01",
+      "当前心血管用药及症状发生后使用的药物",
+      "病史",
+      ""
+    ],
+    [
+      "P02.02",
+      "核对本次呼吸频率与血压记录",
+      "资料",
+      ""
+    ],
+    [
+      "P10.01",
+      "核对首份12导联心电图和高敏肌钙蛋白报告",
+      "资料",
+      ""
+    ],
+    [
+      "P10.03",
+      "核对心电图及采血时间与症状起点的关系",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "NICE · 2010，2016年更新",
+      "Recent-onset chest pain of suspected cardiac origin: assessment and diagnosis（CG95，1.2节）",
+      "https://www.nice.org.uk/guidance/cg95/resources/recentonset-chest-pain-of-suspected-cardiac-origin-assessment-and-diagnosis-pdf-975751034821#page=13"
+    ],
+    [
+      "欧洲心脏病学会 · 2023",
+      "2023 ESC Guidelines for the management of acute coronary syndromes",
+      "https://www.escardio.org/guidelines/clinical-practice-guidelines/all-esc-practice-guidelines/acute-coronary-syndromes/"
+    ]
+  ],
+  "basis": "指南将疼痛经过、伴随表现和心血管病史与心电图、肌钙蛋白及其时间联系起来，疑似急性冠脉综合征的情境强调及时评估。",
+  "openings": [
+    "我胸口正中间疼，像被压着，有半个小时了。",
+    "这半个小时我胸口闷、疼，还出了汗。"
+  ]
+}

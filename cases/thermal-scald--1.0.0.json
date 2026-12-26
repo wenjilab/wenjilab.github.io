@@ -1,0 +1,80 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 44,
+  "id": "thermal-scald",
+  "dept": "烧伤整形科",
+  "dx": "上肢热液烫伤（范围与深度待评估）",
+  "chiefs": [
+    "右前臂被热水烫伤、局部疼痛1小时",
+    "热水泼及右前臂后灼痛1小时"
+  ],
+  "items": [
+    [
+      "B02.02",
+      "热液种类、受伤时间和接触经过",
+      "病史",
+      "一个小时前端热水时手一滑，水泼到右前臂上。"
+    ],
+    [
+      "I03.01",
+      "疼痛部位和范围",
+      "症状",
+      "右边前臂沾到热水的那一片疼。"
+    ],
+    [
+      "I03.03",
+      "灼痛性质和当前程度",
+      "症状",
+      "那块地方火辣辣的。"
+    ],
+    [
+      "J03.01",
+      "受伤处或远端有无麻木、感觉减退",
+      "症状",
+      ""
+    ],
+    [
+      "I04.02",
+      "受伤后有无冲洗、持续多久、用过什么",
+      "病史",
+      ""
+    ],
+    [
+      "P07.01",
+      "核对实际观察到的创面部位与分布",
+      "资料",
+      ""
+    ],
+    [
+      "P07.03",
+      "核对专业评估的面积、深度和创面外观",
+      "资料",
+      ""
+    ],
+    [
+      "P07.04",
+      "核对已完成的局部处理和敷料",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "新南威尔士州 Agency for Clinical Innovation · 2026年第5版",
+      "Burn Patient Management: Clinical practice guide",
+      "https://aci.health.nsw.gov.au/__data/assets/pdf_file/0009/250020/ACI-Burn-Patient-Management-Clinical-Practice-Guide.pdf"
+    ],
+    [
+      "新南威尔士州 Agency for Clinical Innovation · 2026",
+      "Burn emergency department flow chart",
+      "https://aci.health.nsw.gov.au/networks/burn-injury/resources/patient-management/ed-flow-chart"
+    ]
+  ],
+  "basis": "该州临床指南和评估流程要求记录受伤方式、时间及院前处理，评估疼痛、面积与深度；本例把患者自述和专业创面观察分开。",
+  "openings": [
+    "一个小时前热水烫了我右边小臂，现在那里很疼。",
+    "热水泼到我右边小臂上了，烧灼样痛，有一个小时了。"
+  ]
+}

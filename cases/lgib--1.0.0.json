@@ -1,0 +1,91 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 2,
+  "id": "lgib",
+  "dept": "消化内科",
+  "dx": "疑似急性下消化道出血（病因待查）",
+  "chiefs": [
+    "便血1天",
+    "排便时见鲜红色血液1天"
+  ],
+  "items": [
+    [
+      "G01.02",
+      "血色、与粪便是否混合及最后一次血便时间",
+      "症状",
+      "我看见鲜红色的血，和大便混在一起。"
+    ],
+    [
+      "G02.03",
+      "便血次数、出血量线索及是否持续",
+      "症状",
+      "从昨天到今天有两次，我没法估计出了多少血。"
+    ],
+    [
+      "G01.04",
+      "便血前后有无腹痛或腹泻",
+      "症状",
+      ""
+    ],
+    [
+      "H08.02",
+      "起身时有无头晕、站立不稳",
+      "症状",
+      ""
+    ],
+    [
+      "C04.01",
+      "抗凝、抗血小板药及非甾体抗炎药使用史",
+      "病史",
+      ""
+    ],
+    [
+      "C01.05",
+      "既往因消化道出血住院的经历",
+      "病史",
+      ""
+    ],
+    [
+      "P02.01",
+      "核对脉搏或心率记录",
+      "资料",
+      ""
+    ],
+    [
+      "P02.02",
+      "核对血压记录",
+      "资料",
+      ""
+    ],
+    [
+      "P10.02",
+      "核对血红蛋白数值、单位及采样情况",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "中华医学会消化内镜学分会结直肠学组等 · 2020",
+      "下消化道出血诊治指南（2020）",
+      "https://cmab.yiigle.com/uploads/guide_html/%E4%B8%8B%E6%B6%88%E5%8C%96%E9%81%93%E5%87%BA%E8%A1%80%E8%AF%8A%E6%B2%BB%E6%8C%87%E5%8D%97(2020)%20-%20%E4%B8%AD%E5%8D%8E%E6%B6%88%E5%8C%96%E5%86%85%E9%95%9C%E6%9D%82%E5%BF%97.html"
+    ],
+    [
+      "ACG · 2023",
+      "Management of Patients With Acute Lower Gastrointestinal Bleeding: An Updated ACG Guideline",
+      "https://pubmed.ncbi.nlm.nih.gov/36735555/?dopt=Abstract"
+    ],
+    [
+      "BSG · 2019",
+      "Diagnosis and management of acute lower gastrointestinal bleeding: guidelines from the British Society of Gastroenterology",
+      "https://www.bsg.org.uk/clinical-resource/diagnosis-and-management-of-acute-lgi"
+    ]
+  ],
+  "basis": "国内外指南支持采集出血表现及相关用药，结合循环状态和化验评估。便血合并循环不稳定时，上消化道来源也需纳入临床核查。",
+  "openings": [
+    "我大便时看见血，有一天了。",
+    "这一天我大便时看到了鲜红的血。"
+  ]
+}

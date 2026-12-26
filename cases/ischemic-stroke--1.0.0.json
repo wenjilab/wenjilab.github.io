@@ -1,0 +1,82 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 24,
+  "id": "ischemic-stroke",
+  "dept": "神经内科",
+  "dx": "急性缺血性脑卒中（卒中通道情境）",
+  "chiefs": [
+    "突发右侧肢体无力1小时",
+    "右手无力伴言语含糊1小时"
+  ],
+  "items": [
+    [
+      "B02.01",
+      "分别记录最后正常时间与首次发现异常时间",
+      "病史",
+      "",
+      "family"
+    ],
+    [
+      "B02.03",
+      "神经症状的起病方式、是否突发",
+      "症状",
+      "我吃早饭时右手突然使不上劲。"
+    ],
+    [
+      "B03.01",
+      "受累肢体的侧别及部位",
+      "症状",
+      "是右手先拿不住筷子。"
+    ],
+    [
+      "J04.02",
+      "有无言语含糊、理解或表达困难",
+      "症状",
+      "我知道要说什么，说出来有些含糊。"
+    ],
+    [
+      "C04.04",
+      "若服用抗凝药，末次用药时间",
+      "病史",
+      ""
+    ],
+    [
+      "C04.01",
+      "核实近期是否使用抗凝药及药名",
+      "病史",
+      ""
+    ],
+    [
+      "P10.01",
+      "核对床旁血糖及急诊头颅影像报告",
+      "资料",
+      ""
+    ],
+    [
+      "P03.03",
+      "核对已完成的神经查体与专业评分",
+      "资料",
+      ""
+    ],
+    [
+      "R08.02",
+      "核对已完成的吞咽筛查记录",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "加拿大心脏与卒中基金会 · 2022",
+      "Canadian Stroke Best Practice Recommendations: Emergency Department Evaluation and Management of Patients with Transient Ischemic Attack and Acute Stroke",
+      "https://www.strokebestpractices.ca/en/recommendations/acute-stroke-management/emergency-department-evaluation-and-management/"
+    ]
+  ],
+  "basis": "加拿大卒中指南强调快速识别偏侧无力及言语变化，核对发病时间、抗凝药史、血糖和影像。本例问诊与卒中通道同步，影像结果由病例资料提供。",
+  "openings": [
+    "大约一小时前，我右边胳膊和腿突然没劲了。",
+    "大约一小时前我右手使不上劲，说话也含糊了。"
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 43,
+  "id": "breast-fibroadenoma",
+  "dept": "乳腺外科",
+  "dx": "乳腺纤维腺瘤（拟诊，乳房肿块性质待核）",
+  "chiefs": [
+    "自觉右乳肿块2周",
+    "发现右侧乳房局部包块2周"
+  ],
+  "items": [
+    [
+      "B03.01",
+      "自觉肿块的侧别和具体位置",
+      "症状",
+      "在右边乳房靠外上的位置，我能摸到一个包。"
+    ],
+    [
+      "B03.07",
+      "何时发现及其后大小、有无变化",
+      "症状",
+      "我两周前洗澡时第一次摸到。"
+    ],
+    [
+      "B04.01",
+      "有无乳房疼痛、乳头溢液或皮肤改变",
+      "症状",
+      ""
+    ],
+    [
+      "D05.04",
+      "末次月经及肿块变化与月经的关系（适用时）",
+      "病史",
+      ""
+    ],
+    [
+      "D04.05",
+      "有家族史时的患病亲属、肿瘤种类及年龄",
+      "病史",
+      ""
+    ],
+    [
+      "C02.02",
+      "既往乳腺手术、活检及相应时间",
+      "病史",
+      ""
+    ],
+    [
+      "P10.01",
+      "核对乳腺超声及已有病理报告",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "Chinese Society of Breast Surgery（CSBrS）· 2021",
+      "Clinical practice guideline for breast fibroadenoma: Chinese Society of Breast Surgery (CSBrS) practice guideline 2021",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8116029/"
+    ],
+    [
+      "Cancer Australia · 2021",
+      "Investigation of a new breast symptom: a guide for General Practitioners",
+      "https://www.canceraustralia.gov.au/publications-and-resources/cancer-australia-publications/investigation-new-breast-symptom-guide"
+    ]
+  ],
+  "basis": "CSBrS指南将触诊和超声列入纤维腺瘤诊断，Cancer Australia建议记录新肿块的部位、时间、变化和伴随表现，本例据此保留病理待核。",
+  "openings": [
+    "我两个星期前摸到右边乳房有个块。",
+    "我发现右边乳房有个包，有两个星期了。"
+  ]
+}

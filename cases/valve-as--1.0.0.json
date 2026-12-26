@@ -1,0 +1,74 @@
+{
+  "schema": "aisp-case/1",
+  "version": "1.0.0",
+  "kind": "custom",
+  "sort": 8,
+  "id": "valve-as",
+  "dept": "心脏外科",
+  "dx": "主动脉瓣狭窄",
+  "chiefs": [
+    "活动后气短3个月，近2周加重",
+    "上楼时气短3个月，近2周更明显"
+  ],
+  "items": [
+    [
+      "H01.02",
+      "气短与活动、体位的关系",
+      "症状",
+      "上楼梯时气不够用，停下来会好一些。"
+    ],
+    [
+      "B04.01",
+      "活动时有无胸痛、头晕或晕厥",
+      "症状",
+      ""
+    ],
+    [
+      "H03.03",
+      "目前能走多远，与平时相比的变化",
+      "症状",
+      "以前能一直走到公交车站，现在走一段就得歇会儿。"
+    ],
+    [
+      "C01.03",
+      "既往瓣膜病诊治及复查经过",
+      "病史",
+      ""
+    ],
+    [
+      "C04.01",
+      "心血管药物及用药目的",
+      "病史",
+      ""
+    ],
+    [
+      "P10.01",
+      "核对超声心动图中的瓣膜和心室评估",
+      "资料",
+      ""
+    ],
+    [
+      "P02.02",
+      "核对入科时血压和呼吸频率",
+      "资料",
+      ""
+    ]
+  ],
+  "refs": [
+    [
+      "ESC / EACTS · 2025",
+      "2025 ESC/EACTS Guidelines for the management of valvular heart disease",
+      "https://academic.oup.com/eurheartj/article/46/44/4635/8234488"
+    ],
+    [
+      "NICE · 2021",
+      "Heart valve disease presenting in adults: investigation and management (NG208)",
+      "https://www.nice.org.uk/guidance/ng208/resources/heart-valve-disease-presenting-in-adults-investigation-and-management-pdf-66143721453253"
+    ]
+  ],
+  "basis": "指南强调询问症状及活动受限情况，结合超声心动图评估瓣膜病。本例用上楼、步行等可追问的场景记录功能变化。",
+  "openings": [
+    "这三个月我一活动就气短，最近两周更明显了。",
+    "这三个月上楼就觉得气不够用，近两周更厉害。"
+  ]
+}
