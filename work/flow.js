@@ -26,7 +26,7 @@ function head(title,desc,bar=''){
 }
 function caseLine(){return '<button class="link caseName" '+act('plans')+' title="切换方案">'+esc(p().department||'自建病例')+'<span>/</span>'+esc(stageLabel())+'<span class="case-version">'+esc(versionText(p()))+'</span>'+icon('swap')+'</button>'}
 function plansDialog(){
- modal('切换方案','<p>当前页面共打开 '+spaces.size+' 个方案。每个方案分别保留考点、问诊记录和复核结果。</p>'+[...spaces].map(([id,w])=>btn('switchPlan',(w.demo?'示例 · ':'')+w.p.title+' · '+versionText(w.p)+'　'+w.sessions.length+' 份记录',id===activeId?'mark':'file','choice',id)).join(''),btn('load','从本机打开','folder')+btn('nav','选择新病例','plus','primary','cases'))
+ modal('切换方案','<p>当前页面共打开 '+spaces.size+' 个方案。每个方案分别保留考点、问诊记录和复核结果。</p>'+[...spaces].map(([id,w])=>btn('switchPlan',(w.demo?'示例 · ':'')+[profileName(w.p),w.p.title,versionText(w.p)].filter(Boolean).join(' · ')+'　'+w.sessions.length+' 份记录',id===activeId?'mark':'file','choice',id)).join(''),btn('load','从本机打开','folder')+btn('nav','选择新病例','plus','primary','cases'))
 }
 function changeArea(v){
  const destination=v==='build'?'home':'evalHome';

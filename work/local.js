@@ -310,14 +310,14 @@ const localArchive=(()=>{
   }catch(e){fail(e)}
  }
  function cards(filter=''){
-  const rows=ordered().filter(([,w])=>[w.p.title,w.p.chief,w.p.department,...w.sessions.map(s=>s.title)].join(' ').toLowerCase().includes(filter.trim().toLowerCase()));
+  const rows=ordered().filter(([,w])=>[w.p.title,w.p.chief,w.p.department,profileName(w.p),...w.sessions.map(s=>s.title)].join(' ').toLowerCase().includes(filter.trim().toLowerCase()));
   if(!rows.length)return empty(filter?'未找到匹配方案':'尚无个人方案',filter?'换一个关键词试试。':'编辑病例或导入问诊后，可从这里继续。');
   return rows.map(([id,w])=>{
    const item=records.get(id),selected=w.sessions.find(s=>s.included&&s.id===w.sid)||w.sessions.find(s=>s.included);
    const score=item?.results.find(s=>s.sid===selected?.id);
    const check=status==='error'?'':'<label class="archive-check"><input type="checkbox" data-delete-local="'+esc(id)+'" aria-label="选择本地方案 '+esc(w.p.title)+'"></label>';
    return '<article class="archive-card">'+check+'<div><h3>'+esc(w.p.title)+(id===activeId?' <small>当前</small>':'')+'</h3>'+
-    '<p>'+esc(w.p.department||'自建病例')+' · '+esc(versionText(w.p))+' · '+w.sessions.length+' 份问诊</p>'+
+    '<p>'+esc([profileName(w.p),w.p.department||'自建病例',versionText(w.p)].filter(Boolean).join(' · '))+' · '+w.sessions.length+' 份问诊</p>'+
     (score&&selected?'<p class="archive-score">'+esc(selected.title)+' · 资料充分率 '+esc(score.rate)+'</p>':'')+
     '<time>'+(item&&status!=='error'?'更新于 '+esc(date(item.at)):'请核对保存状态')+'</time></div>'+
     '<div class="row wrap">'+(drafts.has(id)?btn('resumeDraft','恢复草稿','pen','soft',id):'')+

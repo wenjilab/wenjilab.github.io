@@ -1,5 +1,5 @@
 // Shared build-time and runtime case validation. A teaching template cannot contain sessions.
-const APP_VERSION='2.6.0',LIST_VERSION='20261226',RULES_VERSION='copd-20261226';
+const APP_VERSION='2.7.0',LIST_VERSION='20261226',RULES_VERSION='copd-20261226';
 const CASE_SPEC='aisp-case/1';
 const KEY_OK=/^[a-z][a-z0-9_-]{0,62}$/,VER_OK=/^(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/;
 const copyObj=x=>JSON.parse(JSON.stringify(x));
@@ -22,7 +22,15 @@ function validateCase(x){
  const allow=(obj,keys)=>{check(plain(obj),'病例内容须为 JSON 对象。');for(const k of Object.keys(obj))check(keys.includes(k),'病例含非模板字段「'+k.slice(0,32)+'」，请重新导出标准病例。')};
  const txt=(s,len=2000,blank=false)=>typeof s==='string'&&(blank||s.trim())&&s.length<=len&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s);
  check(x?.schema===CASE_SPEC,'请选择“导出标准病例”生成的文件，个人方案或问诊记录不能进入共享病例库。');
- allow(x,['schema','id','version','kind','sort','dept','dx','chiefs','openings','reporter','items','refs','basis','config','change']);
+ allow(x,['schema','id','version','kind','sort','dept','dx','chiefs','openings','reporter','items','refs','basis','config','change','profile','aliases']);
+ if(x.profile!==undefined){
+  const p=x.profile;
+  allow(p,['min','max','unit','sex','job']);
+  check(['岁','月','天'].includes(p.unit)&&['男','女','不限'].includes(p.sex),'一般信息的年龄单位或性别无效。');
+  check(Number.isSafeInteger(p.min)&&Number.isSafeInteger(p.max)&&p.min>=0&&p.max>=p.min,'一般信息的年龄范围须为非负整数，且上限不低于下限。');
+  check(p.job===undefined||txt(p.job,100),'一般信息的职业无效。');
+ }
+ check(x.aliases===undefined||(Array.isArray(x.aliases)&&x.aliases.every(v=>txt(v,100))),'病例别名须为非空短文本组成的数组。');
  check(txt(x.id,63)&&KEY_OK.test(x.id)&&!x.id.includes('--')&&!['example','constructor','prototype'].includes(x.id),'编号以小写字母开头，仅用小写字母、数字、单个连字符或下划线。');
  check(txt(x.version,20)&&VER_OK.test(x.version),'版本号须为三段数字，例如 1.0.1。');
  check(['copd','custom'].includes(x.kind)&&(x.id!=='copd'||x.kind==='copd'),'病例类型与编号不符。');

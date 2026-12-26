@@ -22,9 +22,9 @@ function casesPage(){
  <div id="caselist">${caseCards()}</div></section>`
 }
 function visibleCases(){
- return N.ordered.flatMap(d=>N.byDept.get(d).filter(v=>
- (!deptFilter||d===deptFilter)&&(typeCat==='全部'||(typeCat==='已收藏'?bookmarks.has(v.id):N.groups.find(t=>t[0]===typeCat)?.[1].includes(d)))&&N.match(d,caseQuery,v)
- ))
+ return N.ranked(N.ordered.flatMap(d=>N.byDept.get(d).filter(v=>
+ (!deptFilter||d===deptFilter)&&(typeCat==='全部'||(typeCat==='已收藏'?bookmarks.has(v.id):N.groups.find(t=>t[0]===typeCat)?.[1].includes(d)))
+ )),caseQuery)
 }
 function caseCards(){
  const list=visibleCases();
@@ -57,9 +57,9 @@ function changeBookmark(id){
 
 function setup(id){
  const d=S.templates.get(id),old=matchingSpace(d)?.[1],is=old?.p.chief||d.chiefs[0];
- modal('选择主诉',`<div class="dept-chip setup-dept"><span class="med-icon">${specialtyIcon(d.dept)}</span>${esc(d.dept)} <span class="case-version">v${esc(d.version)}</span></div><h2>${esc(d.dx)}</h2>${d.change?note('本版修订　'+esc(d.change)):''}<p>选择患者开场时的主诉，下一步可调整预选考点。</p>${d.chiefs.map((c,j)=>`<label class="option"><input type="radio" name="chief" value="${j}" ${c===is?'checked':''}>${esc(c)}</label>`).join('')}<label class="option"><input type="radio" name="chief" value="other" ${!d.chiefs.includes(is)?'checked':''}>自拟主诉</label><input class="wide" id="otherChief" maxlength="200" placeholder="输入患者的主要症状与持续时间" value="${esc(!d.chiefs.includes(is)?is:'')}">
+ modal('选择主诉',`<div class="dept-chip setup-dept"><span class="med-icon">${specialtyIcon(d.dept)}</span>${esc(d.dept)} <span class="case-version">v${esc(d.version)}</span></div><h2>${esc(d.dx)}</h2>${d.change?note('本版修订　'+esc(d.change)):''}<p>选择患者开场时的主诉，下一步可调整预选考点。${d.profile?'新建时随机生成一般资料。病史和检查结果均为教学模拟，使用前请按专科要求复核。':''}</p>${d.chiefs.map((c,j)=>`<label class="option"><input type="radio" name="chief" value="${j}" ${c===is?'checked':''}>${esc(c)}</label>`).join('')}<label class="option"><input type="radio" name="chief" value="other" ${!d.chiefs.includes(is)?'checked':''}>自拟主诉</label><input class="wide" id="otherChief" maxlength="200" placeholder="输入患者的主要症状与持续时间" value="${esc(!d.chiefs.includes(is)?is:'')}">
  ${old?note('保留当前主诉可继续编辑，更换主诉将新建独立方案。'):''}
- <details><summary>病例依据与原始出处</summary><p>${esc(d.basis)}</p>${d.refs.map(r=>`<p><a target="_blank" rel="noopener noreferrer" href="${esc(r[2])}">${esc(r[0]+' · '+r[1])}</a></p>`).join('')}</details>`,btn('close','取消')+btn('adopt','配置问诊清单','clipboard','primary',id))
+ <details><summary>病例依据与原始出处</summary><p>${esc(d.basis)}</p>${d.refs.map(r=>`<p><a target="_blank" rel="noopener noreferrer" href="${esc(r[2])}">${esc(r[0]+' · '+r[1])}</a></p>`).join('')}</details>`,btn('close','取消')+(old&&d.profile?btn('adoptFresh','新建同病种病例','plus','',id):'')+btn('adopt','配置问诊清单','clipboard','primary',id))
 }
 function configure(){
  modal('病例设置',`<label>方案名称<input class="wide" maxlength="100" id="planTitle" value="${esc(p().title)}"></label><label>教学对象${sel('audience',[['本科护生','本科护生'],['规培护士','规培护士']],p().audience,'教学对象','wide')}</label>${def()?`<label>本次主诉<input class="wide" maxlength="200" id="planChief" value="${esc(p().chief)}"></label>`:`<label>专科<input class="wide" maxlength="80" id="planDept" value="${esc(p().department)}"></label>`}${def()?note('教学诊断为'+esc(def().dx)+'。可在病例选择页更换病例。'):''}`,btn('nav','切换病例','swap','','cases')+btn('commitSettings','保存设置','check','primary'))
@@ -68,6 +68,7 @@ function formPage(){
  const m=S.metrics(p()),oral=S.active(p()).filter(c=>c.exam&&c.source!=='document'&&c.mode!=='closed').length;
  return head('问诊清单',caseLine(),btn('preset','预选与披露','settings')+btn('preview','预览清单','file')+btn('formCSV','导出清单','download')+btn('newCaseFile','导出标准病例','file')+btn('nav','生成提示词','pages','primary','docs'))+
  `<section class="panel block"><div class="between wrap"><div><h3>${esc(def()?.dx||p().title)}</h3><div class="sub">${p().chief?'主诉　'+esc(p().chief):esc(p().department)}　${btn('settings','编辑','','link')}</div></div><div class="row wrap">${chip('ok',m.assessed+' 个考点')}${chip('document',oral+' 项开放问诊')}${m.missing?chip('partial',m.missing+' 项待补（含背景）'):''}</div></div></section>
+ ${profilePanel()}
  <section class="panel formtable"><div class="between wrap toolbar">${tabs([['exam','已选考点'],['rec','病例推荐'],['all','全部条目'],['active','含背景资料'],['missing','待补资料'] ],scope,'scope')}
  <div class="row wrap">${sel('section',[['','全部章节'],...objectList(CATALOG.groups)],section,'清单章节')}${search('formSearch',formQuery,'搜索项目或编号')}</div></div>
  <div id="questions">${questionTable()}</div></section>
