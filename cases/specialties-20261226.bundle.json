@@ -1,0 +1,3139 @@
+[
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "caries",
+    "dept": "口腔科",
+    "dx": "龋病",
+    "aliases": [
+      "蛀牙",
+      "虫牙",
+      "龋齿",
+      "qubing",
+      "qb",
+      "zhuya",
+      "chongya",
+      "quchi"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 49,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 209,
+    "version": "1.0.0",
+    "chiefs": [
+      "左下后牙遇冷酸痛2周",
+      "喝凉水时左下牙酸痛半个月"
+    ],
+    "openings": [
+      "我这两周一喝凉水，左下边的大牙就酸。",
+      "左边下面那颗牙怕凉，有半个月了。"
+    ],
+    "basis": "围绕冷热刺激、甜食及口腔清洁习惯设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Tooth decay",
+        "https://www.nhs.uk/conditions/tooth-decay/"
+      ],
+      [
+        "ADA",
+        "Evidence-Based Clinical Practice Guideline on Nonrestorative Treatments for Caries Lesions",
+        "https://www.ada.org/resources/research/science/evidence-based-dental-research/caries-management-clinical-practice-guidelines/evidence-based-clinical-practice-guideline-on-nonrestorative-treatments-for-caries-lesions"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "左下后牙靠里面那颗。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "冷热刺激后的反应",
+        "症状",
+        "酸痛，刺激过去几秒就好。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "吃甜点也会酸。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有夜间自发痛，也没脸肿。",
+        "patient"
+      ],
+      [
+        "D03.03",
+        "饮食与口腔清洁习惯",
+        "病史",
+        "最近常喝含糖饮料，睡前有时忘刷牙。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "没吃止痛药。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "吃东西时换右边嚼。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对龋洞及叩诊结果",
+        "资料",
+        "口腔检查见左下第一磨牙咬合面龋洞，叩诊阴性。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "dental-abscess",
+    "dept": "口腔科",
+    "dx": "根尖周脓肿（拟诊）",
+    "aliases": [
+      "牙脓肿",
+      "牙根发炎",
+      "gjznz",
+      "genjianzhounongzhong",
+      "yanongzhong",
+      "ynz",
+      "yagenfayan",
+      "ygfy"
+    ],
+    "profile": {
+      "min": 29,
+      "max": 60,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 210,
+    "version": "1.0.0",
+    "chiefs": [
+      "右下后牙持续疼痛3天伴牙龈肿1天",
+      "右下牙痛3天，近1天局部肿胀"
+    ],
+    "openings": [
+      "右下的牙疼了三天，昨天牙龈也鼓起来了。",
+      "三天前右下牙开始疼，昨天肿了。"
+    ],
+    "basis": "围绕疼痛、肿胀范围与气道危险信号设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Dental abscess",
+        "https://www.nhs.uk/conditions/dental-abscess/"
+      ],
+      [
+        "ADA",
+        "Dental Infection Antibiotics Guidelines for Pain and Swelling",
+        "https://www.ada.org/resources/research/science/evidence-based-dental-research/antibiotics-for-dental-pain-and-swelling"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "右下最后面的大牙旁边。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "牙痛性质与持续时间",
+        "症状",
+        "一跳一跳地疼，昨晚没停过。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "一咬合更疼。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有吞咽困难或憋气，还能张口。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "这颗牙以前蛀过，补的东西半年前掉了。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "吃过一次布洛芬，短暂缓解。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "昨晚痛醒两回，今天只能吃粥。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对口腔查体与根尖影像",
+        "资料",
+        "右下磨牙区前庭沟肿胀，患牙叩痛，牙片见根尖周透射影。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "aphthae",
+    "dept": "口腔科",
+    "dx": "复发性阿弗他溃疡（拟诊）",
+    "aliases": [
+      "口疮",
+      "口腔溃疡",
+      "kqky",
+      "fufaxingafutakuiyang",
+      "ffxaftky",
+      "kouchuang",
+      "kouqiangkuiyang"
+    ],
+    "profile": {
+      "min": 21,
+      "max": 45,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 211,
+    "version": "1.0.0",
+    "chiefs": [
+      "反复口腔溃疡1年，再发4天",
+      "口内反复破溃1年，本次疼痛4天"
+    ],
+    "openings": [
+      "嘴里这一年老长溃疡，这次疼了四天了。",
+      "这一年嘴里总破，这回有四天了。"
+    ],
+    "basis": "围绕单次持续时间、复发规律和进食障碍设置护理问诊。NICE NG12 用于提示长期不愈溃疡需进一步评估。",
+    "refs": [
+      [
+        "NHS",
+        "Mouth ulcers",
+        "https://www.nhs.uk/conditions/mouth-ulcers/"
+      ],
+      [
+        "NICE",
+        "Suspected cancer: recognition and referral",
+        "https://www.nice.org.uk/guidance/ng12/resources/suspected-cancer-recognition-andreferral-pdf-1837268071621"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "下嘴唇里侧，有两个小白点。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "溃疡痛与既往愈合时间",
+        "症状",
+        "碰到就刺痛，过去一般一周左右能好。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "碰到酸、辣的东西特别疼。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有发热、眼睛红痛或其他部位溃疡。",
+        "patient"
+      ],
+      [
+        "B03.04",
+        "既往溃疡持续时间与瘢痕",
+        "病史",
+        "前几次都没留疤，也没有超过三周不好的。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "没用新药，自己用过漱口水。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "刷牙时怕碰到伤口，吃得也少。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对溃疡大小和形态",
+        "资料",
+        "下唇内侧见两处直径约4 mm浅溃疡，周围充血。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "hip-replacement-rehab",
+    "dept": "康复医学科",
+    "dx": "全髋关节置换术后步行功能障碍",
+    "aliases": [
+      "髋关节术后康复",
+      "THA",
+      "髋关节置换",
+      "quankuanguanjiezhihuanshuhoubuxinggongnengzhangai",
+      "qkgjzhshbxgnza",
+      "kuanguanjieshuhoukangfu",
+      "kgjshkf",
+      "kuanguanjiezhihuan",
+      "kgjzh"
+    ],
+    "profile": {
+      "min": 62,
+      "max": 78,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 212,
+    "version": "1.0.0",
+    "chiefs": [
+      "左髋置换术后步行需协助2周",
+      "左髋术后2周，行走困难"
+    ],
+    "openings": [
+      "换完左边髋关节两周了，走路还得有人帮。",
+      "左髋手术两周，走路不稳。"
+    ],
+    "basis": "围绕转移能力、辅助器具与出院支持设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Recovering from a hip replacement",
+        "https://www.nhs.uk/tests-and-treatments/hip-replacement/recovering-from-a-hip-replacement/"
+      ],
+      [
+        "NICE",
+        "Joint replacement (primary): hip, knee and shoulder",
+        "https://www.nice.org.uk/guidance/ng157/resources/joint-replacement-primary-hip-knee-and-shoulder-pdf-66141845322181"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "左髋周围发紧。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "起身能力与步行距离",
+        "症状",
+        "站起费力，走十几米就要歇。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "从矮凳起身尤其困难。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有小腿新发肿痛、发热或气短。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "两周前因骨关节炎做了左侧全髋置换。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "术后按出院单用抗凝药，药盒带来了。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "得扶助行器去厕所，穿袜子需要家人帮忙。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对步行评定及伤口情况",
+        "资料",
+        "康复评定记录：可在监护下借助助行器行走15 m，切口干燥。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "amputation-rehab",
+    "dept": "康复医学科",
+    "dx": "小腿截肢后活动受限",
+    "aliases": [
+      "截肢康复",
+      "残肢",
+      "假肢",
+      "jzkf",
+      "xiaotuijiezhihouhuodongshouxian",
+      "xtjzhhdsx",
+      "jiezhikangfu",
+      "canzhi",
+      "jiazhi"
+    ],
+    "profile": {
+      "min": 31,
+      "max": 58,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 213,
+    "version": "1.0.0",
+    "chiefs": [
+      "右小腿截肢后转移困难6周",
+      "截肢后6周，床椅转移需协助"
+    ],
+    "openings": [
+      "右小腿截了六周，从床到轮椅还不太行。",
+      "手术后六周了，换到轮椅上还得有人扶。"
+    ],
+    "basis": "围绕残肢皮肤、幻肢感和居家无障碍需求设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Amputation",
+        "https://www.nhs.uk/tests-and-treatments/amputation/"
+      ],
+      [
+        "NICE",
+        "Rehabilitation after traumatic injury ",
+        "https://www.nice.org.uk/guidance/NG211/chapter/recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "右边残肢末端偶尔酸胀。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "幻肢感和疼痛",
+        "症状",
+        "有时像右脚还在，有点刺痛。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "坐久了更不舒服。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没发现伤口渗液或异味。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "六周前因交通伤做的截肢手术。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "夜里按医嘱吃止痛药，早起有些困。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "到卫生间门口轮椅进不去，需要人帮。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对残肢与床椅转移评定",
+        "资料",
+        "残肢切口闭合，床椅转移需一人协助，尚未装配假肢。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "sci-rehab",
+    "dept": "康复医学科",
+    "dx": "胸段脊髓损伤后截瘫",
+    "aliases": [
+      "脊髓损伤",
+      "SCI",
+      "截瘫",
+      "康复",
+      "xiongduanjisuisunshanghoujietan",
+      "xdjssshjt",
+      "jisuisunshang",
+      "jsss",
+      "jietan",
+      "kangfu"
+    ],
+    "profile": {
+      "min": 23,
+      "max": 51,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 214,
+    "version": "1.0.0",
+    "chiefs": [
+      "外伤后双下肢无力2个月",
+      "双腿活动障碍伴排尿困难2个月"
+    ],
+    "openings": [
+      "两个月前从高处摔下来，之后两条腿就动不了。",
+      "从受伤到现在两个月，腿没劲，排尿也得帮忙。"
+    ],
+    "basis": "围绕感觉运动、膀胱管理与压力性损伤风险设置护理问诊。",
+    "refs": [
+      [
+        "WHO",
+        "Spinal cord injury",
+        "https://www.who.int/en/news-room/fact-sheets/detail/spinal-cord-injury"
+      ],
+      [
+        "NICE",
+        "Rehabilitation after traumatic injury ",
+        "https://www.nice.org.uk/guidance/NG211/chapter/recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "腰往下和两条腿感觉都变迟钝了。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "下肢运动与排尿困难",
+        "症状",
+        "两条腿不能自己抬起来，尿也排不出来。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "坐久了不太能感觉到受压。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "这两天没有发热、寒战或肉眼血尿。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "两个月前胸椎骨折做了固定手术。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "目前按计划间歇导尿，没有自己加药。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "挪到轮椅上和翻身都要家人帮忙。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对运动功能、皮肤及导尿记录",
+        "资料",
+        "康复记录：双下肢主动运动受限，骶尾皮肤完整，间歇导尿中。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "co-poisoning",
+    "dept": "急诊科",
+    "dx": "急性一氧化碳中毒（疑诊）",
+    "aliases": [
+      "煤气中毒",
+      "CO",
+      "一氧化碳中毒",
+      "yyht",
+      "jixingyiyanghuatanzhongdu",
+      "jxyyhtzd",
+      "meiqizhongdu",
+      "mqzd",
+      "yiyanghuatanzhongdu",
+      "yyhtzd"
+    ],
+    "profile": {
+      "min": 26,
+      "max": 61,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 215,
+    "version": "1.0.0",
+    "chiefs": [
+      "密闭室内取暖后头痛恶心2小时",
+      "头晕伴恶心2小时，同住者也不适"
+    ],
+    "openings": [
+      "今天在屋里取暖，头疼恶心有两小时了。",
+      "我头晕想吐两小时了，同屋的人也难受。"
+    ],
+    "basis": "围绕共同暴露、意识变化和吸氧与采血的时序设置护理问诊。",
+    "refs": [
+      [
+        "CDC",
+        "Carbon Monoxide (CO) Poisoning Basics | Carbon Monoxide Poisoning",
+        "https://www.cdc.gov/carbon-monoxide/about/index.html"
+      ],
+      [
+        "CDC",
+        "Clinical Guidance for Carbon Monoxide Poisoning Following Disasters and Severe Weather | Carbon Monoxide Poisoning",
+        "https://www.cdc.gov/carbon-monoxide/hcp/clinical-guidance/"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "整个头都胀痛。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "头晕及伴随表现",
+        "症状",
+        "头晕、恶心，腿发软。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "房里烧着炭盆，窗户关着，同屋人也头疼。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "我没有昏过去，也没有胸痛。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "平时不吸烟，没有心脏病史。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "出屋后急救人员给我吸了氧。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "刚才自己站不稳，现在躺着说话清楚些。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对吸氧和血样采集先后顺序",
+        "资料",
+        "急诊记录：已脱离现场并接受氧疗，血样已送碳氧血红蛋白检测，采血于开始吸氧后约20分钟。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "heat-exhaustion",
+    "dept": "急诊科",
+    "dx": "热衰竭（拟诊）",
+    "aliases": [
+      "中暑",
+      "热病",
+      "rsj",
+      "reshuaijie",
+      "zhongshu",
+      "rebing"
+    ],
+    "profile": {
+      "min": 24,
+      "max": 49,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 216,
+    "version": "1.0.0",
+    "chiefs": [
+      "高温活动后大汗头晕1小时",
+      "户外运动后乏力、口渴1小时"
+    ],
+    "openings": [
+      "在外面运动完头晕出汗，一个小时了。",
+      "一个小时前开始浑身没劲，特别渴。"
+    ],
+    "basis": "围绕热暴露、补液史与神经状态设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Heat exhaustion and heatstroke",
+        "https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/"
+      ],
+      [
+        "CDC",
+        "Heat-related Illnesses | Heat",
+        "https://www.cdc.gov/niosh/heat-stress/about/illnesses.html"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "两条小腿都有点抽筋。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "出汗与口渴",
+        "症状",
+        "出汗很多、口渴、发晕。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "中午在太阳底下打了两小时球，水喝得少。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没晕倒，也没出现过糊涂或抽搐。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "以前没有类似发作，没得过心脏病。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "平时没用利尿药，刚才到阴凉处休息过。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "一站起来就发晕，现在要扶着走。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对意识与生命体征",
+        "资料",
+        "分诊记录：神志清楚，大汗，脉搏108次/分，已在急诊观察。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "anaphylaxis",
+    "dept": "急诊科",
+    "dx": "严重过敏反应（急救后观察）",
+    "aliases": [
+      "过敏性休克",
+      "全身过敏",
+      "anaphylaxis",
+      "yanzhongguominfanying",
+      "yzgmfy",
+      "guominxingxiuke",
+      "gmxxk",
+      "quanshenguomin",
+      "qsgm"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 55,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 217,
+    "version": "1.0.0",
+    "chiefs": [
+      "进食后风团伴喘憋1小时，急救后好转",
+      "突发喉紧、气促伴皮疹1小时"
+    ],
+    "openings": [
+      "吃完饭突然喘不上气，处理后好多了，大概一小时了。",
+      "一小时前喉咙发紧，身上起包，现在缓过来了。"
+    ],
+    "basis": "围绕接触至发作间隔、呼吸循环受累及症状再现设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Anaphylaxis",
+        "https://www.nhs.uk/conditions/anaphylaxis/"
+      ],
+      [
+        "英国复苏委员会",
+        "Emergency treatment of anaphylactic reactions: Guidelines for healthcare providers | Resuscitation Council UK",
+        "https://www.resus.org.uk/library/additional-guidance/guidance-anaphylaxis/emergency-treatment-anaphylactic-reactions"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "开始是脖子和前胸起风团。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "气道症状与头晕",
+        "症状",
+        "接着嗓子发紧、喘，头也晕。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "吃过含花生的点心后几分钟就发作。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "现在能整句说话，没有再次喉紧或腹痛。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "小时候吃花生嘴唇肿过，没做过过敏检查。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "急救时大腿上打过一针，药名请看记录。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "刚才不敢一个人起身，担心再发作。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对院前急救与当前状态",
+        "资料",
+        "院前记录：已肌注肾上腺素，转入急诊监护，当前意识清楚、能完整应答。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "postherpetic-neuralgia",
+    "dept": "疼痛科",
+    "dx": "带状疱疹后神经痛",
+    "aliases": [
+      "PHN",
+      "蛇缠腰",
+      "疱疹后遗痛",
+      "daizhuangpaozhenhoushenjingtong",
+      "dzpzhsjt",
+      "shechanyao",
+      "scy",
+      "paozhenhouyitong",
+      "pzhyt"
+    ],
+    "profile": {
+      "min": 60,
+      "max": 79,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 218,
+    "version": "1.0.0",
+    "chiefs": [
+      "左胸背皮疹消退后疼痛4个月",
+      "左胸背烧灼样痛持续4个月"
+    ],
+    "openings": [
+      "疱疹好了，左边胸背还疼了四个月。",
+      "左胸连着后背烧得疼，四个月了。"
+    ],
+    "basis": "围绕触诱发痛、睡眠和药物耐受设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Post-herpetic neuralgia",
+        "https://www.nhs.uk/conditions/post-herpetic-neuralgia/"
+      ],
+      [
+        "NICE",
+        "Neuropathic pain in adults: pharmacological management in non-specialist settings ",
+        "https://www.nice.org.uk/guidance/cg173/chapter/Recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "沿左侧肋骨从背绕到前胸。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "疼痛性质",
+        "症状",
+        "一阵阵烧灼感，夹着针刺一样的疼。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "衣服擦过皮肤就难受。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "近期没再起水疱，也没发热。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "五个月前左胸背得过带状疱疹。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "用过加巴喷丁，有时头晕。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "睡觉不能压左边，夜里醒三四回。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对皮肤及痛觉检查",
+        "资料",
+        "疼痛科记录：左胸背见色素沉着，轻触可诱发疼痛，皮肤完整。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "trigeminal-neuralgia",
+    "dept": "疼痛科",
+    "dx": "三叉神经痛（拟诊）",
+    "aliases": [
+      "面部神经痛",
+      "叉神经痛",
+      "scsjt",
+      "sanchashenjingtong",
+      "mianbushenjingtong",
+      "mbsjt",
+      "chashenjingtong",
+      "csjt"
+    ],
+    "profile": {
+      "min": 48,
+      "max": 75,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 219,
+    "version": "1.0.0",
+    "chiefs": [
+      "右侧面部反复电击样痛1个月",
+      "右面颊阵发剧痛1个月"
+    ],
+    "openings": [
+      "右脸像过电一样疼，一个月了。",
+      "右边脸一阵一阵疼，持续一个月了。"
+    ],
+    "basis": "围绕触发动作、发作时长和进食清洁障碍设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Trigeminal neuralgia - Symptoms",
+        "https://www.nhs.uk/conditions/trigeminal-neuralgia/symptoms/"
+      ],
+      [
+        "NICE",
+        "Neuropathic pain in adults: pharmacological management in non-specialist settings ",
+        "https://www.nice.org.uk/guidance/cg173/chapter/Recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "从右脸颊窜到上唇。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "面痛频次与时长",
+        "症状",
+        "几秒到半分钟就过去，一天能有十来次。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "刷牙、洗脸，风吹到脸都会发作。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "两次疼之间没事，脸没有一直发麻。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "看过牙科，没发现这边有坏牙。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "吃过对乙酰氨基酚，没什么用。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "怕疼不敢刷牙，吃饭只用左边嚼。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对面部感觉检查",
+        "资料",
+        "神经专科初诊：面部浅感觉双侧对称，病因检查待完善。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "fibromyalgia",
+    "dept": "疼痛科",
+    "dx": "纤维肌痛综合征（复诊）",
+    "aliases": [
+      "全身痛",
+      "纤维肌痛",
+      "FMS",
+      "xianweijitongzonghezheng",
+      "xwjtzhz",
+      "quanshentong",
+      "qst",
+      "xianweijitong",
+      "xwjt"
+    ],
+    "profile": {
+      "min": 28,
+      "max": 55,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 220,
+    "version": "1.0.0",
+    "chiefs": [
+      "全身多处疼痛伴疲乏1年",
+      "肩背及双腿痛、睡后仍疲惫1年"
+    ],
+    "openings": [
+      "这一年身上好多地方疼，总觉得累。",
+      "肩背和两条腿疼一年了，睡醒也没精神。"
+    ],
+    "basis": "围绕广泛疼痛、非恢复性睡眠和功能目标设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Fibromyalgia",
+        "https://www.nhs.uk/conditions/fibromyalgia/"
+      ],
+      [
+        "NICE",
+        "Chronic pain (primary and secondary) in over 16s: assessment of all chronic pain and management of chronic primary pain",
+        "https://www.nice.org.uk/guidance/ng193/resources/chronic-pain-primary-and-secondary-in-over-16s-assessment-of-all-chronic-pain-and-management-of-chronic-primary-pain-pdf-66142080468421"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "左右肩背、腰和两侧大腿都疼。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "疼痛性质及波动",
+        "症状",
+        "酸胀，别人轻按也很疼，时好时坏。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "睡不好或忙一天后更疼。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有关节红肿、发热或近期消瘦。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "三个月前风湿科诊断纤维肌痛。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "偶尔吃止痛药，名字没记住，帮助不大。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "拖地要分三次做，下午注意力很难集中。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对既往诊断与关节检查",
+        "资料",
+        "复诊资料：既往风湿科诊断记录可查，本次未见明显关节肿胀。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "psoriasis",
+    "dept": "皮肤科",
+    "dx": "寻常型银屑病",
+    "aliases": [
+      "牛皮癣",
+      "银屑病",
+      "yxb",
+      "xunchangxingyinxiebing",
+      "xcxyxb",
+      "niupixuan",
+      "npx",
+      "yinxiebing"
+    ],
+    "profile": {
+      "min": 26,
+      "max": 56,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 221,
+    "version": "1.0.0",
+    "chiefs": [
+      "双肘膝反复脱屑性斑块3年",
+      "双肘和膝部皮疹伴脱屑3年"
+    ],
+    "openings": [
+      "胳膊肘和膝盖上反复掉皮屑三年了。",
+      "这三年肘膝的红斑总是反复。"
+    ],
+    "basis": "围绕皮损分布、关节症状及心理负担设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Psoriasis",
+        "https://www.nhs.uk/conditions/psoriasis/"
+      ],
+      [
+        "NICE",
+        "Psoriasis: assessment and management",
+        "https://www.nice.org.uk/guidance/cg153/resources/psoriasis-assessment-and-managementpdf-35109629621701"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "两边肘尖和膝盖前面。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "皮疹外观与瘙痒",
+        "症状",
+        "红斑上覆着一层白屑，痒。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "冬天明显，搔抓后会破。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有发热、关节肿痛或晨僵。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "三年前看过皮肤科，父亲也有类似皮疹。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "外用卡泊三醇，忙时会漏涂。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "夏天也不愿穿短袖，怕别人误会传染。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对斑块和鳞屑分布",
+        "资料",
+        "双肘、膝伸侧见边界清楚的覆鳞屑斑块，未见脓疱。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "acne",
+    "dept": "皮肤科",
+    "dx": "寻常痤疮",
+    "aliases": [
+      "青春痘",
+      "粉刺",
+      "痘痘",
+      "cuochuang",
+      "xunchangcuochuang",
+      "xccc",
+      "qingchundou",
+      "qcd",
+      "fenci",
+      "doudou"
+    ],
+    "profile": {
+      "min": 19,
+      "max": 23,
+      "unit": "岁",
+      "sex": "不限",
+      "job": "大学生"
+    },
+    "sort": 222,
+    "version": "1.0.0",
+    "chiefs": [
+      "面部反复粉刺和丘疹1年",
+      "两颊反复长痘1年"
+    ],
+    "openings": [
+      "这一年脸上总起痘。",
+      "两边脸颊长痘反反复复一年了。"
+    ],
+    "basis": "围绕炎症程度、瘢痕风险和用药耐受设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Acne",
+        "https://www.nhs.uk/conditions/acne/"
+      ],
+      [
+        "NICE",
+        "Acne vulgaris: management ",
+        "https://www.nice.org.uk/guidance/ng198/chapter/Recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "额头、脸颊多，下巴也有。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "粉刺及炎性皮疹",
+        "症状",
+        "有黑头，也有红肿的包，碰着疼。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "挤过后局部更红。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没发热，背上没有大块疼痛的包。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "以前没长过这么多，近半年有痘印。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "用过含过氧化苯甲酰的凝胶，干得脱皮就停了。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "合照时总想遮住脸，有时不想出门。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对皮损类型及范围",
+        "资料",
+        "面颊见粉刺、炎性丘疹和少量脓疱，散在色素沉着。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "contact-dermatitis",
+    "dept": "皮肤科",
+    "dx": "接触性皮炎（拟诊）",
+    "aliases": [
+      "接触性湿疹",
+      "手部皮炎",
+      "jcxpy",
+      "jiechuxingpiyan",
+      "jiechuxingshizhen",
+      "jcxsz",
+      "shoubupiyan",
+      "sbpy"
+    ],
+    "profile": {
+      "min": 24,
+      "max": 58,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 223,
+    "version": "1.0.0",
+    "chiefs": [
+      "双手红痒、干裂10天",
+      "接触清洁剂后手部红斑伴瘙痒10天"
+    ],
+    "openings": [
+      "双手红痒有十天，手指都裂了。",
+      "十天前换了洗涤剂，之后手上又红又痒。"
+    ],
+    "basis": "围绕接触与发疹顺序、皮肤屏障及生活影响设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Contact dermatitis - Symptoms",
+        "https://www.nhs.uk/conditions/contact-dermatitis/symptoms/"
+      ],
+      [
+        "NHS",
+        "Contact dermatitis - Diagnosis",
+        "https://www.nhs.uk/conditions/contact-dermatitis/diagnosis/"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "手指缝和手背，双手都有。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "手部瘙痒及裂口",
+        "症状",
+        "痒，有细小裂口，碰水刺痛。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "每次徒手洗碗后更难受。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有脓液、发热或呼吸困难。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "以前冬天手干，没做过斑贴试验。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "涂了护手霜，没用其他药。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "洗衣、洗碗得请家人帮忙。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对手部皮损情况",
+        "资料",
+        "双手背及指间红斑伴干燥、浅裂隙，未见明显渗液。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "open-angle-glaucoma",
+    "dept": "眼科",
+    "dx": "原发性开角型青光眼（随访）",
+    "aliases": [
+      "青光眼",
+      "POAG",
+      "qgy",
+      "yuanfaxingkaijiaoxingqingguangyan",
+      "yfxkjxqgy",
+      "qingguangyan"
+    ],
+    "profile": {
+      "min": 52,
+      "max": 78,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 224,
+    "version": "1.0.0",
+    "chiefs": [
+      "确诊青光眼2年，近3个月余光视物困难",
+      "双眼周边视物受限3个月"
+    ],
+    "openings": [
+      "青光眼两年了，这三个月旁边的东西更难看见。",
+      "这三个月两眼看旁边都有些费劲。"
+    ],
+    "basis": "围绕视野、滴眼依从性及行走安全设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Glaucoma",
+        "https://www.nhs.uk/Conditions/Glaucoma/"
+      ],
+      [
+        "NICE",
+        "Glaucoma: diagnosis and management ",
+        "https://www.nice.org.uk/guidance/NG81/"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "两眼都有，右眼更明显。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "周边视物困难",
+        "症状",
+        "正对着还能看，侧面有人过来没注意。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "光线暗的地方更不敢走。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没突然眼痛、头痛或恶心。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "两年前确诊，最近一次复查是半年前。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "用拉坦前列素滴眼液，这周忘滴两次。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "走路碰过旁边的柜子，担心跌倒。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对视野检查",
+        "资料",
+        "眼科随访单：视野检查见双眼弓形缺损，右眼较明显。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "retinal-detachment",
+    "dept": "眼科",
+    "dx": "视网膜脱离（疑诊）",
+    "aliases": [
+      "视网膜脱落",
+      "视网膜剥离",
+      "网脱",
+      "swmtl",
+      "shiwangmotuoli",
+      "shiwangmotuoluo",
+      "shiwangmoboli",
+      "swmbl",
+      "wangtuo"
+    ],
+    "profile": {
+      "min": 36,
+      "max": 66,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 225,
+    "version": "1.0.0",
+    "chiefs": [
+      "左眼突发闪光飞蚊伴黑影遮挡6小时",
+      "左眼视野黑影逐渐扩大6小时"
+    ],
+    "openings": [
+      "左眼看东西有闪光和黑影，六个小时了。",
+      "六小时前左眼像被挡住一块，还在变大。"
+    ],
+    "basis": "围绕突发视野变化、眼病史及急诊安全设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Detached retina (retinal detachment)",
+        "https://www.nhs.uk/conditions/detached-retina-retinal-detachment/"
+      ],
+      [
+        "NIH / NEI",
+        "Retinal Detachment | National Eye Institute",
+        "https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/retinal-detachment"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "只在左眼，先从下方开始。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "闪光、飞蚊与遮挡的顺序",
+        "症状",
+        "先有闪光和很多小黑点，后来像幕布挡着。",
+        "patient"
+      ],
+      [
+        "B03.07",
+        "视野遮挡范围的变化",
+        "症状",
+        "这几小时遮挡范围越来越大。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有明显眼痛，也没有肢体无力。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "双眼高度近视，近期没受过外伤。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "平时不滴眼药，今天也没自行处理。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "不敢自己过马路，家人陪我来急诊。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对视力与眼底检查进度",
+        "资料",
+        "急诊眼科接诊单：左眼视力下降，已转眼底急查，报告待回。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "dry-eye",
+    "dept": "眼科",
+    "dx": "干眼病",
+    "aliases": [
+      "干眼症",
+      "眼睛干涩",
+      "DED",
+      "gyz",
+      "ganyanbing",
+      "gyb",
+      "ganyanzheng",
+      "yanjingganse",
+      "yjgs"
+    ],
+    "profile": {
+      "min": 25,
+      "max": 57,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 226,
+    "version": "1.0.0",
+    "chiefs": [
+      "双眼干涩、异物感3个月",
+      "双眼反复磨痛伴短暂视物模糊3个月"
+    ],
+    "openings": [
+      "眼睛干涩，像进了沙子，三个月了。",
+      "这三个月两只眼总磨得慌，有时看不清。"
+    ],
+    "basis": "围绕用眼环境、隐形眼镜和视觉负担设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Dry eyes",
+        "https://www.nhs.uk/symptoms/dry-eyes/"
+      ],
+      [
+        "NIH / NEI",
+        "Dry Eye | National Eye Institute",
+        "https://www.nei.nih.gov/eye-health-information/eye-conditions-and-diseases/dry-eye"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "两只眼睛都有。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "异物感与视力波动",
+        "症状",
+        "干、磨，眨几下能暂时看清。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "盯屏幕久了或对着空调更明显。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有突然视力下降或剧烈眼痛。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "以前戴过隐形眼镜，最近改戴框架镜。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "用人工泪液后舒服一会儿。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "看一小段材料就要闭眼休息。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对泪膜和角膜检查",
+        "资料",
+        "眼科记录：双眼泪膜破裂时间缩短，角膜荧光素染色少量点状着色。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "migraine",
+    "dept": "神经内科",
+    "dx": "无先兆偏头痛",
+    "aliases": [
+      "偏头疼",
+      "头痛",
+      "ptt",
+      "wuxianzhaopiantoutong",
+      "wxzptt",
+      "piantouteng",
+      "toutong"
+    ],
+    "profile": {
+      "min": 23,
+      "max": 48,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 227,
+    "version": "1.0.0",
+    "chiefs": [
+      "反复单侧搏动性头痛2年，再发8小时",
+      "右侧头痛伴畏光恶心8小时"
+    ],
+    "openings": [
+      "两年来反复头痛，这次又疼八小时了。",
+      "右边头跳着疼，还恶心怕光，八小时了。"
+    ],
+    "basis": "围绕发作模式、警示征象和止痛药使用频次设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Migraine",
+        "https://www.nhs.uk/conditions/migraine/"
+      ],
+      [
+        "NICE",
+        "Headaches in over 12s: diagnosis and management",
+        "https://www.nice.org.uk/guidance/cg150/chapter/Recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "右侧太阳穴附近，以前有时左边疼。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "头痛频次、时长与伴随症状",
+        "症状",
+        "每月约两次，每次大半天，恶心怕光。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "上楼或快走更疼。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "这次不是突然痛到顶点，没发热、无力或先兆。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "两年前开始有同样的头痛，母亲也有。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "一个月用布洛芬两三天。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "发作时只能在安静暗处躺着。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对神经查体与头痛日记",
+        "资料",
+        "神经科记录：本次查体未见局灶神经功能缺损，头痛日记可查。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "epilepsy",
+    "dept": "神经内科",
+    "dx": "癫痫（发作后恢复期）",
+    "aliases": [
+      "癫痫发作",
+      "抽搐",
+      "羊癫疯",
+      "epilepsy",
+      "dianxian",
+      "dianxianfazuo",
+      "dxfz",
+      "chouchu",
+      "yangdianfeng",
+      "ydf"
+    ],
+    "profile": {
+      "min": 22,
+      "max": 50,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 228,
+    "version": "1.0.0",
+    "chiefs": [
+      "癫痫病史3年，2小时前再发抽搐",
+      "2小时前突发意识丧失伴抽搐，现清醒"
+    ],
+    "openings": [
+      "有癫痫三年了，家人说我两小时前又抽了一回。",
+      "家人说我两小时前突然倒下抽了起来，现在醒了。"
+    ],
+    "basis": "围绕目击经过、恢复过程、漏服和受伤风险设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Epilepsy",
+        "https://www.nhs.uk/conditions/Epilepsy/"
+      ],
+      [
+        "NICE",
+        "Epilepsies in children, young people and adults",
+        "https://www.nice.org.uk/guidance/ng217"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "家人目击的抽搐部位",
+        "症状",
+        "家人说我两边胳膊腿都抽了。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "目击经过与意识恢复",
+        "症状",
+        "当时的事我不记得，家人说约一分钟，醒后迷糊了一阵。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "这几天睡得少，昨天漏了药。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "醒来后没有持续头痛，没再抽过。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "三年前神经科确诊，上回发作在半年前。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "一直用左乙拉西坦，昨晚漏服一次。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "现在有些疲乏，起身想有人陪。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对意识与外伤检查",
+        "资料",
+        "急诊观察记录：现意识清楚，定向正确，未见明显头部外伤。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "parkinson",
+    "dept": "神经内科",
+    "dx": "帕金森病",
+    "aliases": [
+      "震颤麻痹",
+      "PD",
+      "pjs",
+      "帕金森",
+      "pajinsenbing",
+      "pjsb",
+      "zhenchanmabi",
+      "zcmb",
+      "pajinsen"
+    ],
+    "profile": {
+      "min": 63,
+      "max": 79,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 229,
+    "version": "1.0.0",
+    "chiefs": [
+      "右手静止时抖动2年，近半年动作迟缓加重",
+      "右手抖动2年伴走路变慢半年"
+    ],
+    "openings": [
+      "手不动时反倒抖，两年了，近半年动作更慢。",
+      "右手抖两年了，这半年走路慢得多。"
+    ],
+    "basis": "围绕运动波动、服药时点与自理安全设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Parkinson's disease - Symptoms",
+        "https://www.nhs.uk/conditions/parkinsons-disease/symptoms/"
+      ],
+      [
+        "NICE",
+        "Parkinson’s disease in adults",
+        "https://www.nice.org.uk/guidance/ng71/resources/parkinsons-disease-in-adults-pdf-1837629189061"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "先从右手开始。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "静止和活动时的震颤",
+        "症状",
+        "放在腿上时抖，拿杯子反而轻些。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "临近下次服药时起步最费劲。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没突然出现一侧无力，最近没摔倒。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "一年前诊断帕金森病，近来还有便秘。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "服用左旋多巴复方制剂，偶有延迟。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "扣纽扣要别人帮忙，转弯时有点不稳。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对震颤、动作与步态",
+        "资料",
+        "神经科门诊记录：右上肢静止性震颤、动作迟缓，小步态。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "gad",
+    "dept": "精神科",
+    "dx": "广泛性焦虑障碍（待评估）",
+    "aliases": [
+      "焦虑症",
+      "焦虑",
+      "GAD",
+      "jlz",
+      "guangfanxingjiaoluzhangai",
+      "gfxjlza",
+      "jiaoluzheng",
+      "jiaolu"
+    ],
+    "profile": {
+      "min": 25,
+      "max": 55,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 230,
+    "version": "1.0.0",
+    "chiefs": [
+      "持续过度担心伴入睡困难8个月",
+      "紧张不安、难以放松8个月"
+    ],
+    "openings": [
+      "八个月了，什么事都担心，晚上很难睡。",
+      "我大概八个月一直紧绷着，放松不下来。"
+    ],
+    "basis": "围绕担忧的范围、可控性、睡眠与安全设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Generalised anxiety disorder (GAD)",
+        "https://www.nhs.uk/mental-health/conditions/generalised-anxiety-disorder-gad/"
+      ],
+      [
+        "NICE",
+        "Generalised anxiety disorder and panic disorder in adults: management",
+        "https://www.nice.org.uk/guidance/cg113/resources/generalised-anxiety-disor-der-and-panic-disorder-in-adults-management-pdf-35109387756997"
+      ]
+    ],
+    "items": [
+      [
+        "B04.01",
+        "躯体表现",
+        "症状",
+        "身体上最明显是肩颈总绷着。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "担忧内容及可控性",
+        "症状",
+        "家里、工作上的事都想，几乎天天担心，控制不住。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "晚上安静下来想得更多。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "自伤及安全风险",
+        "症状",
+        "目前没有伤害自己或他人的想法和计划。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "未诊断甲状腺疾病，没有明显情绪高涨的经历。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "没吃抗焦虑药，每天喝三杯浓咖啡。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "白天注意力不集中，反复核对一件小事。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对精神状态与安全评估",
+        "资料",
+        "初访记录：意识清晰，谈话连贯，紧张不安，风险评估需动态复核。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "ocd",
+    "dept": "精神科",
+    "dx": "强迫障碍（待评估）",
+    "aliases": [
+      "强迫症",
+      "OCD",
+      "qpz",
+      "qiangpozhangai",
+      "qpza",
+      "qiangpozheng"
+    ],
+    "profile": {
+      "min": 21,
+      "max": 42,
+      "unit": "岁",
+      "sex": "不限",
+      "job": "出纳员"
+    },
+    "sort": 231,
+    "version": "1.0.0",
+    "chiefs": [
+      "反复洗手、担心污染1年",
+      "难以控制的清洗行为1年"
+    ],
+    "openings": [
+      "怕东西不干净，手反复洗，已经一年了。",
+      "我一年多来老想洗东西，想停也停不下。"
+    ],
+    "basis": "围绕强迫观念、行为耗时和家庭参与设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Overview - Obsessive compulsive disorder (OCD)",
+        "https://www.nhs.uk/mental-health/conditions/obsessive-compulsive-disorder-ocd/overview/"
+      ],
+      [
+        "NICE",
+        "Obsessive-compulsive disorder and body dysmorphic disorder: treatment",
+        "https://www.nice.org.uk/guidance/cg31/resources/obsessivecompulsive-disorder-and-body-dysmorphic-disorder-treatment-pdf-975381519301"
+      ]
+    ],
+    "items": [
+      [
+        "B04.01",
+        "躯体表现",
+        "症状",
+        "手已经洗得又红又干。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "强迫观念与行为耗时",
+        "症状",
+        "明知没必要，但怕把脏东西带回家，每天要洗两小时。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "碰到公共门把手后最强烈。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "自伤及安全风险",
+        "症状",
+        "目前没有伤害自己的想法或计划。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "小时候没出现过这种情况，未做系统评估。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "没用精神科药物，手干时涂护手霜。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "上班经常迟到，家人也要按我的要求清洁。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对精神检查与手部情况",
+        "资料",
+        "初访记录：可描述反复侵入性担心及清洗行为，双手背见干裂。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "bipolar",
+    "dept": "精神科",
+    "dx": "双相情感障碍（躁狂发作恢复期）",
+    "aliases": [
+      "双相障碍",
+      "躁郁症",
+      "双相",
+      "BD",
+      "shuangxiangqingganzhangai",
+      "sxqgza",
+      "shuangxiangzhangai",
+      "sxza",
+      "zaoyuzheng",
+      "zyz",
+      "shuangxiang"
+    ],
+    "profile": {
+      "min": 23,
+      "max": 48,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 232,
+    "version": "1.0.0",
+    "chiefs": [
+      "情绪高涨、睡眠需要减少10天",
+      "话多、活动增多伴睡眠减少10天"
+    ],
+    "openings": [
+      "十天前开始特别兴奋，睡得少也不累。",
+      "这十天我说得多、干得多，觉也少了。"
+    ],
+    "basis": "围绕睡眠需要、活动水平与冲动风险设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Bipolar disorder",
+        "https://www.nhs.uk/mental-health/conditions/bipolar-disorder/"
+      ],
+      [
+        "NICE",
+        "CG185 Full guideline",
+        "https://www.nice.org.uk/guidance/cg185/evidence/full-guideline-pdf-4840895629"
+      ]
+    ],
+    "items": [
+      [
+        "B04.01",
+        "躯体表现",
+        "症状",
+        "身体没觉得哪里痛，就是坐不住。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "睡眠需要与冲动消费",
+        "症状",
+        "前些天每晚睡两小时还很有精神，网购花了不少钱。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "连续熬夜后更兴奋，家人劝就烦。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "自伤及安全风险",
+        "症状",
+        "现在没有伤害自己或他人的打算，也没听到别人听不到的声音。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "以前有过抑郁和躁狂发作，确诊双相障碍。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "之前自行停过药，住院后按医嘱服药。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "这几天家人帮我处理花销，昨晚能睡六小时了。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对精神状态及冲动风险",
+        "资料",
+        "住院复评：语量仍稍多，能配合交谈，需持续复核冲动与安全风险。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "sinusitis",
+    "dept": "耳鼻咽喉科",
+    "dx": "急性鼻窦炎（拟诊）",
+    "aliases": [
+      "鼻窦感染",
+      "鼻窦炎",
+      "bdy",
+      "jixingbidouyan",
+      "jxbdy",
+      "bidouganran",
+      "bdgr",
+      "bidouyan"
+    ],
+    "profile": {
+      "min": 23,
+      "max": 56,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 233,
+    "version": "1.0.0",
+    "chiefs": [
+      "鼻塞伴面部胀痛10天",
+      "感冒后脓性鼻涕、面部压迫感10天"
+    ],
+    "openings": [
+      "感冒后鼻塞脸胀，十天了。",
+      "流稠鼻涕、脸上发沉有十天了。"
+    ],
+    "basis": "围绕症状持续、眼眶警示征象及睡眠设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Sinusitis (sinus infection)",
+        "https://www.nhs.uk/conditions/sinusitis-sinus-infection/"
+      ],
+      [
+        "NICE",
+        "Sinusitis (acute): antimicrobial prescribing",
+        "https://www.nice.org.uk/guidance/ng79/resources/sinusitis-acute-antimicrobial-prescribing-pdf-1837642625989"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "双侧面颊和鼻根部。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "鼻塞、鼻涕与嗅觉",
+        "症状",
+        "鼻塞、黄稠鼻涕，嗅觉也变差。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "低头时面颊更胀。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有眼周肿胀、视物重影或剧烈头痛。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "之前感冒，平时有季节性鼻炎。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "用过生理盐水喷鼻，没用抗菌药。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "晚上张口呼吸，醒来口干。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对鼻腔检查",
+        "资料",
+        "鼻腔检查：黏膜水肿，中鼻道见黏稠分泌物。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "tonsillitis",
+    "dept": "耳鼻咽喉科",
+    "dx": "急性扁桃体炎（拟诊）",
+    "aliases": [
+      "扁桃腺炎",
+      "咽痛",
+      "btty",
+      "jixingbiantaotiyan",
+      "jxbtty",
+      "biantaoxianyan",
+      "btxy",
+      "yantong"
+    ],
+    "profile": {
+      "min": 20,
+      "max": 38,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 234,
+    "version": "1.0.0",
+    "chiefs": [
+      "咽痛伴发热2天",
+      "吞咽疼痛、发热2天"
+    ],
+    "openings": [
+      "嗓子疼，还发烧，已经两天了。",
+      "两天来一吞东西就疼，还发热。"
+    ],
+    "basis": "围绕吞咽、气道警示征象及水分摄入设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Tonsillitis",
+        "https://www.nhs.uk/conditions/tonsillitis/"
+      ],
+      [
+        "NICE",
+        "Sore throat (acute): antimicrobial prescribing",
+        "https://www.nice.org.uk/guidance/ng84/resources/sore-throat-acuteantimicrobial-prescribing-pdf-1837694694085"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "喉咙两边都疼。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "吞咽痛与体温",
+        "症状",
+        "吞咽刺痛，昨晚在家量到38.4℃。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "咽固体食物更疼。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "能咽口水，没有张口困难或喘不上气。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "去年也发作过一次，没做过咽部手术。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "吃过一次退热药，药名记不清。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "今天只喝了两杯水，小便比平时少。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对咽部及扁桃体查体",
+        "资料",
+        "咽部查体：双侧扁桃体红肿，表面可见少量渗出物，病原未定。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "tinnitus",
+    "dept": "耳鼻咽喉科",
+    "dx": "慢性主观性耳鸣",
+    "aliases": [
+      "耳鸣",
+      "耳响",
+      "em",
+      "manxingzhuguanxingerming",
+      "mxzgxem",
+      "erming",
+      "erxiang"
+    ],
+    "profile": {
+      "min": 37,
+      "max": 67,
+      "unit": "岁",
+      "sex": "不限"
+    },
+    "sort": 235,
+    "version": "1.0.0",
+    "chiefs": [
+      "双耳持续鸣响6个月",
+      "双耳嗡鸣伴睡眠受扰半年"
+    ],
+    "openings": [
+      "两只耳朵一直响，半年了。",
+      "我耳朵里嗡嗡响，半年了，影响睡觉。"
+    ],
+    "basis": "围绕侧别、搏动性、听力与睡眠困扰设置护理问诊。",
+    "refs": [
+      [
+        "NHS",
+        "Tinnitus",
+        "https://www.nhs.uk/conditions/tinnitus/"
+      ],
+      [
+        "NICE",
+        "Tinnitus: assessment and management",
+        "https://www.nice.org.uk/guidance/ng155/chapter/Recommendations"
+      ]
+    ],
+    "items": [
+      [
+        "B03.01",
+        "部位及分布",
+        "症状",
+        "两只耳朵，左边更明显。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "耳鸣性质及搏动性",
+        "症状",
+        "像细细的蝉鸣，和心跳不一致。",
+        "patient"
+      ],
+      [
+        "B03.06",
+        "诱发或加重情境",
+        "症状",
+        "晚上安静时明显。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没突然听不见，也没有天旋地转或面部无力。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "平时戴耳机时间长，没有耳部手术史。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "近期没换药，也没自行用滴耳液。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "很难入睡，白天集中注意力也费劲。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对耳镜与听力检查",
+        "资料",
+        "耳镜检查：双侧鼓膜完整，已预约纯音测听。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "silicosis",
+    "dept": "职业病科",
+    "dx": "矽肺（拟诊，职业病诊断待核实）",
+    "aliases": [
+      "尘肺",
+      "硅肺",
+      "硅尘",
+      "silicosis",
+      "xifei",
+      "chenfei",
+      "guifei",
+      "guichen"
+    ],
+    "profile": {
+      "min": 41,
+      "max": 57,
+      "unit": "岁",
+      "sex": "不限",
+      "job": "石材切割打磨工"
+    },
+    "sort": 236,
+    "version": "1.0.0",
+    "chiefs": [
+      "缓慢进展的活动后气短1年",
+      "活动后气促伴干咳1年"
+    ],
+    "openings": [
+      "这一年来一干活就喘。",
+      "走快了喘，还有点干咳，一年了。"
+    ],
+    "basis": "围绕粉尘性质、累计接触及职业健康检查设置护理问诊。",
+    "refs": [
+      [
+        "CDC",
+        "Symptoms and Medical Monitoring | Silica",
+        "https://www.cdc.gov/niosh/silica/symptoms/index.html"
+      ],
+      [
+        "中国疾控中心职业卫生所",
+        "职业性尘肺病的诊断（GBZ 70—2015）",
+        "https://niohp.chinacdc.cn/zyysjk/zywsbzml/202204/W020220401344937805249.pdf"
+      ]
+    ],
+    "items": [
+      [
+        "D03.04",
+        "工种与作业环境",
+        "病史",
+        "石材车间里做切割和打磨。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "劳力性气促和咳嗽",
+        "症状",
+        "走一层楼要停下来喘，偶尔干咳。",
+        "patient"
+      ],
+      [
+        "D03.08",
+        "接触情况与职业防护",
+        "病史",
+        "干切石材十五年，粉尘大，以前很少戴防护口罩。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有咯血、盗汗或近期发热。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "以往没得过结核，每年参加职业体检。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "没长期用吸入药。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "搬石板做不动了，近来改做轻活。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对胸片与接尘资料",
+        "资料",
+        "体检胸片报告：双肺散在小阴影，职业史、历年胸片和工作场所资料待综合核实。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "occupational-noise",
+    "dept": "职业病科",
+    "dx": "职业性噪声聋（疑诊）",
+    "aliases": [
+      "噪声性听力损失",
+      "噪音聋",
+      "NIHL",
+      "zhiyexingzaoshenglong",
+      "zyxzsl",
+      "zaoshengxingtinglisunshi",
+      "zsxtlss",
+      "zaoyinlong",
+      "zyl"
+    ],
+    "profile": {
+      "min": 36,
+      "max": 56,
+      "unit": "岁",
+      "sex": "不限",
+      "job": "冲压工"
+    },
+    "sort": 237,
+    "version": "1.0.0",
+    "chiefs": [
+      "双耳听力逐渐下降2年",
+      "噪声环境下交谈困难伴耳鸣2年"
+    ],
+    "openings": [
+      "最近两年两边耳朵都不太听得清。",
+      "这两年在吵的地方常听错话，还有耳鸣。"
+    ],
+    "basis": "围绕噪声接触、防护、听力复测和安全沟通设置护理问诊。",
+    "refs": [
+      [
+        "CDC",
+        "Signs of Noise-Induced Hearing Loss | Loud Noises Can Cause Hearing Loss",
+        "https://www.cdc.gov/hearing-loss/signs-symptoms/index.html"
+      ],
+      [
+        "中国疾控中心职业卫生所",
+        "职业性噪声聋的诊断（GBZ 49—2014）",
+        "https://niohp.chinacdc.cn/zyysjk/zywsbzml/201301/t20130105_75031.htm"
+      ]
+    ],
+    "items": [
+      [
+        "D03.04",
+        "工种与作业环境",
+        "病史",
+        "在冲压车间操作冲床十二年。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "听力变化与耳鸣",
+        "症状",
+        "两边听力慢慢下降，偶尔耳鸣。",
+        "patient"
+      ],
+      [
+        "D03.08",
+        "接触情况与职业防护",
+        "病史",
+        "每天在机器旁工作约八小时，有时嫌闷摘耳塞。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有突然耳聋、耳痛或眩晕。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "入职前听力检查正常，没做过耳部手术。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "没用过自己知道的耳毒性药物。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "有次没听清同事的安全提醒，需要对方面对面说。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对职业听力筛查及复测",
+        "资料",
+        "职业体检筛查提示双耳高频听阈升高，脱离噪声后的复查及现场检测资料待核。",
+        "document"
+      ]
+    ]
+  },
+  {
+    "schema": "aisp-case/1",
+    "kind": "custom",
+    "id": "lead-exposure",
+    "dept": "职业病科",
+    "dx": "慢性铅中毒（职业暴露待核实）",
+    "aliases": [
+      "职业性铅中毒",
+      "铅接触",
+      "plumbism",
+      "manxingqianzhongdu",
+      "mxqzd",
+      "zhiyexingqianzhongdu",
+      "zyxqzd",
+      "qianjiechu",
+      "qjc"
+    ],
+    "profile": {
+      "min": 30,
+      "max": 54,
+      "unit": "岁",
+      "sex": "不限",
+      "job": "铅蓄电池配料工"
+    },
+    "sort": 238,
+    "version": "1.0.0",
+    "chiefs": [
+      "反复腹绞痛伴便秘1个月",
+      "腹痛、乏力和便秘1个月"
+    ],
+    "openings": [
+      "肚子一阵阵绞痛，还便秘，一个月了。",
+      "一个月来肚子疼、乏力，大便也不顺。"
+    ],
+    "basis": "围绕岗位接触、个人卫生、带回家暴露和血铅复测设置护理问诊。",
+    "refs": [
+      [
+        "CDC",
+        "Symptoms of Lead Exposure | Lead",
+        "https://www.cdc.gov/niosh/lead/signs-symptoms/"
+      ],
+      [
+        "WHO",
+        "Guideline for clinical management of exposure to lead",
+        "https://www.who.int/publications-detail-redirect/9789240037045"
+      ]
+    ],
+    "items": [
+      [
+        "D03.04",
+        "工种与作业环境",
+        "病史",
+        "我在铅蓄电池厂配料六年了。",
+        "patient"
+      ],
+      [
+        "B03.02",
+        "腹痛及排便变化",
+        "症状",
+        "肚脐周围一阵阵疼，三四天才解一次大便。",
+        "patient"
+      ],
+      [
+        "D03.08",
+        "接触情况与职业防护",
+        "病史",
+        "有铅尘，忙的时候没洗手就吃东西，工作服也带回家洗。",
+        "patient"
+      ],
+      [
+        "B04.04",
+        "伴随危险征象",
+        "症状",
+        "没有便血、持续呕吐或意识异常。",
+        "patient"
+      ],
+      [
+        "C01.02",
+        "相关既往病史与经历",
+        "病史",
+        "既往没做过腹部手术，最近体检说血铅异常。",
+        "patient"
+      ],
+      [
+        "C04.01",
+        "近期用药或处理",
+        "病史",
+        "没吃过排铅药，偶尔用开塞露。",
+        "patient"
+      ],
+      [
+        "I04.01",
+        "对日常生活及安全的影响",
+        "病史",
+        "工作时容易疲倦，担心把粉尘带给家人。",
+        "patient"
+      ],
+      [
+        "P10.01",
+        "核对血铅与接触资料",
+        "资料",
+        "职业体检单提示血铅升高，静脉血复测已送检，接触资料待核实。",
+        "document"
+      ]
+    ]
+  }
+]
