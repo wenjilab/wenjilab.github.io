@@ -9,7 +9,7 @@ import subprocess
 BASE = Path(__file__).resolve().parent
 WORK = BASE / 'work'
 OUT = BASE / 'dist'
-MODULES = ('model', 'contract', 'ingest', 'engine', 'analysis', 'core', 'scan', 'specialties',
+MODULES = ('model', 'contract', 'ingest', 'search', 'engine', 'profile', 'analysis', 'core', 'scan', 'specialties',
            'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'actions')
 def read(name):
     return (WORK / name).read_text(encoding='utf-8')
@@ -36,22 +36,29 @@ def read_cases(folder):
             raise ValueError(f'{path.name}: cases 目录只允许标准病例 JSON')
         if path.stat().st_size>2_000_000:
             raise ValueError(f'{path.name}: 病例文件过大')
-        obj=json.loads(path.read_text(encoding='utf-8-sig'),object_pairs_hook=unique_keys)
-        if not isinstance(obj,dict) or obj.get('schema')!='aisp-case/1':
-            raise ValueError(f'{path.name}: 请勿上传个人方案或问诊记录')
-        key,version=obj['id'],obj['version']
-        if not re.fullmatch('[a-z][a-z0-9_-]{0,62}',key) or not re.fullmatch(r'[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}',version):
-            raise ValueError(f'{path.name}: 病例编号或版本无效')
-        if path.name!=f'{key}--{version}.json':
-            raise ValueError(f'{path.name}: 文件名必须为 {key}--{version}.json')
-        ver=tuple(map(int,version.split('.')))
-        if (key,ver) in seen: raise ValueError(f'{key}: 重复版本')
-        seen.add((key,ver))
-        if key in choices and choices[key][1].get('kind')!=obj.get('kind'):
-            raise ValueError(f'{key}: 同一病例不能改用不同的清单类型')
-        if key not in choices or ver>choices[key][0]:
-            choices[key]=(ver,obj)
-        all_rows.append(obj)
+        payload=json.loads(path.read_text(encoding='utf-8-sig'),object_pairs_hook=unique_keys)
+        bundle=path.name.endswith('.bundle.json')
+        if bundle:
+            if not re.fullmatch(r'[a-z0-9][a-z0-9-]*\.bundle\.json',path.name):
+                raise ValueError(f'{path.name}: 病例包名只允许小写字母、数字和连字符')
+            if not isinstance(payload,list) or not payload:
+                raise ValueError(f'{path.name}: 病例包须为非空 JSON 数组')
+        for obj in (payload if bundle else [payload]):
+            if not isinstance(obj,dict) or obj.get('schema')!='aisp-case/1':
+                raise ValueError(f'{path.name}: 请勿上传个人方案或问诊记录')
+            key,version=obj.get('id'),obj.get('version')
+            if not isinstance(key,str) or not isinstance(version,str) or not re.fullmatch('[a-z][a-z0-9_-]{0,62}',key) or not re.fullmatch(r'[0-9]{1,6}\.[0-9]{1,6}\.[0-9]{1,6}',version):
+                raise ValueError(f'{path.name}: 病例编号或版本无效')
+            if not bundle and path.name!=f'{key}--{version}.json':
+                raise ValueError(f'{path.name}: 文件名必须为 {key}--{version}.json')
+            ver=tuple(map(int,version.split('.')))
+            if (key,ver) in seen: raise ValueError(f'{key}: 重复版本')
+            seen.add((key,ver))
+            if key in choices and choices[key][1].get('kind')!=obj.get('kind'):
+                raise ValueError(f'{key}: 同一病例不能改用不同的清单类型')
+            if key not in choices or ver>choices[key][0]:
+                choices[key]=(ver,obj)
+            all_rows.append(obj)
     if not all_rows: raise ValueError('病例库为空。')
     # One contract for browser imports, CI and local builds. JSON is data only.
     script="const LIBRARY_SEED={cases:[all[0]]};\n"+read('model.js')+'\n'+read('contract.js')+"""
@@ -72,7 +79,7 @@ def build():
     script='\n'.join(read(n+'.js') for n in MODULES)
     mark=read('mark.svg').strip()
     script=script.replace('/*WELCOME_ART*/',encode(read('welcome.svg'))).replace('/*BRAND_MARK*/',encode(mark))
-    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome'))
+    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile'))
     page=read('ui.html').replace('/*CSS*/',styles).replace('/*MARK_URI*/',quote(mark))
     offline=page.replace('/*JS*/','const getPublished=null;\nconst LIBRARY_SEED='+encode(seed)+';\n'+script)
     online=page.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',read('online.js')+
