@@ -21,7 +21,7 @@ Object.assign(glyphs,{
 });
 const fmt=n=>String(n).padStart(2,'0'),percent=(a,b)=>b?Math.round(a*100/b)+'%':'—',act=(a,id='')=>' data-a="'+a+'" data-v="'+esc(id)+'"',btn=(a,label,ic='',css='',id='')=>'<button class="btn '+css+'"'+act(a,id)+'>'+(ic?icon(ic):'')+esc(label)+'</button>',ib=(a,label,ic,id='')=>'<button aria-label="'+esc(label)+'" title="'+esc(label)+'" class="iconbtn"'+act(a,id)+'>'+icon(ic)+'</button>',opt=(list,v)=>list.map(([k,n])=>'<option value="'+esc(k)+'"'+(k==v?' selected':'')+'>'+esc(n)+'</option>').join(''),sel=(id,list,v,title,cls='')=>'<label class="select '+cls+'"><select id="'+id+'" aria-label="'+esc(title)+'">'+opt(list,v)+'</select>'+icon('down')+'</label>',search=(id,v,placeholder)=>'<label class="find">'+icon('search')+'<input type="search" id="'+id+'" aria-label="'+placeholder+'" placeholder="'+placeholder+'" value="'+esc(v)+'"></label>',empty=(title,body='',extra='')=>'<div class="empty">'+icon('folder')+'<h3>'+esc(title)+'</h3><p>'+esc(body)+'</p>'+extra+'</div>';
 const navs=[['build','病历编制','clipboard'],['evaluate','问诊评价','chart']];
-const states={ok:'资料充分',partial:'待澄清',review:'待复核',miss:'确认漏问',skip:'不计入',document:'查阅资料'},colors={ok:'#2869b7',partial:'#b47123',review:'#7563ae',miss:'#b64359',skip:'#8396a5',document:'#637598'},tint={ok:'#e4eef7',partial:'#f9f0e1',review:'#efebf6',miss:'#fbe9ee',skip:'#edf2f6',document:'#ebeff9'};
+const states={ok:'资料充分',partial:'待澄清',review:'待复核',miss:'确认漏问',skip:'不计入',document:'查阅资料'},colors={ok:'#15587f',partial:'#b47123',review:'#7563ae',miss:'#b64359',skip:'#8396a5',document:'#637598'},tint={ok:'#e4eef7',partial:'#f9f0e1',review:'#efebf6',miss:'#fbe9ee',skip:'#edf2f6',document:'#ebeff9'};
 const chip=(s,n=states[s])=>'<span class="tag '+s+'">'+esc(n)+'</span>',key=(s,n=states[s])=>'<span class="legend"><i style="background:'+colors[s]+'"></i>'+esc(n)+'</span>';
 const initSession=(id,title,raw,complete=true)=>({id,title,raw,complete,manual:{},included:true});
 function makeWork(p,trial=false,demo=false){
@@ -60,8 +60,8 @@ function clearFilters(){chartTopic='';displayedTurn=0;activeChart=null;detailGro
 function draw(top=false){
  if(page!=='results'||analysisTab!=='charts')activeChart=null;
  refreshSession();rememberEditing();syncRatings();localArchive.capture();sidebar();
- $('app').innerHTML=({home:welcomePage,evalHome:evaluationHome,cases:casesPage,form:formPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>资料仅在本机处理，重要记录请导出备份。</span></footer>';
- classroom.refresh();setupSpecialties();
+ $('app').innerHTML=({home:welcomePage,evalHome:evaluationHome,cases:casesPage,form:formPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+developerInfo(true)+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>资料仅在本机处理，重要记录请导出备份。</span></footer>';
+ classroom.refresh();setupSpecialties();routes.sync();
  const selectedStep=$('app').querySelector('.phase [aria-current="step"]');
  if(selectedStep?.parentElement&&selectedStep.parentElement.scrollWidth>selectedStep.parentElement.clientWidth){
   selectedStep.parentElement.scrollLeft=selectedStep.offsetLeft-selectedStep.parentElement.offsetLeft-16

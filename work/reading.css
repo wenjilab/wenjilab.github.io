@@ -24,7 +24,7 @@
 #app .docwrap{grid-template-columns:clamp(194px,14.5vw,250px) minmax(0,1fr);overflow:visible}
 .docwrap .doctabs{position:sticky;top:var(--reading-offset,12px);align-self:start;padding:20px 13px;border:0}
 .docwrap .doctabs h3{font-size:14px;color:var(--shade);margin:4px 12px 15px;letter-spacing:.035em}
-#app .doctabs button{font-size:14px;color:#385979;border-radius:9px;background:transparent;line-height:1.5;padding:12px 10px;gap:8px;white-space:normal;text-align:left}
+#app .doctabs button{font-size:14px;color:#385979;border-radius:5px;background:transparent;line-height:1.5;padding:12px 10px;gap:8px;white-space:normal;text-align:left}
 #app .doctabs button svg{width:17px;height:17px;flex:none}
 #app .doctabs button:hover{background:#f2f7ff;color:var(--primary)}
 #app .doctabs button.active{color:#195ca9;background:#e6f1ff;font-weight:650}
@@ -34,7 +34,7 @@
 #documentText strong{font-size:1.07em;color:#164e8b;letter-spacing:.02em}
 #pop::backdrop{background:rgba(19,42,68,.33);backdrop-filter:blur(4px)}
 #pop{color:var(--ink);box-shadow:0 24px 80px #09294f36,0 3px 18px #102c4610}
-#pop:not(.drawer){border-radius:17px}
+#pop:not(.drawer){border-radius:7px}
 #pop .modalhead{background:linear-gradient(112deg,#f0f7ff,#fff);min-height:64px}
 #pop .modalhead h2{font-size:19px;line-height:1.4}
 #pop .modalbody{scrollbar-width:thin;scrollbar-color:#c3d5ea transparent}

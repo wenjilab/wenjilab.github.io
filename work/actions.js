@@ -36,6 +36,7 @@ document.addEventListener('click',async e=>{
 
  case 'bundle':case 'planOnly':saveLocal(a==='bundle');break;
  case 'phase':phase(v);break;
+ case 'home':changeArea('build');break;
  case 'area':changeArea(v);break;
  case 'demo':showDemo();break;
  case 'returnPractice':caseChange(lastPractice,'data');break;

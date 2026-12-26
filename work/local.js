@@ -227,7 +227,7 @@ const localArchive=(()=>{
   page=lastAuthor='home';
   const fallback=(text=unavailable)=>{
    if(status!=='loading')return;
-   stop(text);draw()
+   stop(text);routes.start()
   };
   try{
    if(!globalThis.indexedDB){fallback();return}
@@ -255,7 +255,7 @@ const localArchive=(()=>{
         channel.onmessage=e=>{if(e.data!==revision)stop(conflict)}
        }
       }catch{/* The transaction guard also works without cross-tab notifications. */}
-      status=savedCount()?'saved':'ready';draw()
+      status=savedCount()?'saved':'ready';routes.start()
      }
     }catch{fallback()}
    }

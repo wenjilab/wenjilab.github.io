@@ -11,7 +11,7 @@ BASE = Path(__file__).resolve().parent
 WORK = BASE / 'work'
 OUT = BASE / 'dist'
 MODULES = ('model', 'contract', 'ingest', 'search', 'engine', 'profile', 'analysis', 'core', 'scan', 'specialties',
-           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'actions')
+           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'routes', 'actions')
 def read(name):
     return (WORK / name).read_text(encoding='utf-8')
 
@@ -80,7 +80,7 @@ def build():
     script='\n'.join(read(n+'.js') for n in MODULES)
     mark=read('mark.svg').strip()
     script=script.replace('/*WELCOME_ART*/',encode(read('welcome.svg'))).replace('/*BRAND_MARK*/',encode(mark))
-    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile','academy','reading','authoring','outcomes','classroom'))
+    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile','academy','reading','authoring','outcomes','classroom','clinical'))
     # Inline the site illustration for both offline use and the no-external-requests policy.
     campus=base64.b64encode((WORK/'campus.webp').read_bytes()).decode('ascii')
     styles=styles.replace('/*CAMPUS_WEBP*/',campus)
