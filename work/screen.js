@@ -124,7 +124,6 @@ function draft(){
  if(!list.length)lines.push('当前没有可写入的问诊资料。');
  return lines.join('\n')
 }
-const docs=[['patient','AISP 患者提示词'],['collection','资料采集提纲'],['author','病例编制指令'],['reference','参考病历'],['scribe','病历生成指令'],['actual','实际采集草稿']];
 function documentText(){
  if(docTab==='actual')return draft();
  const text=docTab==='scribe'?S.scribe(p(),cur()?.raw||''):S[docTab](p());

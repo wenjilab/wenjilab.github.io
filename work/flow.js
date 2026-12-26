@@ -2,12 +2,18 @@
 let lastAuthor='home',lastPractice=activeId,lastLoadPage='form';
 const isAuthoring=()=>['home','cases','form','docs'].includes(page);
 const newKey=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+const brandImage=/*BRAND_IMAGE*/,brandCompact=/*BRAND_COMPACT*/;
+function versionButton(){
+ return `<button type="button" class="version-link" ${act('versions')} aria-label="查看版本记录 v${APP_VERSION}" aria-haspopup="dialog" title="查看版本记录">v${APP_VERSION}</button>`
+}
 function developerInfo(mobile=false){
- return `<div class="site-credit${mobile?' mobile-credit':''}">${mobile?'<b>问迹 WENJI · v'+APP_VERSION+'</b>':''}<span>开发者 <strong lang="en">HF FENG</strong></span><span>联系方式 <a href="mailto:24984@qq.com">24984@qq.com</a></span></div>`
+ return `<div class="site-credit${mobile?' mobile-credit':''}">${mobile?'<b>问迹 WENJI · '+versionButton()+'</b>':''}<span>开发者 <strong lang="en">HF FENG</strong></span><span>联系方式 <a href="mailto:24984@qq.com">24984@qq.com</a></span></div>`
 }
 function sidebar(){
  const work=wk(),active=isAuthoring()?'build':'evaluate',num=S.metrics(p()).assessed;
- $('nav').innerHTML=`<button type="button" class="brand" ${act('home')} aria-label="问迹 WENJI · 返回主页" title="返回主页">${brandMark()}<span class="brand-copy"><strong>问迹 <span lang="en">WENJI</span></strong><small>护理问诊教学与评价</small></span></button>
+ $('nav').innerHTML=`<a class="brand" ${act('home')} href="${esc(online?siteRoot:location.pathname)}" aria-label="问迹 WENJI · 返回主页" title="返回主页">
+  <picture><source media="(max-width:1050px)" srcset="${brandCompact}"><img src="${brandImage}" alt="问迹 WENJI · 护理问诊教学与评价"></picture>
+ </a>
  <div class="navtitle">教学工作台</div><nav aria-label="主要功能">${navs.map(([id,name,ic])=>'<button '+act('area',id)+' class="'+(active===id?'current':'')+'" '+(active===id?'aria-current="page"':'')+'>'+icon(ic)+name+'</button>').join('')}</nav>
  ${['home','evalHome'].includes(page)?'':`<div class="sidecase"><div class="between"><small>${work.demo?'演示方案':'当前方案'}</small>${ib('settings','修改方案','settings')}</div>
  <button class="side-name" ${act('plans')} title="切换已打开的方案">${esc(stageLabel())}${icon('swap')}</button>

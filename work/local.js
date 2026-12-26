@@ -12,8 +12,9 @@ const localArchive=(()=>{
  const savedCount=()=>records.size+bookmarks.size+localCases.size;
  const date=t=>new Date(t).toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
  function indicator(){
-  return '<button id="localStatus" data-state="'+status+'" class="archive-status" '+act('localData')+' aria-label="本地数据管理，'+esc(message())+'">'+
-    icon('archive')+'<span>本地数据<small role="status">'+esc(labels[status])+'</small></span><b>v'+APP_VERSION+'</b></button>'
+  return '<div id="localStatus" data-state="'+status+'" class="archive-status">'+
+    '<button type="button" class="archive-open" '+act('localData')+' aria-label="本地数据管理，'+esc(message())+'">'+
+    icon('archive')+'<span>本地数据<small role="status">'+esc(labels[status])+'</small></span></button>'+versionButton()+'</div>'
  }
  function paint(){
   const el=$('localStatus');

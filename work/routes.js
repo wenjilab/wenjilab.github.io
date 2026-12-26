@@ -1,28 +1,18 @@
-// Same-origin navigation. URL fragments are fixed page names. A private view can
-// only be resumed from this open document's own history, never from a shared URL.
+// Public routes can be opened directly. A private view can only be resumed
+// from this open document's own history, never from a shared URL.
 const routes=(()=>{
  const active=online&&typeof window.history?.pushState==='function';
- const results={charts:'图表总览',detail:'考点明细',compare:'记录对比',review:'病历对照',draft:'采集病历'};
- const views=new Map([
-  ['',{page:'home',title:'病历编制'}],
-  ['cases',{page:'cases',title:'病例库'}],
-  ['evaluate',{page:'evalHome',title:'问诊评价'}],
-  ['build/checklist',{page:'form',title:'问诊清单',local:true}]
- ]);
- for(const [doc,title] of docs)views.set('build/documents/'+doc,{page:'docs',doc,title,local:true});
- for(const prefix of ['evaluate','demo']){
-  const demo=prefix==='demo',kind={demo,local:!demo};
-  views.set(prefix+'/records',{...kind,page:'data',title:'问诊记录'});
-  for(const [tab,title] of Object.entries(results)){
-   views.set(demo&&tab==='charts'?'demo':prefix+'/'+tab,{...kind,page:'results',tab,title})
-  }
- }
+ const views=pageViews();
  const keys=new WeakMap();
  function key(plan){
   if(!keys.has(plan))keys.set(plan,newKey());
   return keys.get(plan)
  }
- const address=()=>location.hash.replace(/^#\/?/,'');
+ function address(){
+  // Old course links used /#/cases and /#/demo/detail.
+  if(location.hash)return location.hash.replace(/^#\/?/,'').replace(/\/$/,'');
+  return location.pathname.slice(siteRoot.length).replace(/(?:^|\/)index\.html$|\/$/,'')
+ }
  function current(){
   for(const [slug,v] of views){
    if(page!==v.page||v.doc&&v.doc!==docTab||v.tab&&v.tab!==analysisTab)continue;
@@ -37,18 +27,18 @@ const routes=(()=>{
   const slug=current(),v=views.get(slug);
   document.title=(v.demo?'教学示例 · ':'')+v.title+' · 问迹 WENJI';
   if(!active)return;
-  const hash=slug?'#/'+slug:'',same=location.hash===hash;
+  const path=siteRoot+slug,same=location.pathname===path&&!location.hash;
   const marker=v.local?key(wk()):null;
   if(same&&window.history.state?.view===marker)return;
   // No plan IDs, search terms, scores, names or interview text in history.
-  try{window.history[replace||same?'replaceState':'pushState']({view:marker},'',location.pathname+location.search+hash)}
+  try{window.history[replace||same?'replaceState':'pushState']({view:marker},'',path+location.search)}
   catch{/* The workspace still works if browser history changes are restricted. */}
  }
  function visit(initial=false){
   if(!started)return;
   if(!active){draw();return}
   const slug=address(),v=views.get(slug);
-  if(!initial&&slug===current())return;
+  if(!initial&&slug===current()){sync(true);return}
   if($('pop').open){sync(true);inform('请先完成或关闭当前窗口，再切换页面。');return}
   const plan=wk().demo?spaces.get(lastPractice):wk();
   const needsPlan=v?.local&&(initial||!plan||window.history.state?.view!==key(plan));
