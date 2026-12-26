@@ -49,8 +49,14 @@ document.addEventListener('click',async e=>{
  case 'load':lastLoadPage=isAuthoring()?'form':'data';shut();$('projectFile').click();break;
  case 'caseDisplay':caseDisplay=v==='list'?'list':'card';draw();break;
  case 'bookmark':changeBookmark(v);break;
- case 'category':typeCat=v;deptFilter='';draw();break;
- case 'resetCases':typeCat='全部';caseQuery=deptFilter='';draw();break;
+ case 'category':
+  typeCat=v;deptFilter='';allDeptsOpen=false;draw();
+  document.querySelector('[data-a="category"][aria-pressed="true"]')?.focus?.({preventScroll:true});break;
+ case 'specialty':chooseSpecialty(v);break;
+ case 'allDepts':
+  allDeptsOpen=!allDeptsOpen;$('specialtyFilter').innerHTML=specialtyRow();
+  document.querySelector('[data-a="allDepts"]')?.focus?.({preventScroll:true});break;
+ case 'resetCases':allDeptsOpen=false;typeCat='全部';caseQuery=deptFilter='';draw();break;
  case 'setup':setup(v);break;
  case 'create':{let id='new-'+Date.now();spaces.set(id,makeWork(seedProfile(S.create('custom'))));caseChange(id);scope='all';draw();configure();break}
  case 'reroll':{
@@ -151,7 +157,7 @@ document.addEventListener('change',async e=>{
  case 'releaseMode':setReleaseMode(v);break;
  case 'graphPage':chartTopic='';displayedTurn=0;graphOffset=+v;draw();break;
  case 'openPlan':caseChange(v);break;
- case 'dept':deptFilter=v;typeCat='全部';draw();break;
+ case 'dept':chooseSpecialty(v,true);break;
  case 'section':section=v;pageRows=0;draw();break;
  case 'e_source':{const modes=S.possibleModes(p(),v);$('editModes').innerHTML=sel('e_mode',[['closed',S.modes.closed],...modes.map(k=>[k,S.modes[k]])],modes.includes('direct')?'direct':modes[0],'披露时机','wide');break}
  case 'dataScope':dataScope=v;draw();break;
