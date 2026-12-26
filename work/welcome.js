@@ -71,50 +71,164 @@ function editingSidebar(){
     '<button '+act('resumeEditing',id)+' title="'+esc(title+' · '+sub)+'" '+(selected?'aria-current="true"':'')+'>'+
     '<b>'+esc(title)+'</b><small>'+esc(sub)+'</small></button></div>'
  }).join('');
- return `<section class="editing-panel${editingExpanded?' expanded':''}" id="editingPane" aria-label="本次编辑的病历">
- <div class="editing-head"><div>本次编辑 <span>${n}</span></div>
- <button id="editingToggle" ${act('toggleEditing')} aria-expanded="${editingExpanded}" aria-controls="editingContents">本次编辑 · ${n} ${icon('down')}</button>
- ${n?'<button id="editingSelect" '+act('selectEditing')+'>'+(chosen===n?'取消全选':'全选')+'</button>':''}</div>
- <div id="editingContents"><div class="editing-list">${rows||'<div class="editing-empty">'+icon('pages')+'<span>本次编辑的病历会显示在这里</span></div>'}</div>
- <button class="editing-clear" title="只移除列表条目，保留本地存档" ${act('clearEditing')} ${n?'':'disabled'}>${icon('clearList')}<span id="editingClearText">${chosen?'清除所选（'+chosen+'）':'清空列表'}</span></button></div>
- </section>`
+ return recentPanel('Editing',editingExpanded,n,chosen,rows)
 }
 glyphs.clearList='<path d="M3 5h17M3 11h10M3 17h8m5-2 5 5m0-5-5 5"/>';
 glyphs.launch='<path d="M5 19 19 5M6 5h13v13"/>';
 glyphs.shield='<path d="m12 3 8 3v5c0 5-4 8-8 10-4-2-8-5-8-10V6z"/><path d="m8.7 11.7 2.4 2.4 4.6-4.7"/>';
+const markSvg=/*BRAND_MARK*/;
+function brandMark(){return markSvg}
 const welcomeArt=/*WELCOME_ART*/;
 const welcomeSteps=[
- ['folder','准备模拟病例','选择专科与主诉，或从空白病历开始。','打开病例库，选中病例并确认主诉。选择“自建病例”可以从空白清单开始。请只使用脱敏的模拟教学资料。'],
- ['sliders','配置问诊清单','选择考点，设置患者能说什么、何时说。','在清单中勾选考点，点击条目编辑病例事实、信息来源和披露时机。确认最低信息要求，再保存条目。'],
- ['pages','生成患者提示词','复制提示词到 AISP，开展模拟问诊。','在“病历与提示词”中核对患者提示词，复制到 AISP 问诊平台。问诊结束后，回到“问诊评价”导入对话文本，即可回看问答证据、图表和逐项评价。']
+ ['folder','准备模拟病例','选择专科与主诉','打开病例库，选中病例并确认主诉。也可以在欢迎页选择“自建病历”，从空白清单开始。请只使用脱敏的模拟教学资料。'],
+ ['sliders','配置问诊清单','设置考点与披露规则','在清单中勾选考点，点击条目编辑病例事实、信息来源和披露时机。确认最低信息要求，再保存条目。'],
+ ['pages','生成患者提示词','复制到 AISP 开展问诊','在“病历与提示词”中核对患者提示词，复制到 AISP 问诊平台。问诊结束后，回到“问诊评价”导入对话文本，即可回看问答证据、图表和逐项评价。']
 ];
 function welcomeGuide(index){
  const [,title,,body]=welcomeSteps[index],hasWork=!!recentEditing();
- modal('第 '+(index+1)+' 步 · '+title,'<p>'+esc(body)+'</p>',
+ modal('第 '+(index+1)+' 步 · '+title,guideContent(body),
   btn('close','返回')+(index&&hasWork?index===1?btn('continueRecent','继续编辑','pen','primary'):btn('phase','查看提示词','pages','primary','docs'):btn('nav','选择病例','folder','primary','cases')))
+}
+const ratingSteps=[
+ ['speech','导入问诊对话','粘贴问答或导入 TXT','先核对病历和考点，再粘贴脱敏的 AISP 对话，或批量导入 UTF-8 编码的 TXT 文件。每行标明说话人。仅在确认问答完整后勾选完整问诊。'],
+ ['chart','查看评价结果','查看充分率与问诊轨迹','点击左侧问诊记录，查看资料充分率和各主题的分布。沿话轮轨迹回看原始问答，结合关系网络梳理追问过程。尚未判读的条目需人工复核。'],
+ ['focus','逐项复核','核对证据并导出反馈','在考点明细中核对对应问答与判读依据，必要时调整判定并注明理由。复核后可导出反馈。问诊片段不足以认定漏问。']
+];
+function guideContent(body){
+ return '<div class="guide-content"><p>'+esc(body)+'</p><div aria-hidden="true">'+welcomeArt+'</div></div>'
+}
+function ratingGuide(index){
+ const [,title,,body]=ratingSteps[index],key=recentRating();
+ const next=index===0?btn('nav','导入问诊文本','upload','primary','data'):key?
+  btn('resumeRating','打开最近评价','chart','primary',key):btn('demo','查看评价示例','chart','primary');
+ modal('第 '+(index+1)+' 步 · '+title,guideContent(body),btn('close','返回')+next)
 }
 function welcomePage(){
  const recent=recentEditing(),draft=recent&&localArchive.hasDraft(recent);
- return `<section class="welcome">
- <header class="top"><div class="heading"><h1>病历编制</h1></div>
- <div class="row controls">${btn('catalogTools','病例库管理','grid')+btn('load','导入方案','upload')+ib('full','切换全屏','expand')}</div></header>
+ const tools=btn('catalogTools','病例库管理','grid');
+ const actions=btn('nav','从病例库开始','folder','primary','cases')+btn('create','自建病历','plus')+
+  (recent?btn('continueRecent',draft?'恢复上次草稿':'继续上次编辑','clock','link'):'');
+ return landing(false,tools,actions)
+}
+function evaluationHome(){
+ const tools=btn('plans','切换方案','swap');
+ const actions=btn('nav','导入问诊文本','upload','primary','data')+btn('demo','查看评价示例','chart')+
+  (recentRating()?btn('continueRating','继续上次评价','clock','link'):'');
+ return landing(true,tools,actions)
+}
+function landing(rating,tools,actions){
+ const title=rating?'问诊评价':'病历编制',steps=rating?ratingSteps:welcomeSteps;
+ const hint=rating?'搜索本机问诊记录或病历名称':'搜索专科、诊断、主诉或本机病历';
+ const info=rating?'问诊原文与评价结果仅保存在本机。请使用脱敏的模拟问诊资料。':'编辑中的病历每 5 分钟自动保存到本机。共用电脑时，请在使用后清除个人数据。';
+ return `<section class="welcome ${rating?'welcome-evaluation':'welcome-author'}">
+ <header class="top"><div class="heading"><h1>${title}</h1></div>
+ <div class="row controls">${tools+btn('load','导入方案','upload')+ib('full','切换全屏','expand')}</div></header>
  <section class="welcome-hero">
- <div class="welcome-art" aria-hidden="true">${welcomeArt}</div>
- <div class="welcome-copy"><div class="welcome-kicker">${icon('activity')} 护理问诊教学工作台</div>
- <h2>欢迎使用<span>问迹</span></h2>
- <p>为模拟患者编制病历，设定问诊考点与信息披露规则，生成可直接用于 AISP 的患者提示词。</p>
- <div class="welcome-actions">${btn('nav','从病例库开始','folder','primary','cases')+btn('create','自建病历','plus')}
- ${recent?btn('continueRecent',draft?'恢复上次草稿':'继续上次编辑','clock','link'):''}</div></div>
+ <div class="welcome-sky" aria-hidden="true">${traceArt(rating)}</div>
+ <h2 class="wordmark" aria-label="问迹 WENJI">${brandMark()}<span>问迹<small lang="en">WENJI</small></span></h2>
+ <p class="brand-line">让每一次问诊，都有迹可循。</p>
+ <div class="welcome-search" role="search">
+ <div class="welcome-box">${icon('search')}<input id="welcomeSearch" type="search" role="combobox" aria-controls="welcomeResults" aria-autocomplete="list" aria-expanded="false" aria-label="${hint}" placeholder="${hint}" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100">
+ <button type="button" id="welcomeFind" aria-label="${rating?'查找问诊记录':'查找病历'}" title="搜索">${icon('arrowRight')}</button></div>
+ <div id="welcomePopup" hidden><div id="welcomeCount" role="status"></div><div id="welcomeResults" aria-label="搜索结果" role="listbox"></div></div>
+ </div>
+ <div class="welcome-actions">${actions}</div>
  </section>
- <section class="welcome-steps"><div class="between"><h2>编制指南</h2>${btn('demo','查看问诊评价示例','chart','link')}</div>
- <div class="welcome-grid">${welcomeSteps.map(([ic,title,detail],i)=>`<button class="welcome-step" ${act('guide',i)}>
- <span class="welcome-step-icon">${icon(ic)}</span><span class="welcome-no">${fmt(i+1)}</span>
- <strong>${title}${icon('chevron')}</strong><span class="welcome-desc">${detail}</span></button>`).join('')}</div>
+ <section class="welcome-steps"><div class="between"><h2>${rating?'评价':'编制'}指南</h2>${rating?btn('localData','本地问诊存档','archive','link'):btn('demo','查看问诊评价示例','chart','link')}</div>
+ <div class="welcome-grid">${steps.map(([ic,label,detail],i)=>`<button class="welcome-step" ${act(rating?'ratingGuide':'guide',i)}>
+ <span class="welcome-step-icon">${icon(ic)}</span><span><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
  </section>
- <div class="welcome-info">${icon('shield')}<span>编辑中的病历每 5 分钟自动保存到本机。共用电脑时，请在使用后清除个人数据。</span>
- ${btn('localData','管理本地数据','arrowRight','link')}</div>
+ <div class="welcome-info">${icon('shield')}<span>${info}</span>
+ ${rating?btn('theory','评价依据','arrowRight','link'):btn('localData','管理本地数据','arrowRight','link')}</div>
  </section>`
 }
+// The traces are decorative, never patient data. Keep the centre clear for the brand and search.
+function traceArt(rating){
+ const paths=Array.from({length:16},(_,i)=>{
+  const y=342+6*i;
+  return `<path d="M-12 ${y} C120 ${210+i*12} 230 ${525-i*5} 455 ${436+i*4} S780 ${379+i*13} 956 ${346+i*8} S1110 ${240+i*14} 1220 ${274+i*8}"/>`
+ }).join('');
+ const signal=rating?
+  '<path d="M0 187H55L95 155L134 180L186 126L224 158H278M925 168H994L1043 132L1086 163L1140 107H1200"/><circle cx="95" cy="155" r="5"/><circle cx="134" cy="180" r="5"/><circle cx="186" cy="126" r="6"/><circle cx="1043" cy="132" r="6"/><circle cx="1086" cy="163" r="5"/><circle cx="1140" cy="107" r="6"/>':
+  '<path d="M0 171H57Q65 171 70 164T84 164Q88 171 96 171H114L125 189 140 112 157 213 170 171H190Q200 171 209 157T230 157Q237 171 255 171H309M890 151H943Q951 151 957 145T969 145Q975 151 981 151H1007L1017 165 1030 107 1048 193 1060 151H1083Q1092 151 1099 141T1119 141Q1127 151 1135 151H1200"/><circle cx="57" cy="171" r="5"/><circle cx="1135" cy="151" r="5"/>';
+ return `<svg viewBox="0 0 1200 480" preserveAspectRatio="none" fill="none"><g stroke="currentColor" stroke-width="1" opacity=".29">${paths}</g>
+ <g stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" opacity=".66">${signal}</g></svg>`
+}
+// Search the local catalogue and user-assigned titles only. No URL or search history.
+function welcomeMatches(rating,query){
+ const q=query.trim().toLowerCase(),items=[];
+ const matches=(...fields)=>fields.join(' ').toLowerCase().includes(q);
+ for(const [id,w] of localArchive.list()){
+  const plan=w.p;
+  if(rating){
+   for(const s of w.sessions){
+    if(!s.included||!matches(s.title,plan.title,plan.department))continue;
+    items.push(['resumeRating',ratingKey(id,s.id),s.title||'未命名问诊',plan.title,'chart'])
+   }
+  }else if(matches(plan.title,plan.department,plan.chief)){
+   items.push(['resumeEditing',id,plan.title,localArchive.hasDraft(id)?'本机草稿':'本机病历','pen'])
+  }
+ }
+ if(!rating)for(const d of S.templates.values()){
+  if(N.match(d.dept,q,d))items.push(['setup',d.id,d.dx,d.dept,'folder'])
+ }
+ return items
+}
+function hideWelcomeMatches(){
+ const box=$('welcomePopup');
+ if(!box||box.hidden)return;
+ box.hidden=true;$('welcomeResults').textContent='';
+ $('welcomeSearch').setAttribute('aria-expanded','false');
+ $('welcomeSearch').removeAttribute('aria-activedescendant')
+}
+function showWelcomeMatches(allowEmpty=false){
+ const input=$('welcomeSearch');
+ if(!input||!allowEmpty&&!input.value.trim())return hideWelcomeMatches();
+ const rating=page==='evalHome',items=welcomeMatches(rating,input.value);
+ const none=rating?(input.value.trim()?'未找到匹配的问诊记录，请更换关键词。':'本机还没有纳入评价的问诊记录。可先导入文本或查看示例。'):'未找到匹配的病例，请更换关键词。';
+ $('welcomeCount').textContent=items.length?(rating?'已纳入的问诊记录':'病历与病例模板')+' · '+items.length:none;
+ $('welcomeResults').innerHTML=items.map(([action,id,title,sub,ic],i)=>
+  `<button type="button" role="option" aria-selected="false" id="suggest-${i}" tabindex="-1" ${act(action,id)}>${icon(ic)}<span>${esc(title)}</span><small>${esc(sub)}</small></button>`
+ ).join('');
+ input.removeAttribute('aria-activedescendant');
+ $('welcomePopup').hidden=false;input.setAttribute('aria-expanded','true')
+}
+function searchKeys(e){
+ if(e.target.id!=='welcomeSearch'||e.isComposing||e.keyCode===229)return;
+ if(e.key==='Escape'&&!$('welcomePopup').hidden){e.preventDefault();hideWelcomeMatches();return}
+ if(!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;
+ e.preventDefault();
+ if($('welcomePopup').hidden)showWelcomeMatches(true);
+ const options=Array.from($('welcomeResults').children);
+ if(!options.length)return;
+ const old=options.findIndex(el=>el.getAttribute('aria-selected')==='true');
+ if(e.key==='Enter'){
+  if(old!==-1||options.length===1)options[Math.max(old,0)].click();
+  return
+ }
+ const index=e.key==='ArrowDown'?(old+1)%options.length:old<=0?options.length-1:old-1;
+ if(old>=0)options[old].setAttribute('aria-selected','false');
+ options[index].setAttribute('aria-selected','true');e.target.setAttribute('aria-activedescendant',options[index].id);
+ options[index].scrollIntoView({block:'nearest'})
+}
+document.addEventListener('input',e=>{if(e.target.id==='welcomeSearch')showWelcomeMatches()});
+document.addEventListener('keydown',searchKeys);
+document.addEventListener('focusin',e=>{
+ if(e.target.id==='welcomeSearch')showWelcomeMatches();
+ else if(!e.target.closest('.welcome-search'))hideWelcomeMatches()
+});
+document.addEventListener('click',e=>{
+ if(!['home','evalHome'].includes(page)||!$('welcomeSearch')?.isConnected)return;
+ if(e.target.closest('#welcomeFind')?.id==='welcomeFind'){
+  const input=$('welcomeSearch'),active=input.getAttribute('aria-activedescendant');
+  if(active&&$(active)){$(active).click();return}
+  input.focus();showWelcomeMatches(true);
+  if(input.value.trim()&&$('welcomeResults').children.length===1)$('welcomeResults').firstElementChild.click();
+  return
+ }
+ if(e.target.id==='welcomeSearch'){showWelcomeMatches();return}
+ hideWelcomeMatches()
+});
 function dismissSave(){
  clearTimeout(showAutoSave.timer);
  const el=$('saveToast');

@@ -172,5 +172,6 @@ function loadPlan(data){
  if(data?.schema===CASE_SPEC){stageDefinitions([data]);return}
  const w=decodePlan(data);
  const id='draft-'+newKey();spaces.set(id,w);markSaved(w);
+ if(lastLoadPage==='data')rememberRatings(id,w.sessions);
  caseChange(id,lastLoadPage==='data'?(w.sessions.some(s=>s.included)?'results':'data'):'form');inform('已独立打开，原方案保留。')
 }

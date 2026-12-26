@@ -57,10 +57,31 @@ async function open(ctx, url, expected) {
 }
 async function welcome(page) {
   await page.locator('#app [data-a="nav"][data-v="cases"]').first().waitFor();
-  assert.match((await page.innerText('#app')).replace(/\s/g, ''), /欢迎使用问迹/);
+  await checkBrand(page, 'build');
   assert(await page.locator('#app [data-a="create"]').count());
   assert.equal(await page.locator('#app .current-banner,#app #caselist,#app [data-a="setup"],#app .formtable,#app .stats').count(), 0,
     'Opening the workspace should never expose a patient chart or a list of cases');
+}
+async function checkBrand(page, area) {
+  const text = (await page.innerText('#app .wordmark')).replace(/\s/g, '');
+  assert.match(text, /问迹/);
+  assert.match(text, /WENJI/i);
+  assert(await page.locator('#app .wordmark svg').isVisible());
+  assert.equal(await page.locator('#app .welcome-step').count(), 3);
+  assert.equal(await page.locator('#nav nav [aria-current="page"]').getAttribute('data-v'), area);
+  assert.equal(await page.locator('#nav .sidecase').count(), 0);
+}
+async function evaluationHome(page) {
+  await action(page, 'area', 'evaluate', '#nav');
+  await checkBrand(page, 'evaluate');
+  assert(await page.locator('#app [data-a="nav"][data-v="data"]').count());
+  assert(await page.locator('#app [data-a="demo"]').count());
+  assert.equal(await page.locator('#app #session,#app .stats,#app #dataList,#app #dropzone,#nav [data-a="resumeEditing"]').count(), 0,
+    'Evaluation home should not reveal a transcript, uploader, score or case details');
+}
+async function intake(page) {
+  await evaluationHome(page);
+  await action(page, 'nav', 'data', '#app');
 }
 async function openCOPD(page) {
   await action(page, 'nav', 'cases', '#app');
@@ -84,7 +105,7 @@ async function bundle(page) {
   return data;
 }
 async function paste(page) {
-  await action(page, 'area', 'evaluate');
+  await intake(page);
   await action(page, 'paste');
   await page.fill('#recordName', '模拟记录 01');
   await page.fill('#rawText', raw);
@@ -93,7 +114,7 @@ async function paste(page) {
   await page.locator('#app .stat.ok .snum').waitFor();
 }
 async function verifyReview(page) {
-  if (!await page.locator('[data-a="phase"][data-v="charts"]').count()) await action(page, 'area', 'evaluate');
+  if (!await page.locator('[data-a="phase"][data-v="charts"]').count()) await intake(page);
   await action(page, 'phase', 'charts');
   assert.match(await page.innerText('#app .stat.ok .snum'), /100%/);
   assert.equal(await page.locator('#session option').count(), 1);
@@ -178,6 +199,134 @@ async function readArchive(page, key) {
       request.onerror=()=>{db.result.close();reject(request.error)};
     };
   }),key);
+}
+async function checkRatings(browser, url) {
+  const ctx = await profile(browser, url);
+  const page = await open(ctx, url, 'ready');
+  const keys = () => page.locator('#nav [data-a="resumeRating"]').evaluateAll(rows => rows.map(row => row.dataset.v));
+  const clear = async (accept=true) => {
+    page.once('dialog', dialog => accept ? dialog.accept() : dialog.dismiss());
+    await action(page, 'clearRatings', undefined, '#nav');
+  };
+  const show = async (key, name, rate) => {
+    await action(page, 'resumeRating', key, '#nav');
+    assert((await page.innerText('#app .caseName')).includes(name));
+    assert((await page.innerText('#app .stat.ok .snum')).includes(rate));
+    assert.equal(await page.locator('#radar,#network,#timeline').count(), 3);
+    assert.equal(await page.locator('#nav [data-a="resumeRating"][aria-current]').getAttribute('data-v'), key);
+  };
+  await evaluationHome(page);
+  assert.deepEqual(await keys(), []);
+  await action(page, 'area', 'build');
+  await page.fill('#welcomeSearch','慢阻肺');
+  await page.locator('#welcomeResults [role=option][data-a=setup][data-v=copd]').click();
+  await action(page, 'adopt', 'copd', '#pop');
+  await action(page, 'settings', undefined, '#nav');
+  await page.fill('#planTitle', title);
+  await action(page, 'commitSettings');
+  const editingIds = await editing(page);
+  await paste(page);
+  await saved(page);
+  const [first] = await keys();
+  assert(first);
+
+  // Identical record IDs and labels in different cases must resolve to their own reviews.
+  const copy = await bundle(page);
+  copy.p.title = '回归练习 · 复核副本';
+  copy.sessions[0].manual.amount = {status:'ok',turn:2,note};
+  await action(page, 'files', undefined, '#nav');
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), action(page, 'load', undefined, '#pop')]);
+  await chooser.setFiles({name:'review-copy.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(copy))});
+  await page.locator('#app .caseName').filter({hasText:copy.p.title}).waitFor();
+  await saved(page);
+  const second = (await keys()).find(k=>k!==first);
+  assert(second);
+  await show(first, title, '67%');
+  await action(page, 'phase', 'detail');
+  await show(second, copy.p.title, '100%');
+  assert.equal(await page.inputValue('#session'), copy.sid);
+  await evaluationHome(page);
+  await action(page, 'continueRating', undefined, '#app');
+  assert.match(await page.innerText('#app .stat.ok .snum'), /100%/);
+  assert.equal((await keys()).length, 2, 'Returning to a record must not create another shortcut');
+
+  await action(page, 'phase', 'data');
+  await page.setInputFiles('#textFile', ['批量练习一', '批量练习二'].map(label=>({
+    name:label+'.txt',mimeType:'text/plain',buffer:Buffer.from(raw)
+  })));
+  await page.check('#allFull');
+  await action(page, 'acceptFiles', undefined, '#pop');
+  await saved(page);
+  const personal = (await keys()).sort();
+  assert.equal(new Set(personal).size, 4);
+  const batch = page.locator('#nav [data-a="resumeRating"]').filter({hasText:'批量练习一'});
+  await batch.click();
+  assert.match(await page.innerText('#session option:checked'), /批量练习一/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /67%/);
+  assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(sessionStorage)), /模拟记录|纸巾|复核副本|批量练习/);
+  await evaluationHome(page);
+  await action(page, 'demo', undefined, '#app');
+  assert.match(await page.innerText('#nav .editing-list'), /示例/);
+  await page.selectOption('#session','D');
+  await evaluationHome(page);
+  await page.reload();
+  await welcome(page);
+  assert.deepEqual(await editing(page), editingIds, 'Changing evaluations must not change the list of cases');
+  await page.fill('#welcomeSearch', title);
+  await page.locator('#welcomeResults [role=option][data-a=resumeEditing]').filter({hasText:title}).waitFor();
+  await page.press('#welcomeSearch','ArrowDown');
+  assert.equal(await page.locator('#welcomeResults [aria-selected=true]').count(), 1);
+  await page.press('#welcomeSearch','Escape');
+  assert(!await page.locator('#welcomeResults').isVisible());
+  await evaluationHome(page);
+  assert.deepEqual((await keys()).sort(), personal, 'Demo shortcuts must not survive a reload');
+  await page.fill('#welcomeSearch','纸巾费得快');
+  assert.equal(await page.locator('#welcomeResults [role=option]').count(), 0, 'Search must not match private transcripts');
+  await page.fill('#welcomeSearch', '批量练习二');
+  await page.locator('#welcomeResults [role=option][data-a=resumeRating]').filter({hasText:'批量练习二'}).click();
+  assert.match(await page.innerText('#session option:checked'), /批量练习二/);
+  assert.equal(await page.locator('#radar,#network,#timeline').count(), 3);
+  await evaluationHome(page);
+  await page.setViewportSize({width:390,height:844});
+  await action(page, 'toggleRatings', undefined, '#nav');
+  await action(page, 'selectRatings', undefined, '#nav');
+  assert.equal(await page.locator('#nav input[data-rating]:checked').count(), 4);
+  await action(page, 'selectRatings', undefined, '#nav');
+  assert.equal(await page.locator('#nav input[data-rating]:checked').count(), 0);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await page.setViewportSize({width:1440,height:960});
+  await show(first, title, '67%');
+  await page.locator('#nav input[data-rating="'+first+'"]').check();
+  await page.locator('#nav input[data-rating="'+second+'"]').check();
+  await clear(false);
+  assert.deepEqual((await keys()).sort(), personal);
+  await clear();
+  assert.deepEqual((await keys()).sort(), personal.filter(k=>k!==first&&k!==second));
+  assert.equal(await page.locator('#app #session').count(), 0);
+  assert.equal(await page.locator('#nav input[data-rating]:checked').count(), 0);
+  await clear();
+  await page.reload();
+  await welcome(page);
+  await evaluationHome(page);
+  assert.deepEqual(await keys(), []);
+  assert.equal((await history(page)).length, 2, 'Clearing shortcuts must not clear the archive');
+  await page.locator('#archiveCards .archive-card').filter({hasText:copy.p.title}).locator('[data-a="resumeLocal"]').click();
+  await action(page, 'phase', 'data');
+  assert.equal(await page.locator('#dataList input[data-incl]:checked').count(), 3);
+  await action(page, 'viewResult', copy.sid);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /100%/);
+  assert.equal((await bundle(page)).sessions[0].manual.amount.note, note);
+  await action(page, 'phase', 'data');
+  const include = page.locator('#dataList input[data-incl="'+copy.sid+'"]');
+  await include.uncheck();
+  assert(!(await keys()).includes(second));
+  await include.check();
+  assert((await keys()).includes(second));
+  page.once('dialog', dialog=>dialog.accept());
+  await action(page, 'remove', copy.sid);
+  await saved(page);
+  assert(!(await keys()).includes(second));
+  await ctx.close();
 }
 async function checkTimer(browser, url) {
   const ctx = await profile(browser, url);
@@ -388,9 +537,10 @@ async function check(browser, url) {
     const url = new URL('http://127.0.0.1:' + server.address().port + '/');
     await check(browser, url);
     await checkSidebar(browser, url);
+    await checkRatings(browser, url);
     await checkTimer(browser, url);
     assert.deepEqual(failures, []);
-    console.log('Local storage passed: welcome, editing list, periodic saves, time and name, drafts, review, score, reload, multiple plans, demo isolation, legacy imports, deletion, tab conflicts, export fallback, static requests.');
+    console.log('Local storage passed: both welcome pages, editing and evaluation lists, batch import, cross-plan ratings, periodic saves, time and name, drafts, review, score, reload, multiple plans, demo isolation, legacy imports, deletion, tab conflicts, export fallback, static requests.');
   } finally {
     await browser?.close();
     server.close();

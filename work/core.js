@@ -59,8 +59,8 @@ function refreshSession(){if(!cur())wk().sid=included()[0]?.id||''}
 function clearFilters(){chartTopic='';displayedTurn=0;activeChart=null;detailGroup=detailFilter=turnFilter=turnQuery='';graphOffset=0}
 function draw(top=false){
  if(page!=='results'||analysisTab!=='charts')activeChart=null;
- refreshSession();rememberEditing();localArchive.capture();sidebar();
- $('app').innerHTML=({home:welcomePage,cases:casesPage,form:formPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>资料仅在本机处理，重要记录请导出备份。</span></footer>';
+ refreshSession();rememberEditing();syncRatings();localArchive.capture();sidebar();
+ $('app').innerHTML=({home:welcomePage,evalHome:evaluationHome,cases:casesPage,form:formPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>资料仅在本机处理，重要记录请导出备份。</span></footer>';
  initChartControls();if(top)window.scrollTo(0,0)
 }
 function goto(k){shut();page=k;if(isAuthoring())lastAuthor=k;draw(true)}

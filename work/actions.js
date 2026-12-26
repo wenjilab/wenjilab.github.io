@@ -17,6 +17,12 @@ document.addEventListener('click',async e=>{
  case 'selectEditing':selectEditing();break;
  case 'toggleEditing':toggleEditing();break;
  case 'guide':welcomeGuide(+v);break;
+ case 'ratingGuide':ratingGuide(Number(v));break;
+ case 'continueRating':resumeRating(recentRating());break;
+ case 'resumeRating':resumeRating(v);break;
+ case 'clearRatings':clearRatings();break;
+ case 'selectRatings':selectRatings();break;
+ case 'toggleRatings':toggleRatings();break;
  case 'dismissSave':dismissSave();break;
  case 'resumeLocal':localArchive.resume(v);break;
  case 'exportLocal':saveLocal(true,spaces.get(v));break;
@@ -83,7 +89,11 @@ document.addEventListener('click',async e=>{
  case 'paste':if(!noImportInDemo())pasteDialog();break;
  case 'addRecord':try{newRecord($('recordName').value,$('rawText').value,$('recordFull').checked);draftText='';goto('results')}catch(er){$('pasteErr').textContent=er.message}break;
  case 'resetData':dataQuery=dataScope='';draw();break;
- case 'inclAll':case 'exclAll':for(const s of filteredData())s.included=a==='inclAll';clearFilters();draw();break;
+ case 'inclAll':case 'exclAll':{
+ const matches=filteredData();
+ for(const s of matches)s.included=a==='inclAll';
+ if(a==='inclAll')rememberRatings(activeId,matches);
+ clearFilters();draw();break}
  case 'viewRaw':showText(wk().sessions.find(s=>s.id===v));break;
  case 'selectTurn':{const rec=wk().sessions.find(r=>r.id===el.dataset.sid);if(!rec?.included)return inform('该记录已排除，纳入后可回查考点。');wk().sid=rec.id;clearFilters();draw();showTurn(+v);break}
  case 'remove':if(confirm('移除本次导入的记录及其复核结果？')){wk().sessions=wk().sessions.filter(s=>s.id!==v);clearFilters();draw()}break;
@@ -122,6 +132,7 @@ document.addEventListener('change',async e=>{
  let t=e.target,v=t.value;
  try{
  if(t.dataset.editing){selectEditing(t.dataset.editing,t.checked);return}
+ if(t.dataset.rating){selectRatings(t.dataset.rating,t.checked);return}
  if(t.dataset.exam){let id=t.dataset.exam;S.setExam(p(),id,t.checked);if(t.checked&&S.state(p(),id).mode==='closed')S.setOpen(p(),id,true);draw();return}
  if(t.id.startsWith('mode_')){let id=t.id.slice(5);S.write(p(),id,{mode:v});wk().sessions.forEach(s=>delete s.manual[id]);draw();return}
  switch(t.id){
@@ -140,7 +151,7 @@ document.addEventListener('change',async e=>{
  case 'textFile':{const arr=Array.from(t.files);t.value='';await stageFiles(arr);break}
  case 'allFull':pendingFiles.forEach((r,i)=>{if(!r.ambiguous)$('full_'+i).checked=t.checked});break;
  }
- if(t.dataset.incl){let s=wk().sessions.find(s=>s.id===t.dataset.incl);s.included=t.checked;clearFilters();draw()}
+ if(t.dataset.incl){let s=wk().sessions.find(s=>s.id===t.dataset.incl);s.included=t.checked;if(t.checked)rememberRatings(activeId,[s]);clearFilters();draw()}
  }catch(err){inform(err.message)}
 });
 document.addEventListener('input',e=>{

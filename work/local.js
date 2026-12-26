@@ -175,7 +175,7 @@ const localArchive=(()=>{
      changes.push({key:'plan:'+activeId,id:activeId,at,plan:copyObj(fullPlan(w)),results})
     }
    }
-   const data=extras(),stamp=JSON.stringify(data),where=current&&page!=='home'?view():null;
+   const data=extras(),stamp=JSON.stringify(data),where=current&&!['home','evalHome'].includes(page)?view():null;
    const here=JSON.stringify(where),changed=stamp!==extrasStamp;
    if(!changes.length&&!changed&&(!where||viewStamp===here))return;
    extrasStamp=stamp;viewStamp=here;

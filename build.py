@@ -1,5 +1,6 @@
 """Build both a static, read-only catalog site and a single local snapshot."""
 import hashlib
+from urllib.parse import quote
 import json
 from pathlib import Path
 import re
@@ -9,7 +10,7 @@ BASE = Path(__file__).resolve().parent
 WORK = BASE / 'work'
 OUT = BASE / 'dist'
 MODULES = ('model', 'contract', 'ingest', 'engine', 'analysis', 'core', 'scan', 'specialties',
-           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'welcome', 'actions')
+           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'actions')
 def read(name):
     return (WORK / name).read_text(encoding='utf-8')
 
@@ -69,9 +70,10 @@ def build():
     seed={'schema':'aisp-library/1','revision':rev,'cases':rows}
     marker={'schema':'aisp-index/1','revision':rev,'count':len(rows)}
     script='\n'.join(read(n+'.js') for n in MODULES)
-    script=script.replace('/*WELCOME_ART*/',encode(read('welcome.svg')))
+    mark=read('mark.svg').strip()
+    script=script.replace('/*WELCOME_ART*/',encode(read('welcome.svg'))).replace('/*BRAND_MARK*/',encode(mark))
     styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome'))
-    page=read('ui.html').replace('/*CSS*/',styles)
+    page=read('ui.html').replace('/*CSS*/',styles).replace('/*MARK_URI*/',quote(mark))
     offline=page.replace('/*JS*/','const getPublished=null;\nconst LIBRARY_SEED='+encode(seed)+';\n'+script)
     online=page.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',read('online.js')+
         '\nfunction startWorkspace(LIBRARY_SEED){\n'+script+'\n}\nstartCatalog();')
