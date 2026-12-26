@@ -1,5 +1,5 @@
 const bookmarks=new Set();
-let caseDisplay='card',allDeptsOpen=false;
+let caseDisplay='card';
 function currentBanner(){
  const active=def(),department=p().department||'自建病例';
  const label=active&&p().title===active.dx+' · 护理评估'?active.dx:p().title;
@@ -18,38 +18,76 @@ function departmentsInCategory(){
  if(typeCat==='已收藏')return N.ordered.filter(d=>N.byDept.get(d).some(v=>bookmarks.has(v.id)));
  return N.groups.find(([name])=>name===typeCat)?.[1]||[]
 }
+// Aliases are for display only. Imported templates and saved cases keep their canonical department IDs.
+function specialtyLabel(d){
+ return d==='普通外科'&&!N.byDept.has('基本外科')?'基本外科':d
+}
 function specialtyRow(){
  const list=departmentsInCategory();
  if(!list.length)return '';
- const expandable=typeCat==='全部'&&list.length>12;
- // The compact overview shows one entry from each discipline and keeps the selection visible.
- const overview=expandable&&!allDeptsOpen?new Set([...N.groups.map(([,ds])=>ds[0]),deptFilter]):null;
- const options=overview?list.filter(d=>overview.has(d)):list;
- const toggle=expandable?`<button class="more-specialties" ${act('allDepts')} aria-controls="specialtyChoices" aria-expanded="${allDeptsOpen}">${allDeptsOpen?'收起':('展开全部 '+list.length+' 个专科')}${icon('down')}</button>`:'';
+ const tab=d=>`<button class="btn specialty-choice" ${act('specialty',d)} aria-pressed="${d===deptFilter}" aria-controls="caselist" title="${esc(d||'全部')}">${esc(specialtyLabel(d)||'全部')}</button>`;
  return `<div class="specialty-row" role="group" aria-label="${esc(typeCat)} · 细分专科">
- <span class="specialty-label">${icon('filter')}细分专科</span>
- <div id="specialtyChoices">${['',...options].map(d=>`<button class="specialty-choice" ${act('specialty',d)} aria-pressed="${d===deptFilter}" aria-controls="caselist">${esc(d||'全部专科')}</button>`).join('')}</div>${toggle}</div>`
+ ${tab('')}<div id="specialtyChoices">${list.map(tab).join('')}</div>
+ <div class="specialty-arrows" hidden>${[-1,1].map(dir=>`<button class="iconbtn" ${act('shiftDepts',dir)} aria-controls="specialtyChoices" aria-label="${dir<0?'向左':'向右'}查看更多专科">${icon('chevron')}</button>`).join('')}</div></div>`
+}
+let specialtyObserver;
+function setupSpecialties(){
+ specialtyObserver?.disconnect();
+ const rail=document.querySelector('#specialtyChoices');
+ if(!rail?.parentElement)return;
+ const arrows=rail.nextElementSibling,prev=arrows.firstElementChild,next=arrows.lastElementChild;
+ function limits(){
+  prev.disabled=rail.scrollLeft<=1;
+  next.disabled=rail.scrollLeft+rail.clientWidth>=rail.scrollWidth-1;
+  rail.classList.toggle('more-left',!prev.disabled);
+  rail.classList.toggle('more-right',!next.disabled)
+ }
+ function fit(){
+  // Measure against the full available width to avoid flicker when arrows appear or disappear.
+  const available=rail.parentElement.clientWidth-rail.offsetLeft;
+  arrows.hidden=rail.lastElementChild.offsetLeft+rail.lastElementChild.offsetWidth<=available+1;
+  showSpecialty(rail);
+  limits()
+ }
+ rail.addEventListener('scroll',limits,{passive:true});
+ rail.addEventListener('focusin',e=>showSpecialty(rail,e.target));
+ if(typeof ResizeObserver!=='undefined'){
+  specialtyObserver=new ResizeObserver(fit);
+  specialtyObserver.observe(rail.parentElement)
+ }
+ fit()
+}
+function showSpecialty(rail,button=rail.querySelector('[aria-pressed="true"]')){
+ if(!button){rail.scrollLeft=0;return}
+ const x=button.offsetLeft,right=x+button.offsetWidth;
+ if(x<rail.scrollLeft+12)rail.scrollLeft=Math.max(0,x-12);
+ else if(right>rail.scrollLeft+rail.clientWidth-12)rail.scrollLeft=right-rail.clientWidth+12
+}
+function shiftSpecialties(direction){
+ const rail=$('specialtyChoices');
+ rail.scrollBy({left:direction*Math.max(70,rail.clientWidth-58),behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 }
 function chooseSpecialty(d,fromSelect=false){
  if(d&&!N.byDept.has(d))return;
  // The existing cross-category selector can also jump directly into another group.
  if(d&&fromSelect&&(typeCat==='全部'||!departmentsInCategory().includes(d))){
-  typeCat=N.groups.find(([,ds])=>ds.includes(d))?.[0]||'全部';
-  allDeptsOpen=false
+  typeCat=N.groups.find(([,ds])=>ds.includes(d))?.[0]||'全部'
  }
  deptFilter=d;
  if(fromSelect){
   draw();$('dept').focus?.({preventScroll:true});return
  }
  $('dept').value=d;
+ const rail=document.querySelector('#specialtyChoices');
  for(const b of document.querySelectorAll('[data-a="specialty"]'))b.setAttribute('aria-pressed',String(b.dataset.v===d));
+ if(rail?.parentElement)showSpecialty(rail);
  $('caselist').innerHTML=caseCards()
 }
 function casesPage(){
  return head('病例选择','',btn('catalogTools','病例库管理','grid')+btn('load','打开方案','folder')+btn('create','自建病例','plus','primary'))+
  currentBanner()+`<section class="catalog" aria-label="病例库">
  <div class="catalog-title between wrap"><div class="row"><h2>病例库</h2><span class="lib-stat">${N.ordered.length} 个专科 <i></i> ${S.templates.size} 个病例 <i></i> ${CATALOG.cases.flatMap(c=>c.chiefs).length} 个主诉</span></div>
- <div class="row wrap find-row">${search('caseSearch',caseQuery,'搜索专科、诊断、简称或主诉')}${sel('dept',[['','全部专科'],...N.ordered.map(d=>[d,d])],deptFilter,'专科筛选')}
+ <div class="row wrap find-row">${search('caseSearch',caseQuery,'搜索专科、诊断、简称或主诉')}${sel('dept',[['','全部专科'],...N.ordered.map(d=>[d,specialtyLabel(d)])],deptFilter,'专科筛选')}
  <div class="view-control" role="group" aria-label="排列方式">${[['card','grid','卡片视图'],['list','lineList','列表视图']].map(([k,i,n])=>`<button class="iconbtn" aria-pressed="${caseDisplay===k}" title="${n}" aria-label="${n}" ${act('caseDisplay',k)}>${icon(i)}</button>`).join('')}</div></div></div>
  <div id="libraryNotice" role="status">${libraryNotice()}</div><div class="catalog-filter"><div class="tabs" role="group" aria-label="专科大类">${['全部',...N.groups.map(x=>x[0]),'已收藏'].map(k=>`<button class="btn ${typeCat===k?'active':''}" ${act('category',k)} aria-pressed="${typeCat===k}">${k==='已收藏'?icon('star'):''}${k}${k==='已收藏'?'<span id="bookmark-count">'+bookmarks.size+'</span>':''}</button>`).join('')}</div></div>
  <div id="specialtyFilter">${specialtyRow()}</div>
@@ -88,7 +126,7 @@ function caseCards(){
   const chief=v.chiefs.find(c=>terms.some(word=>c.toLowerCase().includes(word)))||current||v.chiefs[0];
   return `<article class="case-item${selected?' selected':''}">
   <button class="case-main" ${act('setup',v.id)}>
-   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span><span class="dept-name">${highlight(v.dept)}</span>${localCases.has(v.id)?'<span class="is-active">本地模板</span>':v.version!=='1.0.0'?'<span class="case-version">v'+esc(v.version)+'</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
+   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span><span class="dept-name" title="${esc(v.dept)}">${highlight(specialtyLabel(v.dept))}</span>${localCases.has(v.id)?'<span class="is-active">本地模板</span>':v.version!=='1.0.0'?'<span class="case-version">v'+esc(v.version)+'</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
    <strong>${highlight(v.dx)}</strong>
    <span class="case-chief" title="${esc(chief)}">${icon('speech')}<span>${highlight(chief)}</span></span><span class="case-arrow">${icon('chevron')}</span>
   </button>
@@ -112,7 +150,7 @@ function changeBookmark(id){
  $('bookmark-count').textContent=bookmarks.size;
  if(typeCat==='已收藏'){
   if(deptFilter&&!departmentsInCategory().includes(deptFilter)){deptFilter='';$('dept').value=''}
-  $('specialtyFilter').innerHTML=specialtyRow()
+  $('specialtyFilter').innerHTML=specialtyRow();setupSpecialties()
  }
  $('caselist').innerHTML=caseCards();
  const item=[...document.querySelectorAll('[data-a="bookmark"]')].find(el=>el.dataset.v===id);
