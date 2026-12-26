@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['2.9.2','2026-12-26','刷新后继续工作',
+  '刷新原标签页后可继续编辑病历、恢复已保存的草稿，或查看同一份问诊评价。分享网址不会附带本机记录。鼠标移到卡片上时，整张卡片高亮，文字不再显示下划线。'],
  ['2.9.1','2026-12-26','页面直达与版本记录',
   '病例库、问诊评价和教学示例的网址去掉了 #，旧链接仍可使用。左上角标志改为返回主页的图片链接，点击版本号可查看上线日期和新增功能。'],
  ['2.9.0','2026-12-26','教学页面导航',

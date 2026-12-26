@@ -296,6 +296,12 @@ async function checkRatings(browser, url) {
   await page.fill('#welcomeSearch', '批量练习二');
   await page.locator('#welcomeResults [role=option][data-a=resumeRating]').filter({hasText:'批量练习二'}).click();
   assert.match(await page.innerText('#session option:checked'), /批量练习二/);
+  const current=await page.inputValue('#session');
+  await saved(page);
+  await page.reload();
+  await page.waitForURL(url.href+'evaluate/charts');
+  assert.equal(await page.inputValue('#session'),current);
+  assert.match(await page.innerText('#session option:checked'), /批量练习二/);
   assert.equal(await page.locator('#radar,#network,#timeline').count(), 3);
   await evaluationHome(page);
   await page.setViewportSize({width:390,height:844});
@@ -338,6 +344,27 @@ async function checkRatings(browser, url) {
   assert(!(await keys()).includes(second));
   await ctx.close();
 }
+async function checkShare(page,url,area) {
+  // window.open inherits the opener's session storage. Neither that copy nor
+  // an ordinary pasted link should open a private view, even after reloading.
+  const link=page.url(),ctx=page.context();
+  const direct=await ctx.newPage();
+  await direct.goto(link);
+  const popup=page.waitForEvent('popup');
+  await page.evaluate(()=>{window.open(location.href,'_blank')});
+  for(const other of [direct,await popup]){
+    const expected=url.href+(area==='evaluate'?'evaluate':'');
+    for(let i=0;i<2;i++){
+      await other.waitForURL(expected);
+      await other.locator('#welcomeSearch').waitFor();
+      await checkBrand(other,area);
+      assert.equal(await other.locator('#session,.stats,.patient-info,#documentText,[data-a=resumeRating],[data-a=resumeEditing]').count(),0);
+      if(!i)await other.reload()
+    }
+    await other.close()
+  }
+  assert.equal(page.url(),link)
+}
 async function checkNavigation(browser,url){
   const ctx=await profile(browser,url);
   const page=await ctx.newPage();
@@ -350,6 +377,17 @@ async function checkNavigation(browser,url){
     await at(slug,selector);
     await page.reload();
     await at(slug,selector);
+  }
+  // Check both sets of guide cards, including text inside nested elements.
+  for(const slug of ['', 'evaluate']){
+    await page.goto(url.href+slug);
+    await at(slug,'#welcomeSearch');
+    const cards=page.locator('.welcome-step');
+    assert.equal(await cards.count(),3);
+    for(const card of await cards.all()){
+      await card.hover();
+      assert(await card.evaluate(el=>[el,...el.querySelectorAll('*')].every(x=>!getComputedStyle(x).textDecorationLine.includes('underline'))));
+    }
   }
   await page.goto(url.href+'#/cases');
   await at('cases','#caselist');
@@ -376,11 +414,34 @@ async function checkNavigation(browser,url){
   await action(page,'setup','copd','#app');
   await action(page,'adopt','copd','#pop');
   await at('build/checklist','.patient-info');
+  await saved(page);
+  const patient=await page.innerText('.patient-info');
+  await checkShare(page,url,'build');
+  await action(page,'edit','amount');
+  await page.fill('#e_value','短时输入的清单草稿');
+  await saved(page);
+  await page.reload();
+  await at('build/checklist','.patient-info');
+  assert.equal(await page.inputValue('#e_value'),'短时输入的清单草稿');
+  assert.equal(await page.innerText('.patient-info'),patient);
+  await action(page,'close',undefined,'#pop');
+  await saved(page);
   await action(page,'phase','docs');
   await at('build/documents/patient','#documentText');
   await page.goBack();
   await at('build/checklist','.patient-info');
   await page.goForward();
+  await at('build/documents/patient','#documentText');
+  await saved(page);
+  const text=await page.innerText('#documentText');
+  await page.reload();
+  await at('build/documents/patient','#documentText');
+  assert.equal(await page.innerText('#documentText'),text);
+  // The redirect during a reload creates a fresh document in Chromium.
+  // Exercise navigation and open-dialog guards inside that document too.
+  await action(page,'phase','form');
+  await at('build/checklist','.patient-info');
+  await action(page,'phase','docs');
   await at('build/documents/patient','#documentText');
   await action(page,'settings',undefined,'#nav');
   await page.fill('#planTitle','窗口内容保留');
@@ -455,10 +516,15 @@ async function checkTimer(browser, url) {
   assert(third.at>second.at, 'Periodic saves must recur');
   assert.deepEqual(third.plan.p.entries,first.plan.p.entries,'An unconfirmed field cannot affect the case or score');
   assert(await readArchive(page,'draft:'+id));
+  // The virtual clock replaces PerformanceNavigationTiming. Without proof
+  // of a reload the draft must still be recoverable explicitly.
   await page.reload();
-  await welcome(page);
-  await history(page);
-  await action(page,'resumeDraft',id,'#pop');
+  await saved(page);
+  if(!await page.locator('#e_value').isVisible()){
+    await welcome(page);
+    await history(page);
+    await action(page,'resumeDraft',id,'#pop')
+  }
   assert.equal(await page.inputValue('#e_value'),draft);
   await action(page,'close',undefined,'#pop');
   await saved(page);
@@ -515,10 +581,9 @@ async function check(browser, url) {
   // No prior click on the download button. A reload must retain the manually adjusted score.
   await page.reload();
   await saved(page);
-  await checkBrand(page,'evaluate');
-  assert.equal(await page.locator('#session,#rawText,.stats').count(),0);
-  await action(page,'home');
-  await continueRecent(page);
+  assert.equal(page.url(),url.href+'evaluate/detail');
+  assert(await page.locator('#app .checks').isVisible());
+  await checkShare(page,url,'evaluate');
   await verifyReview(page);
   const original = await bundle(page);
   assert.equal(original.p.title, title);
@@ -569,7 +634,8 @@ async function check(browser, url) {
   await saved(page);
   await page.reload();
   await saved(page);
-  await continueRecent(page);
+  assert.equal(page.url(),url.href+'build/checklist');
+  assert.match(await page.innerText('#nav .side-name'),/旧版方案副本/);
   await verifyReview(page);
   const imported = await bundle(page);
   assert.equal(imported.p.title, legacy.p.title);
