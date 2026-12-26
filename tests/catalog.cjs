@@ -112,6 +112,9 @@ async function catalogTest(){
   assert.equal(input,'./data/catalog.'+active.revision+'.json');return Response.json(active);
  };
  await web.run(onlineScript);
+ assert.match(web.get('app').innerHTML,/data-a="nav"\s+data-v="cases"/);
+ assert.doesNotMatch(web.get('app').innerHTML,/data-a="setup"/);
+ await web.click('nav','cases');
  assert.equal(req.length,2);assert.match(web.get('app').innerHTML,/2 个病例/);
  assert(web.ctx.poll);
  await web.click('catalogTools');

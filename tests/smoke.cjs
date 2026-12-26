@@ -41,6 +41,10 @@ function realCatalog(scripts){
   const {get,run}=makeHarness();
   const cases=unpackSeed(scripts).cases;
   run(scripts);
+  assert.equal(run('page'),'home');
+  assert.match(get('app').innerHTML,/data-a="nav"\s+data-v="cases"/);
+  assert.doesNotMatch(get('app').innerHTML,/data-a="setup"|class="current-banner"|id="caselist"/);
+  run("goto('cases')");
   const ids=cases.map(c=>c.id).sort();
   assert.equal(new Set(ids).size,ids.length,'Duplicate IDs in active case catalog');
   assert.deepEqual(Array.from(run('S.templates.keys()')).sort(),ids);
@@ -58,6 +62,7 @@ async function checkRealCatalog(scripts){
   document.querySelector=selector=>selector.includes('name="chief"')?{value:'0'}:nativeQuery(selector);
   let total=0;
   for(const entry of cases){
+    await click('nav','cases');
     await click('setup',entry.id);
     assert.match(get('pop').innerHTML,/data-a="adopt"/);
     await click('adopt',entry.id);
@@ -101,6 +106,11 @@ assert.equal(run('CATALOG.cases.flatMap(d=>d.chiefs).length'),90);
 assert.equal(run('Object.keys(CATALOG.parents).length'),87);
 assert.equal(run('wk().sessions.length'),0);
 assert.equal(run('visibleCases().length'),45);
+assert.equal(run('page'),'home');
+assert.match(get('app').innerHTML,/data-a="create"/);
+assert.doesNotMatch(get('nav').innerHTML,/data-a="resumeEditing"/);
+await click('nav','cases');snap('catalog');
+assert.equal(run('page'),'cases');
 assert.equal((get('app').innerHTML.match(/class="specialty-icon"/g)||[]).length,45);
 assert.ok(get('app').innerHTML.includes('class="scan-art"'));
 await click('caseDisplay','list');snap('list');

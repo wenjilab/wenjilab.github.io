@@ -1,16 +1,16 @@
-// 两个一级入口共用当前方案。仅保存已确认的个人数据。
-let lastAuthor='cases',lastPractice=activeId,lastLoadPage='form';
-const isAuthoring=()=>['cases','form','docs'].includes(page);
+// 两个一级入口共用当前方案。待确认草稿与已确认方案分开保存。
+let lastAuthor='home',lastPractice=activeId,lastLoadPage='form';
+const isAuthoring=()=>['home','cases','form','docs'].includes(page);
 const newKey=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
 function sidebar(){
  const work=wk(),active=isAuthoring()?'build':'evaluate',num=S.metrics(p()).assessed;
  $('nav').innerHTML=`<div class="brand"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><defs><linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7eacc9"/><stop offset="1" stop-color="#466f98"/></linearGradient></defs><rect width="44" height="44" rx="13" fill="url(#logo-grad)"/><path d="M17 8H27V17H36V27H27V36H17V27H8V17H17Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 22H15L18 18L21 27L25 15L28 22H39" stroke="#4e7da4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><strong>问迹 <span lang="en">WENJI</span></strong><small>护理问诊教学与评价</small></div></div>
  <div class="navtitle">工作区</div><nav aria-label="主要功能">${navs.map(([id,name,ic])=>'<button '+act('area',id)+' class="'+(active===id?'current':'')+'" '+(active===id?'aria-current="page"':'')+'>'+icon(ic)+name+'</button>').join('')}</nav>
- <div class="sidecase"><div class="between"><small>${work.demo?'演示方案':'当前方案'}</small>${ib('settings','修改方案','settings')}</div>
+ ${page==='home'?'':`<div class="sidecase"><div class="between"><small>${work.demo?'演示方案':'当前方案'}</small>${ib('settings','修改方案','settings')}</div>
  <button class="side-name" ${act('plans')} title="切换已打开的方案">${esc(stageLabel())}${icon('swap')}</button>
  <div class="side-count"><span><b>${num}</b> 个考点</span><span><b>${included().length}</b> 份问诊</span></div>
- <button class="side-save" ${act('bundle')}>${icon('download')} 导出当前方案</button></div>
- <div class="navspace"></div><svg class="side-pulse" viewBox="0 0 200 46" fill="none" aria-hidden="true"><path d="M0 24H43Q48 24 51 19T59 24H77L83 31L91 4L99 43L107 24H124Q132 12 140 24H200" stroke="#648bab" stroke-width="1.3"/><circle cx="107" cy="24" r="3" fill="#527c9a"/></svg><div class="helper"><button ${act('theory')}>${icon('book')}设计依据</button><button ${act('files')}>${icon('folder')}方案与文件</button></div>
+ <button class="side-save" ${act('bundle')}>${icon('download')} 导出当前方案</button></div>`}
+ ${editingSidebar()}<svg class="side-pulse" viewBox="0 0 200 46" fill="none" aria-hidden="true"><path d="M0 24H43Q48 24 51 19T59 24H77L83 31L91 4L99 43L107 24H124Q132 12 140 24H200" stroke="#648bab" stroke-width="1.3"/><circle cx="107" cy="24" r="3" fill="#527c9a"/></svg><div class="helper"><button ${act('theory')}>${icon('book')}设计依据</button><button ${act('files')}>${icon('folder')}方案与文件</button></div>
  ${localArchive.indicator()}`;
 }
 function head(title,desc,bar=''){
@@ -29,7 +29,7 @@ function plansDialog(){
  modal('切换方案','<p>当前页面共打开 '+spaces.size+' 个方案。每个方案分别保留考点、问诊记录和复核结果。</p>'+[...spaces].map(([id,w])=>btn('switchPlan',(w.demo?'示例 · ':'')+w.p.title+' · '+versionText(w.p)+'　'+w.sessions.length+' 份记录',id===activeId?'mark':'file','choice',id)).join(''),btn('load','从本机打开','folder')+btn('nav','选择新病例','plus','primary','cases'))
 }
 function changeArea(v){
- if(v==='build'){if(wk().demo)caseChange(lastPractice,lastAuthor);else goto(isAuthoring()?'cases':lastAuthor)}
+ if(v==='build'){if(wk().demo)caseChange(lastPractice,'home');else goto('home')}
  else if(page==='results')goto('data');else if(cur()){analysisTab='charts';clearFilters();goto('results')}else goto('data')
 }
 function phase(v){

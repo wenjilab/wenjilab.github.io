@@ -9,7 +9,7 @@ BASE = Path(__file__).resolve().parent
 WORK = BASE / 'work'
 OUT = BASE / 'dist'
 MODULES = ('model', 'contract', 'ingest', 'engine', 'analysis', 'core', 'scan', 'specialties',
-           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'actions')
+           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'welcome', 'actions')
 def read(name):
     return (WORK / name).read_text(encoding='utf-8')
 
@@ -69,7 +69,8 @@ def build():
     seed={'schema':'aisp-library/1','revision':rev,'cases':rows}
     marker={'schema':'aisp-index/1','revision':rev,'count':len(rows)}
     script='\n'.join(read(n+'.js') for n in MODULES)
-    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local'))
+    script=script.replace('/*WELCOME_ART*/',encode(read('welcome.svg')))
+    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome'))
     page=read('ui.html').replace('/*CSS*/',styles)
     offline=page.replace('/*JS*/','const getPublished=null;\nconst LIBRARY_SEED='+encode(seed)+';\n'+script)
     online=page.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',read('online.js')+

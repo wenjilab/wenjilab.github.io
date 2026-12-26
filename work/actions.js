@@ -9,6 +9,15 @@ document.addEventListener('click',async e=>{
  case 'theory':case 'logic':referencePage();break;
  case 'files':filesDialog();break;
  case 'localData':localArchive.manage();break;
+ case 'continueRecent':continueRecent();break;
+ case 'resumeEditing':resumeEditing(v);break;
+ case 'resumeDraft':localArchive.resumeDraft(v);break;
+ case 'deleteSelectedLocal':localArchive.removeSelected();break;
+ case 'clearEditing':clearEditing();break;
+ case 'selectEditing':selectEditing();break;
+ case 'toggleEditing':toggleEditing();break;
+ case 'guide':welcomeGuide(+v);break;
+ case 'dismissSave':dismissSave();break;
  case 'resumeLocal':localArchive.resume(v);break;
  case 'exportLocal':saveLocal(true,spaces.get(v));break;
  case 'deleteLocal':localArchive.remove(v);break;
@@ -112,6 +121,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',async e=>{
  let t=e.target,v=t.value;
  try{
+ if(t.dataset.editing){selectEditing(t.dataset.editing,t.checked);return}
  if(t.dataset.exam){let id=t.dataset.exam;S.setExam(p(),id,t.checked);if(t.checked&&S.state(p(),id).mode==='closed')S.setOpen(p(),id,true);draw();return}
  if(t.id.startsWith('mode_')){let id=t.id.slice(5);S.write(p(),id,{mode:v});wk().sessions.forEach(s=>delete s.manual[id]);draw();return}
  switch(t.id){

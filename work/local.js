@@ -1,8 +1,10 @@
-// Only accepted plans enter IndexedDB. The shared catalog has no write API.
+// Confirmed plans and recoverable editor drafts are separate. No public write API.
 glyphs.archive='<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/>';
 const localArchive=(()=>{
  const database=online?'wenji-workspace':'wenji-offline-workspace';
- const records=new Map(),storeName='archive';
+ const records=new Map(),confirmed=new Map(),drafts=new Map(),storeName='archive';
+ const interval=5*60*1000;
+ let timer=null,timerId='',deadline=0,editor=null,deleting=false;
  let db,revision='',viewStamp='',extrasStamp='',status='loading',issue='',pending=0,recovery=null;
  let placeholder=wk(),pristine=stateStamp(placeholder),channel;
  const labels={ready:'自动保存已开启',saving:'正在保存',saved:'已存至本机',error:'自动保存暂停'};
@@ -26,7 +28,7 @@ const localArchive=(()=>{
  }
  function stop(text){
   if(status==='error')return;
-  status='error';issue=text;paint()
+  cancelTimer();status='error';issue=text;paint()
  }
  const unavailable='当前浏览器无法使用本地存储。请手动导出完整方案，关闭后未导出的内容将丢失。';
  const conflict='其他标签页已修改本地数据。请先导出本页的改动，再刷新读取最新记录。';
@@ -48,10 +50,11 @@ const localArchive=(()=>{
  function currentEntry(w){
   return !w.demo&&(w!==placeholder||page==='form'||page==='docs'||stateStamp(w)!==pristine||records.has(activeId))
  }
- function write(changes,removed,extra,where,done){
+ function write(changes,removed,extra,where,done,{draft,drop,checkpoint=false}={}){
   // Check and advance the revision in the SAME read/write transaction.
   // Concurrent edits must never silently resurrect a deleted plan.
-  const expected=revision,changed=!!(changes.length||removed.length||extra);
+  // Re-saving an unchanged plan must not invalidate other tabs.
+  const expected=revision,changed=!!((changes.length&&!checkpoint)||removed.length||extra||draft||drop);
   const next=changed?newKey():expected;
   const tx=db.transaction(storeName,'readwrite'),table=tx.objectStore(storeName);
   const check=table.get('revision');
@@ -61,7 +64,9 @@ const localArchive=(()=>{
    if((check.result?.value||'')!==expected){stale=true;tx.abort();return}
    try{
     if(changed)table.put({key:'revision',value:next});
-    for(const id of removed)table.delete('plan:'+id);
+    for(const id of removed){table.delete('plan:'+id);table.delete('draft:'+id)}
+    if(drop)table.delete('draft:'+drop);
+    if(draft)table.put(draft);
     for(const item of changes)table.put(item);
     if(extra)table.put({key:'extras',value:extra});
     if(where)table.put({key:'view',value:where});
@@ -73,31 +78,111 @@ const localArchive=(()=>{
    pending--;
    for(const item of changes){
     const w=spaces.get(item.id);
+    confirmed.set(item.id,item.at);
     if(w&&records.get(item.id)?.at===item.at&&records.get(item.id).stamp===stateStamp(w))markSaved(w)
    }
    if(changed){try{channel?.postMessage(next)}catch{/* revision guard still active */}}
    if(status==='error')return;
-   status=pending?'saving':savedCount()?'saved':'ready';paint();done?.()
+   status=pending?'saving':savedCount()?'saved':'ready';paint();
+   if(draft||drop)sidebar();
+   done?.()
   }
  }
- function capture(){
-  if(status==='loading'||status==='error'||wk().demo)return;
+ function cancelTimer(){
+  clearTimeout(timer);timer=null;timerId='';deadline=0
+ }
+ function editingNow(){
+  return !deleting&&status!=='loading'&&status!=='error'&&!wk().demo&&
+    (page==='form'||page==='docs'||editor?.id===activeId)
+ }
+ function tick(){
+  const id=timerId;cancelTimer();
+  if(id===activeId&&editingNow())capture('timer')
+ }
+ function syncTimer(){
+  if(!editingNow()){cancelTimer();return}
+  if(timerId===activeId)return; // Changes and redraws never postpone the checkpoint.
+  cancelTimer();timerId=activeId;deadline=Date.now()+interval;timer=setTimeout(tick,interval)
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&deadline&&Date.now()>=deadline)tick()
+ });
+ // An open dialog may contain unconfirmed clinical text. Never feed it to the
+ // evaluator or export it as part of the accepted plan. Only save explicit fields.
+ const settings=['planTitle','planDept','planChief','audience'];
+ const fields=['e_exam','e_name','e_ask','e_source','e_mode','e_value','e_minimum','e_when','e_cue','e_row','e_note'];
+ function trackEditor(e){
+  if(wk().demo||!$('pop').open)return;
+  const key=e.target.id;
+  if(!settings.includes(key)&&!fields.includes(key))return;
+  const field=fields.includes(key)?$('pop').querySelector('[data-a="saveField"]')?.dataset.v:'';
+  if(field===undefined)return;
+  if(!editor||editor.id!==activeId||editor.field!==field)editor={id:activeId,field};
+  syncTimer()
+ }
+ document.addEventListener('input',trackEditor);
+ document.addEventListener('change',trackEditor);
+ $('pop').addEventListener('cancel',()=>finishEditor());
+ function editorValues(){
+  const values={};
+  for(const key of editor.field?fields:settings){
+   const el=$(key);if(el)values[key]=key==='e_exam'?el.checked:el.value
+  }
+  return values
+ }
+ function finishEditor(){
+  if(!editor)return;
+  const {id,backup}=editor;editor=null;syncTimer();
+  if(!backup||status==='error'||drafts.get(id)!==backup)return;
+  drafts.delete(id);
+  try{write([],[],null,null,null,{drop:id})}catch(e){fail(e)}
+ }
+ function resumeDraft(id){
+  const draft=drafts.get(id);
+  if(!draft||!spaces.has(id))return;
+  caseChange(id,'form');
+  if(draft.field)editField(draft.field);else configure();
+  for(const key of draft.field?fields:settings){
+   const el=$(key),value=draft.values[key];if(!el)continue;
+   if(key==='e_exam'){el.checked=value===true;continue}
+   if(typeof value!=='string')continue;
+   if(el.tagName==='SELECT'&&![...el.options].some(opt=>opt.value===value))continue;
+   el.value=value.slice(0,el.maxLength>0?el.maxLength:2000);
+   if(key==='e_source')el.dispatchEvent(new Event('change',{bubbles:true}))
+  }
+  editor={id,field:draft.field,backup:draft};
+  $('pop').querySelector('.modalbody').insertAdjacentHTML('afterbegin',
+   note('已恢复 '+esc(date(draft.at))+' 的草稿。保存后修改才会生效，关闭本窗口将丢弃这份草稿。'))
+ }
+ function capture(kind='change'){
+  syncTimer();
+  if(status==='loading'||status==='error'||deleting||wk().demo)return;
   try{
    const w=wk(),changes=[],prev=records.get(activeId);
-   const current=currentEntry(w);
+   const timed=kind==='timer',current=currentEntry(w)||timed;
+   let draft,checkpoint=false,notify=false;
    if(current){
     const stamp=stateStamp(w);
-    if(prev?.stamp!==stamp){
-     const at=Date.now(),results=scores(w);
+    if(timed||prev?.stamp!==stamp){
+     checkpoint=timed&&prev?.stamp===stamp;
+     const at=Date.now(),results=checkpoint?prev.results:scores(w);
+     notify=timed||!!prev||(w===placeholder&&stamp!==pristine);
+     if(timed&&editor?.id===activeId&&$('pop').open){
+      draft={key:'draft:'+activeId,id:activeId,field:editor.field,values:editorValues(),at};
+      drafts.set(activeId,draft);editor.backup=draft
+     }
      records.set(activeId,{at,stamp,results});
      changes.push({key:'plan:'+activeId,id:activeId,at,plan:copyObj(fullPlan(w)),results})
     }
    }
-   const data=extras(),stamp=JSON.stringify(data),where=current?view():null;
+   const data=extras(),stamp=JSON.stringify(data),where=current&&page!=='home'?view():null;
    const here=JSON.stringify(where),changed=stamp!==extrasStamp;
    if(!changes.length&&!changed&&(!where||viewStamp===here))return;
    extrasStamp=stamp;viewStamp=here;
-   write(changes,[],changed?data:null,where)
+   const title=draft?.values.planTitle?.trim()||w.p.title;
+   write(changes,[],changed?data:null,where,()=>{
+    if(notify&&(!draft||editor?.backup===draft))showAutoSave(title,changes[0].at,draft?'draft':kind)
+   },{draft,checkpoint})
   }catch(e){fail(e)}
  }
  function restore(items){
@@ -123,19 +208,23 @@ const localArchive=(()=>{
   if(restored.size){
    const old=items.find(i=>i.key==='view')?.value||{};
    spaces=restored;
-   for(const [id,item] of meta){records.set(id,item);markSaved(spaces.get(id))}
+   for(const [id,item] of meta){records.set(id,item);confirmed.set(id,item.at);markSaved(spaces.get(id))}
+   for(const d of items.filter(i=>i.key.startsWith('draft:'))){
+    const w=spaces.get(d.id);
+    if(w&&d.key==='draft:'+d.id&&d.values&&Number.isFinite(d.at)&&
+       (d.field===''||S.bank(w.p).byId.has(d.field)))drafts.set(d.id,d)
+   }
    activeId=lastPractice=spaces.has(old.id)?old.id:ordered()[0][0];
    if(old.id===activeId){
     if(included().some(s=>s.id===old.sid))wk().sid=old.sid;
-    if(['cases','form','docs','data','results'].includes(old.page))page=old.page;
     if(['charts','compare','detail','review','draft'].includes(old.analysisTab))analysisTab=old.analysisTab;
     if(docs.some(([id])=>id===old.docTab))docTab=old.docTab;
-    if(['cases','form','docs'].includes(old.lastAuthor))lastAuthor=old.lastAuthor
    }
    refreshSession();viewStamp=JSON.stringify(view())
   }
  }
  function start(){
+  page=lastAuthor='home';
   const fallback=(text=unavailable)=>{
    if(status!=='loading')return;
    stop(text);draw()
@@ -181,20 +270,28 @@ const localArchive=(()=>{
   const w=spaces.get(id);
   caseChange(id,w.sessions.some(r=>r.included)?'results':w.sessions.length?'data':'form')
  }
+ function removeSelected(){
+  const selected=Array.from($('archiveCards').querySelectorAll('[data-delete-local]:checked'),el=>el.dataset.deleteLocal);
+  if(!selected.length)return inform('请先勾选要删除的本地方案。');
+  remove(selected)
+ }
  function remove(id){
   if(status==='error'||pending)return inform('请确认存储状态后再操作。');
-  const ids=id?[id]:[...records.keys()];
-  if(id&&!records.has(id))return;
-  if(!confirm(id?'永久删除「'+spaces.get(id).p.title+'」及其全部问诊记录和评价？此操作无法撤销。':
+  const all=id===undefined,ids=all?[...records.keys()]:[...new Set(Array.isArray(id)?id:[id])];
+  if(!all&&(!ids.length||ids.some(key=>!records.has(key))))return;
+  const label=ids.length===1?'「'+spaces.get(ids[0]).p.title+'」':'选中的 '+ids.length+' 个方案';
+  if(!confirm(!all?'永久删除'+label+'及其全部草稿、问诊记录和评价？此操作无法撤销。':
     '永久清除本浏览器中的全部问迹方案、问诊原文、评分、收藏和本地模板？此操作无法撤销，不影响共享病例库或已下载的文件。'))return;
   // Do not change the visible workspace until the deletion is committed.
   const keep=ordered().filter(([key])=>!ids.includes(key));
   const next=keep.find(([key])=>key===activeId)||keep[0];
-  const where=next?{id:next[0],sid:next[1].sid,page:'cases',lastAuthor:'cases'}:null;
+  const where=next?{id:next[0],sid:next[1].sid,page:'home',lastAuthor:'home'}:null;
+  deleting=true;cancelTimer();
   try{
-   write([],ids,id?null:{stars:[],templates:[]},where,()=>{
-    for(const key of ids){records.delete(key);spaces.delete(key)}
-    if(!id){
+   write([],ids,all?{stars:[],templates:[]}:null,where,()=>{
+    deleting=false;
+    for(const key of ids){records.delete(key);confirmed.delete(key);drafts.delete(key);spaces.delete(key)}
+    if(all){
      spaces.clear();bookmarks.clear();installDirectory(published,new Map());
      stagedLibrary=justExported=waitingCatalog=null;pendingFiles=[];draftText='';editing=null;fileSeq++
     }
@@ -204,10 +301,11 @@ const localArchive=(()=>{
      placeholder=startPlan(seed);pristine=stateStamp(placeholder);
      spaces.set(seed.id,placeholder);markSaved(placeholder);activeId=seed.id
     }else activeId=next[0];
-    lastPractice=activeId;page=lastAuthor='cases';analysisTab='charts';docTab='patient';
+    lastPractice=activeId;page=lastAuthor='home';analysisTab='charts';docTab='patient';
     dataQuery=dataScope=turnQuery=section=formQuery=caseQuery='';scope='exam';pageRows=0;clearFilters();
     status=savedCount()?'saved':'ready';extrasStamp=JSON.stringify(extras());viewStamp=JSON.stringify(view());
-    shut();draw(true);inform(id?'已删除本地方案及其记录。':'已清除本浏览器中的问迹数据。')
+    pruneEditingList(ids);
+    shut();draw(true);inform(all?'已清除本浏览器中的问迹数据。':'已删除 '+ids.length+' 个本地方案及其记录。')
    })
   }catch(e){fail(e)}
  }
@@ -217,23 +315,27 @@ const localArchive=(()=>{
   return rows.map(([id,w])=>{
    const item=records.get(id),selected=w.sessions.find(s=>s.included&&s.id===w.sid)||w.sessions.find(s=>s.included);
    const score=item?.results.find(s=>s.sid===selected?.id);
-   return '<article class="archive-card"><div><h3>'+esc(w.p.title)+(id===activeId?' <small>当前</small>':'')+'</h3>'+
+   const check=status==='error'?'':'<label class="archive-check"><input type="checkbox" data-delete-local="'+esc(id)+'" aria-label="选择本地方案 '+esc(w.p.title)+'"></label>';
+   return '<article class="archive-card">'+check+'<div><h3>'+esc(w.p.title)+(id===activeId?' <small>当前</small>':'')+'</h3>'+
     '<p>'+esc(w.p.department||'自建病例')+' · '+esc(versionText(w.p))+' · '+w.sessions.length+' 份问诊</p>'+
     (score&&selected?'<p class="archive-score">'+esc(selected.title)+' · 资料充分率 '+esc(score.rate)+'</p>':'')+
     '<time>'+(item&&status!=='error'?'更新于 '+esc(date(item.at)):'请核对保存状态')+'</time></div>'+
-    '<div class="row wrap">'+btn('resumeLocal','继续','arrowRight','soft',id)+btn('exportLocal','导出','download','',id)+
+    '<div class="row wrap">'+(drafts.has(id)?btn('resumeDraft','恢复草稿','pen','soft',id):'')+
+    btn('resumeLocal','继续','arrowRight','soft',id)+btn('exportLocal','导出','download','',id)+
     (status==='error'?'':btn('deleteLocal','删除','','link danger',id))+'</div></article>'
   }).join('')
  }
  function manage(){
   const list=ordered(),total=list.reduce((n,[,w])=>n+w.sessions.length,0);
   modal('本地数据管理','<section class="archive-intro"><h3>'+icon('archive')+'<span id="archiveLine">'+esc(message())+'</span></h3>'+
-   '<p>病例、问诊原文、评分和复核意见仅在本机处理。确认修改后，请留意保存状态。数据不会上传或跨设备同步。</p>'+
+   '<p>编辑中的病历每 5 分钟自动保存，确认修改后立即保存。病例设置和清单条目的未提交内容单独保存为草稿，主动关闭编辑窗口将丢弃草稿。</p>'+
+   '<p>病例、问诊原文、评分和复核意见仅在本机处理。数据不会上传或跨设备同步。</p>'+
    '<p>共用同一浏览器配置的人可查看记录。清除网站数据或结束无痕浏览可能丢失记录，请定期导出备份。</p></section>'+
    '<div class="archive-tools"><b>'+list.length+' 个方案 · '+total+' 份问诊</b>'+search('localSearch','','搜索方案、专科或记录名称')+'</div>'+
    '<div id="archiveCards">'+cards()+'</div>'+
    '<p class="archive-foot">另有 '+localCases.size+' 个本地模板、'+bookmarks.size+' 个收藏。独立示例不计入个人方案。</p>',
    (status!=='error'&&savedCount()?btn('clearLocal','清除全部本地数据','','link danger'):'')+
+   (status!=='error'&&list.length?btn('deleteSelectedLocal','删除选中方案','','link danger'):'')+
    (recovery?btn('recoverLocal','下载原存档','download'):'')+
    (status==='error'?btn('reloadLocal','刷新读取','swap'):'')+
    btn('load','导入方案','upload')+btn('close','完成','check','primary'),'archive-dialog');
@@ -243,8 +345,10 @@ const localArchive=(()=>{
   if(recovery)download('问迹_原始存档.json',JSON.stringify(recovery),'application/json')
  }
  function needsWarning(){
+  if(editor&&JSON.stringify(editorValues())!==JSON.stringify(editor.backup?.values))return true;
   if(status==='error')return anyUnsaved();
   return pending>0||[...spaces.values()].some(w=>w.demo&&stateStamp(w)!==savedStates.get(w))
  }
- return {start,capture,indicator,manage,resume,remove,message,needsWarning,recover}
+ return {start,capture,indicator,manage,resume,remove,message,needsWarning,recover,
+  list:ordered,savedAt:id=>confirmed.get(id)||0,hasDraft:id=>drafts.has(id),finishEditor,resumeDraft,removeSelected}
 })();
