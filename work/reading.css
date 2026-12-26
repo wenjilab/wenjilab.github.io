@@ -1,0 +1,85 @@
+/* Intake, records and long-form reading */
+#app .workspace-intake{padding:0;gap:clamp(15px,1.45vw,26px);grid-template-columns:minmax(0,1.8fr) minmax(272px,1fr)}
+#app .workspace-intake>.panel{padding:clamp(19px,2vw,34px);margin:0;min-width:0;border:1px solid var(--line)}
+.workspace-intake .sub{margin:7px 0 16px;line-height:1.75}
+.workspace-intake .intake-side h2{margin-top:15px;font-size:19px}
+.workspace-intake .minirow{margin:0 0 7px;flex-wrap:wrap;gap:6px}
+.workspace-intake .minirow .chip{color:#14695f;background:#e7f6f2}
+.intake-privacy{display:flex;gap:7px;align-items:flex-start;font-size:13px;color:var(--shade);margin-top:18px;line-height:1.7}
+.intake-privacy svg{width:16px;height:16px;margin-top:3px;flex:none;color:#24796e}
+#app #dropzone{min-height:clamp(194px,26vh,335px);background-color:#f6faff;border-color:#91b6e4;color:#215388;gap:6px;margin:21px 0;text-align:center;transition:background-color .2s,border-color .2s}
+#app #dropzone span{background:none;box-shadow:none;width:65px;height:65px;border:0;color:#306eb2;margin:0}
+#app #dropzone svg{width:100%;height:100%}
+#app #dropzone small{color:var(--shade)}
+#app #dropzone:hover,#app #dropzone:focus-visible,#app #dropzone.over{background-color:#e8f2ff;border-color:#2168bf;box-shadow:0 0 0 3px #d9e9ff77}
+.sample-action{padding-top:19px;margin-top:22px;border-top:1px solid var(--line)}
+.sample-action>span{display:flex;align-items:center;gap:7px;font-weight:650;color:var(--ink)}
+.sample-action>span svg{color:var(--primary);width:19px;height:19px}
+.sample-action p{color:var(--shade);font-size:14px;line-height:1.75;margin:7px 0 12px}
+#app .record-table th{color:#395875;background:#f3f7fc;font-weight:600}
+#app .record-table td{font-variant-numeric:tabular-nums}
+#app .record-table tr:hover td{background:#f6faff}
+#app .record-table .namebtn{font-weight:600;color:var(--primary);text-align:left;white-space:normal;overflow-wrap:anywhere}
+#app .record-table .namebtn small{font-weight:400;color:var(--shade)}
+#app .docwrap{grid-template-columns:clamp(194px,14.5vw,250px) minmax(0,1fr);overflow:visible}
+.docwrap .doctabs{position:sticky;top:var(--reading-offset,12px);align-self:start;padding:20px 13px;border:0}
+.docwrap .doctabs h3{font-size:14px;color:var(--shade);margin:4px 12px 15px;letter-spacing:.035em}
+#app .doctabs button{font-size:14px;color:#385979;border-radius:9px;background:transparent;line-height:1.5;padding:12px 10px;gap:8px;white-space:normal;text-align:left}
+#app .doctabs button svg{width:17px;height:17px;flex:none}
+#app .doctabs button:hover{background:#f2f7ff;color:var(--primary)}
+#app .doctabs button.active{color:#195ca9;background:#e6f1ff;font-weight:650}
+#app .docwrap article{border-left:1px solid var(--line);padding:clamp(20px,2vw,34px);min-width:0}
+#app .docwrap article h2{font-size:21px}
+#app #documentText{padding:0 5px;background:none;border:0;border-radius:0;max-width:58em;margin:24px auto 8px;overflow-wrap:anywhere;white-space:pre-wrap;font-size:16px;line-height:1.93;color:#223e5e;tab-size:2}
+#documentText strong{font-size:1.07em;color:#164e8b;letter-spacing:.02em}
+#pop::backdrop{background:rgba(19,42,68,.33);backdrop-filter:blur(4px)}
+#pop{color:var(--ink);box-shadow:0 24px 80px #09294f36,0 3px 18px #102c4610}
+#pop:not(.drawer){border-radius:17px}
+#pop .modalhead{background:linear-gradient(112deg,#f0f7ff,#fff);min-height:64px}
+#pop .modalhead h2{font-size:19px;line-height:1.4}
+#pop .modalbody{scrollbar-width:thin;scrollbar-color:#c3d5ea transparent}
+#pop .modalbody :is(p,label){line-height:1.7}
+#pop .modalbody label.option{background:#f9fbfe}
+#pop .modalbody label.option:hover,#pop .modalbody label.option:has(input:checked){background:#ecf5ff;border-color:#83afdd;color:#164c88}
+#pop .modalfoot{box-shadow:0 -4px 15px #152e5804;background:white}
+#pop .modalbody summary{cursor:pointer;color:var(--deep)}
+@media(max-width:1020px){
+ #app .workspace-intake{grid-template-columns:minmax(0,1.4fr) minmax(256px,1fr)}
+ #app .docwrap{display:block}
+ .docwrap .doctabs{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:10px}
+ .docwrap .doctabs h3{display:none}
+ #app .doctabs button{width:100%;margin:0;padding:9px}
+ #app .docwrap article{border-left:0;border-top:1px solid var(--line)}
+}
+@media(max-width:850px){
+ #app .workspace-intake{grid-template-columns:minmax(0,1fr)}
+ #app .record-table,#app .record-table tbody{display:block;min-width:0;width:100%}
+ #app .record-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ #app .record-table tbody tr{display:grid;grid-template-columns:32px repeat(4,minmax(0,1fr));align-items:center;border-bottom:1px solid var(--line);padding:10px 8px 6px}
+ #app .record-table td{display:block;border:0;padding:4px;text-align:center;white-space:normal;min-width:0;font-size:14px}
+ #app .record-table td:nth-child(2){grid-column:2/-1;text-align:left}
+ #app .record-table td:nth-child(3){grid-column:1/3}
+ #app .record-table td:nth-child(3):before{content:"轮数"}
+ #app .record-table td:nth-child(4):before{content:"完整性"}
+ #app .record-table td:nth-child(5):before{content:"资料充分"}
+ #app .record-table td:nth-child(6):before{content:"待澄清"}
+ #app .record-table td:nth-child(7):before{content:"待复核"}
+ #app .record-table td:before{display:block;color:var(--shade);font-size:12px}
+ #app .record-table td:last-child{grid-column:1/-1}
+ #app .record-table td .row{justify-content:flex-end}
+}
+@media(max-width:610px){
+ #app .workspace-intake>.panel,#app .docwrap article{padding:16px}
+ #app #dropzone{margin:14px 0;min-height:166px;padding:16px 8px}
+ #app .workspace-intake .intake-main .row{gap:6px}
+ #app .workspace-intake .row>.btn{font-size:13px;padding:8px}
+ #app .docwrap .doctabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:8px}
+ #app .doctabs button{font-size:13px;padding:8px 5px;gap:5px}
+ #app .docwrap article h2{font-size:18px}
+ #app #documentText{padding:0;font-size:15px;line-height:1.85}
+ #pop .modalhead{min-height:54px;padding:10px 14px}
+ #pop .modalhead h2{font-size:17px}
+ #pop .modalfoot{padding:10px;gap:6px}
+ #pop .modalbody{padding:14px}
+ #pop.classic .modalbody{padding:0}
+}

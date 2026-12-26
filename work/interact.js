@@ -21,7 +21,8 @@ function topicsBar(out){
 function topicSummary(){
  if(!chartTopic)return '<span>选择主题，联动查看图表与原话</span>';
  const rows=eligible(activeChart.rows.filter(r=>r.group===chartTopic));
- return `<span>${evidenceTurns(activeChart,chartTopic).length} 轮相关问答${rows.length?' · '+counts(rows).ok+' / '+rows.length+' 项充分':''}</span>${btn('group','考点明细','chevron','link',chartTopic)}`
+ const n=evidenceTurns(activeChart,chartTopic).length;
+ return `<span>${rows.length?counts(rows).ok+' / '+rows.length+' 项充分':'暂无可评价项'}</span>${n?`<button class="btn link" id="jumpEvidence">${n} 轮原话${icon('down')}</button>`:'<span>暂无关联问答</span>'}${btn('group','考点明细','chevron','link',chartTopic)}`
 }
 function trackTurnLabel(t){
  return `第 ${t.id} 轮${chartTopic?' · '+chartTopic:''}`
@@ -73,7 +74,8 @@ function markTurn(scroll){
  if(!scroll||!target)return;
  const holder=track.closest('.scroll');if(!holder)return;
  const a=holder.getBoundingClientRect(),b=target.getBoundingClientRect();
- if(b.left<a.left||b.right>a.right)holder.scrollLeft+=b.left-a.left-a.width/2+b.width/2;
+ const axis=track.querySelector('.track-labels')?.getBoundingClientRect().width||0;
+ if(b.left<a.left+axis||b.right>a.right)holder.scrollLeft+=b.left-a.left-(a.width+axis)/2+b.width/2;
 }
 function illuminate(name){
  const app=$('app');
@@ -93,13 +95,20 @@ function chooseTopic(name){
  else{
   document.querySelectorAll('[data-a="topic"]').forEach(e=>e.setAttribute('aria-pressed',String(e.dataset.v===chartTopic)));
   $('focus-summary').innerHTML=topicSummary();
-  $('review-line').innerHTML=reviewLine(activeChart);
+  if($('review-line'))$('review-line').innerHTML=reviewLine(activeChart);
   illuminate(chartTopic)
  }
  markTurn(true)
 }
 function initChartControls(){
- if(page!=='results'||analysisTab!=='charts'||!$('review-line')||!activeChart)return;
+ if(page!=='results'||analysisTab!=='charts'||!activeChart)return;
+ const track=$('timeline'),holder=track?.closest?.('.scroll');
+ if(holder?.addEventListener){
+  holder.addEventListener('scroll',()=>{
+   const ratio=track.viewBox.baseVal.width/track.getBoundingClientRect().width;
+   if(Number.isFinite(ratio))track.style.setProperty('--track-left',holder.scrollLeft*ratio+'px')
+  },{passive:true});
+ }
  illuminate(chartTopic);markTurn(false);
 }
 for(const ev of ['pointerover','focusin','pointerout','focusout']){
@@ -110,11 +119,26 @@ for(const ev of ['pointerover','focusin','pointerout','focusout']){
   illuminate(ev==='pointerover'||ev==='focusin'?t.dataset.topic||t.dataset.v:chartTopic)
  })
 }
+document.addEventListener('click',e=>{
+ if(!e.target.closest?.('#jumpEvidence')||!$('review-line'))return;
+ const panel=$('review-line');
+ panel.setAttribute('tabindex','-1');panel.focus({preventScroll:true});panel.scrollIntoView({block:'center'});
+ markTurn(true)
+});
 document.addEventListener('input',e=>{if(e.target.id==='turn-slider')moveTurn(e.target.value)});
 document.addEventListener('keydown',e=>{
  if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||$('pop').open||e.target.matches('input,select,textarea,[contenteditable]'))return;
  if(e.key==='/'){
    const id=({cases:'caseSearch',form:'formSearch',data:'dataSearch'})[page];
    if(id&&$(id)){e.preventDefault();$(id).focus()}
+ }
+});
+
+compactNetwork?.addEventListener?.('change',()=>{
+ if(!activeChart||page!=='results'||analysisTab!=='charts')return;
+ const networkBox=$('network')?.closest('.network-view');
+ if(networkBox){
+  networkBox.innerHTML=network(eligible(activeChart.rows));
+  illuminate(chartTopic)
  }
 });

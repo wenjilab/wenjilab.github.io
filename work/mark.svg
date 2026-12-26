@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 116" fill="none" aria-hidden="true" class="wenji-mark">
- <g stroke="#305878" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#205f9f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
   <path d="M30 7H87a21 21 0 0 1 21 21v47a21 21 0 0 1-21 21H36l-20 12 4-15A21 21 0 0 1 8 74V28A21 21 0 0 1 30 7Z"/>
   <path d="M18 55H30L39 77 56 35 70 77 89 39"/>
  </g>
- <circle cx="94" cy="28" r="6.5" fill="#258e91"/>
+ <circle cx="94" cy="28" r="6.5" fill="#149693"/>
 </svg>

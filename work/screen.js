@@ -5,14 +5,14 @@ function dataPage(){
  return top+
  `<section class="panel"><div class="between wrap toolbar"><div class="row wrap">${search('dataSearch',dataQuery,'查询记录名或问答原文')}${sel('dataScope',[['','全部记录'],['sample','内置模拟'],['input','导入文本'],['review','含待复核项'],['partial','含待澄清项'],['miss','含确认漏问项'],['complete','完整问诊'],['clip','问诊片段'],['included','已纳入'],['excluded','已排除']],dataScope,'记录范围')}</div><span class="muted">当前病例已纳入 <b>${included().length}</b> / ${wk().sessions.length} 份</span></div><div id="dataList">${dataList()}</div></section>
  ${note(wk().demo?'内置文本来自同一个模拟病例。A 未问痰量，B 询问绝对量，C 紧接第 8 轮追问，D 在原 30 轮后追加两次补问。适合逐项对比，不能当成四名学生的独立结果。':p().kind==='copd'?'慢阻肺试审条目支持部分自动判读。请结合问答原文复核，未确认完整的片段不判漏问。':'可按清单编号定位提问，结合原话复核后再解释结果。')}
- <div class="between wrap"><span class="sub">搜索用于查找记录。只有勾选“纳入”的记录才会进入结果页。</span><div class="row">${btn('compare','比较已纳入记录','chart')}${btn('nav','结果可视化','graph','primary','results')}</div></div>`
+ <div class="between wrap"><span class="sub">搜索用于查找记录。只有勾选“纳入”的记录才会进入结果页。</span><div class="row wrap">${btn('compare','比较已纳入记录','chart')}${btn('nav','结果可视化','graph','primary','results')}</div></div>`
 }
 const isSample=s=>['A','B','C','D'].includes(s.id);
 function filteredData(){return wk().sessions.filter(s=>(!dataQuery||[s.title,s.raw].join(' ').toLowerCase().includes(dataQuery.toLowerCase()))&&(!dataScope||(['review','partial','miss'].includes(dataScope)&&analysis(s).rows.some(r=>r.status===dataScope))||({sample:isSample(s),input:!isSample(s),complete:s.complete,clip:!s.complete,included:s.included,excluded:!s.included})[dataScope]))}
 function dataList(){
  const arr=filteredData();
  if(!arr.length)return empty(wk().sessions.length?'未找到匹配记录':'该病例尚无问诊记录','支持带角色标记的脱敏模拟问答。',wk().sessions.length?btn('resetData','清除筛选'):btn('paste','粘贴问答','plus','primary'));
- return `<div class="scroll"><table class="dtable"><thead><tr><th>纳入</th><th>记录名称</th><th>轮数</th><th>完整性</th><th>资料充分</th><th>待澄清</th><th>待复核</th><th>操作</th></tr></thead><tbody>${arr.map(s=>{
+ return `<div class="scroll"><table class="dtable record-table"><thead><tr><th>纳入</th><th>记录名称</th><th>轮数</th><th>完整性</th><th>资料充分</th><th>待澄清</th><th>待复核</th><th>操作</th></tr></thead><tbody>${arr.map(s=>{
  const r=analysis(s),c=counts(r.rows),n=eligible(r.rows).length;
  return `<tr class="${s.included?'':'faded'}"><td><input type="checkbox" aria-label="纳入${esc(s.title)}" data-incl="${esc(s.id)}" ${s.included?'checked':''}></td><td><button class="namebtn"${act('viewRaw',s.id)}>${esc(s.title)}<small>${isSample(s)?s.id+' · 模拟问诊':'个人记录'}${s.id===wk().sid?'　当前查看':''}</small></button></td><td>${r.turns.length}</td><td>${s.complete?'完整':'片段'}</td><td>${n?(c.review===n?'待复核':c.ok+' / '+n):'—'}</td><td>${c.partial}</td><td>${c.review}</td><td><div class="row tight">${btn('viewRaw','原文','','link',s.id)}${s.included?btn('viewResult','看结果','','link',s.id):''}${isSample(s)?'':ib('remove','移除记录','hide',s.id)}</div></td></tr>`
  }).join('')}</tbody></table></div><div class="toolbar row wrap">${btn('inclAll','纳入筛选结果','','soft')}${btn('exclAll','排除筛选结果')}<span class="muted">匹配 ${arr.length} 份</span></div>`
@@ -33,7 +33,7 @@ function stats(out){
  const z=counts(out.rows),n=eligible(out.rows).length;
  const pending=n>0&&z.review===n;
  const ring=n&&!pending?`<svg class="ratio-ring" viewBox="0 0 48 48" aria-hidden="true" fill="none"><circle cx="24" cy="24" r="19" stroke="#dce9f4" stroke-width="4.5"/><circle class="arc" cx="24" cy="24" r="19" pathLength="100" stroke-width="4.5" stroke="currentColor" stroke-dasharray="${100*z.ok/n} 100" stroke-linecap="round" transform="rotate(-90 24 24)"/><path d="M17 24l5 5 10-11" stroke="currentColor" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`:'';
- const stat=(label,num,ic,cls,what,extra='')=>`<button class="stat ${cls} ${analysisTab==='detail'&&detailFilter===what?'in-view':''}" title="查看${states[what]}的考点" ${act('status',what)}><span class="si">${cls==='ok'&&ring?ring:icon(ic)}</span><div><div class="slab">${label}</div><div class="snum">${num}${extra}</div></div></button>`;
+ const stat=(label,num,ic,cls,what,extra='')=>`<button class="stat ${cls} ${analysisTab==='detail'&&detailFilter===what?'in-view':''}" title="查看${states[what]}的考点" ${act('status',what)}><span class="si">${cls==='ok'&&ring?ring:icon(ic)}</span><div class="stat-value"><div class="slab">${label}</div><div class="snum">${num}${extra}</div></div>${cls!=='ok'&&n?`<span aria-hidden="true" class="stat-meter"><i style="width:${100*z[cls]/n}%"></i></span>`:''}</button>`;
  return `<div class="stats">${stat('资料充分率',pending?'—':percent(z.ok,n),'mark','ok',pending?'review':'ok',pending?'<small>待复核</small>':'<small>'+z.ok+' / '+n+' 项</small>')}${stat('待澄清',z.partial,'clock','partial','partial','<small>项</small>')}${stat('待复核',z.review,'search','review','review','<small>项</small>')}${stat('确认漏问',z.miss,'alert','miss','miss','<small>项</small>')}</div>`
 }
 function resultsPage(){
@@ -42,7 +42,7 @@ function resultsPage(){
  if(!s)return html+noResults();
  const out=analysis(),c=counts(out.rows);
  if(!out.rows.length)return html+empty('尚未选择考点','请选择本次问诊要考查的项目。',btn('nav','问诊清单','clipboard','primary','form'));
- if(analysisTab==='draft')return html+draftView();
+ if(analysisTab==='draft')return html+evidencedDraft(out);
  if(analysisTab==='detail')html+='<div class="sub countline">'+eligible(out.rows).length+' 项可评价 · '+c.document+' 项查阅资料 · '+c.skip+' 项不计入</div>';
  if(analysisTab==='compare')return html+comparison();
  if(out.warnings.length)html+=note(esc(out.warnings.join(' ')));
@@ -52,23 +52,41 @@ function resultsPage(){
  if(analysisTab==='detail')html+=detailList(out);
  return html+`<div class="between wrap footnote"><span>${isSample(s)?esc(labelDesc(s.id))+' · ':''}资料充分率包含主动披露的信息。待复核项须经人工确认，充分率不作为考试成绩。</span>${btn('logic','查看统计口径','info','link')}</div>`
 }
+// Keep the original plain text, including newlines, for copy and TXT export.
+function evidencedDraft(out){
+ const text=draft(),sections=new Set(CATALOG.forms.map(f=>f.section));
+ const fields=new Set(CATALOG.forms.map(f=>f.title));
+ const body=text.split('\n').map((line,i)=>{
+  if(!i||sections.has(line))return '<strong class="draft-section">'+esc(line)+'</strong>';
+  if(fields.has(line))return '<b>'+esc(line)+'</b>';
+  const source=out.rows.find(r=>r.status==='ok'&&r.evidence.length&&r.value&&line==='  '+r.name+'　'+r.value+'〔第 '+r.evidence.join('、')+' 轮〕');
+  if(!source)return esc(line);
+  return '  <button class="draft-focus" '+act('detail',source.id)+'>'+esc(source.name)+'</button>　'+esc(source.value)+'〔第 '+source.evidence.map(n=>'<button class="draft-cite" aria-label="查看第 '+n+' 轮问答" '+act('turn',n)+'>'+n+'</button>').join('、')+' 轮〕'
+ }).join('\n');
+ return draftView().replace('<pre id="draftBody">'+esc(text)+'</pre>',()=>'<pre id="draftBody">'+body+'</pre>')
+}
+function turnRefs(r){
+ const refs=r.evidence.length?r.evidence:r.context;
+ if(!refs.length)return '<span class="muted">—</span>';
+ return '<div class="turn-refs">'+(!r.evidence.length?'<small>上下文</small>':'')+refs.map(n=>`<button class="btn num" ${act('turn',n)} aria-label="查看第 ${n} 轮${r.evidence.length?'问答证据':'相关上下文'}">${fmt(n)}</button>`).join('')+'</div>'
+}
 function detailList(out){
  const groups=[...new Set(out.rows.map(q=>q.group))];
  let filtered=out.rows.filter(r=>(!detailFilter||r.status===detailFilter)&&(!detailGroup||r.group===detailGroup));
- return `<section class="panel"><div class="between toolbar wrap"><h3>问诊核查明细 <small>${filtered.length} 项</small></h3><div class="row wrap">${sel('detailGroup',[['','全部主题'],...groups.map(v=>[v,v])],detailGroup,'选择主题')}${sel('detailFilter',[['','全部状态'],...objectList(states)],detailFilter,'选择状态')}${btn('clearFilter','重置')}</div></div>
- ${filtered.length?`<div class="scroll"><table><thead><tr><th>问诊细项</th><th>判定</th><th>采集内容或判定说明</th><th>证据轮次</th><th>复核</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><button class="namebtn"${act('detail',r.id)}>${esc(r.name)}<small>${esc(r.code)} · ${esc(r.group)}</small></button></td><td>${chip(r.status)}</td><td class="long">${esc(r.value||r.reason)}</td><td>${r.evidence.length?r.evidence.map(n=>btn('turn',fmt(n),'','num',n)).join(''):'—'}</td><td>${btn('detail',cur().manual[r.id]?'已复核':'查看','','link',r.id)}</td></tr>`).join('')}</tbody></table></div>`:empty('没有符合条件的细项','可切换主题或判定状态。',btn('clearFilter','查看全部'))}</section>`
+ return `<section class="panel outcome-table checks"><div class="between toolbar wrap"><h3>问诊核查明细 <small>${filtered.length} 项</small></h3><div class="row wrap">${sel('detailGroup',[['','全部主题'],...groups.map(v=>[v,v])],detailGroup,'选择主题')}${sel('detailFilter',[['','全部状态'],...objectList(states)],detailFilter,'选择状态')}${btn('clearFilter','重置')}</div></div>
+ ${filtered.length?`<div class="scroll"><table><thead><tr><th>问诊细项</th><th>判定</th><th>采集内容或判定说明</th><th>证据轮次</th><th>复核</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><button class="namebtn"${act('detail',r.id)}>${esc(r.name)}<small>${esc(r.code)} · ${esc(r.group)}</small></button></td><td>${chip(r.status)}</td><td class="long">${esc(r.value||r.reason)}</td><td data-label="证据轮次">${turnRefs(r)}</td><td>${btn('detail',cur().manual[r.id]?'已复核':'查看','','link',r.id)}</td></tr>`).join('')}</tbody></table></div>`:empty('没有符合条件的细项','可切换主题或判定状态。',btn('clearFilter','查看全部'))}</section>`
 }
 function comparison(){
  const sessions=included(),data=sessions.map(analysis),array=data[0].rows;
- return `<section class="panel"><div class="toolbar between wrap"><h3>同一问卷下的记录对比</h3>${btn('nav','调整纳入范围','filter','','data')}</div><div class="scroll"><table class="compare"><thead><tr><th>评估项目</th>${sessions.map(s=>`<th><button class="namebtn"${act('viewResult',s.id)}>${esc(s.title)}<small>${turnLen(s)} 轮 · ${isSample(s)?'内置模拟':'导入文本'}</small></button></th>`).join('')}</tr></thead><tbody>
- <tr><th>资料充分率</th>${data.map(o=>{let c=counts(o.rows),n=eligible(o.rows).length;return `<td><b>${n&&c.review===n?'待复核':percent(c.ok,n)}</b>　${c.ok}/${n}<div class="meter"><i style="width:${n?100*c.ok/n:0}%"></i></div></td>`}).join('')}</tr>
+ return `<section class="panel outcome-table matrix"><div class="toolbar between wrap"><h3>问诊记录对比 <small>同一清单 · ${sessions.length} 份记录</small></h3>${btn('nav','调整纳入范围','filter','','data')}</div><div class="scroll"><table class="compare"><thead><tr><th>评估项目</th>${sessions.map(s=>`<th class="${s.id===cur().id?'matrix-current':''}"><button class="namebtn"${act('viewResult',s.id)}>${esc(s.title)}<small>${s.id===cur().id?'当前 · ':''}${turnLen(s)} 轮 · ${isSample(s)?'内置模拟':'导入文本'}</small></button></th>`).join('')}</tr></thead><tbody>
+ <tr><th>资料充分率</th>${data.map(o=>{let c=counts(o.rows),n=eligible(o.rows).length;return `<td><div class="matrix-score"><b>${n&&c.review===n?'待复核':percent(c.ok,n)}</b><small>${c.ok} / ${n} 项</small></div><div class="meter"><i style="width:${n?100*c.ok/n:0}%"></i></div></td>`}).join('')}</tr>
  ${array.map(r=>`<tr><td>${esc(r.name)}</td>${data.map((o,i)=>{let a=o.rows.find(t=>t.id===r.id);return `<td><button ${act('matrix',i+'|'+r.id)}>${chip(a.status)}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>${note('点击判定可回查对应记录。各列根据自身触发条件计算分母。不同脚本的变化不能用于推断教学效果。')}`
 }
 function contrast(out){
- return `<section class="panel"><div class="between wrap toolbar"><h3>病例预设与实际采集</h3>${btn('actual','查看病历草稿','file','soft')}</div><div class="scroll"><table><thead><tr><th>病历栏目 / 细项</th><th>病例预设资料</th><th>本次问诊采集</th><th>反馈</th></tr></thead><tbody>${out.rows.map(r=>{let c=S.state(p(),r.id);return `<tr><td><button class="namebtn" ${act('detail',r.id)}>${esc(r.name)}<small>${esc(S.rowText(c))}</small></button></td><td class="long">${esc(c.value||'尚未设定')}</td><td class="long">${esc(r.value||'—')}</td><td>${chip(r.status)} ${btn('detail','回查','','link',r.id)}</td></tr>`}).join('')}</tbody></table></div></section>${note('病例预设只用于教学对照。病历草稿仅采用本次有问答证据且资料充分的考点。')}`
+ return `<section class="panel outcome-table crosscheck"><div class="between wrap toolbar"><h3>病例预设与实际采集</h3>${btn('actual','查看病历草稿','file','soft')}</div><div class="scroll"><table><thead><tr><th>病历栏目 / 细项</th><th>病例预设资料</th><th>本次问诊采集</th><th>反馈</th></tr></thead><tbody>${out.rows.map(r=>{let c=S.state(p(),r.id);return `<tr><td><button class="namebtn" ${act('detail',r.id)}>${esc(r.name)}<small>${esc(S.rowText(c))}</small></button></td><td class="long" data-label="病例预设">${esc(c.value||'尚未设定')}</td><td class="long" data-label="实际采集">${esc(r.value||'—')}${r.evidence.length?turnRefs(r):''}</td><td>${chip(r.status)} ${btn('detail','回查','','link',r.id)}</td></tr>`}).join('')}</tbody></table></div></section>${note('病例预设只用于教学对照。病历草稿仅采用本次有问答证据且资料充分的考点。')}`
 }
 function quote(t,loc=''){
- return `<div class="quote"><div class="between"><button ${act('turn',t.id)} class="link">第 ${t.id} 轮</button><span class="muted">${esc(loc)}</span></div><p><b>护生</b>${esc(t.q||'（无对应提问）')}</p><p><b>${esc(t.role)}</b>${esc(t.a||'（未记录回答）')}</p></div>`
+ return `<div class="quote outcome-quote"><div class="between"><button ${act('turn',t.id)} class="link">第 ${t.id} 轮</button><span class="muted">${esc(loc)}</span></div><p><b>护生</b>${esc(t.q||'（无对应提问）')}</p><p><b>${esc(t.role)}</b>${esc(t.a||'（未记录回答）')}</p></div>`
 }
 function showDetail(id){
  const out=analysis(),r=out.rows.find(d=>d.id===id);if(!r)return;
@@ -117,7 +135,7 @@ function documentText(){
 function docsPage(){
  let label=docs.find(i=>i[0]===docTab)[1];
  return head('病历与提示词',caseLine(),(docTab==='actual'||docTab==='scribe'?picker():'')+btn('copy',docTab==='patient'?'复制 AISP 提示词':'复制内容','copy','primary')+btn('txt','下载 TXT','download'))+
- `<div class="panel docwrap"><div class="doctabs">${docs.map(([id,name])=>btn('doc',name,'file',docTab===id?'active':'',id)).join('')}</div><article><div class="between wrap"><h2>${label}</h2><div class="row wrap">${btn('nav','修改清单','pen','link','form')}${btn('area','进入问诊评价','chart','soft','evaluate')}</div></div>${docTab==='patient'?authorChecks():note(docTab==='actual'?'只使用实际问答中的证据。患者主动披露的资料会保留，病例预设内容不会自动写入。':docTab==='scribe'?'含有原文时，复制前请检查脱敏情况。':'文本随当前问卷和病例设置生成。未配置的病例事实需由教师补充，正式使用前请复核。')}<pre id="documentText">${esc(documentText())}</pre></article></div>`
+ `<div class="panel docwrap"><div class="doctabs" role="group" aria-label="文档类型"><h3>文档目录</h3>${docs.map(([id,name],i)=>'<button '+act('doc',id)+' class="btn '+(docTab===id?'active':'')+'" aria-pressed="'+(docTab===id)+'">'+icon(['speech','list','pen','clipboard','file','pages'][i])+esc(name)+'</button>').join('')}</div><article><div class="between wrap"><h2>${label}</h2><div class="row wrap">${btn('nav','修改清单','pen','link','form')}${btn('area','进入问诊评价','chart','soft','evaluate')}</div></div>${docTab==='patient'?authorChecks():note(docTab==='actual'?'只使用实际问答中的证据。患者主动披露的资料会保留，病例预设内容不会自动写入。':docTab==='scribe'?'含有原文时，复制前请检查脱敏情况。':'文本随当前问卷和病例设置生成。未配置的病例事实需由教师补充，正式使用前请复核。')}<pre id="documentText">${documentText().split('\n').map(line=>/^[一二三四五六七八九十]+、|^(开场白|分项披露规则|记录范围|填写规则|本次病例配置|本次问诊原文|病历结构)$/.test(line)?'<strong>'+esc(line)+'</strong>':esc(line)).join('\n')}</pre></article></div>`
 }
 function referencePage(){
  const refs=[['护理临床判断','Tanner，2006','结合患者线索、护生回应和后续追问开展反思。','10.3928/01484834-20060601-04'],['形成性反馈','Hattie 与 Timperley，2007','对照目标、现有资料和下一步可以怎样问。','10.3102/003465430298487'],['信息可视化任务分类','Shneiderman，1996','从全局分布进入主题，筛选考点，再按需回查原话。','10.1109/VL.1996.545307'],['虚拟患者学习分析','Furlan 等，2022，图 3','借鉴多轴展示方式。这里按主题计算充分率，不计算雷达面积。','10.2196/24372'],['门诊活动网络','Kocaballi 等，2019，图 4','借鉴网络表示方法。此处连线表示问诊、主题与考点的归属关系。','10.1093/jamia/ocz046'],['问诊反馈与原文核对','Liu 等，2025','用逐条反馈支持证据复核。','10.2196/73419']];

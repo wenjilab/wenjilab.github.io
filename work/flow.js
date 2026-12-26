@@ -5,12 +5,12 @@ const newKey=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random()
 function sidebar(){
  const work=wk(),active=isAuthoring()?'build':'evaluate',num=S.metrics(p()).assessed;
  $('nav').innerHTML=`<div class="brand">${brandMark()}<div><strong>问迹 <span lang="en">WENJI</span></strong><small>护理问诊教学与评价</small></div></div>
- <div class="navtitle">工作区</div><nav aria-label="主要功能">${navs.map(([id,name,ic])=>'<button '+act('area',id)+' class="'+(active===id?'current':'')+'" '+(active===id?'aria-current="page"':'')+'>'+icon(ic)+name+'</button>').join('')}</nav>
+ <div class="navtitle">教学工作台</div><nav aria-label="主要功能">${navs.map(([id,name,ic])=>'<button '+act('area',id)+' class="'+(active===id?'current':'')+'" '+(active===id?'aria-current="page"':'')+'>'+icon(ic)+name+'</button>').join('')}</nav>
  ${['home','evalHome'].includes(page)?'':`<div class="sidecase"><div class="between"><small>${work.demo?'演示方案':'当前方案'}</small>${ib('settings','修改方案','settings')}</div>
  <button class="side-name" ${act('plans')} title="切换已打开的方案">${esc(stageLabel())}${icon('swap')}</button>
  <div class="side-count"><span><b>${num}</b> 个考点</span><span><b>${included().length}</b> 份问诊</span></div>
  <button class="side-save" ${act('bundle')}>${icon('download')} 导出当前方案</button></div>`}
- ${isAuthoring()?editingSidebar():ratingsSidebar()}<div class="helper"><button ${act('theory')}>${icon('book')}设计依据</button><button ${act('files')}>${icon('folder')}方案与文件</button></div>
+ ${isAuthoring()?editingSidebar():ratingsSidebar()}<div class="helper"><button aria-label="设计依据" title="设计依据" ${act('theory')}>${icon('book')}设计依据</button><button aria-label="方案与文件" title="方案与文件" ${act('files')}>${icon('folder')}方案与文件</button></div>
  ${localArchive.indicator()}`;
 }
 function head(title,desc,bar=''){
@@ -18,11 +18,11 @@ function head(title,desc,bar=''){
  const tab=page==='results'?analysisTab:page;
  const caption=page==='cases'?'':desc;
  const meta=page==='results'&&cur()?turnLen(cur())+' 轮问答':page==='cases'?'':S.metrics(p()).assessed+' 个考点';
- return `<header class="top"><div class="heading"><div class="row"><h1>${author?'病历编制':'问诊评价'}</h1>${wk().demo?'<span class="demo">独立示例</span>':''}</div>${caption?'<div class="subhead">'+caption+'</div>':''}</div>
- <div class="row controls">${bar}${ib('full','切换全屏','expand')}</div></header>
- <div class="between tabbar phase"><div class="tabs">${tabsHere.map(([k,n],i)=>'<button class="btn '+(tab===k?'active':'')+'" '+act('phase',k)+(tab===k?' aria-current="step"':'')+'>'+(author?'<span class="step-no">'+fmt(i+1)+'</span>':'')+n+'</button>').join('')}</div>
+ return `<header class="top site-head"><div class="site-title">${classroom.sideButton()}<div class="heading"><div class="row"><h1>${author?'病历编制':'问诊评价'}</h1>${wk().demo?'<span class="demo">独立示例</span>':''}</div>${caption?'<div class="subhead">'+caption+'</div>':''}</div>
+ </div><div class="row controls">${bar}${classroom.buttons()}</div></header>
+ <div class="between tabbar phase"><div class="tabs" role="group" aria-label="工作步骤">${tabsHere.map(([k,n],i)=>'<button class="btn '+(tab===k?'active':'')+'" '+act('phase',k)+(tab===k?' aria-current="step"':'')+'>'+(author?'<span class="step-no">'+fmt(i+1)+'</span>':'')+n+'</button>').join('')}</div>
  <div class="meta">${meta}</div></div>
- ${wk().demo?'<div class="demo-warning between wrap"><span>当前为慢阻肺模拟示例，示例修改仅本次有效，不计入个人记录。</span>'+btn('returnPractice','返回我的方案','swap','link')+'</div>':''}`
+ ${wk().demo?'<div class="demo-warning between wrap"><span>慢阻肺教学示例 · 修改仅本次有效，不计入个人记录。</span>'+btn('returnPractice','返回我的方案','swap','link')+'</div>':''}`
 }
 function caseLine(){return '<button class="link caseName" '+act('plans')+' title="切换方案">'+esc(p().department||'自建病例')+'<span>/</span>'+esc(stageLabel())+'<span class="case-version">'+esc(versionText(p()))+'</span>'+icon('swap')+'</button>'}
 function plansDialog(){
@@ -69,16 +69,17 @@ function authorChecks(){
  return '<div class="check-warn"><div>'+esc(msg.join(''))+'</div><div class="row wrap">'+missing.slice(0,6).map(c=>btn('edit',rowName(c),'pen','link',c.id)).join('')+btn('nav','核对清单','clipboard','link','form')+'</div></div>'
 }
 function uploadPanel(){
- return `<section class="panel importpanel">
- <div class="intake-main"><div class="row"><span class="square">${icon('speech')}</span><h2>导入问诊对话</h2></div>
- <p class="sub">把 AISP 的逐轮对话粘贴到这里，或选择 UTF-8 格式的 TXT 文件。请仅使用脱敏模拟问诊。导入后自动保存在本机，共用电脑请在使用后清除本地数据。</p>
- <label id="dropzone" tabindex="0" for="textFile"><span>${icon('upload')}</span><b>选择或拖入 TXT 文件</b><small>支持批量导入，每个文件对应一份记录</small></label>
- <div class="row wrap">${btn('paste','粘贴问诊文本','plus','primary')}${btn('load','打开已有方案','folder')}</div></div>
- <div class="intake-side"><div class="between wrap"><h3>本次评价</h3>${btn('plans','切换','swap','link')}</div>
+ return `<section class="importpanel workspace-intake">
+ <div class="intake-main panel"><h2>导入问诊对话</h2>
+ <p class="sub">导入 AISP 导出的文本，或直接粘贴逐轮问答。每行请标明说话人。</p>
+ <label id="dropzone" tabindex="0" for="textFile"><span>${lessonArt(true,0)}</span><b>选择或拖入 TXT 文件</b><small>支持批量导入 · UTF-8 编码 · 每个文件一份问诊</small></label>
+ <div class="row wrap">${btn('paste','粘贴问诊文本','speech','primary')}${btn('load','打开已有方案','folder')}</div>
+ <div class="intake-privacy">${icon('shield')}<span>仅导入脱敏模拟资料。记录保存在本机，共用电脑请在使用后清除。</span></div></div>
+ <div class="intake-side panel"><div class="between wrap"><h3>本次评价</h3>${btn('plans','切换方案','swap','link')}</div>
  <h2>${esc(stageLabel())}</h2><p class="sub">${esc(p().chief||p().department||'自建方案')}</p>
  <div class="minirow">${chip('ok',S.metrics(p()).assessed+' 个已选考点')}${btn('nav','查看清单','clipboard','link','form')}</div>
  <p class="sub">${p().kind==='copd'?'慢阻肺部分考点可自动判读，结果可逐项复核。':'本病例需逐项复核。带清单编号的提问可按编号定位。'}</p>
- <hr><p class="sub">先看看评价效果</p>${btn('demo','查看慢阻肺示例','chart','soft')}<p class="sub">示例独立打开，不计入当前方案。</p></div></section>`
+ <div class="sample-action"><span>${icon('lecture')}课堂示例</span><p>使用独立的模拟记录，演示如何从图表回查问答证据。</p>${btn('demo','查看慢阻肺示例','chart','soft')}</div></div></section>`
 }
 function pastePreview(){
  const val=$('rawText').value,box=$('pastePreview'),c=$('recordFull');c.checked=false;c.disabled=true;

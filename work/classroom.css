@@ -1,0 +1,58 @@
+/* The lecture controls stay at the original scale for a predictable way out. */
+#lectureStrip:not([hidden]){
+ display:flex;align-items:center;gap:13px;padding:8px var(--gutter);position:sticky;top:0;
+ background:linear-gradient(104deg,#163960,#21558a);color:#fff;box-shadow:0 3px 10px #122f5114;z-index:35
+}
+#lectureStrip :is(.lecture-name,.read-size,.lesson-menu){display:flex;align-items:center}
+#lectureStrip .lecture-name{font-size:16px;letter-spacing:.04em;gap:9px;font-weight:600;margin-right:14px}
+#lectureStrip .lecture-name svg{width:21px;height:21px;color:#cbe6ff}
+#lectureStrip :is(.lesson-menu,.read-size){padding:3px;border-radius:10px;background:#0a284961;gap:2px}
+#lectureStrip .read-size{margin-left:auto}
+#lectureStrip .read-size output{min-width:47px;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
+#lectureStrip button{font-size:14px;box-shadow:none;border:0;background:none;color:#fff;border-radius:7px;padding:6px 14px;min-height:33px}
+#lectureStrip .iconbtn{width:35px;height:33px;padding:6px;color:#ebf7ff}
+#lectureStrip button:disabled{opacity:.45}
+#lectureStrip .leave{background:#ffffff16;border:1px solid #c6e1ff66;gap:0;padding:6px 11px}
+#lectureStrip .leave svg{margin-right:6px}
+#lectureStrip button:hover:not(:disabled){background:#ffffff28}
+#lectureStrip button[aria-pressed=true]{background:#eef6ff;color:#144a80}
+#lectureStrip button:focus-visible{outline-color:#9ddaff}
+body.is-presenting{--side:0px;--reading-offset:66px}
+.is-presenting :is(#nav,#saveToast,.display-tools,.fold-side,#app>footer){display:none!important}
+.is-presenting #app{margin-left:0;zoom:var(--read-scale,1);max-width:none}
+.is-presenting #app .site-head{min-height:0;padding-block:10px;margin-bottom:14px}
+.is-presenting #app .site-head .subhead{display:none}
+.is-presenting #app .welcome .site-head{display:none}
+.is-presenting #app .tabbar.phase{margin-bottom:13px}
+.is-presenting #app .welcome{padding-top:16px}
+.is-presenting #app .welcome-hero{min-height:clamp(322px,55svh,620px)}
+.is-presenting #app :is(input,button,textarea,select,[tabindex],summary){scroll-margin-top:68px}
+@media(max-width:840px){
+ #lectureStrip .lecture-name{display:none}
+ #lectureStrip:not([hidden]){gap:6px;padding-inline:10px}
+ #lectureStrip button{font-size:13px;padding:6px 9px}
+}
+@media(max-width:610px){
+ #lectureStrip:not([hidden]){padding:6px;gap:4px}
+ #lectureStrip .leave span,#lectureStrip .leave svg{display:none}
+ #lectureStrip .iconbtn{width:28px;height:32px;padding:4px}
+ #lectureStrip .leave{padding:5px 7px}
+ #lectureStrip .read-size output{min-width:37px;font-size:12px}
+ #lectureStrip button{padding:5px 6px}
+}
+@media(max-width:359px){
+ #lectureStrip>.iconbtn{display:none}
+ .is-presenting .brand-line{font-size:13px;letter-spacing:0;text-align:center;margin-right:0;text-wrap:balance}
+ .is-presenting .welcome .wordmark{font-size:36px}
+ #lectureStrip button{font-size:12px;padding:5px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+@media print{
+ #lectureStrip:not([hidden]),.doctabs,.display-tools{display:none!important}
+ body.is-presenting #app{zoom:1}
+ #app .docwrap{display:block}
+ #app .docwrap article{border:0;padding:0}
+ #pop{box-shadow:none}
+}
