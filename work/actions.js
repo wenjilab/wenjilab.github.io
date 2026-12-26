@@ -1,0 +1,139 @@
+document.addEventListener('click',async e=>{
+ const el=e.target.closest('[data-a]');if(!el)return;
+ const {a,v}=el.dataset;
+ try{
+ switch(a){
+ case 'nav':if(v==='docs')docTab='patient';if(v==='results'&&page!=='results'){analysisTab='charts';clearFilters()}goto(v);break;
+ case 'full':try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{inform('可使用浏览器全屏快捷键 F11')}break;
+ case 'close':stagedLibrary=null;pendingFiles=[];shut();break;
+ case 'theory':case 'logic':referencePage();break;
+ case 'files':filesDialog();break;
+
+ case 'bundle':case 'planOnly':saveLocal(a==='bundle');break;
+ case 'phase':phase(v);break;
+ case 'area':changeArea(v);break;
+ case 'demo':showDemo();break;
+ case 'returnPractice':caseChange(lastPractice,'data');break;
+ case 'plans':plansDialog();break;
+ case 'switchPlan':caseChange(v,isAuthoring()?'form':'data');break;
+ case 'clone':cloneEmpty();break;
+ case 'draftCopy':await copyLocal(draft(),'draftBody');break;
+ case 'draftTxt':download('本次护理入院评估草稿.txt',draft());break;
+ case 'feedback':feedbackDialog();break;
+ case 'saveFeedback':saveFeedback();break;
+ case 'load':lastLoadPage=isAuthoring()?'form':'data';shut();$('projectFile').click();break;
+ case 'caseDisplay':caseDisplay=v==='list'?'list':'card';draw();break;
+ case 'bookmark':changeBookmark(v);break;
+ case 'category':typeCat=v;deptFilter='';draw();break;
+ case 'resetCases':typeCat='全部';caseQuery=deptFilter='';draw();break;
+ case 'setup':setup(v);break;
+ case 'create':{let id='new-'+Date.now();spaces.set(id,makeWork(S.create('custom')));caseChange(id);scope='all';draw();configure();break}
+ case 'adopt':{let k=document.querySelector('input[name="chief"]:checked')?.value,d=S.templates.get(v),text=k==='other'?$('otherChief').value.trim():d.chiefs[k];
+ if(!text)return inform('请先选择或填写主诉');
+ const existing=matchingSpace(d,text);
+ if(existing){caseChange(existing[0]);break}
+ const id=spaces.has(v)?'case-'+newKey():v;
+ spaces.set(id,startPlan(d,text));caseChange(id);break}
+ case 'catalogTools':catalogDialog();break;
+ case 'newCaseFile':caseExportDialog(v==='revise');break;
+ case 'downloadCase':downloadCase();break;
+ case 'previewExport':if(justExported)stageDefinitions([justExported]);break;
+ case 'readCases':shut();$('caseFile').click();break;
+ case 'checkCatalog':await checkCatalog(true);break;
+ case 'acceptCatalog':applyCatalog();break;
+ case 'acceptLocalCases':applyLocal();break;
+ case 'clearPreviews':clearLocalCases();break;
+ case 'settings':configure();break;
+ case 'commitSettings':{if(!$('planTitle').value.trim()||($('planChief')&&!$('planChief').value.trim()))return inform('方案名称和主诉不能为空');
+ p().title=$('planTitle').value.trim();p().audience=$('audience').value;if($('planDept'))p().department=$('planDept').value.trim();if($('planChief'))S.setChief(p(),$('planChief').value.trim());shut();draw();break}
+ case 'scope':scope=v;pageRows=0;draw();break;
+ case 'prevRows':case 'nextRows':pageRows+=a==='prevRows'?-1:1;draw();break;
+ case 'edit':editField(v);break;
+ case 'saveField':saveField(v);break;
+ case 'resetQ':scope='all';section=formQuery='';pageRows=0;draw();break;
+ case 'addRows':{for(const inp of document.querySelectorAll('[data-exam]')){if(!inp.checked){let id=inp.dataset.exam;S.setExam(p(),id,true);if(S.state(p(),id).mode==='closed')S.setOpen(p(),id,true)}}draw();inform('已勾选本页项目');break}
+ case 'preview':preview();break;
+ case 'preset':preset();break;
+ case 'restore':{
+ if(!confirm('确认更新此病例的考点配置并重置复核结果？'))return;
+ let w=wk();if(v==='empty'){for(let c of S.active(p()))if(c.exam)S.setExam(p(),c.id,false)}
+ else{let fresh=def()?S.createFromTemplate(def().id,p().chief,def()):initP();fresh.audience=p().audience;fresh.title=p().title;fresh.id=p().id;fresh.department=p().department;w.trial=v==='trial';w.p=makeWork(fresh,w.trial).p;w.custom=copyObj(def()?.config?.custom||{})}
+ w.sessions.forEach(s=>s.manual={});shut();scope='exam';section=formQuery='';pageRows=0;clearFilters();draw();break}
+ case 'batch':{if(wk().sessions.some(r=>Object.keys(r.manual).length)&&!confirm('批量修改后将重置本方案的复核，请先确认已备份。继续？'))return;let n=S.batch(p(),v);wk().sessions.forEach(s=>s.manual={});shut();draw();inform('已设置 '+n+' 项的披露方式');break}
+ case 'formCSV':formCSV();break;
+ case 'upload':if(!noImportInDemo())$('textFile').click();break;
+ case 'cancelFiles':pendingFiles=[];shut();break;
+ case 'acceptFiles':acceptFiles();break;
+ case 'paste':if(!noImportInDemo())pasteDialog();break;
+ case 'addRecord':try{newRecord($('recordName').value,$('rawText').value,$('recordFull').checked);draftText='';goto('results')}catch(er){$('pasteErr').textContent=er.message}break;
+ case 'resetData':dataQuery=dataScope='';draw();break;
+ case 'inclAll':case 'exclAll':for(const s of filteredData())s.included=a==='inclAll';clearFilters();draw();break;
+ case 'viewRaw':showText(wk().sessions.find(s=>s.id===v));break;
+ case 'selectTurn':{const rec=wk().sessions.find(r=>r.id===el.dataset.sid);if(!rec?.included)return inform('该记录已排除，纳入后可回查考点。');wk().sid=rec.id;clearFilters();draw();showTurn(+v);break}
+ case 'remove':if(confirm('移除本次导入的记录及其复核结果？')){wk().sessions=wk().sessions.filter(s=>s.id!==v);clearFilters();draw()}break;
+ case 'viewResult':wk().sid=v;analysisTab='charts';clearFilters();goto('results');break;
+ case 'compare':analysisTab='compare';goto('results');break;
+ case 'analysisTab':analysisTab=v;clearFilters();draw();break;
+ case 'status':case 'group':case 'clearFilter':shut();analysisTab='detail';detailGroup=a==='group'?v:'';detailFilter=a==='status'?v:'';draw(true);break;
+ case 'matrix':{const [i,id]=v.split('|');wk().sid=included()[+i].id;draw();showDetail(id);break}
+ case 'topic':chooseTopic(v);break;
+ case 'scrub':moveTurn($('turn-slider').value,Number(v));break;
+ case 'turn':showTurn(+v);break;
+ case 'detail':showDetail(v);break;
+ case 'transcript':showText(cur());break;
+ case 'judge':{
+ let s=cur(),status=$('judgement').value,turn=+$('judgeTurn').value,note=$('judgeNote').value.trim(),old=s.manual[v];
+ if(status==='ok'&&!turn){$('feedbackErr').textContent='请指定支持该项的问答轮次。';return}
+ if(status==='miss'&&!note){$('feedbackErr').textContent='请填写确认漏问的理由。';return}
+ if(!status)delete s.manual[v];else s.manual[v]={status,turn,note};
+ const o=analysis();if(status&&o.rows.find(r=>r.id===v)?.status!==status){if(old)s.manual[v]=old;else delete s.manual[v];$('feedbackErr').textContent=o.warnings.at(-1)||'当前证据不支持这一结论。';return}
+ shut();draw();inform('复核已应用，图表和明细已同步');break}
+ case 'svg':if($(v))saveSvg(v);break;
+ case 'enlarge':if($(v))modal(({radar:'问诊主题充分率',network:'问诊关系网络图',timeline:'问诊话轮轨迹'})[v],'<div class="largePlot">'+$(v).outerHTML.replace('id="'+v+'"','id="bigplot"')+'</div>',btn('svg','导出 SVG','download','',v)+btn('close','关闭','','primary'),'zoom');break;
+ case 'doc':docTab=v;draw();break;
+ case 'actual':phase('draft');break;
+ case 'copy':await copyLocal(documentText(),'documentText');break;
+ case 'txt':download(docs.find(i=>i[0]===docTab)[1]+'.txt',documentText());break;
+ case 'rawSave':{let s=wk().sessions.find(a=>a.id===v);download(s.title+'.txt',s.raw);break}
+ case 'export':outputDialog();break;
+ case 'csv':case 'csvall':resultCsv(a==='csvall');break;
+ case 'report':{shut();analysisTab='charts';clearFilters();draw();let extra=document.createElement('div');extra.className='printExtra';extra.innerHTML='<h2>'+esc(sessionText(cur()))+'</h2>'+detailList(analysis());$('app').append(extra);window.print();extra.remove();break}
+ case 'print':window.print();break;
+ }
+ }catch(er){inform(er.message)}
+});
+document.addEventListener('change',async e=>{
+ let t=e.target,v=t.value;
+ try{
+ if(t.dataset.exam){let id=t.dataset.exam;S.setExam(p(),id,t.checked);if(t.checked&&S.state(p(),id).mode==='closed')S.setOpen(p(),id,true);draw();return}
+ if(t.id.startsWith('mode_')){let id=t.id.slice(5);S.write(p(),id,{mode:v});wk().sessions.forEach(s=>delete s.manual[id]);draw();return}
+ switch(t.id){
+ case 'session':step(v);break;
+ case 'releaseMode':setReleaseMode(v);break;
+ case 'graphPage':chartTopic='';displayedTurn=0;graphOffset=+v;draw();break;
+ case 'openPlan':caseChange(v);break;
+ case 'dept':deptFilter=v;typeCat='全部';draw();break;
+ case 'section':section=v;pageRows=0;draw();break;
+ case 'e_source':{const modes=S.possibleModes(p(),v);$('editModes').innerHTML=sel('e_mode',[['closed',S.modes.closed],...modes.map(k=>[k,S.modes[k]])],modes.includes('direct')?'direct':modes[0],'披露时机','wide');break}
+ case 'dataScope':dataScope=v;draw();break;
+ case 'detailFilter':detailFilter=v;draw();break;
+ case 'detailGroup':detailGroup=v;draw();break;
+ case 'caseFile':{const files=Array.from(t.files);t.value='';await previewCases(files);break}
+ case 'projectFile':if(t.files[0]){let file=t.files[0];t.value='';if(file.size>16e6)throw Error('文件过大，请使用问迹导出的方案文件');loadPlan(JSON.parse(await file.text()))}break;
+ case 'textFile':{const arr=Array.from(t.files);t.value='';await stageFiles(arr);break}
+ case 'allFull':pendingFiles.forEach((r,i)=>{if(!r.ambiguous)$('full_'+i).checked=t.checked});break;
+ }
+ if(t.dataset.incl){let s=wk().sessions.find(s=>s.id===t.dataset.incl);s.included=t.checked;clearFilters();draw()}
+ }catch(err){inform(err.message)}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;if(t.id==='rawText'){pastePreview();$('pasteErr').textContent=''}
+ if(t.id==='caseSearch'){caseQuery=t.value;$('caselist').innerHTML=caseCards()}
+ if(t.id==='formSearch'){formQuery=t.value;pageRows=0;$('questions').innerHTML=questionTable()}
+ if(t.id==='dataSearch'){dataQuery=t.value;$('dataList').innerHTML=dataList()}
+ if(t.id==='otherChief')document.querySelector('input[name="chief"][value="other"]').checked=true;
+});
+document.addEventListener('keydown',e=>{if(e.target.matches('svg g[data-a]')&&[' ','Enter'].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('pop').addEventListener('click',e=>{if(e.target===$('pop')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)shut()}});
+window.addEventListener('beforeunload',e=>{if(anyUnsaved()){e.preventDefault();e.returnValue=''}});
+draw()

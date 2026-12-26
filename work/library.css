@@ -1,0 +1,25 @@
+/* Standard case tools use the same low-saturation palette as the workbench. */
+.case-version,.banner-context .case-version{display:inline-block;white-space:nowrap;padding:2px 7px;background:#edf4f9;color:#435f7a;font-size:12px;line-height:1.55;letter-spacing:0;border-radius:5px;font-weight:500}
+.banner-context{flex-wrap:wrap;row-gap:5px}
+.banner-context .case-version{background:#ffffffa8;border:1px solid #bbcfe266}
+.lib-overview,.release-box,.ready-path{padding:16px 18px;background:#f0f5fa;border-radius:12px;border:1px solid #d8e5ef}
+.lib-overview p{margin:7px 0}
+.lib-overview small,.ready-path small{display:block;color:#49637c;line-height:1.65}
+.release-box{background:#fcfdff;margin:14px 0}
+.lib-actions{margin-bottom:13px}
+.lib-notice{font-size:14px;color:#375978;background:#e7f0f8;border:1px solid #d6e3ef;border-radius:10px;padding:11px 14px;margin-bottom:15px;gap:8px}
+.lib-changes{max-height:208px;overflow:auto;margin:10px 0}
+.lib-changes>div{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:9px 0;font-size:14px;flex-wrap:wrap}
+.lib-changes b{font-weight:550;overflow-wrap:anywhere;flex:1;min-width:110px}
+.lib-changes span{color:#466c91;font-size:13px}
+.lib-export p:first-child{margin:0;font-size:14px}
+.lib-export label.check{line-height:1.7;color:#385777;font-size:14px}
+.lib-export input[readonly]{color:#58738a;background:#eff4f8}
+.lib-export .twocol{column-gap:14px;row-gap:0;margin:0}
+.lib-export .twocol label{min-width:0}
+.ready-path{margin:14px 0;padding:11px 14px}
+.ready-path code,.lib-overview code{font:13px/1.6 "Cascadia Mono",Consolas,monospace;color:#354e69;overflow-wrap:anywhere}
+.lib-export .check input{margin-top:3px}
+.lib-export .wide{min-width:0;width:100%}
+@media(max-width:660px){.lib-export .twocol{grid-template-columns:minmax(0,1fr)}.banner-context{gap:6px}.current-info .case-version{font-size:11px}.lib-export .wide{font-size:14px}.controls .btn[data-a="catalogTools"] svg{display:none}}
+@media print{#libraryNotice{display:none}}
