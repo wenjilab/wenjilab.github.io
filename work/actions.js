@@ -8,6 +8,13 @@ document.addEventListener('click',async e=>{
  case 'close':stagedLibrary=null;pendingFiles=[];shut();break;
  case 'theory':case 'logic':referencePage();break;
  case 'files':filesDialog();break;
+ case 'localData':localArchive.manage();break;
+ case 'resumeLocal':localArchive.resume(v);break;
+ case 'exportLocal':saveLocal(true,spaces.get(v));break;
+ case 'deleteLocal':localArchive.remove(v);break;
+ case 'clearLocal':localArchive.remove();break;
+ case 'reloadLocal':location.reload();break;
+ case 'recoverLocal':localArchive.recover();break;
 
  case 'bundle':case 'planOnly':saveLocal(a==='bundle');break;
  case 'phase':phase(v);break;
@@ -135,5 +142,5 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.target.matches('svg g[data-a]')&&[' ','Enter'].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('pop').addEventListener('click',e=>{if(e.target===$('pop')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)shut()}});
-window.addEventListener('beforeunload',e=>{if(anyUnsaved()){e.preventDefault();e.returnValue=''}});
-draw()
+window.addEventListener('beforeunload',e=>{if(localArchive.needsWarning()){e.preventDefault();e.returnValue=''}});
+localArchive.start()

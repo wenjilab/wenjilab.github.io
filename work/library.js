@@ -1,4 +1,4 @@
-// The public source, temporary local previews and already opened plans are separate.
+// The public source, personal templates and already opened plans are separate.
 let published=LIBRARY_SEED,localCases=new Map(),stagedLibrary=null,waitingCatalog=null;
 let polling=false,libraryError=false,justExported=null;
 const online=typeof getPublished==='function';
@@ -17,7 +17,7 @@ function catalogRows(batch,local){
  for(const [id,d] of local)all.set(id,d);
  return [...all.values()].sort((a,b)=>a.sort-b.sort||a.id.localeCompare(b.id))
 }
-function setDirectory(batch,previews){
+function installDirectory(batch,previews){
  const next=checkedCases(catalogRows(batch,previews));
  // Do all checks before touching the current list or any open work.
  for(const d of next)S.bank(S.createFromTemplate(d.id,d.chiefs[0],d));
@@ -27,7 +27,9 @@ function setDirectory(batch,previews){
  CATALOG.cases=next;N.refresh();
  typeCat='全部';caseQuery=deptFilter='';caseDisplay=caseDisplay==='list'?'list':'card';
  for(const id of bookmarks)if(!S.templates.has(id))bookmarks.delete(id);
- shut();goto('cases')
+}
+function setDirectory(batch,previews){
+ installDirectory(batch,previews);shut();goto('cases')
 }
 function describeChanges(from,to){
  const old=new Map(from.map(d=>[d.id,d]));
@@ -53,7 +55,7 @@ function changeList(delta){
 function libraryNotice(){
  let messages=[];
  if(waitingCatalog)messages.push('共享库有新版本，'+summaryChanges(describeChanges(published.cases,waitingCatalog.cases))+'。');
- if(localCases.size)messages.push('本次预览 '+localCases.size+' 例，刷新后清除。');
+ if(localCases.size)messages.push('含 '+localCases.size+' 个本地病例模板。');
  if(libraryError)messages.push('更新检查失败，当前病例仍可使用。');
  if(!messages.length)return '';
  return '<div class="lib-notice between wrap"><span>'+esc(messages.join(' '))+'</span>'+btn('catalogTools',waitingCatalog?'查看更新':'病例库管理','grid','link')+'</div>'
@@ -68,10 +70,10 @@ function catalogDialog(){
  <p>${published.cases.length} 个病例　·　目录版本 <code>${esc(published.revision.slice(0,8))}</code></p>
  <small>${online?'打开页面时读取最新目录，在前台每 2 分钟检查一次。':'可导入标准病例试用。此离线副本不会自动连接网站。'}</small></div>
  ${pending}
- <div class="lib-actions">${btn('readCases','导入标准病例预览','upload','choice')+btn('newCaseFile','导出当前标准病例','download','choice')}</div>
- ${localCases.size?`<div class="lib-notice between wrap"><span>本地预览 ${localCases.size} 例</span>${btn('clearPreviews','清除预览','x','link')}</div>`:''}
+ <div class="lib-actions">${btn('readCases','导入本地病例','upload','choice')+btn('newCaseFile','导出当前标准病例','download','choice')}</div>
+ ${localCases.size?`<div class="lib-notice between wrap"><span>本地模板 ${localCases.size} 例</span>${btn('clearPreviews','移除本地模板','x','link')}</div>`:''}
  <h4>更新共享病例库</h4><p>将审核后的标准病例 JSON 提交到 GitHub 仓库的 <code>cases/</code> 目录。网站构建通过后，其他人可在同一网址读取更新。</p>
- ${note('导入只更新本次浏览的目录。请勿将完整方案、问诊文本或评价结果上传到共享仓库。')}`,btn('close','关闭'))
+ ${note('导入的模板仅供本机使用。请勿将完整方案、问诊文本或评价结果上传到共享仓库。')}`,btn('close','关闭'))
 }
 async function checkCatalog(manual=false){
  if(!online||polling)return;
@@ -125,8 +127,8 @@ function stageDefinitions(list){
  stagedLibrary={merged,ids:[...seen],revision:published.revision,base:localCases};
  modal('确认导入病例',`<h3>${summaryChanges(delta)}</h3>${changeList(delta)}
  <p>${duplicates?'已跳过 '+duplicates+' 个相同文件。':''}导入后可以在病例库中打开新版本。已打开的方案、问答和复核结论保持原样。</p>
- ${note('仅在本标签页预览。关闭或刷新后不保留，请妥善保存原始文件。')}`,
- btn('close','取消')+btn('acceptLocalCases','加入本地预览','check','primary'))
+ ${note('确认后加入本机病例库。同编号的共享模板更新到相同或更高版本时会优先显示，已建方案仍保留原版本。')}`,
+ btn('close','取消')+btn('acceptLocalCases','加入本机病例库','check','primary'))
 }
 async function previewCases(files){
  if(!files.length)return;
@@ -147,9 +149,10 @@ function applyLocal(){
  if(pending.ids.length===1){
   const d=S.templates.get(pending.ids[0]);
   setup(d.id)
- }else inform('已加入 '+pending.ids.length+' 个本地预览病例。')
+ }else inform('已加入 '+pending.ids.length+' 个本地病例。')
 }
 function clearLocalCases(){
+ if(!confirm('移除本机导入的全部标准病例模板？已建立的个人方案和问诊记录会保留。'))return;
  setDirectory(published,new Map());inform('已恢复原目录，已打开的方案继续保留。')
 }
 if(online){
@@ -235,7 +238,7 @@ function downloadCase(){
   if(new Blob([body]).size>2000000)throw Error('标准病例文件不能超过 2 MB。');
   download(file,body,'application/json');
   justExported=item;
-  modal('已请求下载标准病例',`<p>请核对下载文件，再按需导入本地预览或提交到仓库。下载操作不会更改共享病例库。</p><div class="ready-path"><code>${esc(file)}</code></div><p>维护者可将审核通过的标准病例放入 <code>cases/</code> 文件夹。请保留旧版本并使用原文件名。</p>`,
-   btn('close','完成')+btn('previewExport','预览此病例','file','primary'))
+  modal('已请求下载标准病例',`<p>请核对下载文件，再按需导入本机病例库或提交到仓库。下载操作不会更改共享病例库。</p><div class="ready-path"><code>${esc(file)}</code></div><p>维护者可将审核通过的标准病例放入 <code>cases/</code> 文件夹。请保留旧版本并使用原文件名。</p>`,
+   btn('close','完成')+btn('previewExport','导入本机','file','primary'))
  }catch(e){$('releaseError').textContent=e.message}
 }
