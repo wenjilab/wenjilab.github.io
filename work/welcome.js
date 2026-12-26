@@ -137,7 +137,7 @@ function landing(rating,tools,actions){
  </section>
  <section class="welcome-steps"><div class="between"><h2>${rating?'评价':'编制'}指南</h2>${rating?btn('localData','本地问诊存档','archive','link'):btn('demo','查看问诊评价示例','chart','link')}</div>
  <div class="welcome-grid">${steps.map(([ic,label,detail],i)=>`<button class="welcome-step" ${act(rating?'ratingGuide':'guide',i)}>
- <span class="welcome-step-icon">${lessonArt(rating,i)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span><span class="guide-num" aria-hidden="true">${fmt(i+1)}</span>${icon('chevron')}</button>`).join('')}</div>
+ <span class="welcome-step-icon">${lessonArt(rating,i)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
  </section>
  <div class="welcome-info">${icon('shield')}<span>${info}</span>
  ${rating?btn('theory','评价依据','arrowRight','link'):btn('localData','管理本地数据','arrowRight','link')}</div>

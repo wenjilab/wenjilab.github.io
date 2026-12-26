@@ -22,26 +22,26 @@ function renderOneFeedback(root,report){
   root.replaceChildren();
   const view=add(root,'section','personalScope');
   add(view,'style','',`
-.personalScope{--pv-ink:#183454;--pv-sub:#516981;--pv-line:#dce6f0;--pv-primary:#2766b3;--pv-light:#edf5ff;display:block;color:var(--pv-ink);font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:left;letter-spacing:normal;margin:20px 0;container-type:inline-size}
+.personalScope{--pv-ink:#142e44;--pv-sub:#445c6d;--pv-line:#cfdae1;--pv-primary:#15587f;--pv-light:#edf5ff;display:block;color:var(--pv-ink);font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:left;letter-spacing:normal;margin:20px 0;container-type:inline-size}
 .personalScope *{box-sizing:border-box;min-width:0}
-.personalScope .pv-ok{--pv-fg:#23588f;--pv-dot:#2766b3;--pv-bg:#e4eef7}
+.personalScope .pv-ok{--pv-fg:#23588f;--pv-dot:#15587f;--pv-bg:#e4eef7}
 .personalScope .pv-partial{--pv-fg:#82521e;--pv-dot:#bb7b32;--pv-bg:#f9f0e1}
 .personalScope .pv-miss{--pv-fg:#973f50;--pv-dot:#ba5366;--pv-bg:#fbe9ee}
 .personalScope .pv-review{--pv-fg:#625182;--pv-dot:#816ea7;--pv-bg:#efebf6}
 .personalScope h2,.personalScope h3,.personalScope p{margin:0;display:block;color:inherit}
 .personalScope h2{font-size:clamp(20px,2vw,25px);line-height:1.45;letter-spacing:-.02em}
 .personalScope h3{font-size:17px;line-height:1.5}
-.personalScope h3:before{display:inline-block;width:4px;height:16px;background:#2766b3;content:"";border-radius:3px;vertical-align:-2px;margin-right:9px}
-.personalScope button{display:block;white-space:normal;font:inherit;background:white;text-align:left;color:inherit;cursor:pointer;margin:0;border-radius:10px;box-shadow:none;overflow-wrap:anywhere;transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
+.personalScope h3:before{display:inline-block;width:4px;height:16px;background:#15587f;content:"";border-radius:3px;vertical-align:-2px;margin-right:9px}
+.personalScope button{display:block;white-space:normal;font:inherit;background:white;text-align:left;color:inherit;cursor:pointer;margin:0;border-radius:5px;box-shadow:none;overflow-wrap:anywhere;transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
 .personalScope button:focus-visible{outline:3px solid #618bc7;outline-offset:2px}
 .personalScope button:enabled:active{transform:translateY(1px)}
 .personalScope button:disabled{cursor:default}
-.personalScope .pv-pad{padding:clamp(15px,2vw,24px);border-radius:16px;background:white;border:1px solid var(--pv-line);box-shadow:0 4px 20px #54789a11}
+.personalScope .pv-pad{padding:clamp(15px,2vw,24px);border-radius:7px;background:white;border:1px solid var(--pv-line);box-shadow:none}
 .personalScope .pv-head{background:radial-gradient(ellipse at top right,#edf4f9,transparent 47%),#fff}
 .personalScope .pv-top{display:flex;align-items:center;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;padding-bottom:19px}
 .personalScope .pv-top .pv-note{margin-top:5px}
 .personalScope .pv-score{display:flex;gap:13px;align-items:center;font-size:14px;color:var(--pv-ink);font-weight:650}
-.personalScope .pv-score .pv-ring{width:90px;height:90px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#2766b3 0%,#209797 var(--pc),#e3edf6 var(--pc));padding:8px;box-shadow:inset 0 0 0 1px #54789a11}
+.personalScope .pv-score .pv-ring{width:90px;height:90px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(#15587f 0%,#209797 var(--pc),#e3edf6 var(--pc));padding:8px;box-shadow:inset 0 0 0 1px #54789a11}
 .personalScope .pv-ring strong{display:grid;place-items:center;border-radius:50%;background:white;color:#23588f;width:100%;height:100%;font-size:22px;letter-spacing:-.04em;line-height:1}
 .personalScope .pv-ring strong.pv-pending{font-size:16px}
 .personalScope .pv-score .pv-note{font-weight:500;margin-top:0}
@@ -67,7 +67,7 @@ function renderOneFeedback(root,report){
 .personalScope .pv-bar span+span{border-left:1px solid white}
 .personalScope .pv-clear{background:transparent;border:1px solid #aeccdf;border-radius:8px;color:#23588f;font-size:13px;padding:6px 11px}
 .personalScope .pv-clear:enabled:hover{background:var(--pv-light);border-color:var(--pv-primary)}
-.personalScope .pv-clear:disabled{color:#516981;border-color:var(--pv-line)}
+.personalScope .pv-clear:disabled{color:#445c6d;border-color:var(--pv-line)}
 .personalScope .pv-selected{padding:8px 11px;background:var(--pv-light);border-radius:8px;margin:6px 0 8px;color:#23588f;font-size:13px;font-weight:600}
 .personalScope .pv-item{padding:14px 0;border-bottom:1px solid var(--pv-line)}
 .personalScope .pv-item:last-child{padding-bottom:0;border-bottom:0}
@@ -235,8 +235,8 @@ function saveFeedback(){
     '<meta name="viewport" content="width=device-width,initial-scale=1">'+
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; img-src data:; base-uri \'none\'; form-action \'none\'; connect-src \'none\'">'+
     '<link rel="icon" href="data:,"><title>问迹 · '+esc(report.title)+'</title>'+
-    '<style>body{margin:0;color:#183454;background:#f5f8fb;font-family:system-ui,"Microsoft YaHei",sans-serif}main{width:min(1100px,94%);margin:0 auto}header{padding:16px max(3%,calc(50% - 550px));display:flex;align-items:center;gap:12px;background:linear-gradient(105deg,#eaf2f8 5%,#e0ebf4 85%,#e8eff6);color:#294765;border-bottom:1px solid #cfdeeb;font-size:15px;letter-spacing:.05em}footer{text-align:center;font-size:13px;margin:24px 3%;color:#516981}@media print{body{background:white}main{width:100%}header{padding:0 0 8px;background:none}footer{display:none}}</style></head>'+
-    '<body><header><svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="#2766b3"/><path d="M5 16H11L14 9L18 23L21 16H27" stroke="#fff" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/></svg><b>问迹</b>护理问诊　/　单次练习反馈</header><main id="singleReport"><noscript>请在允许 JavaScript 的浏览器中打开此反馈网页。</noscript></main>'+
+    '<style>body{margin:0;color:#142e44;background:#edf2f5;font-family:system-ui,"Microsoft YaHei",sans-serif}main{width:min(1100px,94%);margin:0 auto}header{padding:16px max(3%,calc(50% - 550px));display:flex;align-items:center;gap:12px;background:#e1ebf1;color:#294765;border-bottom:1px solid #cfdeeb;font-size:15px;letter-spacing:.05em}footer{text-align:center;font-size:13px;margin:24px 3%;color:#445c6d}@media print{body{background:white}main{width:100%}header{padding:0 0 8px;background:none}footer{display:none}}</style></head>'+
+    '<body><header><svg aria-hidden="true" width="31" height="31" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="9" fill="#15587f"/><path d="M5 16H11L14 9L18 23L21 16H27" stroke="#fff" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/></svg><b>问迹</b>护理问诊　/　单次练习反馈</header><main id="singleReport"><noscript>请在允许 JavaScript 的浏览器中打开此反馈网页。</noscript></main>'+
     '<footer>本报告仅含本次问诊的评价摘要。请妥善保管，避免公开转发。</footer>'+
     '<scr'+'ipt>('+renderOneFeedback.toString()+')(document.getElementById("singleReport"),'+payload+');</scr'+'ipt></body></html>';
   const saved=download('问迹_护理问诊反馈.html',html,'text/html;charset=utf-8');

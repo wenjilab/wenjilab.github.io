@@ -1,9 +1,9 @@
 /* Shared design tokens and navigation for both teaching areas. */
 :root{
- --side:clamp(218px,16.8vw,262px);--gutter:clamp(22px,2.45vw,44px);--rad:15px;
- --ink:#183454;--deep:#194c82;--text:#2e4864;--shade:#516983;--primary:#2766b3;
- --hover:#1e568e;--pale:#eaf3ff;--line:#dce6f0;--base:#f4f7fb;--surface:var(--base);
- --sm-shadow:0 2px 5px #13396205,0 1px 2px #13396204;--lift:0 6px 23px #193e7110,0 2px 4px #193e7108;
+ --side:clamp(218px,16.8vw,262px);--gutter:clamp(22px,2.45vw,44px);--rad:7px;
+ --ink:#142e44;--deep:#133f61;--text:#203747;--shade:#445c6d;--primary:#15537e;
+ --hover:#103f62;--pale:#e5eff6;--line:#cfdae1;--base:#edf2f5;--surface:var(--base);
+ --sm-shadow:none;--lift:0 3px 10px #152f4310;
  --serif:"Noto Serif CJK SC","Songti SC","STSong","SimSun",serif;
 }
 body{background:var(--base);text-rendering:optimizeLegibility;line-height:1.58}
@@ -17,58 +17,58 @@ input[type=checkbox],input[type=radio]{accent-color:var(--primary)}
 input,textarea,select{caret-color:var(--primary)}
 input::placeholder,textarea::placeholder{color:#6b8199}
 input:not([type=checkbox],[type=radio]):focus,select:focus,textarea:focus{border-color:#518bcf;box-shadow:0 0 0 3px #2467b413}
-.btn,.iconbtn{border-radius:9px;font-weight:550}
+.btn,.iconbtn{border-radius:5px;font-weight:550}
 .btn{min-height:39px;gap:8px}
 .btn:not(.link,.primary,.soft,.active):hover,.iconbtn:hover{border-color:#b2cde9;color:var(--primary);background:#f2f7fd}
 .btn.link:hover,.link:hover{color:#10487f;text-decoration:underline;text-underline-offset:.23em}
 .btn.soft{color:#235e9f;background:var(--pale)}
 .btn.soft:hover{background:#deedff}
 #app .btn.primary,#pop .btn.primary,.btn.primary{
- background:linear-gradient(120deg,#3174c4,#2463ae);color:#fff;border:1px solid #2a68b5;
- box-shadow:0 3px 6px #1b53911c,inset 0 1px #ffffff15
+ background:var(--primary);color:#fff;border:1px solid var(--primary);
+ box-shadow:none
 }
-#app .btn.primary:hover,#pop .btn.primary:hover{background:#20599f;border-color:#20599f;box-shadow:0 5px 16px #1a53982b}
+#app .btn.primary:hover,#pop .btn.primary:hover{background:var(--hover);border-color:var(--hover);box-shadow:none}
 .btn.danger{color:#a13b50}
 .panel,.stat,.case-item{border-color:var(--line);box-shadow:var(--sm-shadow)}
 .panel{border-radius:var(--rad)}
 #app .panel .tabs .active{background:var(--pale);color:#1859a1}
 #app .panel .tabs .btn{min-height:35px}
-.hint{border-radius:10px;background:#f0f6fd;color:#345b82}
+.hint{border-radius:5px;background:#f0f6fd;color:#345b82}
 .hint>svg{color:var(--primary)}
-th{background:#f6f9fd;color:#435f7b;font-weight:600}
-td,th{border-color:#e7edf4}
+th{background:#edf2f5;color:#435f7b;font-weight:600}
+td,th{border-color:#dce5eb}
 tbody tr:hover{background:#f7faff}
-#app>footer{color:#5d7590;padding:8px 0;font-size:12px;letter-spacing:.01em}
-#nav{padding:26px 17px 18px;border-color:var(--line);color:var(--ink);background:linear-gradient(180deg,#fff 50%,#f9fbff 100%)}
+#app>footer{color:#506477;padding:8px 0;font-size:12px;letter-spacing:.01em}
+#nav{padding:26px 17px 18px;border-color:var(--line);color:var(--ink);background:#fff}
 #nav .brand{margin:0 8px;gap:12px}
 #nav .brand svg{width:44px!important;height:44px!important;filter:none}
-#nav .brand strong{font-size:23px;font-weight:750;line-height:1.25;letter-spacing:.06em;color:#17487f;gap:8px}
-#nav .brand strong span{font:650 12px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:.095em;color:#32659c}
-#nav .brand small{font-size:12px;color:#5b728d;letter-spacing:.05em;margin-top:3px}
-#nav .navtitle{margin:38px 14px 12px;font-size:12.5px;color:#657d96;letter-spacing:.08em}
+#nav .brand strong{font-size:23px;font-weight:750;line-height:1.25;letter-spacing:.06em;color:#133957;gap:8px}
+#nav .brand strong span{font:650 12px/1.1 "Segoe UI",Arial,sans-serif;letter-spacing:.095em;color:#325975}
+#nav .brand small{font-size:12px;color:#495f73;letter-spacing:.05em;margin-top:3px}
+#nav .navtitle{margin:38px 14px 12px;font-size:12.5px;color:#536979;letter-spacing:.08em}
 #nav nav button{background:transparent;color:#455f79;gap:14px;padding:13px 16px;min-height:49px;letter-spacing:.04em;font-size:16px;font-weight:550;margin-bottom:6px}
-#nav nav button.current{background:linear-gradient(115deg,#e3effd 0%,#eaf3ff);color:#1a5eaa;box-shadow:none;font-weight:680}
+#nav nav button.current{background:#dceaf4;color:#16496f;box-shadow:none;font-weight:680}
 #nav nav button.current:after{width:3px;height:17px;box-shadow:none;background:#377bc8;position:absolute;left:0;border-radius:0 4px 4px 0}
 #nav nav button:hover:not(.current),#nav .helper button:hover{background:#f1f6fd;color:var(--primary)}
 #nav nav button svg{height:21px!important;width:21px!important}
-#nav .sidecase{border:1px solid #dfebf6;background:#f5f9ff;box-shadow:none;margin-top:10px;padding:10px 12px;border-radius:12px}
+#nav .sidecase{border:1px solid #dfebf6;background:#f5f9ff;box-shadow:none;margin-top:10px;padding:10px 12px;border-radius:7px}
 #nav .sidecase .side-name{font-weight:620;line-height:1.5;display:flex;gap:6px;color:#23496e}
-#nav .side-save{background:#fff;border-color:#d7e5f3;color:#265e96;border-radius:8px}
+#nav .side-save{background:#fff;border-color:#d7e5f3;color:#265e96;border-radius:5px}
 #nav .side-save:hover{background:#e6f1ff}
-#nav .editing-panel{border-color:#e5edf6;margin-top:22px;padding-top:19px}
+#nav .editing-panel{border-color:#dfe8ee;margin-top:22px;padding-top:19px}
 #nav .editing-head{padding:0 12px 11px;font-size:13.5px;color:#516982}
 #nav .editing-head span{border-radius:6px;background:#edf3fa;color:#375b80;font-weight:600}
-#nav .editing-empty{gap:11px;padding:24px 2px 14px;line-height:1.75;color:#667e98;font-size:12.5px}
+#nav .editing-empty{gap:11px;padding:24px 2px 14px;line-height:1.75;color:#4a6273;font-size:12.5px}
 #nav .editing-empty svg{width:53px;height:53px;color:#75a0c9;opacity:.75;filter:saturate(.77)}
-#nav .editing-row{margin-bottom:5px;padding:5px 9px;border-radius:9px}
+#nav .editing-row{margin-bottom:5px;padding:5px 9px;border-radius:5px}
 #nav .editing-row.is-current{background:#eff6ff;border-color:#d8e7f8;box-shadow:none}
 #nav .editing-row:hover{background:#f3f8fe}
-#nav .editing-clear{min-height:35px;border:1px solid #dfebf6;color:#426685;background:white;border-radius:8px}
+#nav .editing-clear{min-height:35px;border:1px solid #dfebf6;color:#426685;background:white;border-radius:5px}
 #nav .editing-clear:disabled{display:none}
 #nav .editing-clear:hover{background:#fff6f6;border-color:#f1d7db;color:#aa4153}
-#nav .helper{border-top:1px solid #e5edf6;padding:12px 0 0}
+#nav .helper{border-top:1px solid #dfe8ee;padding:12px 0 0}
 #nav .helper button{padding:10px 13px;font-size:14px;margin:0;color:#435e79}
-#nav .archive-status{display:flex;background:#edf5fd;padding:13px;gap:12px;margin:14px 0 0;color:#234f80;border-radius:12px;border:none;font-weight:550}
+#nav .archive-status{display:flex;background:#edf5fd;padding:13px;gap:12px;margin:14px 0 0;color:#234f80;border-radius:7px;border:none;font-weight:550}
 #nav .archive-status:hover{background:#e6f1ff}
 #nav .archive-status small{font-weight:400;margin-top:2px}
 #nav .archive-status b{color:#52718f;font-size:11px}
@@ -97,17 +97,17 @@ tbody tr:hover{background:#f7faff}
 .site-head .controls>.btn svg{color:var(--primary)}
 .site-head .controls>.btn.primary svg{color:white}
 .display-tools{display:inline-flex;align-items:center;gap:7px}
-.display-tools:before{content:"";width:1px;height:23px;background:#dce7f2;margin-inline:5px 7px}
+.display-tools:before{content:"";width:1px;height:23px;background:#cfdae1;margin-inline:5px 7px}
 .site-head .controls>.display-tools:only-child:before{display:none}
-#app .controls .enter-lecture{background:#edf5ff;border:1px solid transparent;color:#215e9e;box-shadow:none;min-height:38px;padding:7px 12px;font-size:14px}
+#app .controls .enter-lecture{background:#e3edf4;border:1px solid transparent;color:#215e9e;box-shadow:none;min-height:38px;padding:7px 12px;font-size:14px}
 #app .controls .enter-lecture:hover{background:#dcecff;border-color:#cfdef1}
 .site-head .controls .display-tools .iconbtn{margin-right:-6px}
 #app .tabbar.phase{margin-top:-4px;margin-bottom:20px;border-color:#d5e2ef}
 #app .phase .tabs{gap:clamp(16px,2.2vw,38px);position:relative;padding:0}
-#app .phase .tabs .btn{font-size:15px;font-weight:550;padding:2px 2px 13px;color:#526b88;min-height:37px;line-height:1.55;gap:8px}
-#app .phase .tabs .btn.active{color:#185ba7;font-weight:680}
+#app .phase .tabs .btn{font-size:15px;font-weight:550;padding:2px 2px 13px;color:#43586c;min-height:37px;line-height:1.55;gap:8px}
+#app .phase .tabs .btn.active{color:#144f79;font-weight:680}
 #app .phase .btn.active:after{background:var(--primary)}
-.phase .step-no{background:#e5edf6;color:#5a7390;font-size:12px}
+.phase .step-no{background:#dfe8ee;color:#5a7390;font-size:12px}
 .phase .active .step-no{background:var(--primary);color:white}
 .demo-warning{display:flex;background:#e9f5f6;border:1px solid #d0e8eb;color:#29666e;font-size:13px;padding:8px 16px;margin-bottom:14px}
 #app .demo{color:#206b72;background:#e2f4f1}
@@ -175,7 +175,7 @@ tbody tr:hover{background:#f7faff}
  #nav .brand svg{width:27px!important;height:27px!important}
  #nav .brand strong{font-size:17px;letter-spacing:.03em}
  #nav nav{gap:2px}
- #nav nav button{min-height:36px;border-radius:8px;font-size:14px;padding:7px 10px;letter-spacing:0}
+ #nav nav button{min-height:36px;border-radius:5px;font-size:14px;padding:7px 10px;letter-spacing:0}
  #nav nav button svg{display:none}
  #nav .helper button{padding:6px 4px}
  #nav .helper{gap:3px}

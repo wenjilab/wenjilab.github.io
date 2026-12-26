@@ -2,16 +2,19 @@
 let lastAuthor='home',lastPractice=activeId,lastLoadPage='form';
 const isAuthoring=()=>['home','cases','form','docs'].includes(page);
 const newKey=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
+function developerInfo(mobile=false){
+ return `<div class="site-credit${mobile?' mobile-credit':''}">${mobile?'<b>问迹 WENJI · v'+APP_VERSION+'</b>':''}<span>开发者 <strong lang="en">HF FENG</strong></span><span>联系方式 <a href="mailto:24984@qq.com">24984@qq.com</a></span></div>`
+}
 function sidebar(){
  const work=wk(),active=isAuthoring()?'build':'evaluate',num=S.metrics(p()).assessed;
- $('nav').innerHTML=`<div class="brand">${brandMark()}<div><strong>问迹 <span lang="en">WENJI</span></strong><small>护理问诊教学与评价</small></div></div>
+ $('nav').innerHTML=`<button type="button" class="brand" ${act('home')} aria-label="问迹 WENJI · 返回主页" title="返回主页">${brandMark()}<span class="brand-copy"><strong>问迹 <span lang="en">WENJI</span></strong><small>护理问诊教学与评价</small></span></button>
  <div class="navtitle">教学工作台</div><nav aria-label="主要功能">${navs.map(([id,name,ic])=>'<button '+act('area',id)+' class="'+(active===id?'current':'')+'" '+(active===id?'aria-current="page"':'')+'>'+icon(ic)+name+'</button>').join('')}</nav>
  ${['home','evalHome'].includes(page)?'':`<div class="sidecase"><div class="between"><small>${work.demo?'演示方案':'当前方案'}</small>${ib('settings','修改方案','settings')}</div>
  <button class="side-name" ${act('plans')} title="切换已打开的方案">${esc(stageLabel())}${icon('swap')}</button>
  <div class="side-count"><span><b>${num}</b> 个考点</span><span><b>${included().length}</b> 份问诊</span></div>
  <button class="side-save" ${act('bundle')}>${icon('download')} 导出当前方案</button></div>`}
  ${isAuthoring()?editingSidebar():ratingsSidebar()}<div class="helper"><button aria-label="设计依据" title="设计依据" ${act('theory')}>${icon('book')}设计依据</button><button aria-label="方案与文件" title="方案与文件" ${act('files')}>${icon('folder')}方案与文件</button></div>
- ${localArchive.indicator()}`;
+ ${localArchive.indicator()}${developerInfo()}`;
 }
 function head(title,desc,bar=''){
  const author=isAuthoring(),tabsHere=author?[['cases','选择病例'],['form','问诊清单'],['docs','病历与提示词']]:[['data','问诊记录'],['charts','图表总览'],['detail','考点明细'],['compare','记录对比'],['review','病历对照'],['draft','采集病历']];

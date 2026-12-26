@@ -1,12 +1,12 @@
 /* The lecture controls stay at the original scale for a predictable way out. */
 #lectureStrip:not([hidden]){
  display:flex;align-items:center;gap:13px;padding:8px var(--gutter);position:sticky;top:0;
- background:linear-gradient(104deg,#163960,#21558a);color:#fff;box-shadow:0 3px 10px #122f5114;z-index:35
+ background:#153c58;color:#fff;box-shadow:0 3px 10px #122f5114;z-index:35
 }
 #lectureStrip :is(.lecture-name,.read-size,.lesson-menu){display:flex;align-items:center}
 #lectureStrip .lecture-name{font-size:16px;letter-spacing:.04em;gap:9px;font-weight:600;margin-right:14px}
 #lectureStrip .lecture-name svg{width:21px;height:21px;color:#cbe6ff}
-#lectureStrip :is(.lesson-menu,.read-size){padding:3px;border-radius:10px;background:#0a284961;gap:2px}
+#lectureStrip :is(.lesson-menu,.read-size){padding:3px;border-radius:5px;background:#0a284961;gap:2px}
 #lectureStrip .read-size{margin-left:auto}
 #lectureStrip .read-size output{min-width:47px;font-size:14px;text-align:center;font-variant-numeric:tabular-nums}
 #lectureStrip button{font-size:14px;box-shadow:none;border:0;background:none;color:#fff;border-radius:7px;padding:6px 14px;min-height:33px}

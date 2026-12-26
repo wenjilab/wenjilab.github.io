@@ -1,6 +1,6 @@
 const shortNames={sput:'有无咳痰',color:'痰色',texture:'痰液性状',amount:'痰量变化',ease:'排痰难易',exert:'气促情境',limit:'活动受限',smoke:'吸烟状态',packs:'日均烟量',years:'吸烟年限',drug:'吸入药及装置',tech:'操作困难',freq:'用药频次',home:'居家吸氧',hours:'吸氧时长'};
 const cut=(x,n=8)=>x.length>n?x.slice(0,n-1)+'…':x;
-const plotInk={ok:'#2766b3',partial:'#b9761e',review:'#8160ac',miss:'#b74b58'};
+const plotInk={ok:'#15587f',partial:'#a86712',review:'#725693',miss:'#b74b58'};
 function plotMark(state,x,y){
  const fill=plotInk[state];
  if(state==='partial')return `<path d="M${x} ${y-7}l7 7-7 7-7-7Z" fill="${fill}"/>`;
@@ -34,13 +34,13 @@ function radar(rows){
  let s='';
  for(let k=5;k>0;k--)s+=`<polygon points="${polygon(()=>k/5)}" fill="${k%2?'#f2f7fc':'#fcfdff'}" stroke="#c9dcef" stroke-linejoin="round"/>`;
  dimensions.forEach((z,i)=>{const [a,b]=coord(i,1);s+=`<path d="M${x} ${y}L${a} ${b}" stroke="#cddeee"/>`});
- s+=`<polygon points="${polygon((i,z)=>z.ok/z.total)}" fill="#4785d2" fill-opacity=".20" stroke="#2766b3" stroke-linejoin="round" stroke-width="3"/>`;
+ s+=`<polygon points="${polygon((i,z)=>z.ok/z.total)}" fill="#4785d2" fill-opacity=".20" stroke="#15587f" stroke-linejoin="round" stroke-width="3"/>`;
  const prev=baseline(rows);
  if(prev)s+=`<polygon points="${polygon((i,z)=>prev[i].ok/prev[i].total)}" stroke="#c0761e" stroke-width="2.6" stroke-dasharray="6 5" fill="none"/>`;
  dimensions.forEach((z,i)=>{
  const [a,b]=coord(i,z.ok/z.total),[lx,ly]=coord(i,1),rad=i*2*Math.PI/n;
  const tx=lx+Math.sin(rad)*55,ty=ly-29*Math.cos(rad)-4;
- s+=hit('group',z.name,z.name+' · '+z.ok+'/'+z.total,`<circle cx="${a}" cy="${b}" r="5.2" fill="white" stroke="#2766b3" stroke-width="3"/><rect x="${tx-62}" y="${ty-18}" width="124" height="44" fill="#ffffff" fill-opacity="0"/>`+textAt(tx,ty,cut(z.name,7),{f:17,w:650})+textAt(tx,ty+21,percent(z.ok,z.total)+'  ('+z.ok+'/'+z.total+')',{c:'#2766b3',w:600,f:16}));
+ s+=hit('group',z.name,z.name+' · '+z.ok+'/'+z.total,`<circle cx="${a}" cy="${b}" r="5.2" fill="white" stroke="#15587f" stroke-width="3"/><rect x="${tx-62}" y="${ty-18}" width="124" height="44" fill="#ffffff" fill-opacity="0"/>`+textAt(tx,ty,cut(z.name,7),{f:17,w:650})+textAt(tx,ty+21,percent(z.ok,z.total)+'  ('+z.ok+'/'+z.total+')',{c:'#15587f',w:600,f:16}));
  });
  return svg('radar',480,355,s,'按各主题纳入的细项数计算资料充分率')
 }
@@ -73,14 +73,14 @@ function network(rows){
  })
  })
  });
- let core=`<circle cx="${cx}" cy="${cy}" r="53" fill="#f0f6fc" stroke="#c5dbf2"/><circle cx="${cx}" cy="${cy}" r="46" fill="#2766b3"/><g transform="translate(${cx-13},${cy-26}) scale(1.08)" stroke="white" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${glyphs[p().kind==='copd'?'lungs':'speech']}</g>`+textAt(cx,cy+17,'本次问诊',{f:15,c:'#fff',w:600});
+ let core=`<circle cx="${cx}" cy="${cy}" r="53" fill="#f0f6fc" stroke="#c5dbf2"/><circle cx="${cx}" cy="${cy}" r="46" fill="#15587f"/><g transform="translate(${cx-13},${cy-26}) scale(1.08)" stroke="white" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${glyphs[p().kind==='copd'?'lungs':'speech']}</g>`+textAt(cx,cy+17,'本次问诊',{f:15,c:'#fff',w:600});
  return svg('network',W,H,bg+nodes+hit('transcript','', '查看逐轮问答',core),'本次问诊、主题、考点与原文证据的关系')
 }
 function timeline(out){
  const groups=grouped(out.rows.filter(r=>r.status!=='document')),n=out.turns.length;
  if(!n||!groups.length)return empty('暂无话轮标注');
  const W=Math.max(875,144+29*n),H=54+groups.length*35,unit=(W-140)/n;
- let labels=textAt(7,26,'话轮',{a:'start',f:14,c:'#516983'}),lines='',dots='';
+ let labels=textAt(7,26,'话轮',{a:'start',f:14,c:'#40596c'}),lines='',dots='';
  groups.forEach((g,j)=>{
  const y=57+j*35;
  labels+=hit('group',g.name,g.name,textAt(7,y+5,cut(g.name,8),{a:'start',f:15,w:600}));
@@ -88,11 +88,11 @@ function timeline(out){
  for(const t of out.turns){
  let x=127+unit*(t.id-.5),focus=g.rows.some(r=>r.evidence.includes(t.id)),ctx=g.rows.some(r=>r.context.includes(t.id));
  if(!focus&&!ctx)continue;
- seen.push(x);dots+=hit('turn',t.id,'第'+t.id+'轮 · '+g.name+(focus?' · 直接证据':' · 相关上下文'),`<circle cx="${x}" cy="${y}" r="${focus?7.8:6}" fill="${focus?'#2766b3':'#fff'}" stroke="${focus?'white':'#168a90'}" stroke-width="${focus?1.5:2.6}"/>`,g.name)
+ seen.push(x);dots+=hit('turn',t.id,'第'+t.id+'轮 · '+g.name+(focus?' · 直接证据':' · 相关上下文'),`<circle cx="${x}" cy="${y}" r="${focus?7.8:6}" fill="${focus?'#15587f':'#fff'}" stroke="${focus?'white':'#168a90'}" stroke-width="${focus?1.5:2.6}"/>`,g.name)
  }
  if(seen.length>1)lines+=`<path data-topic="${esc(g.name)}" d="M${seen[0]} ${y} H${seen.at(-1)}" stroke="#aec7e2" stroke-width="2" pointer-events="none"/>`;
  });
- let cols=out.turns.map(t=>{let x=127+unit*(t.id-.5);return hit('turn',t.id,'第'+t.id+'轮 '+t.q,`<rect x="${x-unit/2+1.5}" y="5" width="${unit-3}" height="${H-10}" rx="6" fill="${t.id%2?'#f2f6fb':'#fafbfd'}"/>`+textAt(x,26,fmt(t.id),{f:14,c:'#516983'}))}).join('');
+ let cols=out.turns.map(t=>{let x=127+unit*(t.id-.5);return hit('turn',t.id,'第'+t.id+'轮 '+t.q,`<rect x="${x-unit/2+1.5}" y="5" width="${unit-3}" height="${H-10}" rx="6" fill="${t.id%2?'#f2f6fb':'#fafbfd'}"/>`+textAt(x,26,fmt(t.id),{f:14,c:'#40596c'}))}).join('');
  const axis=`<g class="track-labels"><rect width="126" height="${H}" fill="white"/>${labels}</g>`;
  return svg('timeline',W,H,cols+lines+dots+axis,'问诊话轮轨迹，点击轮次查看问答').replace('<svg ','<svg style="--track-w:'+W+'px" ')
 }
@@ -110,8 +110,8 @@ function charts(out){
  const pages=Math.ceil(rows.length/16),pending=valid&&numbers.review===rows.length;
  return topicsBar(out)+`<section class="chartgrid">
  <article class="panel graph">${plotHead(groups.length>=3&&groups.length<=8?'问诊主题雷达图':'各主题资料充分率','orbit',valid&&!pending?'radar':'')}
- <div class="chartarea">${pending?empty('逐项复核后可查看图表','全部可评价条目尚待复核。点击考点，关联问答并核对判定。',btn('phase','核对考点','clipboard','soft','detail')):radar(rows)}</div><div class="footgraph"><span class="legend"><i style="background:#2766b3"></i>${baseline(rows)?'补问后':'资料充分率'}</span>${baseline(rows)?'<span class="legend"><b style="width:18px;border-top:2px dashed #c0761e"></b>原始问诊</span>':'<span>充分项数 / 可评价项数</span>'}</div></article>
+ <div class="chartarea">${pending?empty('逐项复核后可查看图表','全部可评价条目尚待复核。点击考点，关联问答并核对判定。',btn('phase','核对考点','clipboard','soft','detail')):radar(rows)}</div><div class="footgraph"><span class="legend"><i style="background:#15587f"></i>${baseline(rows)?'补问后':'资料充分率'}</span>${baseline(rows)?'<span class="legend"><b style="width:18px;border-top:2px dashed #c0761e"></b>原始问诊</span>':'<span>充分项数 / 可评价项数</span>'}</div></article>
  <article class="panel graph">${plotHead('问诊关系网络图','graph',valid?'network':'',pages>1?sel('graphPage',Array.from({length:pages},(_,i)=>[i,'第 '+(i+1)+' 组']),graphOffset,'关系图分组'):'')}
  <div class="chartarea network-view">${network(rows)}</div><div class="footgraph">${['ok','partial','review','miss'].filter(k=>numbers[k]).map(plotKey).join('')}<span>点选考点回查原话</span></div></article></section>
- <section class="panel timeline">${plotHead('问诊话轮轨迹','activity',out.turns.length&&out.rows.some(r=>r.status!=='document')?'timeline':'',btn('transcript','全部问答','speech','soft'))}<div class="scroll">${timeline(out)}</div><div class="footgraph"><span class="legend"><i style="background:#2766b3"></i>直接证据</span><span class="legend"><i style="border:2px solid #168a90"></i>相关上下文</span><span>点击轮次查看问答，连线表示同一主题再次出现</span></div>${turnInspector(out)}</section>`
+ <section class="panel timeline">${plotHead('问诊话轮轨迹','activity',out.turns.length&&out.rows.some(r=>r.status!=='document')?'timeline':'',btn('transcript','全部问答','speech','soft'))}<div class="scroll">${timeline(out)}</div><div class="footgraph"><span class="legend"><i style="background:#15587f"></i>直接证据</span><span class="legend"><i style="border:2px solid #168a90"></i>相关上下文</span><span>点击轮次查看问答，连线表示同一主题再次出现</span></div>${turnInspector(out)}</section>`
 }
