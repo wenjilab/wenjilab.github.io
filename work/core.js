@@ -34,7 +34,7 @@ function startPlan(d,chief=d.chiefs[0]){
  return makeWork(S.createFromTemplate(d.id,chief,d),d.id==='copd'&&!d.config)
 }
 const initialCase=S.templates.get('copd')||CATALOG.cases[0];
-let spaces=new Map([[initialCase.id,startPlan(initialCase)]]),activeId=initialCase.id,page='cases',docTab='patient',analysisTab='charts',typeCat='全部',caseQuery='',deptFilter='',scope='exam',section='',formQuery='',dataQuery='',dataScope='',turnQuery='',turnFilter='',detailFilter='',detailGroup='',pageRows=0,graphOffset=0,draftText='',editing=null;
+let spaces=new Map([[initialCase.id,startPlan(initialCase)]]),activeId=initialCase.id,page='home',docTab='patient',analysisTab='charts',typeCat='全部',caseQuery='',deptFilter='',scope='exam',section='',formQuery='',dataQuery='',dataScope='',turnQuery='',turnFilter='',detailFilter='',detailGroup='',pageRows=0,graphOffset=0,draftText='',editing=null;
 const wk=()=>spaces.get(activeId),p=()=>wk().p,def=()=>S.definition(p()),cur=()=>wk().sessions.find(r=>r.id===wk().sid&&r.included),included=()=>wk().sessions.filter(r=>r.included);
 const labelDesc=id=>({A:'未问痰量',B:'已问绝对量，患者未明确',C:'第 9 轮追问相对变化',D:'第 31、32 轮补问痰量与排痰难易'})[id]||'导入的模拟问诊';
 function analysis(ss=cur()){
@@ -46,10 +46,10 @@ const eligible=rows=>rows.filter(r=>!['document','skip'].includes(r.status)),cou
 const objectList=o=>Object.entries(o),modesFor=c=>[['closed',S.modes.closed],...S.possibleModes(p(),c.source).map(k=>[k,S.modes[k]])],units=()=>S.bank(p()).items.map(q=>S.state(p(),q.id)),rowName=c=>wk().custom[c.id]?.name||c.name;
 function inform(t){$('msg').textContent=t;$('msg').hidden=false;clearTimeout(inform.timer);inform.timer=setTimeout(()=>$('msg').hidden=true,3400)}
 function modal(title,content,footer='',kind=''){
- const d=$('pop');d.className=kind;d.innerHTML='<div class="modalhead"><h2>'+esc(title)+'</h2>'+ib('close','关闭','x')+'</div><div class="modalbody">'+content+'</div>'+(footer?'<div class="modalfoot">'+footer+'</div>':'');
+ const d=$('pop');if(d.open)localArchive.finishEditor();d.className=kind;d.innerHTML='<div class="modalhead"><h2>'+esc(title)+'</h2>'+ib('close','关闭','x')+'</div><div class="modalbody">'+content+'</div>'+(footer?'<div class="modalfoot">'+footer+'</div>':'');
  if(!d.open)d.showModal();d.querySelector('.modalbody').scrollTop=0
 }
-function shut(){if($('pop').open)$('pop').close();$('pop').innerHTML=''}
+function shut(){if($('pop').open){localArchive.finishEditor();$('pop').close()}$('pop').innerHTML=''}
 function download(name,data,type='text/plain;charset=utf-8'){const link=document.createElement('a');let url=URL.createObjectURL(new Blob([data],{type}));link.href=url;link.download=name.replace(/[\\/:*?"<>|]/g,'_');document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),15000)}
 function csv(name,lines){download(name+'.csv','\uFEFF'+lines.map(row=>row.map(val=>{let t=String(val??'');if(/^\s*[=+@-]/.test(t))t="'"+t;return '"'+t.replaceAll('"','""')+'"'}).join(',')).join('\r\n'),'text/csv;charset=utf-8')}
 const stageLabel=()=>def()&&p().title===def().dx+' · 护理评估'?N.shortDx(def()):p().title;
@@ -59,8 +59,8 @@ function refreshSession(){if(!cur())wk().sid=included()[0]?.id||''}
 function clearFilters(){chartTopic='';displayedTurn=0;activeChart=null;detailGroup=detailFilter=turnFilter=turnQuery='';graphOffset=0}
 function draw(top=false){
  if(page!=='results'||analysisTab!=='charts')activeChart=null;
- refreshSession();localArchive.capture();sidebar();
- $('app').innerHTML=({cases:casesPage,form:formPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>资料仅在本机处理，重要记录请导出备份。</span></footer>';
+ refreshSession();rememberEditing();localArchive.capture();sidebar();
+ $('app').innerHTML=({home:welcomePage,cases:casesPage,form:formPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>资料仅在本机处理，重要记录请导出备份。</span></footer>';
  initChartControls();if(top)window.scrollTo(0,0)
 }
 function goto(k){shut();page=k;if(isAuthoring())lastAuthor=k;draw(true)}

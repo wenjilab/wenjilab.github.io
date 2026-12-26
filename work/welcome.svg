@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 360" fill="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
+ <defs>
+  <linearGradient id="wh-board" x2=".8" y2="1">
+   <stop stop-color="#c2e5fc"/><stop offset=".36" stop-color="#92c0e5"/><stop offset=".75" stop-color="#70a1cb"/><stop offset="1" stop-color="#577fa9"/>
+  </linearGradient>
+  <linearGradient id="wh-edge" x2=".8" y2=".35">
+   <stop stop-color="#7899bd"/><stop offset=".14" stop-color="#507ba4"/><stop offset="1" stop-color="#3f6892"/>
+  </linearGradient>
+  <linearGradient id="wh-sheet" x2=".48" y2="1">
+   <stop stop-color="#fff"/><stop offset=".58" stop-color="#f9fcff"/><stop offset="1" stop-color="#eaf4fc"/>
+  </linearGradient>
+  <linearGradient id="wh-silver" x2=".2" y2="1">
+   <stop stop-color="#bfdaed"/><stop offset=".15" stop-color="#fafdff"/><stop offset=".43" stop-color="#cfe5f6"/><stop offset=".72" stop-color="#8baacc"/><stop offset=".9" stop-color="#aac5de"/><stop offset="1" stop-color="#6289ad"/>
+  </linearGradient>
+  <linearGradient id="wh-sheen" x1=".12" y1=".13" x2=".96" y2=".72">
+   <stop stop-color="#fbffff"/><stop offset=".18" stop-color="#aec9de"/><stop offset=".33" stop-color="#6b8aa7"/><stop offset=".48" stop-color="#e6f5ff"/><stop offset=".62" stop-color="#fffeff"/><stop offset=".85" stop-color="#aac5dc"/><stop offset="1" stop-color="#6f92ba"/>
+  </linearGradient>
+  <linearGradient id="wh-blue" x2=".4" y2="1">
+   <stop stop-color="#86c7ed"/><stop offset="1" stop-color="#4d8bc5"/>
+  </linearGradient>
+  <linearGradient id="wh-pulse" x2="1" y2="0">
+   <stop stop-color="#86c5db"/><stop offset=".4" stop-color="#478dd1"/><stop offset=".8" stop-color="#3d87c2"/><stop offset="1" stop-color="#70b3cf"/>
+  </linearGradient>
+  <linearGradient id="wh-hose" x1=".03" y1=".02" x2=".82" y2="1">
+   <stop stop-color="#699ad5"/><stop offset=".58" stop-color="#406fa7"/><stop offset="1" stop-color="#315882"/>
+  </linearGradient>
+  <linearGradient id="wh-hose-edge" x1=".1" y1=".3" x2=".7" y2="1">
+   <stop stop-color="#97c9f7"/><stop offset=".55" stop-color="#75a7d9"/><stop offset="1" stop-color="#6799cc"/>
+  </linearGradient>
+  <linearGradient id="wh-diaphragm" x1=".1" y1=".04" x2=".65" y2="1">
+   <stop stop-color="#eef8ff"/><stop offset=".31" stop-color="#fff"/><stop offset=".81" stop-color="#daebf8"/><stop offset="1" stop-color="#bfd9ed"/>
+  </linearGradient>
+  <pattern id="wh-grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10V0H10" stroke="#7bafce" stroke-width=".75" opacity=".4"/></pattern>
+  <pattern id="wh-dots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#6ca2ca" opacity=".47"/></pattern>
+  <radialGradient id="wh-aura">
+   <stop stop-color="#8fc3ea" stop-opacity=".55"/><stop offset=".8" stop-color="#89bce2" stop-opacity=".22"/><stop offset="1" stop-color="#8bbfe6" stop-opacity="0"/>
+  </radialGradient>
+  <filter id="wh-lift" x="-.5" y="-.5" width="2.2" height="2.3" color-interpolation-filters="sRGB">
+   <feDropShadow dx="4" dy="13" stdDeviation="12" flood-color="#345e89" flood-opacity=".24"/>
+   <feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#4f7ba3" flood-opacity=".19"/>
+  </filter>
+  <filter id="wh-under" x="-.5" y="-.5" width="2.2" height="2.3" color-interpolation-filters="sRGB">
+   <feDropShadow dx="2" dy="4" stdDeviation="3.2" flood-color="#335b86" flood-opacity=".28"/>
+  </filter>
+  <path id="wh-plus" d="M-4-10q0-2 2-2h4q2 0 2 2v6h6q2 0 2 2v4q0 2-2 2H4v6q0 2-2 2h-4q-2 0-2-2V4h-6q-2 0-2-2v-4q0-2 2-2h6Z"/>
+  <g id="wh-check">
+   <rect width="14" height="14" rx="4.5" fill="url(#wh-blue)"/>
+   <path d="M3.8 7.1l2.3 2.3 4.4-4.8" stroke="white" stroke-width="1.85"/>
+  </g>
+  <path id="wh-clip" d="M-45 10v-7q0-8 8-8h18q3 0 4-4a15.5 15.5 0 0 1 30 0q1 4 4 4h18q8 0 8 8v7q0 6-6 6h-78q-6 0-6-6"/>
+  <path id="wh-ears" d="M-29-110C-52-111-62-96-61-78L-56-47M29-110C52-111 62-96 61-78L56-47"/>
+  <path id="wh-fork" d="M-56-48C-51-24-41-5-16 4Q-1 9 0 26Q1 9 16 4C41-5 51-24 56-48"/>
+  <path id="wh-tube" d="M365.5 202C354 240 374 254 405 245C455 230 460 293 404 309C352 324 319 294 303 258"/>
+  <g id="wh-earbud">
+   <rect x="-5" y="-4.7" width="15" height="9.4" rx="4" fill="#4e719a"/>
+   <path d="M-2-5Q1-8 6-8H10Q13-8 13-5V5Q13 8 10 8H6Q1 8-2 5Z" fill="url(#wh-hose)" stroke="#365d8f" stroke-width="1.1"/>
+   <path d="M3-4.5q3-1 7-1" stroke="#bddfff" stroke-width="2" opacity=".73"/>
+  </g>
+ </defs>
+ <ellipse cx="274" cy="185" rx="247" ry="171" fill="url(#wh-aura)"/>
+ <g stroke="#7caad2" opacity=".43">
+  <ellipse cx="275" cy="180" rx="206" ry="145" transform="rotate(-12 275 180)" stroke-dasharray="2 9"/>
+  <ellipse cx="275" cy="180" rx="234" ry="122" transform="rotate(-14 275 180)" stroke-opacity=".72"/>
+ </g>
+ <path d="M32 110h100v121H32zM429 126h89v87h-89z" fill="url(#wh-dots)" opacity=".68"/>
+ <g fill="url(#wh-blue)">
+  <use href="#wh-plus" transform="translate(83 92) rotate(-8) scale(.87)" opacity=".66"/>
+  <use href="#wh-plus" transform="translate(483 196) rotate(9) scale(.8)" opacity=".65"/>
+  <use href="#wh-plus" transform="translate(95 268) scale(.55)" opacity=".5"/>
+  <circle cx="363" cy="34" r="4.2" opacity=".65"/><circle cx="62" cy="210" r="3.1" opacity=".75"/>
+ </g>
+ <g fill="#f6fcff" stroke="#a2c9e6" stroke-width="1.3">
+  <circle cx="41" cy="175" r="4"/><circle cx="461" cy="228" r="4"/><circle cx="146" cy="300" r="4"/>
+ </g>
+ <g transform="translate(228 177) rotate(-10)" filter="url(#wh-lift)">
+  <rect x="-101" y="-120" width="205" height="257" rx="21" fill="url(#wh-edge)"/>
+  <rect x="-103" y="-125" width="205" height="257" rx="21" fill="url(#wh-board)" stroke="#719dc2" stroke-width="1.4"/>
+  <path d="M-101 85v-188q0-20 20-20H81q18 0 19 19" stroke="#edfaff" stroke-opacity=".78" stroke-width="2"/>
+  <g filter="url(#wh-under)">
+   <rect x="-88" y="-104" width="178" height="223" rx="11" fill="#adcee8" stroke="#7eaccf"/>
+   <rect x="-89" y="-107" width="178" height="223" rx="11" fill="#d3e8f7" stroke="#bed6eb"/>
+   <rect x="-90" y="-111" width="178" height="223" rx="11" fill="url(#wh-sheet)" stroke="#fff" stroke-width="1.4"/>
+  </g>
+  <g transform="translate(0 -122)" filter="url(#wh-under)">
+   <use href="#wh-clip" transform="translate(0 2)" fill="#577fa5" stroke="#547398"/>
+   <use href="#wh-clip" fill="url(#wh-silver)" stroke="#7197bb"/>
+   <circle cy="-6" r="6" fill="#50769b" stroke="#eef9ff" stroke-width="1.4"/>
+   <circle cy="-5" r="4.2" fill="#83acce"/>
+   <path d="M-39 10H39" stroke="#6e94b8" stroke-width="2.6"/>
+   <path d="M-39 8H39" stroke="white" opacity=".84"/>
+  </g>
+  <g transform="translate(-55 -66)">
+   <rect x="-19" y="-19" width="38" height="38" rx="12" fill="#e7f4fe"/>
+   <use href="#wh-plus" fill="url(#wh-pulse)" transform="scale(1.03)"/>
+   <path d="M35-6h63" stroke="#708faf" stroke-width="7.5"/>
+   <path d="M35 7h48" stroke="#c5d9ea" stroke-width="5"/>
+  </g>
+  <rect x="-72" y="-34" width="142" height="52" rx="8" fill="#ebf6fd"/>
+  <rect x="-72" y="-34" width="142" height="52" rx="8" fill="url(#wh-grid)" stroke="#dceefb"/>
+  <path d="M-66-7h17q4 0 7-4t7 0q3 4 7 4h6l5 8 9-28L1 12l7-19h8q4 0 8-6t11 0q5 6 9 6h20" stroke="url(#wh-pulse)" stroke-width="3.2"/>
+  <use href="#wh-check" x="-70" y="34"/>
+  <use href="#wh-check" x="-70" y="58"/>
+  <use href="#wh-check" x="-70" y="82"/>
+  <path d="M-43 41H35M-43 65H22M-43 89H5" stroke="#b3cde3" stroke-width="6"/>
+  <path d="M47 41H62M34 65H52" stroke="#d4e3ef" stroke-width="6"/>
+ </g>
+ <g filter="url(#wh-lift)">
+  <g transform="translate(373 176) rotate(16)">
+   <use href="#wh-ears" stroke="#6687a6" stroke-width="9"/>
+   <use href="#wh-ears" stroke="url(#wh-sheen)" stroke-width="7.2"/>
+   <use href="#wh-ears" stroke="#f1fbff" stroke-width="1.6" transform="translate(-1.5 -1)" opacity=".8"/>
+   <use href="#wh-earbud" transform="translate(-35 -110) rotate(6)"/>
+   <use href="#wh-earbud" transform="translate(35 -110) rotate(-6) scale(-1 1)"/>
+   <use href="#wh-fork" stroke="#2b537f" stroke-width="14.5"/>
+   <use href="#wh-fork" stroke="url(#wh-hose)" stroke-width="12" transform="translate(-.8 -1)"/>
+   <use href="#wh-fork" stroke="url(#wh-hose-edge)" stroke-width="3.2" transform="translate(-2 -3.5)" opacity=".85"/>
+   <path d="M-58-48h4m108 0h4" stroke="#8bb6dd" stroke-width="4"/>
+  </g>
+  <use href="#wh-tube" stroke="#2a5079" stroke-width="15"/>
+  <use href="#wh-tube" stroke="url(#wh-hose)" stroke-width="12.8" transform="translate(-.6 -1)"/>
+  <use href="#wh-tube" stroke="url(#wh-hose-edge)" stroke-width="3.8" transform="translate(-1.4 -4)" opacity=".68"/>
+  <g transform="translate(373 176) rotate(16)">
+   <path d="M-11 7q11 11 22 0L8 19v12q0 3-3 3H-5q-3 0-3-3V19Z" fill="url(#wh-hose)" stroke="#355e89"/>
+   <path d="M-5 14v16" stroke="#93beeb" stroke-width="2.2" opacity=".7"/>
+   <path d="M-7 31h14" stroke="#315783" stroke-width="1.4"/>
+  </g>
+  <g transform="translate(286 238) rotate(-34)">
+   <rect x="-8" y="21" width="16" height="29" rx="3" fill="url(#wh-sheen)" stroke="#486c93" stroke-width="1.5"/>
+   <path d="M-8 46H8" stroke="#6084a8" stroke-width="1.6"/>
+   <circle cx="-3" cy="4" r="37" fill="#52789b" stroke="#3c648f" stroke-width="2"/>
+   <circle r="38" fill="url(#wh-sheen)" stroke="#6f95b6" stroke-width="1.4"/>
+   <circle r="33" fill="#456b93" stroke="#f2fbff" stroke-width="1.5"/>
+   <circle r="29.5" fill="url(#wh-diaphragm)" stroke="#859fbd" stroke-width="1.5"/>
+   <circle r="26" stroke="#c0d3e7"/>
+   <circle r="22" stroke="white" opacity=".8"/>
+   <circle r="6" fill="#aec9e3" stroke="#f0faff" stroke-width="1.6"/>
+   <circle r="3.5" fill="#87accb"/>
+  </g>
+ </g>
+</svg>
