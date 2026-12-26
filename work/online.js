@@ -1,9 +1,16 @@
+// Resolve once, before history changes. Nested URLs always use the same
+// public catalog, including when Pages hosts a project under a prefix.
+const siteRoot=(()=>{
+ const path=location.pathname.replace(/(?:\/index\.html|\/)$/,'');
+ const slug=[...pageViews().keys()].sort((a,b)=>b.length-a.length).find(s=>s&&path.endsWith('/'+s));
+ return slug?path.slice(0,-slug.length):path+'/'
+})();
 // Pages reads only the public version marker and an immutable JSON catalog, never any user data.
 async function getPublished(previous){
  async function read(path){
   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),15000);
   try{
-   const r=await fetch('./data/'+path,{cache:'no-store',mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctrl.signal});
+   const r=await fetch(siteRoot+'data/'+path,{cache:'no-store',mode:'same-origin',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:ctrl.signal});
    if(!r.ok)throw Error('目录请求失败（'+r.status+'）');
    return await r.json()
   }finally{clearTimeout(timer)}

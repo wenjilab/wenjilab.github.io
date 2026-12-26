@@ -11,7 +11,7 @@ BASE = Path(__file__).resolve().parent
 WORK = BASE / 'work'
 OUT = BASE / 'dist'
 MODULES = ('model', 'contract', 'ingest', 'search', 'engine', 'profile', 'analysis', 'core', 'scan', 'specialties',
-           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'routes', 'actions')
+           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'routes', 'versions', 'actions')
 def read(name):
     return (WORK / name).read_text(encoding='utf-8')
 
@@ -72,35 +72,60 @@ for (const row of all) {
     subprocess.run(['node','-e',verify_call],input=encode(dict(check=script,rows=all_rows)).encode(),check=True)
     return sorted((i[1] for i in choices.values()),key=lambda v:(v['sort'],v['id']))
 
+def brand_image(mark,compact=False):
+    # Compose one image link, reusing the same symbol as the welcome page.
+    icon=mark.replace('<svg ', '<svg width="44" height="44" y="1" ',1)
+    wordmark=('<text x="53" y="34" font-size="31" font-weight="700" fill="#133957">问迹</text>' if compact else
+        '<text x="55" y="23" font-size="23" font-weight="700" letter-spacing="1.4" fill="#133957">问迹</text>'
+        '<text x="112" y="21" font-family="Arial,sans-serif" font-size="12" letter-spacing="1.1" font-weight="700" fill="#325975">WENJI</text>'
+        '<text x="56" y="42" font-size="12" letter-spacing=".6" fill="#495f73">护理问诊教学与评价</text>')
+    svg=(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {117 if compact else 173} 46" '
+         f'font-family="PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif">{icon}{wordmark}</svg>')
+    return encode('data:image/svg+xml;base64,'+base64.b64encode(svg.encode()).decode('ascii'))
+
 def build():
     rows=read_cases(BASE/'cases')
     rev=hashlib.sha256(encode(rows).encode()).hexdigest()[:16]
     seed={'schema':'aisp-library/1','revision':rev,'cases':rows}
     marker={'schema':'aisp-index/1','revision':rev,'count':len(rows)}
+    pages=read('pages.js')+'\n'
+    view_call="const src=require('fs').readFileSync(0,'utf8');process.stdout.write(JSON.stringify(require('vm').runInNewContext(src+'[...pageViews().keys()]')))"
+    slugs=json.loads(subprocess.run(['node','-e',view_call],input=pages.encode(),stdout=subprocess.PIPE,check=True).stdout)
+    if '' not in slugs or any(s and not re.fullmatch(r'[a-z]+(?:/[a-z]+)*',s) for s in slugs):
+        raise ValueError('网页路径无效')
+    paths={Path(s)/'index.html' for s in slugs}
     script='\n'.join(read(n+'.js') for n in MODULES)
     mark=read('mark.svg').strip()
     script=script.replace('/*WELCOME_ART*/',encode(read('welcome.svg'))).replace('/*BRAND_MARK*/',encode(mark))
-    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile','academy','reading','authoring','outcomes','classroom','clinical'))
+    script=script.replace('/*BRAND_IMAGE*/',brand_image(mark)).replace('/*BRAND_COMPACT*/',brand_image(mark,True))
+    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile','academy','reading','authoring','outcomes','classroom','clinical','versions'))
     # Inline the site illustration for both offline use and the no-external-requests policy.
     campus=base64.b64encode((WORK/'campus.webp').read_bytes()).decode('ascii')
     styles=styles.replace('/*CAMPUS_WEBP*/',campus)
     page=read('ui.html').replace('/*CSS*/',styles).replace('/*MARK_URI*/',quote(mark))
-    offline=page.replace('/*JS*/','const getPublished=null;\nconst LIBRARY_SEED='+encode(seed)+';\n'+script)
-    online=page.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',read('online.js')+
+    offline=page.replace('/*JS*/',pages+'const getPublished=null;\nconst LIBRARY_SEED='+encode(seed)+';\n'+script)
+    online=page.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',pages+read('online.js')+
         '\nfunction startWorkspace(LIBRARY_SEED){\n'+script+'\n}\nstartCatalog();')
     for html in (online,offline):
         assert html.lower().count('</script>')==1 and 'legacyReport' not in html
     # Only the publication files are allowed in dist. Never publish an unrelated local directory.
     data=OUT/'data'
+    folders={Path('data')} | {folder for path in paths for folder in path.parents}
+    for f in OUT.rglob('*'):
+        rel=f.relative_to(OUT)
+        if f.is_symlink() or not (rel in folders if f.is_dir() else rel in paths or rel==Path('.nojekyll') or f.parent==data):
+            raise ValueError('发现额外发布文件 '+str(rel))
     data.mkdir(exist_ok=True,parents=True)
-    for f in OUT.iterdir():
-        if f.name not in ('index.html','data','.nojekyll'): raise ValueError('发现额外发布文件 '+f.name)
     for f in data.iterdir():
         if not re.fullmatch(r'(index|catalog\.[0-9a-f]{16})\.json',f.name):raise ValueError('额外文件 '+f.name)
         if f.name.startswith('catalog.') and f.name!='catalog.'+rev+'.json': f.unlink()
     (data/('catalog.'+rev+'.json')).write_bytes(encode(seed).encode())
     (data/'index.json').write_bytes(encode(marker).encode())
-    (OUT/'index.html').write_bytes(online.encode())
+    # Real directory indexes let Pages serve every route without a 404 fallback.
+    content=online.encode()
+    for path in sorted(paths):
+        (OUT/path).parent.mkdir(exist_ok=True,parents=True)
+        (OUT/path).write_bytes(content)
     (OUT/'.nojekyll').write_bytes(b'')
     (BASE/'offline.html').write_bytes(offline.encode())
     print('catalog:',rev,len(rows),'cases,',len({r['dept'] for r in rows}),'departments')

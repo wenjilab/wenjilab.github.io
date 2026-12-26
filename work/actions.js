@@ -11,6 +11,7 @@ document.addEventListener('click',async e=>{
  case 'close':stagedLibrary=null;pendingFiles=[];shut();break;
  case 'theory':case 'logic':referencePage();break;
  case 'files':filesDialog();break;
+ case 'versions':versionHistory();break;
  case 'localData':localArchive.manage();break;
  case 'continueRecent':continueRecent();break;
  case 'resumeEditing':resumeEditing(v);break;
@@ -36,7 +37,9 @@ document.addEventListener('click',async e=>{
 
  case 'bundle':case 'planOnly':saveLocal(a==='bundle');break;
  case 'phase':phase(v);break;
- case 'home':changeArea('build');break;
+ case 'home':
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;
+  e.preventDefault();changeArea('build');break;
  case 'area':changeArea(v);break;
  case 'demo':showDemo();break;
  case 'returnPractice':caseChange(lastPractice,'data');break;

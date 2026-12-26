@@ -10,9 +10,11 @@
 
 点击左上角问迹标志返回主页。点击“病历编制”或“问诊评价”返回各自的欢迎页。线上版可收藏或分享以下入口。
 
-- [病例库](https://wenjilab.com/#/cases)
-- [问诊评价](https://wenjilab.com/#/evaluate)
-- [慢阻肺教学示例](https://wenjilab.com/#/demo) · [考点明细](https://wenjilab.com/#/demo/detail) · [记录对比](https://wenjilab.com/#/demo/compare)
+- [病例库](https://wenjilab.com/cases)
+- [问诊评价](https://wenjilab.com/evaluate)
+- [慢阻肺教学示例](https://wenjilab.com/demo) · [考点明细](https://wenjilab.com/demo/detail) · [记录对比](https://wenjilab.com/demo/compare)
+
+公开页面可以直接访问和刷新。旧版含 `#` 的链接仍可打开。点击左上角的问迹标志回到主页，点击版本号查看上线日期和更新内容。
 
 网页地址只标识工作步骤，不含姓名、记录编号、搜索关键词或对话。浏览器的前进、后退功能可用于当前方案。重新加载或在新标签打开依赖本机内容的编辑页、评价结果页时，会先返回对应的欢迎页。请从本机存档选择要继续的记录。示例链接只打开内置模拟材料。离线版不改写本地文件地址。
 
