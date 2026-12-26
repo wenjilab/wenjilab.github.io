@@ -48,7 +48,6 @@ input[type=checkbox],input[type=radio]{accent-color:#426b94}
 .phase .btn{position:relative;gap:9px;font-size:15px;padding:3px 3px 13px;border:0;border-bottom:0!important}
 .phase .btn:after{position:absolute;bottom:0;left:0;right:0;content:"";height:3px;background:#426b94;border-radius:5px 5px 0 0;transform:scaleX(0);transition:transform .2s}
 .phase .btn.active:after{transform:scaleX(1)}
-.phase .btn:hover:not(.active):after{transform:scaleX(.6);background:#aeccdf}
 .step-no{font:600 12px/22px "Segoe UI",Arial,sans-serif;text-align:center;min-width:23px;height:22px;border-radius:7px;color:#516981;background:#e9f0f5}
 .phase .active .step-no{color:white;background:var(--primary)}
 .panel,.stat,.case-item{border-color:#dae4ed;box-shadow:var(--sm-shadow)}

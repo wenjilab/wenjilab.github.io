@@ -20,7 +20,10 @@ input:not([type=checkbox],[type=radio]):focus,select:focus,textarea:focus{border
 .btn,.iconbtn{border-radius:5px;font-weight:550}
 .btn{min-height:39px;gap:8px}
 .btn:not(.link,.primary,.soft,.active):hover,.iconbtn:hover{border-color:#b2cde9;color:var(--primary);background:#f2f7fd}
-.btn.link:hover,.link:hover{color:#10487f;text-decoration:underline;text-underline-offset:.23em}
+a{text-decoration:none}
+a[target="_blank"]{font-weight:550}
+a:not(.brand):hover,.link:not(:disabled):hover{color:var(--hover);background-color:var(--pale);border-radius:4px}
+.btn.link.danger:not(:disabled):hover{color:#923144;background-color:#fcecef}
 .btn.soft{color:#235e9f;background:var(--pale)}
 .btn.soft:hover{background:#deedff}
 #app .btn.primary,#pop .btn.primary,.btn.primary{

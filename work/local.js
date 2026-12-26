@@ -4,7 +4,7 @@ const localArchive=(()=>{
  const database=online?'wenji-workspace':'wenji-offline-workspace';
  const records=new Map(),confirmed=new Map(),drafts=new Map(),storeName='archive';
  const interval=5*60*1000;
- let timer=null,timerId='',deadline=0,editor=null,deleting=false;
+ let timer=null,timerId='',deadline=0,editor=null,deleting=false,restoringEditor=false;
  let db,revision='',viewStamp='',extrasStamp='',status='loading',issue='',pending=0,recovery=null;
  let placeholder=wk(),pristine=stateStamp(placeholder),channel;
  const labels={ready:'自动保存已开启',saving:'正在保存',saved:'已存至本机',error:'自动保存暂停'};
@@ -85,7 +85,7 @@ const localArchive=(()=>{
    if(changed){try{channel?.postMessage(next)}catch{/* revision guard still active */}}
    if(status==='error')return;
    status=pending?'saving':savedCount()?'saved':'ready';paint();
-   if(draft||drop)sidebar();
+   if((draft&&checkpoint)||drop)sidebar();
    done?.()
   }
  }
@@ -113,13 +113,30 @@ const localArchive=(()=>{
  const settings=['planTitle','planDept','planChief','audience'];
  const fields=['e_exam','e_name','e_ask','e_source','e_mode','e_value','e_minimum','e_when','e_cue','e_row','e_note'];
  function trackEditor(e){
-  if(wk().demo||!$('pop').open)return;
+  if(restoringEditor||wk().demo||!$('pop').open)return;
   const key=e.target.id;
   if(!settings.includes(key)&&!fields.includes(key))return;
   const field=fields.includes(key)?$('pop').querySelector('[data-a="saveField"]')?.dataset.v:'';
   if(field===undefined)return;
   if(!editor||editor.id!==activeId||editor.field!==field)editor={id:activeId,field};
-  syncTimer()
+  syncTimer();
+  // Wait for the source selector's change handler to rebuild the mode selector.
+  // Save just the draft row, without touching the plan, timer, scores or exports.
+  if(online)queueMicrotask(saveEditorDraft)
+ }
+ function saveEditorDraft(){
+  if(!editor||editor.id!==activeId||!$('pop').open||!editingNow()||!records.has(activeId))return;
+  const values=editorValues();
+  if(JSON.stringify(values)===JSON.stringify(editor.backup?.values))return;
+  const draft={key:'draft:'+activeId,id:activeId,field:editor.field,values,at:Date.now()};
+  try{
+   write([],[],null,null,null,{draft});
+   drafts.set(activeId,draft);editor.backup=draft
+  }catch(e){fail(e)}
+ }
+ function openDraft(){
+  if(!editor?.backup||editor.id!==activeId||!$('pop').open)return null;
+  return {field:editor.field,at:editor.backup.at}
  }
  document.addEventListener('input',trackEditor);
  document.addEventListener('change',trackEditor);
@@ -138,19 +155,24 @@ const localArchive=(()=>{
   drafts.delete(id);
   try{write([],[],null,null,null,{drop:id})}catch(e){fail(e)}
  }
- function resumeDraft(id){
+ function resumeDraft(id,fromReload=null){
   const draft=drafts.get(id);
   if(!draft||!spaces.has(id))return;
-  caseChange(id,'form');
+  if(fromReload){
+   if(activeId!==id||fromReload.at!==draft.at||fromReload.field!==draft.field)return
+  }else caseChange(id,'form');
   if(draft.field)editField(draft.field);else configure();
-  for(const key of draft.field?fields:settings){
-   const el=$(key),value=draft.values[key];if(!el)continue;
-   if(key==='e_exam'){el.checked=value===true;continue}
-   if(typeof value!=='string')continue;
-   if(el.tagName==='SELECT'&&![...el.options].some(opt=>opt.value===value))continue;
-   el.value=value.slice(0,el.maxLength>0?el.maxLength:2000);
-   if(key==='e_source')el.dispatchEvent(new Event('change',{bubbles:true}))
-  }
+  restoringEditor=true;
+  try{
+   for(const key of draft.field?fields:settings){
+    const el=$(key),value=draft.values[key];if(!el)continue;
+    if(key==='e_exam'){el.checked=value===true;continue}
+    if(typeof value!=='string')continue;
+    if(el.tagName==='SELECT'&&![...el.options].some(opt=>opt.value===value))continue;
+    el.value=value.slice(0,el.maxLength>0?el.maxLength:2000);
+    if(key==='e_source')el.dispatchEvent(new Event('change',{bubbles:true}))
+   }
+  }finally{restoringEditor=false}
   editor={id,field:draft.field,backup:draft};
   $('pop').querySelector('.modalbody').insertAdjacentHTML('afterbegin',
    note('已恢复 '+esc(date(draft.at))+' 的草稿。保存后修改才会生效，关闭本窗口将丢弃这份草稿。'))
@@ -330,7 +352,8 @@ const localArchive=(()=>{
   const list=ordered(),total=list.reduce((n,[,w])=>n+w.sessions.length,0);
   modal('本地数据管理','<section class="archive-intro"><h3>'+icon('archive')+'<span id="archiveLine">'+esc(message())+'</span></h3>'+
    '<p>编辑中的病历每 5 分钟自动保存，确认修改后立即保存。病例设置和清单条目的未提交内容单独保存为草稿，主动关闭编辑窗口将丢弃草稿。</p>'+
-   '<p>病例、问诊原文、评分和复核意见仅在本机处理。数据不会上传或跨设备同步。</p>'+
+   (online?'<p>刷新原标签页可继续编辑病历或查看评价。分享网址不会附带本机记录。</p>':'')+
+   '<p>病例、问诊原文、评分和复核意见仅在本机处理，不会上传或跨设备同步。</p>'+
    '<p>共用同一浏览器配置的人可查看记录。清除网站数据或结束无痕浏览可能丢失记录，请定期导出备份。</p></section>'+
    '<div class="archive-tools"><b>'+list.length+' 个方案 · '+total+' 份问诊</b>'+search('localSearch','','搜索方案、专科或记录名称')+'</div>'+
    '<div id="archiveCards">'+cards()+'</div>'+
@@ -351,5 +374,6 @@ const localArchive=(()=>{
   return pending>0||[...spaces.values()].some(w=>w.demo&&stateStamp(w)!==savedStates.get(w))
  }
  return {start,capture,indicator,manage,resume,remove,message,needsWarning,recover,
+  canResume:id=>!deleting&&status!=='error'&&confirmed.has(id),openDraft,
   list:ordered,savedAt:id=>confirmed.get(id)||0,hasDraft:id=>drafts.has(id),finishEditor,resumeDraft,removeSelected}
 })();
