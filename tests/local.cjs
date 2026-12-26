@@ -52,7 +52,24 @@ async function open(ctx, url, expected) {
   const page = await ctx.newPage();
   await page.goto(url.href);
   await state(page, expected);
+  await welcome(page);
   return page;
+}
+async function welcome(page) {
+  await page.locator('#app [data-a="nav"][data-v="cases"]').first().waitFor();
+  assert.match((await page.innerText('#app')).replace(/\s/g, ''), /欢迎使用问迹/);
+  assert(await page.locator('#app [data-a="create"]').count());
+  assert.equal(await page.locator('#app .current-banner,#app #caselist,#app [data-a="setup"],#app .formtable,#app .stats').count(), 0,
+    'Opening the workspace should never expose a patient chart or a list of cases');
+}
+async function openCOPD(page) {
+  await action(page, 'nav', 'cases', '#app');
+  await action(page, 'setup', 'copd', '#app');
+  await action(page, 'adopt', 'copd', '#pop');
+}
+async function continueRecent(page) {
+  await welcome(page);
+  await action(page, 'continueRecent', undefined, '#app');
 }
 async function bundle(page) {
   await action(page, 'files', undefined, '#nav');
@@ -97,9 +114,161 @@ async function history(page) {
   await entries.first().waitFor();
   return entries.evaluateAll(nodes => nodes.map(n => n.dataset.v));
 }
+const editing = page => page.locator('#nav [data-a="resumeEditing"]').evaluateAll(nodes => nodes.map(n => n.dataset.v));
+async function checkSidebar(browser, url) {
+  const ctx = await profile(browser, url);
+  const page = await open(ctx, url, 'ready');
+  assert.deepEqual(await editing(page), []);
+  const ids = [];
+  for (const label of ['左栏练习一','左栏练习二','左栏练习三']) {
+    await action(page, 'create', undefined, '#app');
+    await page.fill('#planTitle', label);
+    await action(page, 'commitSettings');
+    await saved(page);
+    const current = page.locator('#nav [data-a="resumeEditing"]').filter({hasText:label});
+    assert.equal(await current.count(), 1);
+    ids.push(await current.getAttribute('data-v'));
+    await action(page, 'area', 'build');
+    await welcome(page);
+  }
+  assert.equal(new Set(ids).size, 3);
+  assert.deepEqual((await editing(page)).sort(), [...ids].sort());
+  await action(page, 'resumeEditing', ids[1], '#nav');
+  assert.equal((await bundle(page)).p.title, '左栏练习二');
+  assert.equal((await editing(page)).length, 3, 'Resuming an existing case must not duplicate it');
+  await action(page, 'area', 'build');
+  const boxes = page.locator('#nav input[data-editing]');
+  assert.equal(await boxes.count(), 3);
+  await boxes.first().check();
+  const checkedID = await boxes.first().getAttribute('data-editing');
+  assert(ids.includes(checkedID));
+  page.once('dialog', dialog=>dialog.dismiss());
+  await action(page, 'clearEditing', undefined, '#nav');
+  assert.equal((await editing(page)).length,3, 'Cancelling should retain all entries');
+  if (!await boxes.first().isChecked()) await boxes.first().check();
+  page.once('dialog', dialog=>dialog.accept());
+  await action(page, 'clearEditing', undefined, '#nav');
+  assert.deepEqual((await editing(page)).sort(), ids.filter(id=>id!==checkedID).sort());
+  assert.equal(await page.locator('#nav input[data-editing]:checked').count(),0);
+  page.once('dialog', dialog=>dialog.accept());
+  await action(page, 'clearEditing', undefined, '#nav');
+  assert.deepEqual(await editing(page), []);
+  await page.reload();
+  await welcome(page);
+  assert.deepEqual(await editing(page), []);
+  assert.deepEqual((await history(page)).sort(), [...ids].sort(), 'Clearing the sidebar must preserve saved work');
+  await page.locator('#archiveCards input[data-delete-local]').nth(0).check();
+  await page.locator('#archiveCards input[data-delete-local]').nth(1).check();
+  const keepID = await page.locator('#archiveCards input[data-delete-local]').nth(2).getAttribute('data-delete-local');
+  page.once('dialog', dialog=>dialog.accept());
+  await action(page, 'deleteSelectedLocal', undefined, '#pop');
+  await page.locator('#pop').waitFor({state:'hidden'});
+  await saved(page);
+  await page.reload();
+  assert.deepEqual(await history(page), [keepID], 'Only selected local archives may be deleted');
+  await ctx.close();
+}
+async function readArchive(page, key) {
+  return page.evaluate(rowKey => new Promise((resolve,reject) => {
+    const db=indexedDB.open('wenji-workspace');
+    db.onerror=()=>reject(db.error);
+    db.onsuccess=()=>{
+      const request=db.result.transaction('archive').objectStore('archive').get(rowKey);
+      request.onsuccess=()=>{db.result.close();resolve(request.result || null)};
+      request.onerror=()=>{db.result.close();reject(request.error)};
+    };
+  }),key);
+}
+async function checkTimer(browser, url) {
+  const ctx = await profile(browser, url);
+  const page = await ctx.newPage();
+  await page.clock.install({time:new Date('2026-12-26T02:17:20.000Z')});
+  await page.goto(url.href);
+  await state(page,'ready');
+  await openCOPD(page);
+  await action(page,'settings',undefined,'#nav');
+  await page.fill('#planTitle',title);
+  await action(page,'commitSettings');
+  await saved(page);
+  const id = (await editing(page))[0];
+  assert(id);
+  const key = 'plan:'+id;
+  const first = await readArchive(page,key);
+  assert.equal(first.plan.p.title,title);
+  const toast = page.locator('#saveToast');
+  const savedToast = async (caseTitle=title, planKey=key) => {
+    await toast.waitFor({state:'visible'});
+    const text = await toast.innerText();
+    assert(text.includes(caseTitle), 'The completed write must identify its case');
+    const stored = await readArchive(page,planKey);
+    const localTime = await page.evaluate(ms=>{
+      const t = new Date(ms);
+      return [t.getHours(),t.getMinutes(),t.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');
+    },stored.at);
+    assert(text.includes(localTime), 'The message must include the local time of this actual write');
+    return stored;
+  };
+  await page.clock.fastForward(290000);
+  assert(!await toast.isVisible(), 'A prior immediate-save notice must not mask the periodic notification');
+  assert.equal((await readArchive(page,key)).at, first.at, 'Timer must not fire early');
+  await page.clock.fastForward(10000);
+  const second = await savedToast();
+  assert(second.at>first.at);
+  await page.clock.fastForward(20000);
+  await action(page,'edit','amount');
+  const originalValue = await page.inputValue('#e_value');
+  const draft='本地草稿，待核实';
+  await page.fill('#e_value',draft);
+  await page.clock.fastForward(300000);
+  const third = await savedToast();
+  assert(third.at>second.at, 'Periodic saves must recur');
+  assert.deepEqual(third.plan.p.entries,first.plan.p.entries,'An unconfirmed field cannot affect the case or score');
+  assert(await readArchive(page,'draft:'+id));
+  await page.reload();
+  await welcome(page);
+  await history(page);
+  await action(page,'resumeDraft',id,'#pop');
+  assert.equal(await page.inputValue('#e_value'),draft);
+  await action(page,'close',undefined,'#pop');
+  await saved(page);
+  assert.equal(await readArchive(page,'draft:'+id),null,'Closing a restored draft cancels it');
+  await action(page,'edit','amount');
+  assert.equal(await page.inputValue('#e_value'),originalValue);
+  await action(page,'close',undefined,'#pop');
+  await action(page,'area','build');
+  await welcome(page);
+  await saved(page);
+  const left = await readArchive(page,key);
+  await page.clock.fastForward(310000);
+  assert(!await toast.isVisible());
+  assert.equal((await readArchive(page,key)).at,left.at,'No new writes while idle on the welcome page');
+
+  // Switching after two minutes must not carry the old deadline into the other case.
+  await action(page,'resumeEditing',id,'#nav');
+  await saved(page);
+  await page.clock.fastForward(120000);
+  await action(page,'area','build');
+  await action(page,'create',undefined,'#app');
+  await page.fill('#planTitle',custom);
+  await action(page,'commitSettings');
+  await saved(page);
+  const other = (await editing(page)).find(k=>k!==id);
+  assert(other);
+  const otherKey = 'plan:'+other;
+  const initial = await readArchive(page,otherKey);
+  await page.clock.fastForward(185000);
+  assert(!await toast.isVisible());
+  assert.equal((await readArchive(page,otherKey)).at,initial.at);
+  await page.clock.fastForward(115000);
+  const later = await savedToast(custom,otherKey);
+  assert(later.at>initial.at);
+  assert.equal((await readArchive(page,key)).at,left.at);
+  await ctx.close();
+}
 async function check(browser, url) {
   const ctx = await profile(browser, url);
   let page = await open(ctx, url, 'ready');
+  await openCOPD(page);
   await action(page, 'settings', undefined, '#nav');
   await page.fill('#planTitle', title);
   await action(page, 'commitSettings');
@@ -115,6 +284,7 @@ async function check(browser, url) {
   // No prior click on the download button. A reload must retain the manually adjusted score.
   await page.reload();
   await saved(page);
+  await continueRecent(page);
   await verifyReview(page);
   const original = await bundle(page);
   assert.equal(original.p.title, title);
@@ -127,8 +297,8 @@ async function check(browser, url) {
   await action(page, 'close', undefined, '#pop');
 
   await action(page, 'area', 'build');
-  await action(page, 'phase', 'cases');
-  await action(page, 'create');
+  await welcome(page);
+  await action(page, 'create', undefined, '#app');
   await page.fill('#planTitle', custom);
   await page.fill('#planDept', '模拟专科');
   await action(page, 'commitSettings');
@@ -143,6 +313,7 @@ async function check(browser, url) {
   assert.equal(await page.locator('#session option').count(), 4);
   await page.close();
   page = await open(ctx, url, 'saved');
+  await continueRecent(page);
   const next = await bundle(page);
   assert.equal(next.p.title, custom);
   assert.equal(next.p.department, '模拟专科');
@@ -160,10 +331,11 @@ async function check(browser, url) {
     p:{...original.p,title:'旧版方案副本'}, sid:original.sid, custom:original.custom, trial:original.trial, demo:false,
     sessions:original.sessions.map(({id,title,raw,complete,manual,included}) => ({id,title,raw,complete,manual,included}))};
   await page.setInputFiles('#projectFile', {name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(legacy))});
-  await page.locator('#nav').getByText('旧版方案副本', {exact:true}).waitFor();
+  await page.locator('#nav').getByText('旧版方案副本', {exact:true}).first().waitFor();
   await saved(page);
   await page.reload();
   await saved(page);
+  await continueRecent(page);
   await verifyReview(page);
   const imported = await bundle(page);
   assert.equal(imported.p.title, legacy.p.title);
@@ -182,6 +354,8 @@ async function check(browser, url) {
 
   // A stale tab must not restore deleted data to the database.
   const stale = await open(ctx, url, 'saved');
+  await continueRecent(stale);
+  await saved(stale);
   page.once('dialog', dialog => dialog.accept());
   await action(page, 'clearLocal', undefined, '#pop');
   await state(page, 'ready');
@@ -198,6 +372,7 @@ async function check(browser, url) {
 
   const denied = await profile(browser, url, true);
   page = await open(denied, url, 'error');
+  await openCOPD(page);
   await paste(page);
   await state(page, 'error');
   assert.equal((await bundle(page)).sessions[0].raw, raw);
@@ -210,9 +385,12 @@ async function check(browser, url) {
     const executablePath = process.env.CHROMIUM_PATH || process.env.CHROME_BIN ||
       (fs.existsSync(chromium.executablePath()) ? chromium.executablePath() : '/usr/bin/chromium');
     browser = await chromium.launch({executablePath, headless:true});
-    await check(browser, new URL('http://127.0.0.1:' + server.address().port + '/'));
+    const url = new URL('http://127.0.0.1:' + server.address().port + '/');
+    await check(browser, url);
+    await checkSidebar(browser, url);
+    await checkTimer(browser, url);
     assert.deepEqual(failures, []);
-    console.log('Local storage passed: review, score, reload, multiple plans, demo isolation, legacy imports, deletion, tab conflicts, export fallback, static requests.');
+    console.log('Local storage passed: welcome, editing list, periodic saves, time and name, drafts, review, score, reload, multiple plans, demo isolation, legacy imports, deletion, tab conflicts, export fallback, static requests.');
   } finally {
     await browser?.close();
     server.close();
