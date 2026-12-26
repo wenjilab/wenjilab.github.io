@@ -1,0 +1,71 @@
+name: 问迹 · 构建病例库与发布网站
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cases/**'
+      - 'work/**'
+      - 'tests/**'
+      - 'build.py'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: wenjilab-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: 安装测试依赖
+        run: 'python3 -m pip install --only-binary=:all: lxml==6.1.1'
+      - name: 生成独立病例库和网页
+        run: |
+          rm -rf -- dist
+          python3 build.py
+          test -s dist/index.html
+          test -s offline.html
+      - name: 检验问诊解析、反馈、页面交互和病例库
+        run: |
+          node tests/ingest.cjs
+          node tests/feedback.cjs offline.html
+          node tests/smoke.cjs offline.html
+          node tests/catalog.cjs
+      - name: 仅打包本次生成的静态站点
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: 发布通过检查的版本
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
