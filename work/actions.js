@@ -12,7 +12,7 @@ document.addEventListener('click',async e=>{
  case 'theory':case 'logic':referencePage();break;
  case 'files':filesDialog();break;
  case 'versions':versionHistory();break;
- case 'playIntro':if(online){shut();welcomeIntro.play()}break;
+ case 'playIntro':if(online){shut();welcomeIntro.play(true)}break;
  case 'localData':localArchive.manage();break;
  case 'continueRecent':continueRecent();break;
  case 'resumeEditing':resumeEditing(v);break;
@@ -40,8 +40,11 @@ document.addEventListener('click',async e=>{
  case 'phase':phase(v);break;
  case 'home':
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;
-  e.preventDefault();changeArea('build');break;
- case 'area':changeArea(v);break;
+  e.preventDefault();changeArea('build');if(online)welcomeIntro.play();break;
+ case 'area':{
+  const goHome=online&&v==='build'&&page!=='home';
+  changeArea(v);if(goHome)welcomeIntro.play();break
+ }
  case 'demo':showDemo();break;
  case 'returnPractice':caseChange(lastPractice,'data');break;
  case 'plans':plansDialog();break;
@@ -98,7 +101,13 @@ document.addEventListener('click',async e=>{
  if(!confirm('确认更新此病例的考点配置并重置复核结果？'))return;
  let w=wk();if(v==='empty'){for(let c of S.active(p()))if(c.exam)S.setExam(p(),c.id,false)}
  else{let fresh=def()?S.createFromTemplate(def().id,p().chief,def()):initP();fresh.audience=p().audience;fresh.title=p().title;fresh.id=p().id;fresh.department=p().department;
- if(hasProfile(p()))for(const {id} of profileItems(p()))if(p().entries[id])fresh.entries[id]=copyObj(p().entries[id]);
+ if(hasProfile(p()))for(const {id} of profileItems(p())){
+  const current=p().entries[id],preset=fresh.entries[id];
+  if(!current)continue;
+  // Restoring a preset restores its selections without replacing the patient's identity.
+  if(v==='template'&&!def()?.config&&preset)Object.assign(preset,{value:current.value,note:current.note});
+  else fresh.entries[id]=copyObj(current)
+ }
  w.trial=v==='trial';w.p=makeWork(fresh,w.trial).p;w.custom=copyObj(def()?.config?.custom||{})}
  w.sessions.forEach(s=>s.manual={});shut();scope='exam';section=formQuery='';pageRows=0;clearFilters();draw();break}
  case 'batch':{if(wk().sessions.some(r=>Object.keys(r.manual).length)&&!confirm('批量修改后将重置本方案的复核，请先确认已备份。继续？'))return;let n=S.batch(p(),v);wk().sessions.forEach(s=>s.manual={});shut();draw();inform('已设置 '+n+' 项的披露方式');break}

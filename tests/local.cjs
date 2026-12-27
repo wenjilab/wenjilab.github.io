@@ -212,6 +212,8 @@ async function readArchive(page, key) {
 async function checkRatings(browser, url) {
   const ctx = await profile(browser, url);
   const page = await open(ctx, url, 'ready');
+  // The sample identifies 2 of 3 sputum items (3 after review). The 11
+  // unasked profile items are also pending review, giving 2/14 and 3/14.
   const keys = () => page.locator('#nav [data-a="resumeRating"]').evaluateAll(rows => rows.map(row => row.dataset.v));
   const clear = async (accept=true) => {
     page.once('dialog', dialog => accept ? dialog.accept() : dialog.dismiss());
@@ -250,13 +252,13 @@ async function checkRatings(browser, url) {
   await saved(page);
   const second = (await keys()).find(k=>k!==first);
   assert(second);
-  await show(first, title, '67%');
+  await show(first, title, '14%');
   await action(page, 'phase', 'detail');
-  await show(second, copy.p.title, '100%');
+  await show(second, copy.p.title, '21%');
   assert.equal(await page.inputValue('#session'), copy.sid);
   await evaluationHome(page);
   await action(page, 'continueRating', undefined, '#app');
-  assert.match(await page.innerText('#app .stat.ok .snum'), /100%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /21%/);
   assert.equal((await keys()).length, 2, 'Returning to a record must not create another shortcut');
 
   await action(page, 'phase', 'data');
@@ -271,7 +273,7 @@ async function checkRatings(browser, url) {
   const batch = page.locator('#nav [data-a="resumeRating"]').filter({hasText:'批量练习一'});
   await batch.click();
   assert.match(await page.innerText('#session option:checked'), /批量练习一/);
-  assert.match(await page.innerText('#app .stat.ok .snum'), /67%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /14%/);
   assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(sessionStorage)), /模拟记录|纸巾|复核副本|批量练习/);
   await evaluationHome(page);
   await action(page, 'demo', undefined, '#app');
@@ -312,7 +314,7 @@ async function checkRatings(browser, url) {
   assert.equal(await page.locator('#nav input[data-rating]:checked').count(), 0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.setViewportSize({width:1440,height:960});
-  await show(first, title, '67%');
+  await show(first, title, '14%');
   await page.locator('#nav input[data-rating="'+first+'"]').check();
   await page.locator('#nav input[data-rating="'+second+'"]').check();
   await clear(false);
@@ -330,7 +332,7 @@ async function checkRatings(browser, url) {
   await action(page, 'phase', 'data');
   assert.equal(await page.locator('#dataList input[data-incl]:checked').count(), 3);
   await action(page, 'viewResult', copy.sid);
-  assert.match(await page.innerText('#app .stat.ok .snum'), /100%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /21%/);
   assert.equal((await bundle(page)).sessions[0].manual.amount.note, note);
   await action(page, 'phase', 'data');
   const include = page.locator('#dataList input[data-incl="'+copy.sid+'"]');
@@ -349,24 +351,57 @@ async function checkIntro(browser,url) {
   try{
     await page.emulateMedia({reducedMotion:'no-preference'});
     const intro=page.locator('#intro');
-    await page.goto(url.href+'evaluate');
+    // A cached child page or a flag set by v2.9.3 must never suppress the root animation.
+    await page.addInitScript(()=>{
+      sessionStorage.setItem('wenji-welcome-1','1');
+      window.introStarted=false;
+      document.addEventListener('animationstart',e=>{
+        if(e.animationName==='wj-draw')window.introStarted=true
+      });
+    });
+    for(const slug of ['evaluate','cases','demo/detail','#/cases']){
+      await page.goto(url.href+slug);
+      for(let i=0;i<2;i++){
+        if(i)await page.reload();
+        await page.locator('#nav .version-link').waitFor({timeout:3500});
+        assert(!await intro.isVisible());
+        assert(!await page.evaluate(()=>window.introStarted));
+      }
+    }
+    await action(page,'versions',undefined,'#nav');
+    assert.equal(await page.locator('[data-a="playIntro"]').count(),0);
+    await action(page,'close',undefined,'#pop');
+    await page.goto(url.href);
     await page.locator('#introSkip').waitFor();
     assert.equal(await page.locator('#nav').isVisible(),false);
     assert(await intro.evaluate(el=>el.offsetWidth===innerWidth&&el.offsetHeight===innerHeight));
-    // The catalog may finish during the animation. Keep the UI inert until the end.
-    await page.waitForFunction(()=>document.querySelector('#welcomeSearch')&&document.querySelector('#app').inert);
+    await page.waitForFunction(()=>window.introStarted&&document.querySelector('#welcomeSearch')&&document.querySelector('#app').inert);
     await intro.waitFor({state:'hidden'});
     assert(await page.evaluate(()=>performance.now()>=4900));
-    await checkBrand(page,'evaluate');
+    await checkBrand(page,'build');
+    await page.reload();
+    await page.waitForFunction(()=>window.introStarted);
+    await page.keyboard.press('Escape');
+    await page.locator('#welcomeSearch').waitFor({timeout:3500});
     await action(page,'versions');
     await action(page,'playIntro');
     await page.locator('#introSkip').waitFor();
     await page.keyboard.press('Escape');
     assert(!await intro.isVisible());
-    assert.equal(page.url(),url.href+'evaluate');
+    assert.equal(page.url(),url.href);
+    await action(page,'area','evaluate','#nav');
+    await checkBrand(page,'evaluate');
+    await action(page,'home');
+    await page.locator('#introSkip').click();
+    await checkBrand(page,'build');
+    await page.emulateMedia({reducedMotion:'reduce'});
     await page.reload();
     await page.locator('#welcomeSearch').waitFor({timeout:3500});
-    await checkBrand(page,'evaluate');
+    assert(!await page.evaluate(()=>window.introStarted));
+    await action(page,'versions');
+    await action(page,'playIntro');
+    await page.waitForFunction(()=>window.introStarted);
+    await page.keyboard.press('Escape');
     const mobile=await ctx.newPage();
     await mobile.setViewportSize({width:375,height:812});
     await mobile.emulateMedia({reducedMotion:'no-preference'});
@@ -449,6 +484,7 @@ async function checkNavigation(browser,url){
   await saved(page);
   const patient=await page.innerText('.patient-info');
   await checkShare(page,url,'build');
+  await page.fill('#formSearch','痰量');
   await action(page,'edit','amount');
   await page.fill('#e_value','短时输入的清单草稿');
   await saved(page);
@@ -539,6 +575,7 @@ async function checkTimer(browser, url) {
   const second = await savedToast();
   assert(second.at>first.at);
   await page.clock.fastForward(20000);
+  await page.fill('#formSearch','痰量');
   await action(page,'edit','amount');
   const originalValue = await page.inputValue('#e_value');
   const draft='本地草稿，待核实';
@@ -561,6 +598,7 @@ async function checkTimer(browser, url) {
   await action(page,'close',undefined,'#pop');
   await saved(page);
   assert.equal(await readArchive(page,'draft:'+id),null,'Closing a restored draft cancels it');
+  await page.fill('#formSearch','痰量');
   await action(page,'edit','amount');
   assert.equal(await page.inputValue('#e_value'),originalValue);
   await action(page,'close',undefined,'#pop');
@@ -598,6 +636,12 @@ async function check(browser, url) {
   const ctx = await profile(browser, url);
   let page = await open(ctx, url, 'ready');
   await openCOPD(page);
+  // Explicitly switching to the historic trial should keep its scoring scope.
+  assert.equal(await page.locator('.summary-measures b').first().innerText(),'28');
+  await action(page,'preset');
+  page.once('dialog',dialog=>dialog.accept());
+  await action(page,'restore','trial','#pop');
+  assert.equal(await page.locator('.summary-measures b').first().innerText(),'17');
   await action(page, 'settings', undefined, '#nav');
   await page.fill('#planTitle', title);
   await action(page, 'commitSettings');

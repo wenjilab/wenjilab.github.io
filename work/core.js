@@ -24,14 +24,21 @@ const navs=[['build','病历编制','clipboard'],['evaluate','问诊评价','cha
 const states={ok:'资料充分',partial:'待澄清',review:'待复核',miss:'确认漏问',skip:'不计入',document:'查阅资料'},colors={ok:'#15587f',partial:'#b47123',review:'#7563ae',miss:'#b64359',skip:'#8396a5',document:'#637598'},tint={ok:'#e4eef7',partial:'#f9f0e1',review:'#efebf6',miss:'#fbe9ee',skip:'#edf2f6',document:'#ebeff9'};
 const chip=(s,n=states[s])=>'<span class="tag '+s+'">'+esc(n)+'</span>',key=(s,n=states[s])=>'<span class="legend"><i style="background:'+colors[s]+'"></i>'+esc(n)+'</span>';
 const initSession=(id,title,raw,complete=true)=>({id,title,raw,complete,manual:{},included:true});
+function applyTrial(p,extra=[]){
+ const ids=new Set([...S.trials.keys(),...extra]);
+ for(const {id} of S.bank(p).items)if(ids.has(id)||p.entries[id]?.exam)S.setExam(p,id,ids.has(id))
+}
 function makeWork(p,trial=false,demo=false){
- if(trial)for(let c of S.bank(p).items)if(S.trials.has(c.id)||p.entries[c.id]?.exam)S.setExam(p,c.id,S.trials.has(c.id));
+ if(trial)applyTrial(p);
  let sessions=demo&&p.kind==='copd'?[initSession('A','未问痰量',rawCases.A),initSession('B','原始问诊',rawCases.B),initSession('C','当场追问痰量',rawCases.C),initSession('D','补问后',toText(sample(true)))]:[];
  return {p,sessions,sid:sessions.length?'B':'',custom:copyObj(S.definition(p)?.config?.custom||{}),trial,demo};
 }
 const initP=()=>S.createFromTemplate('copd',DEMO_TEMPLATE.chiefs[0],DEMO_TEMPLATE);
 function startPlan(d,chief=d.chiefs[0]){
- return makeWork(S.createFromTemplate(d.id,chief,d),d.id==='copd'&&!d.config)
+ const w=makeWork(S.createFromTemplate(d.id,chief,d));
+ // New COPD cases include general information. The fixed 17-item demo stays separate.
+ if(d.id==='copd'&&!d.config){applyTrial(w.p,presetProfileIds(w.p));w.trial=true}
+ return w
 }
 const initialCase=S.templates.get('copd')||CATALOG.cases[0];
 let spaces=new Map([[initialCase.id,startPlan(initialCase)]]),activeId=initialCase.id,page='home',docTab='patient',analysisTab='charts',typeCat='全部',caseQuery='',deptFilter='',scope='exam',section='',formQuery='',dataQuery='',dataScope='',turnQuery='',turnFilter='',detailFilter='',detailGroup='',pageRows=0,graphOffset=0,draftText='',editing=null;
