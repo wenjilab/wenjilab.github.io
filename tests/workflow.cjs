@@ -34,6 +34,7 @@ async function checkWorkflow() {
       const text = await find(selector).innerText();
       assert(!text.includes(privateFact), 'Teacher-only fact appeared in ' + selector);
       assert(!text.includes('72岁') && !text.includes('青霉素'), 'Preset content leaked into ' + selector);
+      assert(text.includes('六十八岁'));
       assert.equal(text.includes(answer), reviewed, 'Wrong evidence state in ' + selector);
     };
 
@@ -68,8 +69,8 @@ async function checkWorkflow() {
     await dialog('addRecord');
     await find('#app .phase [data-v="charts"][aria-current="step"]').waitFor();
 
-    // A custom case needs manual evidence review. Neither the original case nor
-    // the unreviewed response should be copied into the collected record.
+    // A clear spoken age fills the draft without changing the manual score.
+    // Only the reviewed version carries the verbatim answer.
     await phase('draft');
     await verifyEvidence('.draft-fields', false);
     await phase('paper');
