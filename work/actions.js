@@ -12,6 +12,7 @@ document.addEventListener('click',async e=>{
  case 'theory':case 'logic':referencePage();break;
  case 'files':filesDialog();break;
  case 'versions':versionHistory();break;
+ case 'playIntro':if(online){shut();welcomeIntro.play()}break;
  case 'localData':localArchive.manage();break;
  case 'continueRecent':continueRecent();break;
  case 'resumeEditing':resumeEditing(v);break;

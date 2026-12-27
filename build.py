@@ -101,10 +101,13 @@ def build():
     styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile','academy','reading','authoring','outcomes','classroom','clinical','versions'))
     # Inline the site illustration for both offline use and the no-external-requests policy.
     campus=base64.b64encode((WORK/'campus.webp').read_bytes()).decode('ascii')
-    styles=styles.replace('/*CAMPUS_WEBP*/',campus)
+    styles=':root{--campus:url("data:image/webp;base64,'+campus+'")}\n'+styles
     page=read('ui.html').replace('/*CSS*/',styles).replace('/*MARK_URI*/',quote(mark))
     offline=page.replace('/*JS*/',pages+'const getPublished=null;\nconst LIBRARY_SEED='+encode(seed)+';\n'+script)
-    online=page.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',pages+read('online.js')+
+    # One shared, inline SVG. Normalize its two stroke lengths for the entrance.
+    intro=read('intro.html').replace('/*INTRO_MARK*/',mark.replace('<path ', '<path pathLength="1" '))
+    web=page.replace('</style>',read('intro.css')+'</style>').replace('<body>', '<body class="is-opening">'+intro)
+    online=web.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',pages+read('online.js')+
         '\nfunction startWorkspace(LIBRARY_SEED){\n'+script+'\n}\nstartCatalog();')
     for html in (online,offline):
         assert html.lower().count('</script>')==1 and 'legacyReport' not in html

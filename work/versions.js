@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['2.9.3','2026-12-27','问迹欢迎动画',
+  '首次进入时，问迹标志随心电线逐笔绘成。动画可跳过，也可在版本记录中重播。病例库在后台加载，刷新和站内切换无需重看。'],
  ['2.9.2','2026-12-26','刷新后继续工作',
   '刷新原标签页后可继续编辑病历、恢复已保存的草稿，或查看同一份问诊评价。分享网址不会附带本机记录。鼠标移到卡片上时，整张卡片高亮，文字不再显示下划线。'],
  ['2.9.1','2026-12-26','页面直达与版本记录',
@@ -34,5 +36,6 @@ function versionHistory(){
    <h3>${esc(title)}</h3><p>${esc(changes)}</p>
   </li>`
  }).join('');
- modal('版本记录','<ol class="release-list">'+entries+'</ol>',btn('close','关闭','','primary'),'release-dialog')
+ const replay=online&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?btn('playIntro','重播欢迎动画','','soft'):'';
+ modal('版本记录','<ol class="release-list">'+entries+'</ol>',replay+btn('close','关闭','','primary'),'release-dialog')
 }

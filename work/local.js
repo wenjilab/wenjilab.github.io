@@ -254,7 +254,7 @@ const localArchive=(()=>{
   };
   try{
    if(!globalThis.indexedDB){fallback();return}
-   $('app').innerHTML='<div class="empty">正在读取本机病例和问诊记录…</div>';
+   if(!online)$('app').innerHTML='<div class="empty">正在读取本机病例和问诊记录…</div>';
    const open=indexedDB.open(database,1);
    open.onupgradeneeded=()=>open.result.createObjectStore(storeName,{keyPath:'key'});
    open.onerror=open.onblocked=()=>fallback();
