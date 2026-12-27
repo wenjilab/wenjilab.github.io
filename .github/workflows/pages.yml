@@ -8,8 +8,19 @@ on:
       - 'work/**'
       - 'tests/**'
       - 'build.py'
+      - 'release.py'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
+    inputs:
+      restore_tag:
+        description: '要恢复的完整备份标签（留空使用当前 main）'
+        type: string
+        required: false
+      verify_only:
+        description: '仅验证，不改变线上网站。正式回退时取消勾选'
+        type: boolean
+        required: true
+        default: true
 
 permissions: {}
 
@@ -18,7 +29,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  backup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      source: ${{ steps.protect.outputs.source }}
+      tag: ${{ steps.protect.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: 固定并核验源码备份
+        id: protect
+        env:
+          RESTORE_TAG: ${{ inputs.restore_tag }}
+        run: python3 -I release.py
+      - name: 保存可离线恢复的 Git 归档和版本索引
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wenji-source-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/wenji-backup/
+          if-no-files-found: error
+          retention-days: 90
+          compression-level: 0
+
   build:
+    needs: backup
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -27,7 +66,12 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ needs.backup.outputs.source }}
           persist-credentials: false
+      - name: 核对选定源码
+        env:
+          SOURCE: ${{ needs.backup.outputs.source }}
+        run: test "$(git rev-parse HEAD)" = "$SOURCE"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -55,8 +99,8 @@ jobs:
           path: dist
 
   deploy:
-    needs: build
-    if: github.ref == 'refs/heads/main'
+    needs: [backup, build]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || !inputs.verify_only)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -66,6 +110,19 @@ jobs:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     steps:
+      - name: 确认主分支和回退标签仍然有效
+        env:
+          TAG: ${{ needs.backup.outputs.tag }}
+          SOURCE: ${{ needs.backup.outputs.source }}
+        run: |
+          set -eu
+          remote="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git"
+          test "$(git ls-remote --refs "$remote" refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          test "$(git ls-remote --refs "$remote" "refs/tags/$TAG" | cut -f1)" = "$SOURCE"
       - name: 发布通过检查的版本
         id: publish
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: 记录实际发布的源码版本
+        env:
+          TAG: ${{ needs.backup.outputs.tag }}
+        run: echo "已上线的源码备份为 \`$TAG\`。" >> "$GITHUB_STEP_SUMMARY"

@@ -62,3 +62,29 @@
 构建后运行 `node tests/profiles.cjs` 和 `node tests/search.cjs`，核对一般信息与检索。本地存储回归测试可在安装 Playwright 和 Chromium 后运行 `node tests/local.cjs`。如使用系统浏览器，请用环境变量 `CHROMIUM_PATH` 指定可执行文件。脚本使用独立浏览器环境和模拟文本，仅访问临时本地站点。
 
 `main` 分支上的 Pages 工作流会在构建和测试通过后发布 `dist/`。仓库的 Pages 发布源应设为 GitHub Actions。
+
+## 发布备份与回退
+
+[所有源码备份](https://github.com/wenjilab/wenjilab.github.io/tags) · [发布与回退入口](https://github.com/wenjilab/wenjilab.github.io/actions/workflows/pages.yml)
+
+每次发布先核对主分支历史，为每版源码建立带版本号和提交编号的备份标签。病例库单独更新也有独立编号。已存在的备份标签不会被流程覆盖。每次运行还会在 Actions 产物中保存 `wenji-source-…`，其中包括可离线恢复的 `wenji.bundle` 和版本索引 `versions.tsv`，设置保留 90 天。备份、上传、构建或测试失败时，停止发布。
+
+### 恢复指定版本
+
+1. 在最近一次成功发布的运行摘要中确认实际上线的版本。找到需要恢复的那次成功发布，复制完整标签，例如 `backup-v2.9.4-8f6b9e504701`。备份标签也可能对应未通过测试的源码，不能仅凭标签判断是否上线过。
+2. 在发布入口选择 **Run workflow**，分支选 `main`。将完整标签填入回退版本栏，保留“仅验证”勾选后运行。确认备份、构建、测试通过，部署步骤跳过。
+3. 确认目标版本后，使用同一标签再次运行，取消勾选“仅验证”。部署成功后核对网站左下角版本号和运行摘要中的提交编号。
+4. 回退仅替换线上静态网站，保留主分支和全部历史。恢复新版时可填入对应备份标签。留空会发布当前主分支。下次主分支发布仍会更新网站，应先修复或撤销引发故障的代码。
+
+### 脱离仓库恢复
+
+从对应 Actions 运行页面下载并解压源文件归档。以下命令在新的目录中恢复源码，不改动现有工作区。将示例标签换成 `versions.tsv` 中的目标标签。
+
+```sh
+git clone wenji.bundle wenji-recovery
+cd wenji-recovery
+git switch -c recovery backup-v2.9.4-8f6b9e504701
+python3 build.py
+```
+
+源码备份和 Git 归档均存放在 GitHub。若需要防范仓库被删除，请另存一份归档至其他存储位置。公开备份只包含已提交的项目文件。个人病历、对话、复核意见和评分均由使用者的浏览器保存，版本回退不会还原这些资料。切换到旧版本前，建议先在“本地数据”导出备份，旧版可能无法读取新版数据。
