@@ -146,27 +146,30 @@ class Service(unittest.TestCase):
             self.assertEqual(token, '')
         return result, token.partition(';')[0]
 
-    def challenge(self):
-        claim, pending = self.post('challenge')
+    def challenge(self, uid='10000'):
+        claim, pending = self.post('challenge', {'uid':uid})
+        self.assertEqual(claim['uid'],uid)
         self.assertRegex(claim['challenge'], r'^[a-f0-9]{32}$')
         self.assertRegex(pending, r'^__Host-wenjiadmin=[a-f0-9]{64}$')
         return claim, pending, app.DOMAIN + app.API + 'approve/' + claim['challenge']
 
-    def verified(self):
-        claim, pending, audience = self.challenge()
+    def verified(self, uid='10000'):
+        claim, pending, audience = self.challenge(uid)
         self.post('read', cookie=pending, status=401)
         proof = self.signed(audience, event='workflow_dispatch')
-        self.assertTrue(self.post('approve', claim, auth=proof)[0]['approved'])
+        self.assertTrue(self.post('approve', {'challenge':claim['challenge']}, auth=proof)[0]['approved'])
         self.post('approve', claim, auth=proof, status=409)
         status, browser = self.post('status', cookie=pending)
         self.assertTrue(status['active'] and status['verified'])
+        self.assertEqual(status['uid'], uid)
+        self.assertEqual(status['role'], app.ACCOUNTS[uid]['role'])
         self.assertNotEqual(pending, browser)
         self.post('read', cookie=pending, status=401)
         return browser
 
     def expire(self):
         with closing(sqlite3.connect(app.STORE)) as db, db:
-            db.execute('UPDATE access SET expires=?', (int(time.time()) - 1,))
+            db.execute('UPDATE sessions SET expires=?', (int(time.time()) - 1,))
 
     def test_http_boundaries(self):
         for changed in [{'Host': 'wrong.example'}, {'Origin': None}, {'Origin': 'https://home.wenjilab.com'},
@@ -179,7 +182,7 @@ class Service(unittest.TestCase):
         self.post('challenge', service='sync', body=b'', status=404)
         self.post('status', b'{"x":1,"x":2}', status=400)
         self.post('status', b'[]', status=400)
-        for route in ('read', 'save', 'get', 'history', 'remove', 'password', 'excel-in', 'excel-out'):
+        for route in ('read', 'save', 'get', 'history', 'remove', 'password', 'excel-in', 'excel-out', 'cms/save'):
             self.post(route, SAMPLE, cookie=app.COOKIE + '=' + 'a' * 64, status=401)
         self.post('approve', {'challenge': 'invalid'}, status=403)
         self.assertFalse(self.post('status')[0]['active'])
@@ -210,16 +213,122 @@ class Service(unittest.TestCase):
         self.post('password', password, cookie=logged, status=403)
         for old in (session, other):
             self.post('read', cookie=old, status=401)
-        self.post('login', {'password': secrets.token_hex(19)}, status=401)
-        info, new = self.post('login', password)
+        self.post('login', {'uid':'10000','password': secrets.token_hex(19)}, status=401)
+        info, new = self.post('login', dict(password,uid='10000'))
         self.assertTrue(info['active'])
         self.assertEqual(self.post('read', cookie=new)[0], [])
         self.assertFalse(self.post('status', cookie=new)[0]['verified'])
         self.assertFalse(self.post('logout', cookie=new)[0]['active'])
         self.post('read', cookie=new, status=401)
         with closing(sqlite3.connect(app.STORE)) as db:
-            self.assertNotIn(password['password'].encode(), db.execute('SELECT verifier FROM login').fetchone()[0])
-            self.assertEqual(db.execute('SELECT id FROM access').fetchall(), [(app.digest(app.cookie_value({'Cookie': logged})),)])
+            self.assertNotIn(password['password'].encode(), db.execute('SELECT verifier FROM accounts').fetchone()[0])
+            self.assertEqual(db.execute('SELECT id FROM sessions').fetchall(), [(app.digest(app.cookie_value({'Cookie': logged})),)])
+
+    def provision(self, uid):
+        value=secrets.token_hex(4)
+        salt=secrets.token_bytes(24)
+        app.provision_verifier(uid,salt,app.derive(value,salt))
+        return dict(uid=uid,password=value)
+
+    def test_account_roles_and_permissions(self):
+        owner=self.provision('10000')
+        editor=self.provision('10001')
+        with self.assertRaises(app.Reject) as duplicate:
+            self.provision('10000')
+        self.assertEqual(duplicate.exception.code,409)
+        with self.assertRaises(app.Reject):
+            app.provision_verifier('99999',secrets.token_bytes(24),secrets.token_bytes(64))
+        self.post('login',dict(owner,uid='10001'),status=401)
+        self.post('login',dict(editor,uid='10000'),status=401)
+        self.post('login',dict(owner,uid=None),status=401)
+        self.post('login',{'password':owner['password']},status=401)
+        self.post('challenge',{'uid':[]},status=400)
+        self.post('challenge',{'uid':'99999'},status=400)
+        admin,ac=self.post('login',owner)
+        staff,sc=self.post('login',dict(editor,role='super',name='管理员'))
+        for result,uid,name,role in [(admin,'10000','管理员','super'),(staff,'10001','HF','editor')]:
+            self.assertEqual(result,dict(active=True,verified=False,password=True,initial=False,
+                                         setup=False,uid=uid,name=name,role=role))
+        self.assertEqual(self.post('status',owner,cookie=sc)[0],staff)
+        self.assertEqual(self.post('save',SAMPLE,cookie=sc)[0],SAMPLE)
+        self.post('remove',dict(SAMPLE,uid='10000',role='super'),cookie=sc,status=403)
+        self.post('password',{'password':secrets.token_hex(20)},cookie=sc,status=403)
+        self.assertEqual(self.post('read',cookie=ac)[0],[SAMPLE])
+        self.assertTrue(self.post('remove',SAMPLE,cookie=ac)[0]['archived'])
+        self.assertEqual(self.post('read',cookie=sc)[0],[])
+        self.post('provision_verifier',{},cookie=ac,status=404)
+        # Authenticated CMS code receives only the server's bound identity.
+        from types import SimpleNamespace
+        seen=[]
+        def handle(db,uid,role,path,data):
+            seen.append((uid,role,path))
+            return {'ok':True}
+        with patch.dict(sys.modules,{'admin_cms':SimpleNamespace(handle=handle)}):
+            self.post('cms/draft',{'uid':'10000','role':'super'},cookie=sc)
+            self.post('cms/draft',{},cookie=ac)
+        self.assertEqual(seen,[('10001','editor','draft'),('10000','super','draft')])
+        self.post('logout',cookie=ac)
+        self.assertFalse(self.post('status',cookie=ac)[0]['active'])
+        self.assertEqual(self.post('status',cookie=sc)[0],staff)
+        self.expire()
+        self.post('read',cookie=sc,status=401)
+
+    def test_recovery_bound_to_browser_and_account(self):
+        owner=self.provision('10000')
+        editor=self.provision('10001')
+        _,ac=self.post('login',owner)
+        _,sc=self.post('login',editor)
+        claim,pending,audience=self.challenge('10001')
+        proof=self.signed(audience,event='workflow_dispatch')
+        self.post('approve',dict(claim,uid='10000'),auth=proof)
+        self.assertFalse(self.post('status',claim)[0]['active'])
+        self.post('read',cookie=pending,status=401)
+        info,session=self.post('status',{'uid':'10000'},cookie=pending)
+        self.assertEqual((info['uid'],info['role']),('10001','editor'))
+        self.assertTrue(info['verified'])
+        self.post('read',cookie=pending,status=401)
+        replacement=secrets.token_hex(18)
+        self.post('password',dict(password=replacement,uid='10000'),cookie=session,status=403)
+        self.post('password',dict(password=replacement),cookie=session)
+        self.post('read',cookie=sc,status=401)
+        self.assertEqual(self.post('status',cookie=ac)[0]['uid'],'10000')
+        self.post('login',editor,status=401)
+        self.assertEqual(self.post('login',dict(editor,password=replacement))[0]['name'],'HF')
+
+    def test_account_rate_limit(self):
+        owner=self.provision('10000')
+        editor=self.provision('10001')
+        for attempt in range(app.LOGIN_LIMIT):
+            self.post('login',dict(owner,password=''),status=429 if attempt+1==app.LOGIN_LIMIT else 401)
+        self.post('login',owner,status=429)
+        self.assertEqual(self.post('login',editor)[0]['uid'],'10001')
+        with patch.object(app.time,'time',return_value=time.time()+app.LOGIN_WINDOW+1):
+            self.assertTrue(self.post('login',owner)[0]['active'])
+        with closing(sqlite3.connect(app.STORE)) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM login_failures').fetchone()[0],0)
+
+    def test_v3_migration_preserves_credentials_and_lists(self):
+        value=secrets.token_hex(20)
+        salt=secrets.token_bytes(24)
+        old_cookie=app.COOKIE+'='+secrets.token_hex(32)
+        with closing(sqlite3.connect(app.STORE)) as db, db:
+            db.executescript("""
+                CREATE TABLE login(id INTEGER PRIMARY KEY CHECK(id=1), salt BLOB, verifier BLOB);
+                CREATE TABLE access(id TEXT PRIMARY KEY, expires INTEGER, state TEXT, code TEXT UNIQUE);
+                CREATE TABLE lists(id TEXT,version TEXT,body TEXT,at INTEGER,archived INTEGER DEFAULT 0,
+                     PRIMARY KEY(id,version));
+            """)
+            db.execute('INSERT INTO login VALUES(1,?,?)',(salt,app.derive(value,salt)))
+            db.execute("INSERT INTO access VALUES(?,?,'verified',NULL)",
+                       (app.digest(app.cookie_value({'Cookie':old_cookie})),int(time.time())+900))
+            db.execute('INSERT INTO lists VALUES(?,?,?,?,0)',
+                       (SAMPLE['id'],SAMPLE['version'],json.dumps(SAMPLE),int(time.time())))
+        self.assertFalse(self.post('status',cookie=old_cookie)[0]['active'])
+        self.post('read',cookie=old_cookie,status=401)
+        self.post('login',dict(uid='10001',password=value),status=401)
+        result,cookie=self.post('login',dict(uid='10000',password=value))
+        self.assertEqual(result['role'],'super')
+        self.assertEqual(self.post('read',cookie=cookie)[0],[SAMPLE])
 
     def test_versioned_library(self):
         browser = self.verified()
@@ -323,4 +432,8 @@ class Service(unittest.TestCase):
 
 
 if __name__ == '__main__':
+    import os
+    if os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('GITHUB_REPOSITORY')==app.REPO:
+        from check_release_credits import verify
+        verify()
     unittest.main()

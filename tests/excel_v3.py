@@ -52,6 +52,29 @@ class ExcelTest(unittest.TestCase):
         self.assertEqual(parsed['items'][-1]['row'], 32)
         self.assertEqual(parsed['version'], '1.0.1')
 
+    def test_scopes_and_legacy(self):
+        for case in (dict(level='通用'), dict(level='专科', dept='呼吸内科'),
+                     dict(level='疾病', dept='呼吸内科', disease='慢性阻塞性肺疾病')):
+            checklist = dict(LIST, **case)
+            self.assertEqual(from_xlsx(to_xlsx(checklist)), checklist)
+        wb = load_workbook(io.BytesIO(self.data))
+        settings = wb['清单设置']
+        self.assertEqual(settings['A6'].value, '清单层级')
+        self.assertEqual(settings['A7'].value, '适用疾病')
+        settings['B6'] = '疾病'
+        settings['B3'] = '呼吸内科'
+        file = io.BytesIO()
+        wb.save(file)
+        self.assertRaises(ValueError, from_xlsx, file.getvalue())
+        settings['B7'] = '慢阻肺'
+        file = io.BytesIO()
+        wb.save(file)
+        self.assertEqual(from_xlsx(file.getvalue()), dict(LIST, level='疾病', dept='呼吸内科', disease='慢阻肺'))
+        settings.delete_rows(6, 2)
+        file = io.BytesIO()
+        wb.save(file)
+        self.assertEqual(from_xlsx(file.getvalue()), dict(LIST, dept='呼吸内科'))
+
     def test_fail_closed(self):
         for location, replacement in [('A2', 'A01.02'), ('B2', None), ('A2', 'A10.97'),
                                       ('F3', '=1+1'), ('C2', '家属代述'), ('D2', '自定义'),
@@ -72,7 +95,10 @@ class ExcelTest(unittest.TestCase):
     def test_contract(self):
         for change in [dict(items=[]), dict(id='test--id'), dict(id='A123'), dict(id='🤔'),
                        dict(name=''), dict(version='1.2'), dict(version='1.002.0'),
-                       dict(dept='宏' * 81), dict(sessions=[]), dict(schema='aisp-case/1')]:
+                       dict(dept='宏' * 81), dict(sessions=[]), dict(schema='aisp-case/1'),
+                       dict(level='专科'), dict(level='通用', dept='内科'), dict(level='科室'),
+                       dict(level='疾病', dept='内科', disease=''), dict(disease='咳嗽'),
+                       dict(level='通用', disease='咳嗽'), dict(level='疾病', dept='内科', disease='甲'*101)]:
             self.assertRaises(ValueError, validate_list, dict(LIST, **change))
         for change in [dict(code='X01.a'), dict(code='X01.'), dict(row=True), dict(row=18),
                        dict(source='unknown'), dict(mode='closed'), dict(source='family'),

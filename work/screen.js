@@ -179,10 +179,11 @@ function filesDialog(){
  const group=(title,buttons)=>'<section><h3>'+title+'</h3><div class="file-actions">'+buttons+'</div></section>';
  modal('方案与文件',`<p class="file-status">${icon('archive')}${esc(localArchive.message())}</p>
  ${group('打开与管理',btn('load','打开方案 JSON','folder')+btn('localData','本地数据管理','archive')+
- btn('plans','切换已打开的方案','swap')+btn('catalogTools','病例库管理','grid')+(online&&location.hostname!=='home.wenjilab.com'?btn('adminPanel','教学管理','folder'):''))}
+ btn('plans','切换已打开的方案','swap')+btn('catalogTools','病例库管理','grid'))}
  ${group('当前方案',btn('bundle','导出完整方案','download')+btn('planOnly','仅导出病例配置','clipboard')+
  btn('newCaseFile','导出标准病例','file')+btn('clone','创建无记录的副本','copy')+
- btn('settings','病例设置','settings')+btn('demo','查看教学示例','chart'))}
+ btn('settings','病例设置','settings')+btn('demo','查看教学示例','chart')+
+ (online&&typeof adminUI!=='undefined'&&adminUI.editorTools?.()||''))}
  <p class="file-note">换设备或备份时，请导出完整方案。文件含问诊原文、已排除的记录和复核意见，请妥善保管。仅导出病例配置时，不含问诊记录、自定义显示名称和建议问法。</p>`,'','workspace-files')
 }
 function outputDialog(){

@@ -55,6 +55,8 @@
 .wl .wl-meta,.wl .wl-confirm{padding:19px 20px}
 .wl .wl-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px;align-items:start}
 .wl .wl-ident{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);margin-top:14px}
+.wl .wl-ident:has([data-wm=dept]){grid-template-columns:minmax(0,1.6fr) minmax(0,1.25fr) minmax(100px,.7fr) minmax(0,1fr)}
+.wl .wl-ident:has([data-wm=disease]){grid-template-columns:minmax(0,1.5fr) minmax(0,1.25fr) minmax(100px,.65fr) minmax(0,1fr) minmax(0,1.3fr)}
 .wl .wl-fields label{display:grid;margin:0;gap:6px;font-size:13px;font-weight:570;color:#375974;min-width:0}
 .wl .wl-fields textarea{resize:vertical;min-height:85px}
 .wl .wl-fields summary{font-size:14px;color:var(--wl-blue);list-style:initial;font-weight:560}
@@ -91,12 +93,12 @@
 @container wl (max-width:860px){
  .wl .wl-layout{grid-template-columns:minmax(0,1fr);gap:0}
  .wl .wl-items{max-height:200px}
- .wl .wl-ident{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .wl .wl-ident,.wl .wl-ident:has([data-wm=dept]){grid-template-columns:repeat(2,minmax(0,1fr))}
  .wl .wl-ident label:first-child{grid-column:1/-1}
  .wl .wl-list .wl-tools{flex-basis:100%}
 }
 @container wl (max-width:600px){
- .wl .wl-fields,.wl .wl-pool{grid-template-columns:minmax(0,1fr)}
+ .wl .wl-fields,.wl .wl-pool,.wl .wl-ident:has([data-wm=dept]){grid-template-columns:minmax(0,1fr)}
  .wl .wl-card .wl-toolbar,.wl .wl-meta,.wl .wl-presets.wl-card,.wl .wl-list,.wl .wl-detail>.wl-fields,.wl .wl-preview article{padding:14px}
  .wl .wl-list{gap:8px}
  .wl .wl-btn,.wl .wl-btn.wl-link,.wl .wl-btn.wl-danger{font-size:13px;padding-inline:8px;min-height:38px}

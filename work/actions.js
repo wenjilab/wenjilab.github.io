@@ -83,7 +83,11 @@ document.addEventListener('click',async e=>{
  spaces.set(id,startPlan(d,text));caseChange(id);break}
  case 'catalogTools':catalogDialog();break;
  case 'newCaseFile':caseExportDialog(v==='revise');break;
- case 'downloadCase':downloadCase();break;
+ case 'downloadCase':await downloadCase();break;
+ case 'cloudSaveCase':await downloadCase('draft');break;
+ case 'downloadSigned':await downloadCase('signed');break;
+ case 'manageSave':if(adminUI.identity().active)caseExportDialog(!adminUI.isCopy());break;
+ case 'manageDrafts':if(adminUI.identity().active){shut();await adminUI.open(true,'drafts')}break;
  case 'previewExport':if(justExported)stageDefinitions([justExported]);break;
  case 'readCases':shut();$('caseFile').click();break;
  case 'checkCatalog':await checkCatalog(true);break;

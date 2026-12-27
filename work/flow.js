@@ -34,12 +34,19 @@ function head(title,desc,bar=''){
 function displayChief(plan){
  return plan.chief||plan.entries?.['B01.01']?.value||''
 }
+function publisherLabel(d){
+ const name=publisherName(d);
+ return name==='未发布'?'未发布':'发布者 '+name
+}
+function publisherCredit(d){
+ return '<span class="publisher-credit">'+esc(publisherLabel(d))+'</span>'
+}
 function caseLine(){
  const description=[p().department||'自建病历',stageLabel(),versionText(p())].filter(Boolean).join(' · ');
- return '<button class="link caseName" '+act('plans')+' title="切换方案 · '+esc(description)+'"><span class="plan-name">'+esc(stageLabel())+'</span>'+icon('swap')+'</button>'
+ return '<button class="link caseName" '+act('plans')+' title="切换方案 · '+esc(description)+'"><span class="plan-name">'+esc(stageLabel())+'</span>'+icon('swap')+'</button>'+publisherCredit(def())
 }
 function plansDialog(){
- modal('切换方案','<p>当前页面共打开 '+spaces.size+' 个方案。每个方案分别保留考点、问诊记录和复核结果。</p>'+[...spaces].map(([id,w])=>btn('switchPlan',(w.demo?'示例 · ':'')+[profileName(w.p),w.p.title,versionText(w.p)].filter(Boolean).join(' · ')+'　'+w.sessions.length+' 份记录',id===activeId?'mark':'file','choice',id)).join(''),btn('load','打开方案 JSON','folder')+btn('nav','选择新病例','plus','primary','cases'))
+ modal('切换方案','<p>当前页面共打开 '+spaces.size+' 个方案。每个方案分别保留考点、问诊记录和复核结果。</p>'+[...spaces].map(([id,w])=>btn('switchPlan',(w.demo?'示例 · ':'')+[profileName(w.p),w.p.title,versionText(w.p),publisherLabel(S.definition(w.p))].filter(Boolean).join(' · ')+'　'+w.sessions.length+' 份记录',id===activeId?'mark':'file','choice',id)).join(''),btn('load','打开方案 JSON','folder')+btn('nav','选择新病例','plus','primary','cases'))
 }
 function changeArea(v){
  const destination=v==='build'?'home':'evalHome';

@@ -21,6 +21,7 @@ function installDirectory(batch,previews){
  const next=checkedCases(catalogRows(batch,previews));
  // Do all checks before touching the current list or any open work.
  for(const d of next)S.bank(S.createFromTemplate(d.id,d.chiefs[0],d));
+ rememberPublished(batch.cases);
  published=batch;localCases=previews;
  S.templates.clear();
  for(const d of next)S.templates.set(d.id,d);
@@ -72,7 +73,7 @@ function catalogDialog(){
  ${pending}
  <div class="lib-actions">${btn('readCases','导入本地病例','upload','choice')+btn('newCaseFile','导出当前标准病例','download','choice')}</div>
  ${localCases.size?`<div class="lib-notice between wrap"><span>本地模板 ${localCases.size} 例</span>${btn('clearPreviews','移除本地模板','x','link')}</div>`:''}
- <h4>更新共享病例库</h4><p>将审核后的标准病例 JSON 提交到 GitHub 仓库的 <code>cases/</code> 目录。网站构建通过后，其他人可在同一网址读取更新。</p>
+ <h4>更新共享病例库</h4><p>由维护者将核对后的署名版标准病例 JSON 提交到 GitHub 仓库的 <code>cases/</code> 目录。网站构建通过后，其他人可在同一网址读取更新。</p>
  ${note('导入的模板仅供本机使用。请勿将完整方案、问诊文本或评价结果上传到共享仓库。')}`,btn('close','关闭'))
 }
 async function checkCatalog(manual=false){
@@ -160,11 +161,17 @@ function nextCaseVersion(d){
  const current=S.templates.get(d.id),anchor=current&&compareVersions(current.version,d.version)>0?current:d;
  const a=anchor.version.split('.').map(Number);a[2]++;return a.join('.')
 }
+let releaseContext=null;
+function currentPublisher(){
+ if(!online||typeof adminUI==='undefined')return '';
+ const account=adminUI.identity?.();
+ return account?.active&&Object.hasOwn(publisherLabels,account.uid)?account.uid:''
+}
 function setReleaseMode(mode){
- const revise=mode==='revise'&&def();
- $('releaseId').value=revise?def().id:$('releaseId').dataset.newId;
- $('releaseId').readOnly=!!revise;
- $('releaseVersion').value=revise?nextCaseVersion(def()):'1.0.0';
+ const revise=mode==='revise'&&def(),draft=releaseContext?.draft;
+ $('releaseId').value=draft?draft.id:revise?def().id:$('releaseId').dataset.newId;
+ $('releaseId').readOnly=!!(revise||draft);
+ $('releaseVersion').value=draft?draft.version:revise?nextCaseVersion(def()):'1.0.0';
  updateFileName()
 }
 function updateFileName(){
@@ -173,30 +180,39 @@ function updateFileName(){
 }
 function caseExportDialog(revise=false){
  const d=def(),q=p(),canRevise=d&&!q.unversioned&&S.templates.has(d.id)&&sameTemplate(d,S.templates.get(d.id));
+ const owner=currentPublisher(),draft=owner&&adminUI.currentDraft?.();
+ releaseContext={owner,draft:draft||null,plan:q};
  const code='case-'+newKey().replace(/-/g,'').slice(0,12).toLowerCase();
- const title=d?.dx||q.title,chief=q.chief||S.state(q,S.chiefId(q))?.value||'';
+ const title=draft?.dx||d?.dx||q.title,chief=q.chief||draft?.chiefs[0]||S.state(q,S.chiefId(q))?.value||'';
+ const tools=owner?btn('downloadSigned','下载署名版','download')+btn('cloudSaveCase','保存云端草稿','file','primary'):'';
  modal('导出标准病例',`<div class="lib-export">
+ <div class="release-credit">${publisherCredit(d)}${owner?'<b>本次署名　'+esc(publisherLabels[owner])+'</b>':''}</div>
  <p>仅导出病例模板、考点、披露方式和建议问法。文件不包含问诊记录、复核意见或个人得分。${hasProfile(q)?'一般资料保留生成条件，下次新建时重新生成；如需保存当前患者，请导出个人方案。':''}</p>
- ${canRevise?'<label>保存方式'+sel('releaseMode',[['new','新增独立病例'],['revise','修订当前模板 · v'+esc(d.version)]],revise?'revise':'new','保存方式','wide')+'</label>':d?note('当前方案没有对应的最新模板，只能另存为独立病例。'):''}
+ ${draft?'<p>正在修订云端草稿，保留草稿的病例编号。</p>':canRevise?'<label>保存方式'+sel('releaseMode',[['new','新增独立病例'],['revise','修订当前模板 · v'+esc(d.version)]],revise?'revise':'new','保存方式','wide')+'</label>':d?note('当前方案没有对应的最新模板，只能另存为独立病例。'):''}
  <div class="twocol"><label>病例编号<input id="releaseId" class="wide" maxlength="63" data-new-id="${esc(code)}" value="${esc(code)}"></label>
  <label>模板版本<input id="releaseVersion" class="wide" value="1.0.0" maxlength="20"></label></div>
- <div class="twocol"><label>专科<input id="releaseDept" class="wide" list="releaseDepartments" maxlength="80" value="${esc(q.department)}"></label>
+ <div class="twocol"><label>专科<input id="releaseDept" class="wide" list="releaseDepartments" maxlength="80" value="${esc(draft?.dept||q.department)}"></label>
  <datalist id="releaseDepartments">${N.ordered.map(k=>'<option value="'+esc(k)+'"></option>').join('')}</datalist>
  <label>病例名称或教学诊断<input id="releaseDx" class="wide" maxlength="100" value="${esc(title)}"></label></div>
  <label>主诉<input id="releaseChief" class="wide" maxlength="200" value="${esc(chief)}"></label>
- <p>常规修订请保留原编号和默认递增版本。变更主版本、专科或考点标准后，需重新核对自动判读和打印内容。</p><label>修订说明（选填）<input id="releaseChange" class="wide" maxlength="300" placeholder="例如，补充活动耐力的追问条件"></label>
+ <p>常规修订请保留原编号和默认递增版本。变更主版本、专科或考点标准后，需重新核对自动判读和打印内容。</p><label>修订说明（选填）<input id="releaseChange" class="wide" maxlength="300" value="${esc(draft?.change||'')}" placeholder="例如，补充活动耐力的追问条件"></label>
  <div class="ready-path"><small>共享库文件路径</small><code id="releasePath"></code></div>
+ ${owner?'<p>下载署名版或保存云端草稿会将本次标准病例提交至主站。下载本地版不上传内容，也不带发布署名。</p>':''}
  <label class="check"><input type="checkbox" id="releaseConfirm">已核对病例事实、清单及自定义文字，仅含可以共享的模拟教学内容。</label>
  <div id="releaseError" role="alert"></div></div>`,
- btn('close','取消')+btn('downloadCase','下载标准病例','download','primary'));
+ btn('close','取消')+btn('downloadCase',owner?'下载本地版':'下载标准病例','download',owner?'':'primary')+tools,'publish-sheet');
  $('releaseId').dataset.newId=code;
  setReleaseMode(revise&&canRevise?'revise':'new');
  $('releaseId').oninput=$('releaseVersion').oninput=updateFileName;
 }
 function makeTeachingCase(q,custom,form){
- const base=S.definition(q),revision=form.mode==='revise';
+ const draft=form.mode==='draft',base=draft&&form.saved?form.saved:S.definition(q),revision=form.mode==='revise'||draft;
  const existing=S.templates.get(form.id);
- if(revision){
+ if(draft){
+  if(!base||base.id!==form.id)throw Error('云端草稿编号不一致，请重新打开草稿。');
+  const current=published.cases.find(v=>v.id===form.id);
+  if(current&&compareVersions(form.version,current.version)<=0)throw Error('共享模板已更新，请核对病例内容和版本号。')
+ }else if(revision){
   if(!existing||!sameTemplate(base,existing)||q.unversioned)throw Error('当前模板已更新，打开最新版本后再修订。');
   if(!VER_OK.test(form.version)||compareVersions(form.version,existing.version)<=0)throw Error('请输入高于 '+existing.version+' 的版本号。')
  }else if(existing)throw Error('该编号已经存在。请更换编号，或选择修订当前模板。');
@@ -210,7 +226,7 @@ function makeTeachingCase(q,custom,form){
  const items=copyObj(base?.items||[]);
  // Preserve facts and checklist settings, never copy a workspace or a transcript.
  const x={
-  schema:CASE_SPEC,id:form.id,version:form.version,kind:q.kind,sort:revision?existing.sort:10000,
+  schema:CASE_SPEC,id:form.id,version:form.version,kind:q.kind,sort:revision?base.sort:10000,
   dept:form.dept,dx:form.dx,chiefs,openings,items,
   basis:changedTitle?'自编模拟教学病例，使用前请核对病例事实与评价标准。':base.basis,
   refs:changedTitle?[]:copyObj(base.refs),change:form.change||'',
@@ -229,16 +245,47 @@ function makeTeachingCase(q,custom,form){
  S.patient(candidate);S.reference(candidate);
  return x
 }
-function downloadCase(){
+async function downloadCase(action='local'){
+ const context=releaseContext,notice=$('releaseError');
+ if(!notice||!context||context.busy)return;
+ const controls=Array.from($('pop').querySelectorAll('.modalfoot button:not([data-a="close"])'));
  try{
+  if(context.plan!==p())throw Error('当前方案已变更，请重新打开导出窗口。');
   if(!$('releaseConfirm').checked)throw Error('请先确认文件可以共享。');
   const get=id=>$(id).value.trim();
-  const form={mode:$('releaseMode')?.value||'new',id:get('releaseId'),version:get('releaseVersion'),dept:get('releaseDept'),dx:get('releaseDx'),chief:get('releaseChief'),change:get('releaseChange')};
-  const item=makeTeachingCase(p(),wk().custom,form),file=caseFileName(item),body=JSON.stringify(item,null,2);
+  const form={saved:context.draft,mode:context.draft?'draft':$('releaseMode')?.value||'new',id:get('releaseId'),version:get('releaseVersion'),dept:get('releaseDept'),dx:get('releaseDx'),chief:get('releaseChief'),change:get('releaseChange')};
+  let item=makeTeachingCase(p(),wk().custom,form);
+  if(new Blob([JSON.stringify(item,null,2)]).size>2000000)throw Error('标准病例文件不能超过 2 MB。');
+  if(action!=='local'){
+   if(!context.owner||context.owner!==currentPublisher())throw Error('管理登录已变更，请重新打开导出窗口。');
+   context.busy=true;
+   for(const button of controls)button.disabled=true;
+   if(action==='draft'){
+    await adminUI.saveDraft(item);
+    if($('releaseError')===notice){shut();inform('已保存云端草稿，尚未发布。')}
+    return
+   }
+   if(action!=='signed')throw Error('无法识别此操作。');
+   const issued=validateCase(await adminUI.issueCase(copyObj(item)));
+   const {publisher,receipt,...content}=issued;
+   if(!receipt||publisher!==context.owner||currentPublisher()!==publisher||!sameTemplate(content,item)){
+    throw Error('病例内容或署名不一致，请重新核对。')
+   }
+   if($('releaseError')!==notice)return;
+   item=issued
+  }
+  const file=caseFileName(item),body=JSON.stringify(item,null,2);
   if(new Blob([body]).size>2000000)throw Error('标准病例文件不能超过 2 MB。');
   download(file,body,'application/json');
   justExported=item;
-  modal('已请求下载标准病例',`<p>请核对下载文件，再按需导入本机病例库或提交到仓库。下载操作不会更改共享病例库。</p><div class="ready-path"><code>${esc(file)}</code></div><p>维护者可将审核通过的标准病例放入 <code>cases/</code> 文件夹。请保留旧版本并使用原文件名。</p>`,
+  const credit=item.publisher?'本次署名　'+esc(publisherLabels[item.publisher]):'本地版 · 未署名';
+  modal('已请求下载标准病例',`<h3>${credit}</h3><p>请核对下载文件。下载操作不会更改共享病例库。</p><div class="ready-path"><code>${esc(file)}</code></div><p>${item.publisher?'请保持署名文件的内容与文件名完整。':'本地版可导入本机。如需发布，请由维护者核对并署名。'}</p>`,
    btn('close','完成')+btn('previewExport','导入本机','file','primary'))
- }catch(e){$('releaseError').textContent=e.message}
+ }catch(e){
+  if($('releaseError')===notice)notice.textContent=e.message;
+  else inform(e.message)
+ }finally{
+  context.busy=false;
+  for(const button of controls)button.disabled=false
+ }
 }

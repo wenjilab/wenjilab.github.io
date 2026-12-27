@@ -33,11 +33,12 @@ async function test(){
    const wrap=document.createElement('div');
    wrap.id='wl-test';wrap.style.cssText='position:fixed;inset:0;background:#f4f7fa;overflow:auto;padding:20px;z-index:9999';
    document.body.append(wrap);
-   window.testLists={saved:[],archived:[],applied:[]};
+   window.testLists={saved:[],archived:[],applied:[],related:[]};
    const {saved,archived,applied}=window.testLists;
    await WenjiLists.mount(wrap,{
     read:async()=>[],save:async l=>{saved.push(l);return l},
     remove:async l=>archived.push(l),apply:async l=>applied.push(l),
+    related:async l=>window.testLists.related.push(l),
     excelOut:async l=>window.testLists.book=await window.wlWorkbook(l),
     excelIn:async f=>window.wlRead(btoa(Array.from(new Uint8Array(await f.arrayBuffer()),c=>String.fromCharCode(c)).join('')))
    });
@@ -94,8 +95,33 @@ async function test(){
   await action('save');assert.match(await loc('.wl-status').innerText(),/重复/);
   assert.equal((await get()).saved.length,3);
   await action('back');assert.equal(await page.evaluate(()=>WenjiLists.dirty()),false);
+  await action('preset',1);
+  assert.equal(await loc('[data-wm=level]').inputValue(),'专科');
+  await loc('[data-wm=level]').selectOption('疾病');
+  assert.equal(await loc('[data-wm=dept]').inputValue(),'呼吸内科');
+  await action('save');assert.match(await loc('.wl-status').innerText(),/适用疾病/);
+  await loc('[data-wm=disease]').fill('慢阻肺 <示例>');
+  await width();await action('save');await check('.wl-list');
+  const scoped=(await get()).saved.at(-1);
+  assert.equal(scoped.disease,'慢阻肺 <示例>');assert.equal(scoped.level,'疾病');
+  await loc('[data-wlevel]').selectOption('疾病');
+  assert.equal(await loc('.wl-list').count(),1);
+  assert.match(await loc('.wl-list').innerText(),/慢阻肺 <示例>/);
+  await action('related');assert.deepEqual((await get()).related,[scoped]);
+  await action('edit');
+  await loc('[data-wm=level]').selectOption('通用');
+  assert.equal(await loc('[data-wm=disease]').count(),0);
+  await action('save');await check('.wl-list');
+  const general=(await get()).saved.at(-1);
+  assert.equal(general.level,'通用');assert.equal(general.dept,'通用');assert(!('disease' in general));
+  await page.evaluate(async()=>{
+   const wrap=document.querySelector('#wl-test');
+   await WenjiLists.mount(wrap,{read:async()=>[window.testLists.saved[0]],canArchive:false});
+  });
+  await action('view');assert.equal(await loc('[data-wl=archive]').count(),0);
+  assert.equal(await loc('[data-wl=related]').count(),0);
   assert.deepEqual(failures,[]);
-  console.log('Checklist editor OK: 395 master entries, custom item, duplicates, versions, Excel round trip, merge callback, clone, archive, 375px and 1320px.');
+  console.log('Checklist editor OK: master entries, duplicates, versions, three scopes, related cases, Excel, merge, archive privilege, 375px and 1320px.');
  }finally{await browser.close()}
 }
 test().catch(e=>{console.error(e);process.exitCode=1});

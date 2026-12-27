@@ -1,5 +1,5 @@
 // Shared build-time and runtime case validation. A teaching template cannot contain sessions.
-const APP_VERSION='3.0.1',LIST_VERSION='20261226',RULES_VERSION='clinical-20261227-r2';
+const APP_VERSION='3.1.0',LIST_VERSION='20261226',RULES_VERSION='clinical-20261227-r2';
 const CASE_SPEC='aisp-case/1';
 const KEY_OK=/^[a-z][a-z0-9_-]{0,62}$/,VER_OK=/^(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/;
 const copyObj=x=>JSON.parse(JSON.stringify(x));
@@ -11,6 +11,20 @@ function compareVersions(a,b){
 function templateKey(d){return d?.id+'@'+d?.version}
 function sameVersion(a,b){return !!a&&!!b&&templateKey(a)===templateKey(b)}
 function sameTemplate(a,b){return sameVersion(a,b)&&(a===b||stableText(a)===stableText(b))}
+// Only the published catalogue can establish a byline. Imported local previews
+// can contain the same ID and version, so also compare the entire template.
+const publisherLabels=Object.freeze({'10000':'管理员','10001':'HF'});
+const publishedVersions=new Map();
+function rememberPublished(cases){
+ for(const d of cases)publishedVersions.set(templateKey(d),d)
+}
+function publisherName(d){
+ const original=d&&publishedVersions.get(templateKey(d));
+ if(!sameTemplate(original,d))return '未发布';
+ // The original teaching library predates account IDs. Do not mutate old
+ // templates or frozen copies merely to display their historical byline.
+ return publisherLabels[original.publisher??'10000']||'未发布'
+}
 function stableText(obj){
  if(Array.isArray(obj))return '['+obj.map(stableText).join(',')+']';
  if(obj&&typeof obj==='object')return '{'+Object.keys(obj).sort().map(k=>JSON.stringify(k)+':'+stableText(obj[k])).join(',')+'}';
@@ -22,7 +36,11 @@ function validateCase(x){
  const allow=(obj,keys)=>{check(plain(obj),'病例内容须为 JSON 对象。');for(const k of Object.keys(obj))check(keys.includes(k),'病例含非模板字段「'+k.slice(0,32)+'」，请重新导出标准病例。')};
  const txt=(s,len=2000,blank=false)=>typeof s==='string'&&(blank||s.trim())&&s.length<=len&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s);
  check(x?.schema===CASE_SPEC,'请选择“导出标准病例”生成的文件，个人方案或问诊记录不能进入共享病例库。');
- allow(x,['schema','id','version','kind','sort','dept','dx','chiefs','openings','reporter','items','refs','basis','config','change','profile','aliases','retired']);
+ allow(x,['schema','id','version','kind','sort','dept','dx','chiefs','openings','reporter','items','refs','basis','config','change','profile','aliases','retired','publisher','receipt']);
+ if(x.publisher!==undefined||x.receipt!==undefined){
+  check(typeof x.publisher==='string'&&Object.hasOwn(publisherLabels,x.publisher),'无法识别病例的发布者。');
+  check(typeof x.receipt==='string'&&/^[a-f0-9]{64}$/.test(x.receipt),'病例署名凭据格式无效。')
+ }
  check(x.retired===undefined||x.retired===true&&x.id!=='copd','无效的下架标记。');
  if(x.profile!==undefined){
   const p=x.profile;
@@ -87,3 +105,4 @@ function checkedCases(rows){
  return rows;
 }
 checkedCases(CATALOG.cases);
+rememberPublished([DEMO_TEMPLATE,...LIBRARY_SEED.cases]);
