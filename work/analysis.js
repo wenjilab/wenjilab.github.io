@@ -70,15 +70,16 @@ function interviewFacts(turns,cfg={}){
  return result
 }
 // 使用现有清单及话轮分析器。模拟病例事实只参与可评性检查，不作为护生取得的回答。
-function analyze(plan,session={}) {
+function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom) {
   const selected=Studio.active(plan).filter(c=>c.exam),raw=String(session.raw??'').trim();
   const {turns,ambiguous}=raw?Transcript.parseText(raw):{turns:[],ambiguous:false};
   const warnings=[],complete=session.complete===true&&turns.length>0;
-  const copd=plan.kind==='copd', enabled=selected.map(c=>c.id);
+  const copd=copdRulesApply(plan), enabled=selected.map(c=>c.id);
   const cfg={enabled,complete,original:false,ambiguous,explicitHome:true};
   const result=copd&&turns.length?interviewFacts(turns,cfg):null;
   const d=clinicalTemplate(plan);
-  const clinical=d&&turns.length?clinicalAssessment(plan,d,selected,turns,complete):null;
+  const template=Studio.definition(plan);
+  const clinical=d&&turns.length?clinicalAssessment(plan,d,selected,turns,complete,custom):null;
   const votes=new Map(result?evaluate(result,cfg).map(x=>[x.key,x]):[]);
   const byTurn=new Map(turns.map(t=>[t.id,t]));
   const order={'咳痰':['sput','color','texture','amount','ease'],'气促':['exert','limit'],'吸烟史':['smoke','packs','years'],'吸入用药':['drug','freq','tech'],'居家氧疗':['home','hours']};
@@ -86,7 +87,7 @@ function analyze(plan,session={}) {
   const sortIds=ns=>uniq(ns.filter(n=>byTurn.has(n))).sort((a,b)=>a-b);
   const codeTurns=new Map();
   for(const t of turns){
-    const codes=t.q.match(/[A-R]\d{2}\.\d{2}/g)||[];
+    const codes=t.q.match(/(?:[A-R]\d{2}\.\d{2}|X01\.[A-Z0-9_]{1,24})(?![A-Z0-9_])/g)||[];
     if(codes.length===1){
       if(!codeTurns.has(codes[0]))codeTurns.set(codes[0],[]);
       codeTurns.get(codes[0]).push(t);
@@ -156,9 +157,9 @@ function analyze(plan,session={}) {
     else if(label==='check'){reason='已找到相关提问，回答能否支持本项需复核。';}
     else if(!complete||badTranscript){status='skip';reason='问诊记录不完整，暂不评价。';}
     else reason='未识别到明确证据，需教师对照原文核实。';
-    const newTrigger=Object.hasOwn(plan.entries[id]||{},'when')&&c.when!==(c.item.trigger||c.trial?.trigger||'');
-    if(!['document','skip'].includes(status)&&c.trial&&(c.minimum!==c.trial.minimum||newTrigger)){
-      status='review';value='';reason='最低信息要求或追问条件已修改，请依据新标准核对原话。'
+    if(copd&&f&&mode!=='closed'&&turns.length&&!clinicalFieldMatches(template,c,custom)){
+      context.push(...evidence);evidence=[];
+      status='review';value='';reason='本项定义或判读条件已变更，请按新要求复核原话。'
     }
     if(manual&&source!=='document'&&mode!=='closed'&&turns.length&&['ok','partial','miss','review','skip'].includes(manual.status)){
       const hasTurn=marked&&marked.role===role&&!noAnswer(marked.a)&&substantiveReply(marked.a)&&!f?.uncertain?.some(e=>e.turn===marked.id&&!f.evidence.some(x=>x.turn===marked.id));
@@ -185,6 +186,9 @@ function analyze(plan,session={}) {
   rows.sort((a,b)=>rank(a)-rank(b));
   const out={turns,rows,warnings:uniq(warnings)};
   const blocked=new Set(Object.entries(plan.entries).filter(([,e])=>e.mode==='closed'||(e.source&&e.source!=='patient')).map(([id])=>id));
-  assessmentSources.set(out,{copd,result,blocked,clinical});
+  // A copied or unrelated template must not fall through to the COPD
+  // supplementary-record path just because it has no matching rules.
+  const manualOnly=!copd&&!d&&!!(template?.profile||template?.config);
+  assessmentSources.set(out,{copd,result,blocked,clinical,manualOnly});
   return out;
 }

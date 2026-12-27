@@ -11,6 +11,7 @@ document.addEventListener('click',async e=>{
  case 'close':stagedLibrary=null;pendingFiles=[];shut();break;
  case 'theory':case 'logic':referencePage();break;
  case 'files':filesDialog();break;
+ case 'adminPanel':shut();adminUI.open(true);break;
  case 'versions':versionHistory();break;
  case 'playIntro':if(online){shut();welcomeIntro.replay()}break;
  case 'localData':localArchive.manage();break;

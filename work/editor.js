@@ -186,7 +186,8 @@ function formPage(){
  <div class="q-overview">
  <div class="q-chief"><span>${chief?'主诉':'教学对象'}</span><strong>${esc(chief||p().audience)}</strong>${importedChief?ib('edit','编辑主诉','pen','B01.01'):ib('settings','编辑病例设置','pen')}</div>
  <div class="row wrap summary-measures"><span>已选考点 <b>${m.assessed}</b></span><span>开放问诊 <b>${oral}</b></span>${m.missing?'<span class="needs-data" title="包括背景资料">待补资料 <b>'+m.missing+'</b></span>':''}${btn('preset','预选与披露','settings','link')}</div>
- </div>${profilePanel()}
+ </div> ${p().lists?.length?'<div class="row wrap">'+p().lists.map(l=>'<span class="tag">'+esc(l.name)+' · v'+esc(l.version)+'</span>').join('')+'</div>':''}
+ ${profilePanel()}
  </section>
  <section class="panel formtable author-table q-checklist">
  <div class="between wrap toolbar q-filters">

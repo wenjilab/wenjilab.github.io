@@ -68,7 +68,7 @@ function catalogDialog(){
  modal('病例库管理',`<div class="lib-overview">
  <div class="between wrap"><h3>${scope}</h3>${online?btn('checkCatalog',polling?'正在检查…':'检查更新','swap','soft'):''}</div>
  <p>${published.cases.length} 个病例　·　目录版本 <code>${esc(published.revision.slice(0,8))}</code></p>
- <small>${online?'打开页面时读取最新目录，在前台每 2 分钟检查一次。':'可导入标准病例试用。此离线副本不会自动连接网站。'}</small></div>
+ <small>${online?'打开页面时读取最新目录，也可以手动检查更新。':'可导入标准病例试用。此离线副本不会自动连接网站。'}</small></div>
  ${pending}
  <div class="lib-actions">${btn('readCases','导入本地病例','upload','choice')+btn('newCaseFile','导出当前标准病例','download','choice')}</div>
  ${localCases.size?`<div class="lib-notice between wrap"><span>本地模板 ${localCases.size} 例</span>${btn('clearPreviews','移除本地模板','x','link')}</div>`:''}
@@ -113,6 +113,7 @@ function stageDefinitions(list){
  const merged=new Map(localCases),seen=new Set();
  let duplicates=0;
  for(const d of checkedCases(list)){
+  if(d.retired)throw Error('下架文件仅供发布，无需导入本机。');
   const prev=S.templates.get(d.id);
   if(prev){
    if(prev.kind!==d.kind)throw Error('同一编号不能更换清单类型。');
@@ -155,14 +156,6 @@ function clearLocalCases(){
  if(!confirm('移除本机导入的全部标准病例模板？已建立的个人方案和问诊记录会保留。'))return;
  setDirectory(published,new Map());inform('已恢复原目录，已打开的方案继续保留。')
 }
-if(online){
- let lastCheck=Date.now();
- const probe=()=>{if(document.visibilityState!=='hidden'&&Date.now()-lastCheck>=115000){lastCheck=Date.now();checkCatalog()}};
- window.setInterval(probe,120000);
- document.addEventListener('visibilitychange',probe);
-}
-
-
 function nextCaseVersion(d){
  const current=S.templates.get(d.id),anchor=current&&compareVersions(current.version,d.version)>0?current:d;
  const a=anchor.version.split('.').map(Number);a[2]++;return a.join('.')
@@ -191,7 +184,7 @@ function caseExportDialog(revise=false){
  <datalist id="releaseDepartments">${N.ordered.map(k=>'<option value="'+esc(k)+'"></option>').join('')}</datalist>
  <label>病例名称或教学诊断<input id="releaseDx" class="wide" maxlength="100" value="${esc(title)}"></label></div>
  <label>主诉<input id="releaseChief" class="wide" maxlength="200" value="${esc(chief)}"></label>
- <label>修订说明（选填）<input id="releaseChange" class="wide" maxlength="300" placeholder="例如，补充活动耐力的追问条件"></label>
+ <p>常规修订请保留原编号和默认递增版本。变更主版本、专科或考点标准后，需重新核对自动判读和打印内容。</p><label>修订说明（选填）<input id="releaseChange" class="wide" maxlength="300" placeholder="例如，补充活动耐力的追问条件"></label>
  <div class="ready-path"><small>共享库文件路径</small><code id="releasePath"></code></div>
  <label class="check"><input type="checkbox" id="releaseConfirm">已核对病例事实、清单及自定义文字，仅含可以共享的模拟教学内容。</label>
  <div id="releaseError" role="alert"></div></div>`,
@@ -223,6 +216,7 @@ function makeTeachingCase(q,custom,form){
   refs:changedTitle?[]:copyObj(base.refs),change:form.change||'',
   config:{title:changedTitle?form.dx:q.title,audience:q.audience,entries,custom:copyObj(custom)}
  };
+ if(q.lists?.length)x.config.lists=copyObj(q.lists);
  if(base?.reporter)x.reporter=base.reporter;
  if(!changedTitle&&base?.aliases)x.aliases=copyObj(base.aliases);
  if(hasProfile(q)){

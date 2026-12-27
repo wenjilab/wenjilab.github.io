@@ -179,7 +179,7 @@ function filesDialog(){
  const group=(title,buttons)=>'<section><h3>'+title+'</h3><div class="file-actions">'+buttons+'</div></section>';
  modal('方案与文件',`<p class="file-status">${icon('archive')}${esc(localArchive.message())}</p>
  ${group('打开与管理',btn('load','打开方案 JSON','folder')+btn('localData','本地数据管理','archive')+
- btn('plans','切换已打开的方案','swap')+btn('catalogTools','病例库管理','grid'))}
+ btn('plans','切换已打开的方案','swap')+btn('catalogTools','病例库管理','grid')+(online&&location.hostname!=='home.wenjilab.com'?btn('adminPanel','教学管理','folder'):''))}
  ${group('当前方案',btn('bundle','导出完整方案','download')+btn('planOnly','仅导出病例配置','clipboard')+
  btn('newCaseFile','导出标准病例','file')+btn('clone','创建无记录的副本','copy')+
  btn('settings','病例设置','settings')+btn('demo','查看教学示例','chart'))}
@@ -199,7 +199,7 @@ function resultCsv(all){
  csv(stageLabel()+(all?'_纳入记录':'_'+cur().title)+'_逐项判定',a)
 }
 function decodePlan(data){
- if(data?.versions&&(![RULES_VERSION,'copd-20261226','copd-20261227'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
+ if(data?.versions&&(![RULES_VERSION,'clinical-20261227','copd-20261226','copd-20261227'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
  let full=data.schema==='nursing-lab/1',v=full?data.p:data,pp=S.validateImport(v),w=makeWork(pp);
  if(full){
  w.trial=!!data.trial;

@@ -1,0 +1,52 @@
+body.wa-open{overflow:hidden!important}
+#wjAdmin{position:fixed;inset:0;z-index:2500;background:#f4f7fa;color:#173954;overflow:auto;font:15px/1.55 system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;letter-spacing:0;text-align:left;overscroll-behavior:contain}
+#wjAdmin :where(button,input,select,textarea){font-family:inherit;font-size:inherit}
+#wjAdmin :where(button,a):focus-visible{outline:3px solid #4796d4;outline-offset:3px}
+#wjAdmin [hidden]{display:none!important}
+#wjAdmin .wa-head,#wjAdmin .wa-strip{background:white;border-bottom:1px solid #e0e8ef}
+#wjAdmin .wa-bar,#wjAdmin .wa-body{width:min(1280px,93%);margin:auto}
+#wjAdmin .wa-bar{display:flex;align-items:center;gap:16px;min-height:71px}
+#wjAdmin .wa-bar img{width:92px;display:block}
+.wa-head b{border-left:1px solid #cbd8e6;padding-left:16px;font-size:17px;white-space:nowrap}
+.wa-space{flex:1}.wa-name{font-weight:650;color:#45637d}
+#wjAdmin .wa-strip .wa-bar{min-height:48px;gap:30px;overflow:auto}
+#wjAdmin .wa-strip button{background:none;box-shadow:none;padding:12px 2px;white-space:nowrap;color:#597087;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:550;cursor:pointer}
+#wjAdmin .wa-strip button[aria-current=page]{color:#164f84;border-bottom-color:#276caa}
+#wjAdmin .wa-body{padding:32px 0 10vh}
+.wa-lead,.wa-tools,.wa-filter,.wa-focus,.wa-focus>div,#waCases article,#waLog article{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.wa-lead,.wa-focus,#waCases article,#waLog article{justify-content:space-between}
+.wa-lead{margin-bottom:24px}
+#wjAdmin :is(.wa-lead,.wa-login) h1{font:700 29px/1.35 inherit;font-family:inherit;font-size:29px;color:#193e60;margin:0}
+#wjAdmin :is(.wa-lead,.wa-login,.wa-box) p,#wjAdmin .wa-login small{font-size:14px;line-height:1.8;margin:6px 0;color:#58728a}
+#wjAdmin :is(.wa-lead,.wa-login,.wa-box) h2{font-size:19px;color:#173954;margin:0 0 10px}
+#wjAdmin .wa-btn,#wjAdmin .wa-link{display:inline-flex;background:white;border:1px solid #c7d6e2;padding:9px 15px;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;color:#244d70;border-radius:9px;cursor:pointer;min-height:40px;white-space:nowrap;text-decoration:none;line-height:1.45;transition:background .18s,border-color .18s}
+#wjAdmin .wa-link svg,.wa-focus svg{width:18px;height:18px}
+#wjAdmin .wa-plain{border-color:transparent;background:transparent;color:#345b7a}
+#wjAdmin .wa-btn:hover,#wjAdmin .wa-link:hover{color:#114f84;border-color:#b4cde2;background:#eef6fc;text-decoration:none}
+#wjAdmin .wa-primary{color:#fff;background:#205781;border-color:#205781}
+#wjAdmin .wa-primary:hover{color:#fff;background:#154468;border-color:#154468}
+#wjAdmin .wa-btn:disabled{opacity:.55;cursor:wait}
+.wa-focus{background:#e6f0f8;border:1px solid #cfdfef;padding:14px 20px;border-radius:12px;margin-bottom:18px}
+.wa-focus strong,#waCases strong,#waLog strong{overflow-wrap:anywhere}
+.wa-filter{padding:8px 0 16px}
+#wjAdmin .wa-filter input{width:min(380px,100%)}
+#wjAdmin .wa-filter select{width:min(230px,100%)}
+#wjAdmin :is(.wa-filter,.wa-login,.wa-security) :is(input,select){border:1px solid #c5d3df;background:#fff;padding:10px 14px;min-height:44px;line-height:1.5;font-size:15px;color:#1f415e;border-radius:9px;max-width:100%}
+#waCases,.wa-box,.wa-login{border:1px solid #dbe5ee;border-radius:15px;background:white;box-shadow:0 5px 16px #16345004}
+#waCases article,#waLog article{padding:17px 24px}
+#waCases article+article,#waLog article+article{border-top:1px solid #e4ebf2}
+#waCases article:hover,#waLog article:hover{background:#f5faff}
+#waCases article small,#waLog article small{display:block;font-size:13px;margin-top:3px;color:#54718a}
+.wa-box{padding:24px;margin-bottom:22px}
+.wa-box .wa-tools{margin-top:12px}
+#wjAdmin .wa-login{max-width:452px;padding:36px 38px;margin:6vh auto 0;text-align:center;box-shadow:0 14px 44px #11395c0b}
+.wa-login .wa-logo svg{width:58px;height:58px;margin-bottom:16px}
+#wjAdmin .wa-login>.wa-btn,#wjAdmin .wa-security>.wa-btn{width:100%;margin-top:16px;min-height:46px}
+#wjAdmin :is(.wa-security,.wa-login) label{display:block;font-size:14px;text-align:left;margin-top:16px;color:#395b78;font-weight:550}
+#wjAdmin :is(.wa-security,.wa-login) input{width:100%;margin-top:6px}
+#wjAdmin .wa-login small{display:block;margin-top:22px;font-size:13px}
+.wa-security{max-width:500px}.wa-ticket{margin:20px 0;padding:18px 8px;background:#f3f8fd;border-radius:12px;font-size:14px}
+.wa-ticket code{display:block;font-size:14px;margin:9px 0;overflow-wrap:anywhere}
+#waNotice{margin:0 auto 16px;border-radius:9px;padding:12px 16px;background:#fff1ec;color:#893515;max-width:800px}
+#waNotice.wa-ok{background:#e2f3ec;color:#145a47}
+@media(max-width:680px){#wjAdmin .wa-bar{gap:5px;min-height:60px}#wjAdmin .wa-head b,.wa-name{display:none}#wjAdmin .wa-strip .wa-bar{gap:12px;justify-content:space-between}#wjAdmin .wa-strip button{font-size:14px}#wjAdmin .wa-btn,#wjAdmin .wa-link{padding:8px 10px;font-size:13px}.wa-focus,#waCases article,#waLog article,.wa-box,#wjAdmin .wa-login{padding:15px}#wjAdmin .wa-bar img{width:76px}#wjAdmin .wa-body{padding-top:20px}.wa-tools{gap:5px}.wa-filter>*{flex:auto}.wa-ticket code{font-size:12px}}

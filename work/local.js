@@ -40,7 +40,7 @@ const localArchive=(()=>{
  // the matching template, input, inclusion flags, review notes and rule versions.
  function scores(w){
   return w.sessions.map(s=>{
-   const out=analyze(w.p,s),total=eligible(out.rows).length,tally=counts(out.rows);
+   const out=analyze(w.p,s,w.custom),total=eligible(out.rows).length,tally=counts(out.rows);
    return {sid:s.id,total,tally,rate:total&&tally.review!==total?percent(tally.ok,total):'—',
     rows:out.rows.map(r=>({id:r.id,code:r.code,name:w.custom[r.id]?.name||r.name,status:r.status,
      value:r.value,reason:r.reason,evidence:r.evidence,context:r.context})),warnings:out.warnings}
