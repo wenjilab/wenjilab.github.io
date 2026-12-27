@@ -26,22 +26,25 @@ async function getPublished(previous){
 // Do not navigate or recreate the workspace to finish or replay the animation.
 const welcomeIntro=(()=>{
  const root=document.getElementById('intro');
- if(!root?.dataset.intro)return {ready(){},play(){}};
+ if(!root?.dataset.intro)return {ready(){},play(){},onHome:()=>false};
  const skip=document.getElementById('introSkip'),retry=document.getElementById('retryCatalog');
  const status=document.getElementById('introStatus'),body=document.body;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
- const duration=5000,fade=420,seenKey='wenji-welcome-1';
+ const notice=document.getElementById('bootNotice'),duration=5000,fade=420;
+ // Decide on the requested URL before a protected route can fall back to home.
+ const onHome=()=>location.pathname===siteRoot&&!location.hash;
  let prepared=false,playing=false,endTimer,fadeTimer,slowTimer,returnFocus;
  const behind=['nav','app','storageWarning','lectureStrip','saveToast'].map(id=>document.getElementById(id));
+ function loading(text='正在准备工作台…'){
+  notice.hidden=false;status.textContent=text
+ }
  function finish(){
   playing=false;clearTimeout(endTimer);clearTimeout(fadeTimer);
-  skip.hidden=true;root.className='';
-  if(!prepared){
-   status.textContent='正在准备工作台…';
-   return
-  }
+  document.removeEventListener('visibilitychange',begin);
+  root.hidden=skip.hidden=true;root.className='';
   clearTimeout(slowTimer);
-  root.hidden=true;
+  if(!prepared){loading();return}
+  notice.hidden=true;
   body.classList.remove('is-opening','is-revealing');
   for(const el of behind)el.inert=false;
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
@@ -51,22 +54,30 @@ const welcomeIntro=(()=>{
   prepared=true;
   if(!playing)finish()
  }
- function play(){
+ function play(manual=false){
+  if(!onHome()||playing||(!manual&&reduced.matches))return;
   clearTimeout(slowTimer);
-  if(reduced.matches){finish();return}
-  playing=true;
-  returnFocus=prepared?[...document.querySelectorAll('.version-link')].find(b=>b.getClientRects().length):null;
+  playing=true;notice.hidden=true;
+  returnFocus=manual?[...document.querySelectorAll('.version-link')].find(b=>b.getClientRects().length):null;
   body.classList.add('is-opening');
   for(const el of behind)el.inert=true;
-  root.hidden=skip.hidden=false;status.textContent='';root.className='play';
+  // A background tab must not spend the five seconds before it becomes visible.
+  if(document.hidden)document.addEventListener('visibilitychange',begin);
+  else begin()
+ }
+ function begin(){
+  if(document.hidden)return;
+  document.removeEventListener('visibilitychange',begin);
+  if(!onHome()){finish();return}
+  root.hidden=skip.hidden=false;root.className='play';
   fadeTimer=setTimeout(()=>{
    if(prepared){body.classList.add('is-revealing');root.classList.add('exit')}
   },duration-fade);
   endTimer=setTimeout(finish,duration)
  }
  function error(){
-  clearTimeout(slowTimer);prepared=false;finish();
-  status.textContent='暂时无法打开病例库，请检查网络后重试。';
+  prepared=false;finish();
+  loading('暂时无法打开病例库，请检查网络后重试。');
   retry.hidden=false;retry.onclick=()=>location.reload()
  }
  skip.onclick=finish;
@@ -76,18 +87,12 @@ const welcomeIntro=(()=>{
   if(e.key==='/'||e.key==='Escape')e.stopImmediatePropagation()
  },true);
  reduced.addEventListener?.('change',()=>{if(playing&&reduced.matches)finish()});
- const kind=window.performance?.getEntriesByType?.('navigation')[0]?.type;
- let first=kind!=='reload'&&kind!=='back_forward';
- try{
-  first=first&&!sessionStorage.getItem(seenKey);
-  sessionStorage.setItem(seenKey,'1')
- }catch{/* Navigation type still prevents a replay on refresh. */}
- if(first&&!reduced.matches)play();
- else{
-  root.className='';
-  slowTimer=setTimeout(()=>{if(!prepared)status.textContent='正在准备工作台…'},1200)
- }
- return {ready,play,error}
+ function leaveHome(){if(playing&&!onHome())finish()}
+ window.addEventListener('popstate',leaveHome);
+ window.addEventListener('hashchange',leaveHome);
+ play();
+ if(!playing)slowTimer=setTimeout(()=>{if(!prepared)loading()},1200);
+ return {ready,play,error,onHome}
 })();
 function startCatalog(){
  return getPublished('').then(startWorkspace).catch(()=>welcomeIntro.error())

@@ -8,6 +8,12 @@ const profileFields={
 const profileSurnames='赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏';
 const defaultProfile={min:24,max:65,unit:'岁',sex:'不限'};
 const profileItems=q=>Studio.bank(q).items.filter(c=>Object.hasOwn(profileFields,c.code));
+// Use the actual row IDs (including COPD aliases), not the entire A chapter.
+function presetProfileIds(q){
+ const d=Studio.definition(q);
+ if(!d?.profile||d.config)return [];
+ return profileItems(q).filter(c=>c.code!=='A04.02'||d.reporter==='family').map(c=>c.id)
+}
 const hasProfile=q=>!!(Studio.definition(q)?.profile||(!q.templateKey&&q.entries['A01.05']?.value&&q.entries['A04.01']?.value));
 function profileName(q){
  return hasProfile(q)?q.entries[q.kind==='copd'?'name':'A01.01']?.value||'':''

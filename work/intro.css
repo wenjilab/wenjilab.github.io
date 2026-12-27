@@ -1,6 +1,6 @@
 /* The illustrated foreground and the welcome page use one embedded campus. */
 body.is-opening{overflow:hidden;background:#f2f8fb}
-body.is-opening:not(.is-revealing)>:not(#intro){visibility:hidden}
+body.is-opening:not(.is-revealing)>:not(#intro):not(#bootNotice){visibility:hidden}
 #intro{
  --emblem:clamp(88px,min(10vw,16vh),144px);
  --ink-blue:#123e60;
@@ -8,8 +8,7 @@ body.is-opening:not(.is-revealing)>:not(#intro){visibility:hidden}
  display:block;background:radial-gradient(ellipse at 50% 48%,#fff 0%,#f9fcfe 28%,#eaf4fa 80%,#e2f0f8 100%);
  color:var(--ink-blue);text-align:center
 }
-#intro.pending .intro-sign,#intro.pending .intro-base{visibility:hidden}
-#intro[hidden],#intro [hidden]{display:none!important}
+#intro[hidden],#intro [hidden],#bootNotice[hidden],#bootNotice [hidden]{display:none!important}
 .intro-campus{
  position:absolute;inset:auto 0 0;height:min(56vh,33.333vw);z-index:-1;
  background:var(--campus) center bottom/100% auto no-repeat;
@@ -51,7 +50,8 @@ body.is-opening:not(.is-revealing)>:not(#intro){visibility:hidden}
 .intro-caption{display:flex;align-items:center;gap:17px;font-size:clamp(13px,1.05vw,16px);color:#405e70;letter-spacing:.24em;text-indent:.24em}
 .intro-caption i{width:clamp(26px,4vw,66px);height:1px;background:#95adb9}
 #introStatus{max-width:88vw;font-size:15px;line-height:1.7;color:#21435b;text-wrap:balance}
-#introStatus:empty,#intro:has(#introStatus:not(:empty)) .intro-caption{display:none}
+#bootNotice{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center}
+#bootNotice #retryCatalog:focus-visible{outline:3px solid #99691f;outline-offset:3px}
 #introSkip{
  position:absolute;top:max(20px,env(safe-area-inset-top));right:max(22px,env(safe-area-inset-right));display:flex;
  min-height:44px;align-items:center;gap:10px;border-radius:24px;padding:7px 9px 7px 16px;color:#31566e;font-size:14px
@@ -82,21 +82,22 @@ body.is-opening:not(.is-revealing)>:not(#intro){visibility:hidden}
  #introSkip{top:8px;right:12px}
  .intro-campus{opacity:.48}
 }
-@media(prefers-reduced-motion:no-preference){
- #intro.play .intro-emblem{animation:wj-place 2.75s cubic-bezier(.4,0,.13,1) both}
- #intro.play .intro-trace{animation:wj-trace 1.68s ease-out both}
- #intro.play .intro-trace path{animation:wj-draw 1.08s cubic-bezier(.2,.54,.46,1) both;stroke-dasharray:1}
- #intro.play .wenji-mark path{stroke-dasharray:1;animation:wj-draw 1.32s .12s cubic-bezier(.24,.5,.43,1) both}
- #intro.play .wenji-mark path+path{animation-duration:.77s;animation-delay:.88s;animation-timing-function:ease-in-out}
- #intro.play .wenji-mark circle{transform-origin:94px 28px;animation:wj-point .61s 1.55s both}
- #intro.play .intro-echo{animation:wj-echo 1s 1.69s ease-out forwards}
- #intro.play .intro-type strong{animation:wj-name .89s 1.99s cubic-bezier(.23,.72,.28,1) both}
- #intro.play .intro-type span{animation:wj-appear .8s 2.26s ease-out both}
- #intro.play .intro-motto{animation:wj-appear .85s 2.66s ease-out both}
- #intro.play .intro-caption{animation:wj-appear .8s 2.98s ease-out both}
- #intro.play .intro-campus{animation:wj-campus 3.3s ease-out both}
- #intro.play .intro-time{stroke-dasharray:1;animation:wj-draw 5s linear both}
- #intro.exit{animation:wj-out .42s ease-in-out both}
+/* Only explicit replay activates .play under reduced motion. Scope the override to the intro. */
+@media screen{
+ #intro.play .intro-emblem{animation:wj-place 2.75s cubic-bezier(.4,0,.13,1) both!important}
+ #intro.play .intro-trace{animation:wj-trace 1.68s ease-out both!important}
+ #intro.play .intro-trace path{animation:wj-draw 1.08s cubic-bezier(.2,.54,.46,1) both!important;stroke-dasharray:1}
+ #intro.play .wenji-mark path{stroke-dasharray:1;animation:wj-draw 1.32s .12s cubic-bezier(.24,.5,.43,1) both!important}
+ #intro.play .wenji-mark path+path{animation-duration:.77s!important;animation-delay:.88s!important;animation-timing-function:ease-in-out!important}
+ #intro.play .wenji-mark circle{transform-origin:94px 28px;animation:wj-point .61s 1.55s both!important}
+ #intro.play .intro-echo{animation:wj-echo 1s 1.69s ease-out forwards!important}
+ #intro.play .intro-type strong{animation:wj-name .89s 1.99s cubic-bezier(.23,.72,.28,1) both!important}
+ #intro.play .intro-type span{animation:wj-appear .8s 2.26s ease-out both!important}
+ #intro.play .intro-motto{animation:wj-appear .85s 2.66s ease-out both!important}
+ #intro.play .intro-caption{animation:wj-appear .8s 2.98s ease-out both!important}
+ #intro.play .intro-campus{animation:wj-campus 3.3s ease-out both!important}
+ #intro.play .intro-time{stroke-dasharray:1;animation:wj-draw 5s linear both!important}
+ #intro.exit{animation:wj-out .42s ease-in-out both!important}
 }
 @keyframes wj-place{0%,68%{transform:translate(91%,21%)}100%{transform:none}}
 @keyframes wj-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}

@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['2.9.4','2026-12-27','首页欢迎动画与一般资料预选',
+  '打开或刷新首页时播放 5 秒欢迎动画，其他页面直接进入。用预设病例新建病历时，患者一般资料默认全部列为考点，家属代述时也会勾选代述原因。可自行取消勾选，旧存档保留此前的选择。'],
  ['2.9.3','2026-12-27','问迹欢迎动画',
   '首次进入时，问迹标志随心电线逐笔绘成。动画可跳过，也可在版本记录中重播。病例库在后台加载，刷新和站内切换无需重看。'],
  ['2.9.2','2026-12-26','刷新后继续工作',
@@ -36,6 +38,6 @@ function versionHistory(){
    <h3>${esc(title)}</h3><p>${esc(changes)}</p>
   </li>`
  }).join('');
- const replay=online&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?btn('playIntro','重播欢迎动画','','soft'):'';
+ const replay=online&&welcomeIntro.onHome()?btn('playIntro','重播欢迎动画','','soft'):'';
  modal('版本记录','<ol class="release-list">'+entries+'</ol>',replay+btn('close','关闭','','primary'),'release-dialog')
 }

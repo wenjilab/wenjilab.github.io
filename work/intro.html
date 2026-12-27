@@ -1,4 +1,4 @@
-<section id="intro" class="pending" data-intro="welcome" aria-label="问迹 WENJI 欢迎动画">
+<section id="intro" hidden data-intro="welcome" aria-label="问迹 WENJI 欢迎动画">
  <div class="intro-campus" aria-hidden="true"></div>
  <div class="intro-sign">
   <div class="intro-lockup">
@@ -16,8 +16,6 @@
  </div>
  <div class="intro-base">
   <div class="intro-caption"><i></i>护理问诊教学与评价<i></i></div>
-  <div id="introStatus" role="status"></div>
-  <button type="button" id="retryCatalog" hidden>重新加载</button>
  </div>
  <button type="button" id="introSkip" hidden title="跳过欢迎动画 (Esc)" aria-label="跳过欢迎动画">
   跳过<svg viewBox="0 0 32 32" aria-hidden="true" fill="none">
@@ -27,3 +25,7 @@
   </svg>
  </button>
 </section>
+<div id="bootNotice" hidden>
+ <div id="introStatus" role="status"></div>
+ <button type="button" id="retryCatalog" hidden>重新加载</button>
+</div>

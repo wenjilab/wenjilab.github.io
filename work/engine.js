@@ -293,7 +293,11 @@ const Studio = (() => {
       p.entries['B06.06']={exam:false,mode:'document',row:8};
     }
     p.entries[chiefId(p)]={exam:false,mode:'opening',row:9};
-    return def.profile?seedProfile(p,def):p;
+    if(def.profile){
+      seedProfile(p,def);
+      for(const id of presetProfileIds(p))p.entries[id].exam=true;
+    }
+    return p;
   }
   function setChief(p,text){
     if(!definition(p)||!String(text||'').trim())return false;
@@ -306,8 +310,9 @@ const Studio = (() => {
   function recommended(p) {
     const def=definition(p);if(!def)return [];
     if(def.config)return Object.keys(def.config.entries).filter(i=>def.config.entries[i].exam);
-    if(p.kind==='copd')return [...new Set([...goalDefaults,'history','drug','rr','spo','P02.04','lung',...CATALOG.trial.map(r=>r.id)])];
-    return ['症状','病史','资料'].flatMap(stage=>def.items.filter(r=>r[2]===stage).map(r=>r[0]));
+    const clinical=p.kind==='copd'?[...goalDefaults,'history','drug','rr','spo','P02.04','lung',...trials.keys()]:
+      ['症状','病史','资料'].flatMap(stage=>def.items.filter(r=>r[2]===stage).map(r=>r[0]));
+    return [...new Set([...presetProfileIds(p),...clinical])];
   }
   function state(p,id) {
     const item=bank(p).byId.get(id);if(!item)return null;
