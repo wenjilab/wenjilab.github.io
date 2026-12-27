@@ -98,6 +98,7 @@ if(require.main===module)(async()=>{
 const actual=readScripts();
 await checkRealCatalog(actual);
 const copdHarness=makeHarness();copdHarness.run(actual);require("./copd.cjs")(copdHarness.run);
+require("./specialty.cjs")(copdHarness.run);
 const scripts=fixtureScripts(actual);
 const {get,run,ctx,document,click,snap,snapshots}=makeHarness();
 run(scripts);
