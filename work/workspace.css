@@ -265,3 +265,25 @@
  .welcome .welcome-step strong{font-size:12px}
  .welcome .welcome-grid{gap:6px}
 }
+
+@media screen{
+ /* The hero isolates its illustration. Raise that entire layer while searching
+    so the positioned guide cards below cannot intercept result clicks. */
+ .welcome-hero:has(#welcomePopup:not([hidden])){z-index:2}
+}
+@media screen and (max-width:610px){
+ /* In lecture mode the content can be zoomed to 140% independently of the
+    toolbar. Measure available space after zoom rather than assuming 100%. */
+ .is-presenting #app .welcome-hero,.is-presenting #app .build-steps,.is-presenting #app .catalog-tools{container-type:inline-size}
+ .is-presenting #app .welcome-actions{max-width:100%;flex-wrap:wrap}
+ @container (max-width:289px){
+  .is-presenting #app .welcome-actions .btn svg,.is-presenting #app .catalog-tools .scan-art{display:none}
+  .is-presenting #app .welcome-actions .btn{padding-inline:6px}
+  .is-presenting #app .build-steps .tabs .step-no{display:none}
+  .is-presenting #app .catalog-tools .catalog-title h2{white-space:nowrap}
+ }
+ @container (max-width:205px){
+  .is-presenting #app .welcome-actions .btn{padding-inline:4px;font-size:12px}
+  .is-presenting #app .build-steps .tabs .btn{font-size:12px}
+ }
+}

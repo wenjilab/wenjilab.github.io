@@ -211,7 +211,21 @@ const Studio = (() => {
   const trials = new Map(CATALOG.trial.map(row => [row.id, row]));
   const templates = new Map((CATALOG.cases || []).map(c => [c.id,c]));
   const definition = p => p?.caseSnapshot||templates.get(p?.templateKey);
-  const speaker = p => definition(p)?.reporter === 'family' ? 'family' : 'patient';
+  function speaker(p){
+    const d=definition(p);
+    if(d?.reporter)return d.reporter;
+    // 有明确患者自述时保留患者角色，只有家属提供的口述病史才用代述角色。
+    if(p?.importedChart||d?.config){
+      let family=false;
+      for(const field of Object.values(p.entries)){
+        if(!field.value||field.mode==='closed'||field.source==='document')continue;
+        if(field.source!=='family')return 'patient';
+        family=true;
+      }
+      if(family)return 'family';
+    }
+    return 'patient';
+  }
   const chiefId = p => p.kind==='copd' ? 'chief' : 'B01.01';
   const facetsByCode = new Map();
   for (const item of CATALOG.facets) {
@@ -410,7 +424,8 @@ const Studio = (() => {
   const oralConditions={opening:'仅列入规定开场白。',broad:'护生用开放式问题问及这个主题时可说。',direct:'护生明确问到本项时回答。',follow:'护生的提问达到指定具体程度时回答，同义问法有效。'};
   function patient(p) {
     const family=speaker(p)==='family';
-    const all=active(p), lines=['一、病史摘要',family?'本次扮演陪同就诊的患儿家长，以家属观察和转述回答。':'本次扮演接受护理评估的模拟患者。'];
+    const familyRole=definition(p)?.reporter==='family'?'陪同就诊的患儿家长':'陪同就诊的家属';
+    const all=active(p), lines=['一、病史摘要',family?'本次扮演'+familyRole+'，以家属观察和转述回答。':'本次扮演接受护理评估的模拟患者。'];
     const oral=all.filter(c=>ready(c)&&c.source===speaker(p));
     if(hasProfile(p))lines.push(family?'姓名、性别、年龄等患者资料均指患儿。请按已设定的陈述者身份代述，仅在被问及对应信息时回答。':'一般资料按分项规则披露。回答姓名时说“我叫”再接姓名，不要主动列出个人资料。');
     if(oral.length)lines.push('角色已知的病史资料（供模型理解，只有指定时机才向护生披露）', ...oral.map(c=>'· '+c.name+'：'+c.value));

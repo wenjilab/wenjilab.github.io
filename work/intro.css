@@ -50,7 +50,11 @@ body.is-opening:not(.is-revealing)>:not(#intro):not(#bootNotice){visibility:hidd
 .intro-caption{display:flex;align-items:center;gap:17px;font-size:clamp(13px,1.05vw,16px);color:#405e70;letter-spacing:.24em;text-indent:.24em}
 .intro-caption i{width:clamp(26px,4vw,66px);height:1px;background:#95adb9}
 #introStatus{max-width:88vw;font-size:15px;line-height:1.7;color:#21435b;text-wrap:balance}
-#bootNotice{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center}
+#bootNotice{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;background:#f2f8fb;z-index:99999}
+#bootNotice .boot-mark svg{display:block;width:62px;height:62px}
+#introWait{position:absolute;left:0;right:0;bottom:2vh;margin:0;color:#365b75;font-size:14px}
+#intro.hold .intro-emblem{transform:none}
+#intro.hold .intro-trace,#intro.hold .intro-echo{display:none}
 #bootNotice #retryCatalog:focus-visible{outline:3px solid #99691f;outline-offset:3px}
 #introSkip{
  position:absolute;top:max(20px,env(safe-area-inset-top));right:max(22px,env(safe-area-inset-right));display:flex;
