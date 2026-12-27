@@ -40,7 +40,7 @@ const action = (page, name, value, scope = '') =>
 const saved = page => state(page, 'saved');
 
 async function profile(browser, url, denyStorage = false) {
-  const ctx = await browser.newContext({acceptDownloads:true, serviceWorkers:'block', viewport:{width:1440,height:960}});
+  const ctx = await browser.newContext({acceptDownloads:true, reducedMotion:'reduce', serviceWorkers:'block', viewport:{width:1440,height:960}});
   ctx.setDefaultTimeout(8000);
   ctx.on('page', page => page.on('pageerror', error => failures.push(error.message)));
   await ctx.route('**/*', route => {
@@ -343,6 +343,38 @@ async function checkRatings(browser, url) {
   await saved(page);
   assert(!(await keys()).includes(second));
   await ctx.close();
+}
+async function checkIntro(browser,url) {
+  const ctx=await profile(browser,url),page=await ctx.newPage();
+  try{
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    const intro=page.locator('#intro');
+    await page.goto(url.href+'evaluate');
+    await page.locator('#introSkip').waitFor();
+    assert.equal(await page.locator('#nav').isVisible(),false);
+    assert(await intro.evaluate(el=>el.offsetWidth===innerWidth&&el.offsetHeight===innerHeight));
+    // The catalog may finish during the animation. Keep the UI inert until the end.
+    await page.waitForFunction(()=>document.querySelector('#welcomeSearch')&&document.querySelector('#app').inert);
+    await intro.waitFor({state:'hidden'});
+    assert(await page.evaluate(()=>performance.now()>=4900));
+    await checkBrand(page,'evaluate');
+    await action(page,'versions');
+    await action(page,'playIntro');
+    await page.locator('#introSkip').waitFor();
+    await page.keyboard.press('Escape');
+    assert(!await intro.isVisible());
+    assert.equal(page.url(),url.href+'evaluate');
+    await page.reload();
+    await page.locator('#welcomeSearch').waitFor({timeout:3500});
+    await checkBrand(page,'evaluate');
+    const mobile=await ctx.newPage();
+    await mobile.setViewportSize({width:375,height:812});
+    await mobile.emulateMedia({reducedMotion:'no-preference'});
+    await mobile.goto(url.href);
+    await mobile.locator('#introSkip').click();
+    await mobile.locator('#welcomeSearch').waitFor({timeout:3500});
+    await welcome(mobile);
+  }finally{await ctx.close()}
 }
 async function checkShare(page,url,area) {
   // window.open inherits the opener's session storage. Neither that copy nor
@@ -686,6 +718,7 @@ async function check(browser, url) {
       (fs.existsSync(chromium.executablePath()) ? chromium.executablePath() : '/usr/bin/chromium');
     browser = await chromium.launch({executablePath, headless:true});
     const url = new URL('http://127.0.0.1:' + server.address().port + '/');
+    await checkIntro(browser, url);
     await checkNavigation(browser, url);
     await check(browser, url);
     await checkSidebar(browser, url);
