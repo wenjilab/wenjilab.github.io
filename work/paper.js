@@ -19,92 +19,123 @@ const paperOptions={
   46:["无相关装置", "留置管路", "造口", "其他辅助装置", "待核实"]
 };
 
-// 教师复核项采用关联回答原文。自动归纳项须能在同一话轮重现，不能只凭提问入表。
-function paperEntries(out){
- const turns=out.turns||[],rows=out.rows||[],byId=new Map(turns.map(t=>[t.id,t]));
- const fields=new Map(),sources=new Set(),identity=new Map();
- let facts;
- for(const r of rows){
-  if(r.status!=='ok'||r.mode==='closed'||!Array.isArray(r.evidence))continue;
-  const role=r.source==='patient'?'患者':r.source==='family'?'家属':'';
-  const value=String(r.value||'').trim();
-  if(!role||!value||!CATALOG.forms.some(f=>f.id===r.row)||r.row===58)continue;
-  const valid=r.evidence.map(id=>byId.get(id)).filter(t=>{
-   if(!t||t.role!==role||typeof t.a!=='string')return false;
-   const answer=t.a.trim();
-   return /[\p{L}\d]/u.test(answer)&&!/录音缺失|转写缺失|无法辨认|转写中断|录音中断|未转写|听不清|无应答|无回答|没有回答|拒答/.test(answer)&&
-     !/^[（(【\[]?(?:缺失|沉默|不(?:太)?清楚|不知道|不确定|记不[得清住]|不记得|不想说|不便回答|忘了|嗯+)[）)】\]。！!，,\s]*$/.test(answer);
-  });
-  if(!valid.length)continue;
-  if(!valid.some(t=>t.a.trim()===value)){
-   if(role!=='患者')continue;
-   if(!facts)facts=extract(turns,false,{explicitHome:true,enabled:rows.map(x=>x.id)}).facts;
-   const fact=facts[r.id];
-   if(fact?.value!==value||!fact.evidence.some(e=>e.value===value&&valid.some(t=>t.id===e.turn)))continue;
-  }
-  sources.add(role);
-  if(!fields.has(r.row))fields.set(r.row,new Set());
-  const text=(role==='家属'?'家属述　':'')+(r.id==='duration'?'本次病程':'')+value;
-  if(r.row===2&&role==='患者'&&['name','age','sex'].includes(r.id)&&value.length<=12){
-   identity.set(r.id,value)
-  }else fields.get(r.row).add(text);
- }
- return {fields,sources,identity};
+// The scoring plan selects exam items. The record describes what the patient
+// actually disclosed, including answers to questions outside the score sheet.
+function recordProof(out){
+ const src=assessmentSources.get(out);
+ const byId=new Map(out.turns.map(t=>[t.id,t]));
+ const facts=(src?.result||interviewFacts(out.turns)).facts;
+ const proof=(f,role,value)=>uniq((f?.evidence||[]).filter(e=>{
+  const t=byId.get(e.turn);
+  return t?.role===role&&substantiveReply(t.a)&&e.role===role&&e.quote&&t.a.includes(e.quote)&&e.value===value
+ }).map(e=>e.turn));
+ return {src,byId,facts,proof}
 }
-
-// 从这次对话补录未计分的回答。排除正在复核、未开放及有争议的考点。
-// 不读取病例设定值，不向评分记录或其他问诊写入临时的打印选项。
-function paperCandidates(out){
- if(!out.turns.length)return [];
- const covered=new Set(out.rows.map(r=>r.id)),codes=new Set(out.rows.map(r=>r.code));
- const basic=new Set(['name','sex','age','arrival','chief']);
- const extra=[];
- const byTurn=new Map(out.turns.map(t=>[t.id,t]));
- const facts=extract(out.turns,false,{explicitHome:true}).facts;
+function paperCandidates(out,lookup=recordProof(out)){
+ const {src,byId,facts,proof}=lookup,extra=[];
+ if(!src)return extra;
+ const covered=new Set(out.rows.map(r=>r.id));
+ const decisions=new Map(out.rows.map(r=>[r.code,r]));
  for(const f of Object.values(facts)){
-  if(covered.has(f.key)||codes.has(f.code)||!f.value||f.source!=='patient'||!['asked','vol','verified'].includes(f.status)) continue;
-  if(!basic.has(f.key)&&p().kind!=='copd')continue;
+  if(covered.has(f.key)||src.blocked.has(f.key)||!f.value||f.source!=='patient'||!['asked','vol','verified'].includes(f.status))continue;
+  // A non-COPD plan uses one item per code. Its scores remain manual. Do not
+  // bypass a teacher's review, a withheld field or a different source.
+  const item=decisions.get(f.code);
+  if(!src.copd&&(src.blocked.has(f.code)||item&&(item.reviewed||item.mode==='closed'||item.source!=='patient'||item.status==='ok')))continue;
   const row=f.rows[0];
-  if(!S.forms.has(row)||row>=41)continue;
-  const proof=f.evidence.find(e=>{
-   const t=byTurn.get(e.turn);
-   return t?.role==='患者'&&t.a?.trim()&&e.quote&&t.a.includes(e.quote)&&e.value===f.value
-  });
-  if(!proof)continue;
-  const turn=byTurn.get(proof.turn);
-  extra.push({id:f.key,code:f.code,label:f.label,row,source:'patient',status:'ok',value:f.value,evidence:[proof.turn],turn});
+  if(!S.forms.has(row)||row>=41&&!['night','hours','flow'].includes(f.key))continue;
+  if(f.key==='freq'&&/一支/.test(f.value)||f.key==='tech'&&/操作有困难/.test(f.value)||f.key==='smoke'&&f.value==='既往吸烟')continue;
+  const evidence=proof(f,'患者',f.value);
+  if(!evidence.length)continue;
+  extra.push({id:f.key,code:f.code,name:f.label,row,source:'patient',status:'ok',value:f.value,evidence,turn:byId.get(evidence[0]),supplement:true});
  }
  return extra.sort((a,b)=>a.row-b.row)
 }
+function assessmentRows(out,selected){
+ const lookup=recordProof(out),{byId,facts,proof}=lookup,list=[];
+ for(const r of out.rows){
+  if(r.status!=='ok'||r.mode==='closed'||!Array.isArray(r.evidence)||!r.value||!S.forms.has(r.row)||r.row===58)continue;
+  const role=r.source==='patient'?'患者':r.source==='family'?'家属':'';
+  if(!role)continue;
+  const evidence=r.reviewed?r.evidence.filter(id=>{
+    const t=byId.get(id);
+    return t?.role===role&&t.a===r.value&&substantiveReply(t.a)
+  }):proof(facts[r.id],role,r.value).filter(id=>r.evidence.includes(id));
+  if(evidence.length)list.push({...r,evidence})
+ }
+ for(const r of paperCandidates(out,lookup))if(!selected||selected.has(r.id))list.push(r);
+ const order=['duration','breath','cough','sput','oldcolor','color','texture','amount','ease','exert','rest','fever','chest','blood','rescue','relief','relapse','home','history','others','admit','drug','freq','miss','prn','night','hours','flow'];
+ const rank=r=>order.includes(r.id)?order.indexOf(r.id):order.length;
+ return list.sort((a,b)=>a.row-b.row||rank(a)-rank(b))
+}
+function paperEntries(out,selected){
+ const fields=new Map(),sources=new Set(),identity=new Map(),marks=new Set();
+ const add=(row,value)=>{
+  if(!fields.has(row))fields.set(row,new Set());
+  fields.get(row).add(value)
+ };
+ const rows=assessmentRows(out,selected);
+ for(const r of rows){
+  const role=r.source==='patient'?'患者':'家属',v=r.value;
+  sources.add(role);
+  const prefix={duration:'本次病程',tech:'吸入装置使用情况　',night:'居家',hours:'居家氧疗　',miss:'吸入药',freq:'日常吸入药　'};
+  const text=(role==='家属'?'家属述　':'')+(r.reviewed?'':prefix[r.id]||'')+v;
+  if(r.row===2&&role==='患者'&&['name','age','sex','A01.04','A01.05'].includes(r.id)&&v.length<=36&&!r.reviewed){
+   identity.set(r.id,v)
+  }else if(r.row===4&&['A03.01','A03.03','spouse','A03.04'].includes(r.id)&&!r.reviewed){
+   add(r.row,({spouse:'婚姻状况','A03.01':'职业','A03.03':'文化程度','A03.04':'现住址'})[r.id]+'　'+text)
+  }else if(r.row===6&&r.id==='A04.01'&&!r.reviewed){add(6,'本人陈述')}
+  else add(r.row,text);
+  // Only mark specific, affirmative, structured facts. Free text from
+  // manual review is shown verbatim without guessing what it means.
+  if(r.reviewed||r.source!=='patient')continue;
+  const mark=(row,i)=>marks.add(row+'-'+i);
+  switch(r.id){
+   case 'pen':if(!/无|否认|未|不过敏/.test(v)&&/过敏/.test(v))mark(13,1);break;
+   case 'smoke':if(/^从不吸烟/.test(v))mark(15,0);else if(/^既往吸烟/.test(v))mark(15,1);else if(/^目前吸烟/.test(v))mark(15,2);break;
+   case 'oral':if(v==='经口进食')mark(19,0);break;
+   case 'appetite':if(v==='食欲下降')mark(20,1);break;
+   case 'intake':if(/平时的一半|进食量减少|摄入减少/.test(v))mark(20,2);break;
+   case 'swallow':if(v==='自述吞咽费力')mark(21,2);break;
+   case 'bowel':if(v==='排便与平时相近')mark(23,0);break;
+   case 'urine':if(v==='自述排尿无明显变化')mark(24,0);break;
+   case 'breath':if(/^(气促|气促加重)$/.test(v))mark(26,1);break;
+   case 'cough':if(/^咳嗽/.test(v))mark(26,2);break;
+   case 'sput':if(v==='有咳痰')mark(26,3);break;
+   case 'ease':if(/排痰困难|需用力咳数次/.test(v))mark(26,4);break;
+   case 'toilet':if(v==='如厕途中需他人搀扶')mark(27,2);break;
+   case 'bath':if(/洗澡需.+协助/.test(v))mark(28,2);break;
+   case 'wake':if(/咳嗽醒/.test(v))mark(30,2);break;
+   case 'worry':if(/^担心/.test(v))mark(36,1);break;
+  }
+ }
+ return {fields,sources,identity,marks}
+}
 function paperView(out){
  const extra=paperCandidates(out);
- const options=extra.map(c=>'<label class="wp-choice"><input type="checkbox" value="'+esc(c.id)+'"><span><strong>'+esc(c.label)+'</strong>　'+esc(c.value)+
+ const options=extra.map(c=>'<label class="wp-choice"><input type="checkbox" checked value="'+esc(c.id)+'"><span><strong>'+esc(c.name)+'</strong>　'+esc(c.value)+
   '<small>第 '+c.turn.id+' 轮　'+esc(c.turn.q)+'　患者答　'+esc(c.turn.a)+'</small></span></label>').join('');
  const help=out.rows.some(r=>r.status==='review'||r.status==='partial'||r.status==='skip')?
-  ' 待核实项请先在考点明细中关联原话。':'';
+  ' 资料有疑问时，请在考点明细中复核原话。':'';
  return '<section class="panel block wp-tools"><div class="between wrap"><h2>护理入院评估单</h2><div class="row wrap">'+
   btn('phase','考点明细','','link','detail')+btn('phase','采集草稿','','link','draft')+btn('paperPrint','打印 / 另存 PDF','print','primary')+'</div></div>'+
-  '<p>仅自动填入有原话支持且资料充分的内容。'+help+'</p>'+
-  '<details class="wp-guide-tools"><summary>打印设置与填写说明</summary><p>请选择 A4 纵向并关闭浏览器页眉和页脚。系统根据回答人勾选资料来源，其他选项请手工核对。“不清楚”“不记得”等没有明确内容的回答不自动填入评估单。</p></details>'+
-  (options?'<details class="wp-supplement"><summary id="wpExtra">核对未计分的回答　<span id="wpCount">已补录 0 / '+extra.length+' 项</span></summary>'+
-   '<p>逐条核对原话，勾选后补入下方表格。仅对本次打印预览有效，切换页面后清除，不改变评分。</p><div id="wpExtras">'+options+'</div></details>':'')+
+  '<p>按本次问答自动填写，包含未列入评分的明确回答。未采集、回答不清或相互矛盾的资料留空。'+help+'</p>'+
+  '<details class="wp-guide-tools"><summary>打印设置与填写说明</summary><p>请选择 A4 纵向并关闭浏览器页眉和页脚。请逐项核对正文及勾选项。表中未勾选的选项不表示患者否认。问诊自述不能代替入院测量及查体资料。</p></details>'+
+  (options?'<details class="wp-supplement"><summary id="wpExtra">核对自动补入的回答　<span id="wpCount">已补入 '+extra.length+' / '+extra.length+' 项</span></summary>'+
+   '<p>以下资料来自患者原话，不额外计分。取消勾选可从本次打印中移除，切换页面或刷新后恢复。</p><div id="wpExtras">'+options+'</div></details>':'')+
   '</section><div class="wp-report">'+paperSheets(out)+'</div>'
 }
 document.addEventListener('change',e=>{
  if(!e.target.matches('#wpExtras input'))return;
- const out=analysis(),extra=paperCandidates(out);
- const selected=new Set(Array.from($('wpExtras').querySelectorAll('input:checked'),i=>i.value));
- $('wpCount').textContent='已补录 '+selected.size+' / '+extra.length+' 项';
- const order=['duration','breath','cough','sput','oldcolor','color','texture','amount','ease','exert','rest','fever','chest','blood','home','rescue','relief','relapse'];
- const rank=r=>r.row===10&&order.includes(r.id)?order.indexOf(r.id):order.length;
- const rows=out.rows.concat(extra.filter(r=>selected.has(r.id))).sort((a,b)=>rank(a)-rank(b));
- $('app').querySelector('.wp-report').innerHTML=paperSheets({...out,rows})
+ const out=analysis(),selected=new Set(Array.from($('wpExtras').querySelectorAll('input:checked'),i=>i.value));
+ $('wpCount').textContent='已补入 '+selected.size+' / '+paperCandidates(out).length+' 项';
+ $('app').querySelector('.wp-report').innerHTML=paperSheets(out,selected)
 });
 
-function paperSheets(out){
- const {fields,sources,identity}=paperEntries(out);
+function paperSheets(out,selected){
+ const {fields,sources,identity,marks}=paperEntries(out,selected);
  const guides={
-  2:'姓名 '+(identity.get('name')||'________')+'　性别 '+(identity.get('sex')||'____')+'　年龄 '+(identity.get('age')||'____')+'　民族 ________　住院号 __________',
+  2:'姓名 '+(identity.get('name')||'________')+'　性别 '+(identity.get('sex')||'____')+'　年龄 '+(identity.get('age')||'____')+'　民族 '+(identity.get('A01.04')||'________')+'　出生地 '+(identity.get('A01.05')||'________')+'　住院号 __________',
   3:'科室 ________　病区／床号 ________　入院时间 ______________　方式 ______',
   4:'职业 ________　文化程度 ________　婚姻状况 ________　住址 ______________',
   5:'姓名／关系 ________________　联系电话 __________________',
@@ -119,10 +150,10 @@ function paperSheets(out){
  const line=f=>{
   const values=Array.from(fields.get(f.id)||[]);
   const options=(paperOptions[f.id]||[]).map((label,i)=>{
-   const on=f.id===6&&((i===0&&sources.has('患者'))||(i===1&&sources.has('家属')));
+   const on=marks.has(f.id+'-'+i)||f.id===6&&((i===0&&sources.has('患者'))||(i===1&&sources.has('家属')));
    return '<span class="wp-option"'+(on?' aria-label="已选'+esc(label)+'"':'')+'><i aria-hidden="true" class="wp-box'+(on?' is-marked':'')+'"></i>'+esc(label)+'</span>';
   }).join('');
-  const style=values.length&&f.id!==2?'':'<div class="wp-guide">'+(guides[f.id]?esc(guides[f.id]):'')+'</div>';
+  const style=values.length&&f.id!==2&&f.id!==3&&f.id!==5?'':'<div class="wp-guide">'+(guides[f.id]?esc(values.length&&f.id===3?guides[3].split('　方式')[0]:values.length&&f.id===5?'联系电话 __________________':guides[f.id]):'')+'</div>';
   const text=values.map((v,i)=>esc(v)+(values.length>1&&i<values.length-1&&!/[。！？!?]$/.test(v)?'。':'')).join('');
   const fill=(guides[f.id]?style:'')+(text?'<div class="wp-text">'+text+'</div>':'');
   return '<tr data-field="'+f.id+'"><th scope="row">'+esc(f.title)+'</th><td>'+options+fill+'</td></tr>';

@@ -52,6 +52,8 @@
   position:static!important;zoom:1!important;transform:none!important
  }
  body:has(.wp-report)>:not(#app),#app:has(.wp-report)>:not(.wp-report,:has(.wp-report)){display:none!important}
+ #app .wp-sheet.wp-part-2 table tbody :is(th,td){height:9mm;padding-block:.75mm}
+ #app .wp-sheet.wp-part-1 table tbody :is(th,td){padding-block:1mm}
  .wp-sheet+.wp-sheet{break-before:page}
  .wp-sheet thead{display:table-header-group;break-inside:avoid}
  .wp-sheet tr{break-inside:avoid}

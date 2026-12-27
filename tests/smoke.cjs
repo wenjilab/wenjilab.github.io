@@ -97,6 +97,7 @@ module.exports={makeHarness,readScripts,fixtureScripts,realCatalog};
 if(require.main===module)(async()=>{
 const actual=readScripts();
 await checkRealCatalog(actual);
+const copdHarness=makeHarness();copdHarness.run(actual);require("./copd.cjs")(copdHarness.run);
 const scripts=fixtureScripts(actual);
 const {get,run,ctx,document,click,snap,snapshots}=makeHarness();
 run(scripts);
@@ -256,7 +257,8 @@ assert.equal(savedBefore.status,'partial');
 cur().manual.amount={status:'ok',turn:0,note:'无关联轮次'};
 assert.equal(analysis().rows.find(r=>r.id==='amount').status,'partial');
 cur().manual.amount={status:'ok',turn:8,note:'流程测试'};
-assert.equal(analysis().rows.find(r=>r.id==='amount').status,'ok');
+assert.equal(analysis().rows.find(r=>r.id==='amount').status,'partial');
+assert(!analysis().rows.find(r=>r.id==='amount').reviewed);
 delete cur().manual.amount;
 const altered=JSON.parse(JSON.stringify(persisted));altered.sessions[0].title='<b>用户文本</b>';altered.p.title='<b>输入</b>';loadPlan(altered);goto('results');
 assert(!resultsPage().includes('<b>用户文本</b>'));assert(!resultsPage().includes('<b>输入</b>'));

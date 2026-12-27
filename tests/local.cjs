@@ -125,7 +125,7 @@ async function paste(page) {
 async function verifyReview(page) {
   if (!await page.locator('[data-a="phase"][data-v="charts"]').count()) await intake(page);
   await action(page, 'phase', 'charts');
-  assert.match(await page.innerText('#app .stat.ok .snum'), /100%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /43%/);
   assert.equal(await page.locator('#session option').count(), 1);
   await action(page, 'phase', 'detail');
   await action(page, 'detail', 'amount', '#app table');
@@ -212,8 +212,8 @@ async function readArchive(page, key) {
 async function checkRatings(browser, url) {
   const ctx = await profile(browser, url);
   const page = await open(ctx, url, 'ready');
-  // The sample identifies 2 of 3 sputum items (3 after review). The 11
-  // unasked profile items are also pending review, giving 2/14 and 3/14.
+  // Seven clinical items are triggered (2 sufficient, 3 after review). The 11
+  // unasked profile items are also pending review, giving 2/18 and 3/18.
   const keys = () => page.locator('#nav [data-a="resumeRating"]').evaluateAll(rows => rows.map(row => row.dataset.v));
   const clear = async (accept=true) => {
     page.once('dialog', dialog => accept ? dialog.accept() : dialog.dismiss());
@@ -252,13 +252,13 @@ async function checkRatings(browser, url) {
   await saved(page);
   const second = (await keys()).find(k=>k!==first);
   assert(second);
-  await show(first, title, '14%');
+  await show(first, title, '11%');
   await action(page, 'phase', 'detail');
-  await show(second, copy.p.title, '21%');
+  await show(second, copy.p.title, '17%');
   assert.equal(await page.inputValue('#session'), copy.sid);
   await evaluationHome(page);
   await action(page, 'continueRating', undefined, '#app');
-  assert.match(await page.innerText('#app .stat.ok .snum'), /21%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /17%/);
   assert.equal((await keys()).length, 2, 'Returning to a record must not create another shortcut');
 
   await action(page, 'phase', 'data');
@@ -273,7 +273,7 @@ async function checkRatings(browser, url) {
   const batch = page.locator('#nav [data-a="resumeRating"]').filter({hasText:'批量练习一'});
   await batch.click();
   assert.match(await page.innerText('#session option:checked'), /批量练习一/);
-  assert.match(await page.innerText('#app .stat.ok .snum'), /14%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /11%/);
   assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(sessionStorage)), /模拟记录|纸巾|复核副本|批量练习/);
   await evaluationHome(page);
   await action(page, 'demo', undefined, '#app');
@@ -314,7 +314,7 @@ async function checkRatings(browser, url) {
   assert.equal(await page.locator('#nav input[data-rating]:checked').count(), 0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.setViewportSize({width:1440,height:960});
-  await show(first, title, '14%');
+  await show(first, title, '11%');
   await page.locator('#nav input[data-rating="'+first+'"]').check();
   await page.locator('#nav input[data-rating="'+second+'"]').check();
   await clear(false);
@@ -332,7 +332,7 @@ async function checkRatings(browser, url) {
   await action(page, 'phase', 'data');
   assert.equal(await page.locator('#dataList input[data-incl]:checked').count(), 3);
   await action(page, 'viewResult', copy.sid);
-  assert.match(await page.innerText('#app .stat.ok .snum'), /21%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /17%/);
   assert.equal((await bundle(page)).sessions[0].manual.amount.note, note);
   await action(page, 'phase', 'data');
   const include = page.locator('#dataList input[data-incl="'+copy.sid+'"]');
@@ -692,7 +692,8 @@ async function check(browser, url) {
   await page.fill('#planTitle', title);
   await action(page, 'commitSettings');
   await paste(page);
-  assert.match(await page.innerText('#app .stat.ok .snum'), /67%/);
+  // Seven eligible items stay in the denominator even when one reply is unparsed.
+  assert.match(await page.innerText('#app .stat.ok .snum'), /29%\s*2 \/ 7 项/);
   await action(page, 'phase', 'detail');
   await action(page, 'detail', 'amount', '#app table');
   await page.selectOption('#judgement', 'ok');
@@ -714,7 +715,7 @@ async function check(browser, url) {
   assert.equal(original.sessions[0].manual.amount.note, note);
   const ids = await history(page);
   assert.equal(ids.length, 1);
-  assert.match(await page.innerText('#archiveCards .archive-score'), /模拟记录 01.*100%/);
+  assert.match(await page.innerText('#archiveCards .archive-score'), /模拟记录 01.*43%/);
   await action(page, 'close', undefined, '#pop');
 
   await action(page, 'area', 'build');

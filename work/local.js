@@ -222,7 +222,7 @@ const localArchive=(()=>{
    const w=decodePlan(row.plan);
    if(w.demo||!Number.isFinite(row.at)||!Array.isArray(row.results))throw Error();
    restored.set(row.id,w);
-   meta.set(row.id,{stamp:stateStamp(w),at:row.at,results:row.results})
+   meta.set(row.id,{stamp:stateStamp(w),at:row.at,results:row.plan.versions?.rules===RULES_VERSION?row.results:scores(w)})
   }
   if(!Array.isArray(data.stars))throw Error();
   if(visible.size)installDirectory(published,visible);
