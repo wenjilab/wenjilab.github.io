@@ -10,8 +10,8 @@ import subprocess
 BASE = Path(__file__).resolve().parent
 WORK = BASE / 'work'
 OUT = BASE / 'dist'
-MODULES = ('model', 'contract', 'ingest', 'search', 'engine', 'profile', 'clinical_rules', 'clinical_general', 'clinical_med', 'clinical_surg', 'analysis', 'core', 'scan', 'specialties',
-           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'routes', 'versions', 'match', 'chart_import', 'paper', 'actions')
+MODULES = ('model', 'list_contract', 'contract', 'ingest', 'search', 'engine', 'profile', 'clinical_rules', 'clinical_general', 'clinical_med', 'clinical_surg', 'analysis', 'core', 'scan', 'specialties',
+           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'routes', 'versions', 'match', 'chart_import', 'paper', 'lists', 'admin', 'actions')
 def read(name):
     return (WORK / name).read_text(encoding='utf-8')
 
@@ -62,7 +62,7 @@ def read_cases(folder):
             all_rows.append(obj)
     if not all_rows: raise ValueError('病例库为空。')
     # One contract for browser imports, CI and local builds. JSON is data only.
-    script="const LIBRARY_SEED={cases:[all[0]]};\n"+read('model.js')+'\n'+read('contract.js')+"""
+    script="const LIBRARY_SEED={cases:[all[0]]};\n"+read('model.js')+'\n'+read('list_contract.js')+'\n'+read('contract.js')+"""
 for (const row of all) {
  try{validateCase(row)}catch(e){console.error(caseFileName(row)+' '+e.message);fail()}
 }
@@ -70,7 +70,9 @@ for (const row of all) {
     # Use stdin to avoid Windows command line length limits.
     verify_call="const fs=require('fs'),vm=require('vm'),s=JSON.parse(fs.readFileSync(0,'utf8'));vm.runInNewContext(s.check,{all:s.rows,URL,console,fail:()=>{process.exitCode=1}})"
     subprocess.run(['node','-e',verify_call],input=encode(dict(check=script,rows=all_rows)).encode(),check=True)
-    return sorted((i[1] for i in choices.values()),key=lambda v:(v['sort'],v['id']))
+    active=[i[1] for i in choices.values() if not i[1].get('retired')]
+    if not active: raise ValueError('无法将整个病例库下架。')
+    return sorted(active,key=lambda v:(v['sort'],v['id']))
 
 def brand_image(mark,compact=False):
     # Compose one image link, reusing the same symbol as the welcome page.
@@ -98,7 +100,7 @@ def build():
     mark=read('mark.svg').strip()
     script=script.replace('/*WELCOME_ART*/',encode(read('welcome.svg'))).replace('/*BRAND_MARK*/',encode(mark))
     script=script.replace('/*BRAND_IMAGE*/',brand_image(mark)).replace('/*BRAND_COMPACT*/',brand_image(mark,True))
-    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile','academy','reading','authoring','outcomes','classroom','clinical','versions','workspace','chart_import','paper','eval_polish','checklist_polish'))
+    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile','academy','reading','authoring','outcomes','classroom','clinical','versions','workspace','chart_import','paper','eval_polish','checklist_polish','admin','lists'))
     # Inline the site illustration for both offline use and the no-external-requests policy.
     campus=base64.b64encode((WORK/'campus.webp').read_bytes()).decode('ascii')
     styles=':root{--campus:url("data:image/webp;base64,'+campus+'")}\n'+styles
