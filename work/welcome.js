@@ -66,7 +66,7 @@ function editingSidebar(){
  const rows=editingIds.map(id=>{
   const w=spaces.get(id),title=w.p.title,selected=id===activeId&&['form','docs','results','data'].includes(page);
   const who=profileName(w.p);
-  const sub=localArchive.hasDraft(id)?'有待确认的草稿':(who?who+' · ':'')+(w.p.chief||w.p.department||'自建病历');
+  const sub=localArchive.hasDraft(id)?'有待确认的草稿':(who?who+' · ':'')+(displayChief(w.p)||w.p.department||'自建病历');
   return '<div class="editing-row'+(selected?' is-current':'')+'">'+
     '<input type="checkbox" data-editing="'+esc(id)+'" aria-label="选择病历 '+esc(title)+'" '+(editingChecks.has(id)?'checked':'')+'>'+
     '<button '+act('resumeEditing',id)+' title="'+esc(title+' · '+sub)+'" '+(selected?'aria-current="true"':'')+'>'+
@@ -81,19 +81,19 @@ const markSvg=/*BRAND_MARK*/;
 function brandMark(){return markSvg}
 const welcomeArt=/*WELCOME_ART*/;
 const welcomeSteps=[
- ['folder','准备模拟病例','选择专科与主诉','打开病例库，选中病例并确认主诉。也可以在欢迎页选择“自建病历”，从空白清单开始。请只使用脱敏的模拟教学资料。'],
+ ['folder','准备病历','选择病例、导入或自建','从病例库选择教学病例，或点击“导入病历”，粘贴脱敏病历或打开 TXT 文件。对照原文调整匹配的考点、内容与资料来源，确认后生成独立清单。也可以自行新建病历。'],
  ['sliders','配置问诊清单','设置考点与披露规则','在清单中勾选考点，点击条目编辑病例事实、信息来源和披露时机。确认最低信息要求，再保存条目。'],
  ['pages','生成患者提示词','复制到 AISP 开展问诊','在“病历与提示词”中核对患者提示词，复制到 AISP 问诊平台。问诊结束后，回到“问诊评价”导入对话文本，即可回看问答证据、图表和逐项评价。']
 ];
 function welcomeGuide(index){
  const [,title,,body]=welcomeSteps[index],hasWork=!!recentEditing();
  modal('第 '+(index+1)+' 步 · '+title,guideContent(body),
-  btn('close','返回')+(index&&hasWork?index===1?btn('continueRecent','继续编辑','pen','primary'):btn('phase','查看提示词','pages','primary','docs'):btn('nav','选择病例','folder','primary','cases')))
+  (!index?btn('chartPaste','导入病历','clipboard'):btn('close','返回'))+(index&&hasWork?index===1?btn('continueRecent','继续编辑','pen','primary'):btn('phase','查看提示词','pages','primary','docs'):btn('nav','选择病例','folder','primary','cases')))
 }
 const ratingSteps=[
  ['speech','导入问诊对话','粘贴问答或导入 TXT','先核对病历和考点，再粘贴脱敏的 AISP 对话，或批量导入 UTF-8 编码的 TXT 文件。每行标明说话人。仅在确认问答完整后勾选完整问诊。'],
  ['chart','查看评价结果','查看充分率与问诊轨迹','点击左侧问诊记录，查看资料充分率和各主题的分布。沿话轮轨迹回看原始问答，结合关系网络梳理追问过程。尚未判读的条目需人工复核。'],
- ['focus','逐项复核','核对证据并导出反馈','在考点明细中核对对应问答与判读依据，必要时调整判定并注明理由。复核后可导出反馈。问诊片段不足以认定漏问。']
+ ['focus','复核与打印','核对问答，打印评估单','在考点明细中核对问答，关联原文并复核判定。进入“病历打印”，补录有回答依据的未计分资料，打印或另存为 PDF。问诊片段不足以认定漏问。']
 ];
 function guideContent(body){
  return '<div class="guide-content"><p>'+esc(body)+'</p><div aria-hidden="true">'+welcomeArt+'</div></div>'
@@ -106,24 +106,22 @@ function ratingGuide(index){
 }
 function welcomePage(){
  const recent=recentEditing(),draft=recent&&localArchive.hasDraft(recent);
- const tools=btn('catalogTools','病例库管理','grid');
- const actions=btn('nav','从病例库开始','trail','primary','cases')+btn('create','自建病历','plus')+
-  (recent?btn('continueRecent',draft?'恢复上次草稿':'继续上次编辑','clock','link'):'');
+ const tools=recent?btn('continueRecent',draft?'恢复草稿':'继续编辑','clock','resume-work'):'';
+ const actions=btn('nav','病例库','trail','','cases')+btn('chartPaste','导入病历','clipboard')+btn('create','自建病历','plus');
  return landing(false,tools,actions)
 }
 function evaluationHome(){
- const tools=btn('plans','切换方案','swap');
- const actions=btn('nav','导入问诊文本','upload','primary','data')+btn('demo','查看评价示例','chart')+
-  (recentRating()?btn('continueRating','继续上次评价','clock','link'):'');
+ const tools=recentRating()?btn('continueRating','继续评价','clock','resume-work'):'';
+ const actions=btn('nav','导入问诊文本','upload','','data')+btn('demo','查看评价示例','chart');
  return landing(true,tools,actions)
 }
 function landing(rating,tools,actions){
  const title=rating?'问诊评价':'病历编制',steps=rating?ratingSteps:welcomeSteps;
- const hint=rating?'搜索本机问诊记录或病历名称':'搜索专科、诊断、主诉或拼音';
- const info=rating?'问诊原文与评价结果仅保存在本机。请使用脱敏的模拟问诊资料。':'编辑中的病历每 5 分钟自动保存至本机。';
+ const hint=rating?'搜索问诊记录或病历名':'搜索专科、诊断或主诉';
+ const info=rating?'请使用脱敏的模拟问诊资料。问诊记录与评价结果保存在本机。':'每 5 分钟自动保存编辑中的病历，数据仅保存在本机。';
  return `<section class="welcome ${rating?'welcome-evaluation':'welcome-author'}">
- <header class="top site-head"><div class="site-title">${classroom.sideButton()}<div class="heading"><h1>${title}</h1></div></div>
- <div class="row controls">${tools+btn('load','导入方案','upload')+classroom.buttons()}</div></header>
+ <header class="top site-head"><div class="site-title">${classroom.sideButton()}<div class="heading"><h1>${title}${online?'':'<span class="trial-note">离线版</span>'}</h1></div></div>
+ <div class="row controls">${tools+(rating?btn('plans','切换方案','swap','header-link'):btn('localData','打开方案','folder','header-link'))+classroom.buttons()}</div></header>
  <section class="welcome-hero">
  <div class="welcome-sky" aria-hidden="true"></div>
  <h2 class="wordmark" aria-label="问迹 WENJI">${brandMark()}<span>问迹<small lang="en">WENJI</small></span></h2>
@@ -135,12 +133,12 @@ function landing(rating,tools,actions){
  </div>
  <div class="welcome-actions">${actions}</div>
  </section>
- <section class="welcome-steps"><div class="between"><h2>${rating?'评价':'编制'}指南</h2>${rating?btn('localData','本地问诊存档','archive','link'):btn('demo','查看问诊评价示例','chart','link')}</div>
+ <section class="welcome-steps"><div class="between"><h2>${rating?'问诊评价':'病历编制'}流程</h2>${rating?btn('theory','评价依据','book','link'):btn('demo','查看评价示例','chart','link')}</div>
  <div class="welcome-grid">${steps.map(([ic,label,detail],i)=>`<button class="welcome-step" ${act(rating?'ratingGuide':'guide',i)}>
  <span class="welcome-step-icon">${lessonArt(rating,i)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
  </section>
  <div class="welcome-info">${icon('shield')}<span>${info}</span>
- ${rating?btn('theory','评价依据','arrowRight','link'):btn('localData','管理本地数据','arrowRight','link')}</div>
+ </div>
  </section>`
 }
 // Search the local catalogue and user-assigned titles only. No URL or search history.
@@ -156,7 +154,7 @@ function welcomeMatches(rating,query){
    }
   }else{
    items.push(['resumeEditing',id,plan.title,[who,localArchive.hasDraft(id)?'本机草稿':'本机病历'].filter(Boolean).join(' · '),'pen',
-     CaseSearch.rank(query,[plan.title,who],[plan.department,plan.chief])])
+     CaseSearch.rank(query,[plan.title,who],[plan.department,displayChief(plan)])])
   }
  }
  if(!rating)for(const d of S.templates.values()){

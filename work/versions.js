@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['2.10.0','2026-12-27','病历导入与护理入院评估单',
+  '病历编制可粘贴脱敏病历或打开 TXT，核对匹配的问诊要点后生成清单。问诊评价支持筛选记录差异、按轮次核对原话、打印 53 栏护理入院评估单。同步精简两项工作流程和手机端导航。'],
  ['2.9.5','2026-12-27','发布备份与版本回退',
   '发布前自动备份网站源码和共享病例库，校验通过后再上线。个人病历、问诊记录和评分仍保存在本机，可在“本地数据”中自行导出。'],
  ['2.9.4','2026-12-27','首页欢迎动画与一般资料预选',

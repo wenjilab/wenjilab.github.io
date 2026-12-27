@@ -240,7 +240,7 @@ const localArchive=(()=>{
    activeId=lastPractice=spaces.has(old.id)?old.id:ordered()[0][0];
    if(old.id===activeId){
     if(included().some(s=>s.id===old.sid))wk().sid=old.sid;
-    if(['charts','compare','detail','review','draft'].includes(old.analysisTab))analysisTab=old.analysisTab;
+    if(['charts','compare','detail','review','draft','paper'].includes(old.analysisTab))analysisTab=old.analysisTab;
     if(docs.some(([id])=>id===old.docTab))docTab=old.docTab;
    }
    refreshSession();viewStamp=JSON.stringify(view())
@@ -333,7 +333,7 @@ const localArchive=(()=>{
   }catch(e){fail(e)}
  }
  function cards(filter=''){
-  const rows=ordered().filter(([,w])=>[w.p.title,w.p.chief,w.p.department,profileName(w.p),...w.sessions.map(s=>s.title)].join(' ').toLowerCase().includes(filter.trim().toLowerCase()));
+  const rows=ordered().filter(([,w])=>[w.p.title,displayChief(w.p),w.p.department,profileName(w.p),...w.sessions.map(s=>s.title)].join(' ').toLowerCase().includes(filter.trim().toLowerCase()));
   if(!rows.length)return empty(filter?'未找到匹配方案':'尚无个人方案',filter?'换一个关键词试试。':'编辑病例或导入问诊后，可从这里继续。');
   return rows.map(([id,w])=>{
    const item=records.get(id),selected=w.sessions.find(s=>s.included&&s.id===w.sid)||w.sessions.find(s=>s.included);
@@ -351,10 +351,10 @@ const localArchive=(()=>{
  function manage(){
   const list=ordered(),total=list.reduce((n,[,w])=>n+w.sessions.length,0);
   modal('本地数据管理','<section class="archive-intro"><h3>'+icon('archive')+'<span id="archiveLine">'+esc(message())+'</span></h3>'+
-   '<p>编辑中的病历每 5 分钟自动保存，确认修改后立即保存。病例设置和清单条目的未提交内容单独保存为草稿，主动关闭编辑窗口将丢弃草稿。</p>'+
+   '<p>同一浏览器配置的使用者可查看记录。清除网站数据或结束无痕浏览可能丢失记录，请定期导出备份。</p><details><summary>保存与隐私说明</summary><p>编辑中的病历每 5 分钟自动保存，确认修改后立即保存。病例设置和清单条目的未提交内容单独保存为草稿，主动关闭编辑窗口将丢弃草稿。</p>'+
    (online?'<p>刷新原标签页可继续编辑病历或查看评价。分享网址不会附带本机记录。</p>':'')+
    '<p>病例、问诊原文、评分和复核意见仅在本机处理，不会上传或跨设备同步。</p>'+
-   '<p>共用同一浏览器配置的人可查看记录。清除网站数据或结束无痕浏览可能丢失记录，请定期导出备份。</p></section>'+
+   '</details></section>'+
    '<div class="archive-tools"><b>'+list.length+' 个方案 · '+total+' 份问诊</b>'+search('localSearch','','搜索方案、专科或记录名称')+'</div>'+
    '<div id="archiveCards">'+cards()+'</div>'+
    '<p class="archive-foot">另有 '+localCases.size+' 个本地模板、'+bookmarks.size+' 个收藏。独立示例不计入个人方案。</p>',
@@ -362,7 +362,7 @@ const localArchive=(()=>{
    (status!=='error'&&list.length?btn('deleteSelectedLocal','删除选中方案','','link danger'):'')+
    (recovery?btn('recoverLocal','下载原存档','download'):'')+
    (status==='error'?btn('reloadLocal','刷新读取','swap'):'')+
-   btn('load','导入方案','upload')+btn('close','完成','check','primary'),'archive-dialog');
+   btn('load','打开方案 JSON','folder')+btn('close','完成','check','primary'),'archive-dialog');
   $('localSearch').oninput=e=>{$('archiveCards').innerHTML=cards(e.target.value)}
  }
  function recover(){
