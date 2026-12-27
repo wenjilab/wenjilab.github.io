@@ -45,7 +45,7 @@ let spaces=new Map([[initialCase.id,startPlan(initialCase)]]),activeId=initialCa
 const wk=()=>spaces.get(activeId),p=()=>wk().p,def=()=>S.definition(p()),cur=()=>wk().sessions.find(r=>r.id===wk().sid&&r.included),included=()=>wk().sessions.filter(r=>r.included);
 const labelDesc=id=>({A:'未问痰量',B:'已问绝对量，患者未明确',C:'第 9 轮追问相对变化',D:'第 31、32 轮补问痰量与排痰难易'})[id]||'导入的模拟问诊';
 function analysis(ss=cur()){
- const out=analyze(p(),ss||{raw:'',complete:false,manual:{}});
+ const out=analyze(p(),ss||{raw:'',complete:false,manual:{}},wk().custom);
  for(const row of out.rows){if(wk().custom[row.id]?.name)row.name=wk().custom[row.id].name}
  return out;
 }

@@ -24,7 +24,7 @@ const paperOptions={
 function recordProof(out){
  const src=assessmentSources.get(out);
  const byId=new Map(out.turns.map(t=>[t.id,t]));
- const facts=src?.clinical?{}:(src?.result||interviewFacts(out.turns)).facts;
+ const facts=src?.clinical||src?.manualOnly?{}:(src?.result||interviewFacts(out.turns)).facts;
  const proof=(f,role,value)=>uniq((f?.evidence||[]).filter(e=>{
   const t=byId.get(e.turn);
   return t?.role===role&&substantiveReply(t.a)&&e.role===role&&e.quote&&t.a.includes(e.quote)&&e.value===value

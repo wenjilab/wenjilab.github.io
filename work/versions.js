@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.0.0','2026-12-27','独立问诊清单与病例修订',
+  '管理端可维护清单版本、导入导出 Excel 并将清单套用到病历副本。兼容原有专科考点的修订版继续按证据判读，新增或改变标准的考点交由教师复核。发布完成后同步主站。'],
  ['2.11.1','2026-12-27','圆形搜索按钮与教学界面优化',
   '恢复病历编制和问诊评价首页的胶囊搜索框与圆形箭头，调整专科筛选、问诊清单和评价图表的显示，优化小屏操作与课堂演示。'],
  ['2.11.0','2026-12-27','专科问答判读与护理评估单',

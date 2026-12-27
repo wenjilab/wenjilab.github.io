@@ -260,6 +260,8 @@ return {parseText, extract};
 })();
 
 const Studio = (() => {
+  CATALOG.groups.X='自定义问诊项目';
+  CATALOG.parents.X01={name:'独立清单',range:'由教师新增的条目，需要逐项核对问答证据。',judgments:['请根据实际问答和最低信息要求复核。']};
   const groups = CATALOG.groups;
   const forms = new Map(CATALOG.forms.map(row => [row.id, row]));
   const basics = new Map(CATALOG.basics.map(item => [item.code, item]));
@@ -317,7 +319,17 @@ const Studio = (() => {
     return p;
   }
   const caseBanks = new WeakMap();
-  function bank(p) {
+  const extendedBanks=new WeakMap();
+  function bank(p){
+    const base=caseBank(p);
+    if(!p.lists?.length)return base;
+    const hit=extendedBanks.get(p.lists);
+    if(hit?.base===base)return hit.bank;
+    const items=[...base.items,...checklistExtensions(p.lists)];
+    const bank={items,byId:new Map(items.map(i=>[i.id,i]))};
+    extendedBanks.set(p.lists,{base,bank});return bank
+  }
+  function caseBank(p) {
     const def=definition(p);
     if(!def || p.kind==='copd')return banks[p.kind];
     if(caseBanks.has(def))return caseBanks.get(def);
@@ -339,7 +351,7 @@ const Studio = (() => {
     const p=create(def.kind);p.caseSnapshot=def;
     p.templateKey=id;p.department=def.dept;p.title=def.dx+' · 护理评估';p.chief=chief.trim().slice(0,200);
     if(def.config){
-      p.title=def.config.title;p.audience=def.config.audience;p.entries=copyObj(def.config.entries);
+      p.title=def.config.title;p.audience=def.config.audience;p.entries=copyObj(def.config.entries);if(def.config.lists)p.lists=copyObj(def.config.lists);
       if(p.chief!==def.chiefs[0]&&p.entries[chiefId(p)]){delete p.entries[chiefId(p)].value;delete p.entries[chiefId(p)].note}
       return def.profile?seedProfile(p,def):p
     }
@@ -593,6 +605,9 @@ const Studio = (() => {
     if(!p.templateKey&&p.kind==='custom'&&obj.importedChart===true)p.importedChart=true;
     p.audience=['本科护生','规培护士'].includes(obj.audience)?obj.audience:'本科护生';
     p.department=typeof obj.department==='string'?obj.department.slice(0,80):'';
+    if(obj.lists||p.caseSnapshot?.config?.lists){
+      const lists=obj.lists??p.caseSnapshot.config.lists;checklistExtensions(lists);p.lists=copyObj(lists);
+    }
     for(const [id,e] of Object.entries(obj.entries)){
       if(!bank(p).byId.has(id)||!e||typeof e!=='object')throw Error('方案含未知清单条目或无效设置。');
       const a={};if(typeof e.exam==='boolean')a.exam=e.exam;

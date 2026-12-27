@@ -45,7 +45,7 @@ const welcomeIntro=(()=>{
   root.hidden=skip.hidden=wait.hidden=true;root.className='';
   notice.hidden=true;
   body.classList.remove('is-opening','is-revealing');
-  for(const el of behind)el.inert=false;
+  for(const el of behind)el.inert=body.classList.contains('wa-open')&&['nav','app','lectureStrip'].includes(el.id);
   if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});
   returnFocus=null
  }

@@ -124,7 +124,7 @@ async function catalogTest(){
  assert.doesNotMatch(web.get('app').innerHTML,/data-a="setup"/);
  await web.click('nav','cases');
  assert.equal(req.length,2);assert.match(web.get('app').innerHTML,/2 个病例/);
- assert(web.ctx.poll);
+ assert.equal(web.ctx.poll,undefined,'shared directory only on open or explicit check');
  await web.click('catalogTools');
  await web.click('checkCatalog');assert.equal(req.length,3);
  active=batch2;

@@ -88,7 +88,7 @@ const routes=(()=>{
  }
  let moving=false,started=false;
  function sync(replace=false){
-  if(moving||!started)return;
+  if(moving||!started||adminUI.isOpen())return;
   const slug=current(),v=views.get(slug);
   document.title=(v.demo?'教学示例 · ':'')+v.title+' · 问迹 WENJI';
   if(!active)return;
@@ -103,8 +103,10 @@ const routes=(()=>{
   if(!started)return;
   if(!active){draw();return}
   const slug=address(),v=views.get(slug);
-  if(!initial&&slug===current()){sync(true);return}
+  if(!initial&&!adminUI.isOpen()&&slug===current()){sync(true);return}
   if($('pop').open){sync(true);inform('请先完成或关闭当前窗口，再切换页面。');return}
+  if(v?.page==='admin'){moving=true;try{draw();adminUI.open()}finally{moving=false}return}
+  if(!adminUI.leave()){history.pushState({},'',siteRoot+'admin');return}
   const plan=wk().demo?spaces.get(lastPractice):wk();
   const needsPlan=v?.local&&(initial||!plan||window.history.state?.view!==key(plan));
   moving=true;

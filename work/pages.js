@@ -5,6 +5,7 @@ function pageViews(){
  const views=new Map([
   ['',{page:'home',title:'病历编制'}],
   ['cases',{page:'cases',title:'病例库'}],
+  ['admin',{page:'admin',title:'教学管理'}],
   ['evaluate',{page:'evalHome',title:'问诊评价'}],
   ['build/checklist',{page:'form',title:'问诊清单',local:true}]
  ]);
