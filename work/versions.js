@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.0.1','2026-12-27','通用清单与专科考点匹配',
+  '套用通用清单时保留专科细项、临床判读要求和家属代述。慢阻肺的痰色、痰量等考点分开处理，活动受限项目合并计入。'],
  ['3.0.0','2026-12-27','独立问诊清单与病例修订',
   '管理端可维护清单版本、导入导出 Excel 并将清单套用到病历副本。兼容原有专科考点的修订版继续按证据判读，新增或改变标准的考点交由教师复核。发布完成后同步主站。'],
  ['2.11.1','2026-12-27','圆形搜索按钮与教学界面优化',

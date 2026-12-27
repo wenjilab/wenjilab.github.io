@@ -181,7 +181,7 @@ const WenjiLists = (() => {
    const apply=which==='apply';
    show(bundle(apply?'将清单应用到病历':'归档清单',list.name+' · '+meta(list))+
     '<section class="wl-card wl-confirm"><h3>'+(apply?esc(api.targetLabel||'当前病历'):esc(list.name))+'</h3><p>'+
-    (apply?'将合并这套清单的 '+list.items.length+' 个条目。请核对相同编号的项目，并补充病例事实后再生成患者提示词。':'清单会从当前目录移除。已经使用这套清单的病历将保留原有设置。')+
+    (apply?'将合并这套清单的 '+list.items.length+' 个条目。通用条目保留已有专科细项、判读要求和陈述者。请核对重叠项目，补充病例事实后再生成提示词。':'清单会从当前目录移除。已经使用这套清单的病历将保留原有设置。')+
     '</p><div class="wl-tools">'+b('back','取消')+b(apply?'confirmApply':'confirmArchive',apply?'确认应用':'确认归档',apply?'check':'archive',apply?'wl-primary':'wl-danger')+'</div></section>',which)
   }
   async function run(cmd,value){
