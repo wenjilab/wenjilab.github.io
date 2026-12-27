@@ -85,7 +85,7 @@ function paperView(out){
  return '<section class="panel block wp-tools"><div class="between wrap"><h2>护理入院评估单</h2><div class="row wrap">'+
   btn('phase','考点明细','','link','detail')+btn('phase','采集草稿','','link','draft')+btn('paperPrint','打印 / 另存 PDF','print','primary')+'</div></div>'+
   '<p>仅自动填入有原话支持且资料充分的内容。'+help+'</p>'+
-  '<details class="wp-guide-tools"><summary>打印设置与填写说明</summary><p>请选择 A4 纵向并关闭浏览器页眉和页脚。系统根据回答人勾选资料来源，其他选项请手工核对。</p></details>'+
+  '<details class="wp-guide-tools"><summary>打印设置与填写说明</summary><p>请选择 A4 纵向并关闭浏览器页眉和页脚。系统根据回答人勾选资料来源，其他选项请手工核对。“不清楚”“不记得”等没有明确内容的回答不自动填入评估单。</p></details>'+
   (options?'<details class="wp-supplement"><summary id="wpExtra">核对未计分的回答　<span id="wpCount">已补录 0 / '+extra.length+' 项</span></summary>'+
    '<p>逐条核对原话，勾选后补入下方表格。仅对本次打印预览有效，切换页面后清除，不改变评分。</p><div id="wpExtras">'+options+'</div></details>':'')+
   '</section><div class="wp-report">'+paperSheets(out)+'</div>'

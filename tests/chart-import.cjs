@@ -26,6 +26,22 @@ function parse(text) {
  }
  return byCode
 }
+const columns=parse('一般资料：姓名：王某 性别：女 年龄：42岁 民族：汉族\t职业：教师。');
+assert(!columns.get('A01.01').selected);
+for(const [code,text] of [['A01.02','性别：女'],['A01.03','年龄：42岁'],['A01.04','民族：汉族'],['A03.01','职业：教师']]){
+ assert.equal(columns.get(code).quote,text); assert(columns.get(code).selected);
+}
+const proxy=S.create('custom');proxy.importedChart=true;
+for(const r of parse('家属代述：女，76岁。主诉：咳嗽3天。过敏史：青霉素过敏。查体：血压125/76 mmHg。').values()){
+ if(r.selected)S.write(proxy,r.code,{source:r.source,value:r.quote,mode:r.source,exam:true});
+}
+const proxyPrompt=S.patient(S.validateImport(JSON.parse(JSON.stringify(proxy))));
+assert.equal(S.speaker(proxy),'family');
+assert(proxyPrompt.includes('家属')&&proxyPrompt.includes('76岁')&&proxyPrompt.includes('青霉素过敏'));
+assert(!proxyPrompt.includes('患儿')&&!proxyPrompt.includes('125/76'));
+S.write(proxy,'B01.01',{mode:'direct',source:'patient',value:'有点咳嗽'});
+assert.equal(S.speaker(proxy),'patient');
+assert(!S.patient(proxy).includes('青霉素过敏'));
 const a=parse('患者，女，52岁。主诉：右上腹疼痛2天。既往史：高血压病史10年。家族史：父亲有糖尿病。体格检查：T 38.5℃，P 98次/分，BP 140/80 mmHg。');
 assert.equal(a.get('A01.03').quote,'52岁');
 assert(!a.get('C01.02').quote.includes('糖尿病'));

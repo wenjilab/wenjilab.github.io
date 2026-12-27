@@ -107,10 +107,15 @@ def build():
     # One shared, inline SVG. Normalize its two stroke lengths for the entrance.
     intro=read('intro.html').replace('/*INTRO_MARK*/',mark.replace('<path ', '<path pathLength="1" '))
     web=page.replace('</style>',read('intro.css')+'</style>').replace('<body>', '<body class="is-opening">'+intro)
-    online=web.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',pages+read('online.js')+
-        '\nfunction startWorkspace(LIBRARY_SEED){\n'+script+'\n}\nstartCatalog();')
-    for html in (online,offline):
-        assert html.lower().count('</script>')==1 and 'legacyReport' not in html
+    # Start the intro before the rest of the document arrives. Use the exact
+    # public release snapshot for first paint; check the live marker in parallel.
+    boot=pages+read('online.js')+'\n</script>'
+    snapshot='<script type="application/json" id="releaseCatalog">'+encode(seed)+'</script>'
+    app="<script>\n'use strict';\nfunction startWorkspace(LIBRARY_SEED,fromRelease){\n"+script
+    app+='\nif(fromRelease)checkCatalog();\n}\nstartCatalog();'
+    online=web.replace("connect-src 'none'","connect-src 'self'").replace('/*JS*/',boot+snapshot+app)
+    for html,count in ((online,3),(offline,1)):
+        assert html.lower().count('</script>')==count and 'legacyReport' not in html
     # Only the publication files are allowed in dist. Never publish an unrelated local directory.
     data=OUT/'data'
     folders={Path('data')} | {folder for path in paths for folder in path.parents}

@@ -12,7 +12,7 @@ document.addEventListener('click',async e=>{
  case 'theory':case 'logic':referencePage();break;
  case 'files':filesDialog();break;
  case 'versions':versionHistory();break;
- case 'playIntro':if(online){shut();welcomeIntro.play(true)}break;
+ case 'playIntro':if(online){shut();welcomeIntro.replay()}break;
  case 'localData':localArchive.manage();break;
  case 'continueRecent':continueRecent();break;
  case 'resumeEditing':resumeEditing(v);break;
@@ -40,11 +40,8 @@ document.addEventListener('click',async e=>{
  case 'phase':phase(v);break;
  case 'home':
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button>0)return;
-  e.preventDefault();changeArea('build');if(online)welcomeIntro.play();break;
- case 'area':{
-  const goHome=online&&v==='build'&&page!=='home';
-  changeArea(v);if(goHome)welcomeIntro.play();break
- }
+  e.preventDefault();changeArea('build');break;
+ case 'area':changeArea(v);break;
  case 'demo':showDemo();break;
  case 'returnPractice':caseChange(lastPractice,'data');break;
  case 'plans':plansDialog();break;

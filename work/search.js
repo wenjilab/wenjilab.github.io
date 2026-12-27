@@ -1,6 +1,26 @@
 // Search only the provided fields, without joining different complaint variants.
 const CaseSearch=(()=>{
  const clean=s=>String(s??'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu,'');
+ // Match complete specialty spellings only. Substrings like "erke" also occur
+ // in "xinshengerke", and short codes are reserved for clinical aliases.
+ const specialtyPinyin=new Map([
+  ['呼吸与危重症医学科','huxiyuweizhongzhengyixueke'],['消化内科','xiaohuaneike'],['心血管内科','xinxueguanneike'],
+  ['内分泌科','neifenmike'],['神经内科','shenjingneike'],['肾内科','shenneike'],['血液内科','xueyeneike'],
+  ['肝病科','ganbingke'],['感染科','ganranke'],['风湿免疫科','fengshimianyike'],['老年医学科','laonianyixueke'],
+  ['骨科','guke'],['普通外科','putongwaike'],['肝胆胰外科','gandanyiwaike'],['胃肠外科','weichangwaike'],
+  ['结直肠外科','jiezhichangwaike'],['泌尿外科','miniaowaike'],['神经外科','shenjingwaike'],
+  ['胸外科','xiongwaike'],['心脏外科','xinzangwaike'],['血管外科','xueguanwaike'],['乳腺外科','ruxianwaike'],
+  ['甲状腺外科','jiazhuangxianwaike'],['烧伤整形科','shaoshangzhengxingke'],['妇科','fuke'],['产科','chanke'],
+  ['生殖医学科','shengzhiyixueke'],['儿科','erke'],['新生儿科','xinshengerke'],['耳鼻咽喉科','erbiyanhouke'],
+  ['眼科','yanke'],['口腔科','kouqiangke'],['皮肤科','pifuke'],['变态反应科','biantaifanyingke'],
+  ['急诊科','jizhenke'],['重症医学科','zhongzhengyixueke'],['麻醉与围术期医学科','mazuiyuweishuqiyixueke'],
+  ['临床营养科','linchuangyingyangke'],['康复医学科','kangfuyixueke'],['疼痛科','tengtongke'],
+  ['肿瘤科','zhongliuke'],['精神科','jingshenke'],['职业病科','zhiyebingke'],
+  // Alternative names provided by the catalog's existing department aliases.
+  ['基本外科','jibenwaike'],['肝胆外科','gandanwaike'],['肝外科','ganwaike'],['呼吸科','huxike'],
+  ['妇产科','fuchanke'],['麻醉科','mazuike'],['过敏科','guominke'],['肿瘤内科','zhongliuneike'],
+  ['耳鼻喉科','erbihouke'],['风湿科','fengshike']
+ ]);
  // Unrestricted one-character differences turn 高血脂 into 高血压 or even
  // 胰腺癌 into 胰腺炎. Limit substitutions to common input errors.
  const sounds=new Map();
@@ -39,6 +59,7 @@ const CaseSearch=(()=>{
     if(field==='肠胃炎'&&q.length===2&&q[0]==='胃'&&sounds.get('炎').includes(q[1]))continue;
     let score=0;
     if(field===q)score=raw===names[0]?105:100;
+    else if(penalty&&specialtyPinyin.get(field)===q)score=100;
     else if(!shortCode&&field.includes(q))score=field.startsWith(q)?90:80;
     else if(best<60&&!shortCode)score=close(q,field,allowEdit&&!penalty);
     best=Math.max(best,score-penalty)

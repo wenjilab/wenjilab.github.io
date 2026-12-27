@@ -43,7 +43,19 @@ for(const [q,id] of [
  assert.equal(found[0],id,q+' expected '+id+' first, got '+found);
  assert.deepEqual([...found].sort(),[...list(q)].sort(),q+' differs between pages')
 }
+// The catalog and home picker must both understand clinical department names,
+// without broadening two-character codes or matching partial pinyin.
 for(const search of [home,list]){
+ for(const [query,dept] of [
+  ['guke','骨科'],['ＧＵ ＫＥ','骨科'],['jibenwaike','普通外科'],['putongwaike','普通外科'],
+  ['ganwaike','肝胆胰外科'],['gandanyiwaike','肝胆胰外科'],['erke','儿科'],['fuke','妇科'],
+  ['huxiyuweizhongzhengyixueke','呼吸与危重症医学科'],['mazuiyuweishuqiyixueke','麻醉与围术期医学科']
+ ]){
+  const expected=cases.filter(c=>c.dept===dept).map(c=>c.id);
+  assert.deepEqual([...search(query)],expected,query+' must return exactly that specialty in catalog order');
+ }
+ assert.ok(search('guke 骨折').includes('hip-fracture'));
+ assert(!search('guk').includes('hip-fracture'));
  assert.ok(search('冠心病').includes('multivessel-cad'));
  assert.ok(search('冠心病').includes('stable-angina'));
  assert.ok(!search('高血压').includes('type2-diabetes'));

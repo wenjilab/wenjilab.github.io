@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['2.10.1','2026-12-27','首页预加载与课堂操作优化',
+  '站内返回病历编制不再重播动画。首次打开时同步准备工作台和本机记录，并在后台检查病例库更新。补全专科全拼搜索，修复搜索结果遮挡、家属代述提示词、表格病历识别、对比筛选和问诊记录自动重名问题。'],
  ['2.10.0','2026-12-27','病历导入与护理入院评估单',
   '病历编制可粘贴脱敏病历或打开 TXT，核对匹配的问诊要点后生成清单。问诊评价支持筛选记录差异、按轮次核对原话、打印 53 栏护理入院评估单。同步精简两项工作流程和手机端导航。'],
  ['2.9.5','2026-12-27','发布备份与版本回退',

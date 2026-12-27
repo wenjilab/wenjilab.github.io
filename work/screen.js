@@ -28,7 +28,14 @@ function newRecord(title,raw,complete){
  if(wk().demo)throw Error('请先退出独立示例');
  if(title.trim()&&wk().sessions.some(r=>r.title===title.trim().slice(0,64)&&r.raw.trim()===raw.trim()))throw Error('同名同内容的记录已存在，请检查是否重复导入。');
  if(parsed.ambiguous)complete=false;
- const s=initSession('u'+newKey(),title.trim().slice(0,64)||('导入问诊 '+(wk().sessions.filter(s=>!isSample(s)).length+1)),raw,complete);
+ // A deleted or manually named session may already occupy the next default number.
+ let label=title.trim().slice(0,64);
+ if(!label){
+  const names=new Set(wk().sessions.map(s=>s.title));
+  let next=wk().sessions.filter(s=>!isSample(s)).length+1;
+  do{label='导入问诊 '+next++}while(names.has(label))
+ }
+ const s=initSession('u'+newKey(),label,raw,complete);
  analysis(s);wk().sessions.push(s);wk().sid=s.id;dataScope=dataQuery='';clearFilters();analysisTab='charts'
 }
 function stats(out){
@@ -96,7 +103,10 @@ function comparison(){
  const sessions=included(),data=sessions.map(analysis),array=data[0].rows;
  const mapped=data.map(o=>new Map(o.rows.map(r=>[r.id,r.status])));
  const changed=new Set(array.filter(r=>mapped.some(m=>m.get(r.id)!==r.status)).map(r=>r.id));
- const toggle=changed.size?'<label class="check"><input type="checkbox" class="differences-only">仅看不同判定（'+changed.size+'）</label>':sessions.length>1?'<span class="muted">各项判定均相同</span>':'';
+ // The grid is redrawn when a cell is opened or a judgement is saved.
+ // Keep the filter in this comparison only, never across plans.
+ const keepFilter=$('app').querySelector?.('.matrix .differences-only:checked')?.dataset?.plan===activeId;
+ const toggle=changed.size?'<label class="check"><input type="checkbox" class="differences-only" data-plan="'+esc(activeId)+'"'+(keepFilter?' checked':'')+'>仅看不同判定（'+changed.size+'）</label>':sessions.length>1?'<span class="muted">各项判定均相同</span>':'';
  return `<section class="panel outcome-table matrix"><div class="toolbar between wrap"><h3>记录对比 <small>${sessions.length} 份记录</small></h3>${toggle}<div>${btn('nav','调整范围','filter','link','data')}</div></div><div class="scroll"><table class="compare"><thead><tr><th>评估项目</th>${sessions.map(s=>`<th class="${s.id===cur().id?'matrix-current':''}"><button class="namebtn"${act('viewResult',s.id)}>${esc(s.title)}<small>${s.id===cur().id?'当前 · ':''}${turnLen(s)} 轮 · ${isSample(s)?'内置模拟':'导入文本'}</small></button></th>`).join('')}</tr></thead><tbody>
  <tr><th>资料充分率</th>${data.map(o=>{let c=counts(o.rows),n=eligible(o.rows).length;return `<td><div class="matrix-score"><b>${n&&c.review===n?'待复核':percent(c.ok,n)}</b><small>${c.ok} / ${n} 项</small></div><div class="meter"><i style="width:${n?100*c.ok/n:0}%"></i></div></td>`}).join('')}</tr>
  ${array.map(r=>`<tr class="${changed.has(r.id)?'different':'identical'}"><td>${esc(r.name)}</td>${mapped.map((statuses,i)=>{return `<td><button ${act('matrix',i+'|'+r.id)}>${chip(statuses.get(r.id))}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>${note('点击判定可回查原话。各列按实际触发的考点计算充分率，脚本间差异不能说明教学效果。')}`

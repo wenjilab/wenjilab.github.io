@@ -248,10 +248,16 @@ const localArchive=(()=>{
  }
  function start(){
   page=lastAuthor='home';
+  // A stalled browser storage service must not leave the site permanently
+  // behind the opening screen. Fail read-only; ignore late callbacks.
+  let watchdog;
   const fallback=(text=unavailable)=>{
    if(status!=='loading')return;
+   clearTimeout(watchdog);
+   db?.close();
    stop(text);routes.start()
   };
+  watchdog=setTimeout(()=>fallback('读取本机存档超时。原存档未改动，自动保存已暂停。请先手动导出新内容，再刷新重试。'),10000);
   try{
    if(!globalThis.indexedDB){fallback();return}
    if(!online)$('app').innerHTML='<div class="empty">正在读取本机病例和问诊记录…</div>';
@@ -267,6 +273,8 @@ const localArchive=(()=>{
      const read=db.transaction(storeName).objectStore(storeName).getAll();
      read.onerror=()=>fallback();
      read.onsuccess=()=>{
+      if(status!=='loading')return;
+      clearTimeout(watchdog);
       try{restore(read.result)}
       catch{
        recovery=read.result;

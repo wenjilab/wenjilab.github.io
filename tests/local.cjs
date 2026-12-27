@@ -392,7 +392,11 @@ async function checkIntro(browser,url) {
     await action(page,'area','evaluate','#nav');
     await checkBrand(page,'evaluate');
     await action(page,'home');
-    await page.locator('#introSkip').click();
+    assert(!await intro.isVisible(),'logo navigation never replays the intro');
+    await checkBrand(page,'build');
+    await action(page,'area','evaluate','#nav');
+    await action(page,'area','build','#nav');
+    assert(!await intro.isVisible(),'sidebar navigation never replays the intro');
     await checkBrand(page,'build');
     await page.emulateMedia({reducedMotion:'reduce'});
     await page.reload();
@@ -410,6 +414,48 @@ async function checkIntro(browser,url) {
     await mobile.locator('#welcomeSearch').waitFor({timeout:3500});
     await welcome(mobile);
   }finally{await ctx.close()}
+}
+async function checkStartup(browser,url) {
+  const ctx=await profile(browser,url),page=await ctx.newPage();
+  let release;
+  const blocked=new Promise(resolve=>{release=resolve});
+  try{
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    // The live catalog marker cannot delay first paint, even in a fresh profile.
+    let requested=false;
+    await page.route('**/data/index.json',async route=>{
+      requested=true;await blocked;
+      await route.abort().catch(()=>{})
+    });
+    await page.goto(url.href);
+    const intro=page.locator('#intro');
+    await page.waitForFunction(()=>!document.querySelector('#intro').hidden&&document.querySelector('#welcomeSearch')&&document.querySelector('#app').inert);
+    assert(requested);
+    await intro.waitFor({state:'hidden'});
+    assert(!await page.isVisible('#bootNotice'));
+    assert(await page.isVisible('#welcomeSearch'));
+    assert(!await page.locator('#app').evaluate(el=>el.inert));
+    await action(page,'nav','cases','#app');
+    assert(await page.isVisible('.case-item'));
+    release();
+    await action(page,'area','build','#nav');
+    await action(page,'demo',undefined,'#app');
+    await page.locator('#radar').waitFor();
+    await action(page,'area','build','#nav');
+    assert(!await intro.isVisible());
+    assert(await page.isVisible('#welcomeSearch'));
+    await page.locator('.enter-lecture:visible').first().click();
+    await action(page,'area','evaluate','#lectureStrip');
+    await action(page,'area','build','#lectureStrip');
+    assert(!await intro.isVisible());
+    assert(await page.isVisible('#welcomeSearch'));
+    assert(await page.isVisible('#lectureStrip'));
+    await page.goBack();
+    assert(await page.isVisible('.welcome-evaluation'));
+    await page.goForward();
+    assert(!await intro.isVisible());
+    assert(await page.isVisible('.welcome-author'));
+  } finally {release();await ctx.close()}
 }
 async function checkShare(page,url,area) {
   // window.open inherits the opener's session storage. Neither that copy nor
@@ -763,6 +809,7 @@ async function check(browser, url) {
     browser = await chromium.launch({executablePath, headless:true});
     const url = new URL('http://127.0.0.1:' + server.address().port + '/');
     await checkIntro(browser, url);
+    await checkStartup(browser, url);
     await checkNavigation(browser, url);
     await check(browser, url);
     await checkSidebar(browser, url);
