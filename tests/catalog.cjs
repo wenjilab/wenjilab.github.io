@@ -95,7 +95,11 @@ async function catalogTest(){
  const batch2=rebuild();
  assert.equal(batch2.cases.length,3);assert.notEqual(batch1.revision,batch2.revision);
  assert.equal(batch2.cases[0].version,'1.0.1');
- assert.equal(html,fs.readFileSync(path.join(directory,'dist/index.html'),'utf8'),'catalog edits may not alter online app code');
+ const newer=fs.readFileSync(path.join(directory,'dist/index.html'),'utf8');
+ const snapshot=/<script type="application\/json" id="releaseCatalog">([\s\S]+?)<\/script>/;
+ assert.deepEqual(JSON.parse(html.match(snapshot)[1]),batch1);
+ assert.deepEqual(JSON.parse(newer.match(snapshot)[1]),batch2);
+ assert.equal(html.replace(snapshot,''),newer.replace(snapshot,''),'only the public snapshot changes, never the application code');
  write({...revision,version:'1.0.10'});write({...revision,version:'1.0.2'});
  fs.unlinkSync(path.join(directory,'cases','asthma--1.0.0.json'));
  const batch3=rebuild();assert.equal(batch3.cases.length,2);assert.equal(batch3.cases[0].version,'1.0.10');
