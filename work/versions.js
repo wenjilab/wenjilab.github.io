@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['2.9.5','2026-12-27','发布备份与版本回退',
+  '发布前自动备份网站源码和共享病例库，校验通过后再上线。个人病历、问诊记录和评分仍保存在本机，可在“本地数据”中自行导出。'],
  ['2.9.4','2026-12-27','首页欢迎动画与一般资料预选',
   '打开或刷新首页时播放 5 秒欢迎动画，其他页面直接进入。用预设病例新建病历时，患者一般资料默认全部列为考点，家属代述时也会勾选代述原因。可自行取消勾选，旧存档保留此前的选择。'],
  ['2.9.3','2026-12-27','问迹欢迎动画',
