@@ -71,6 +71,11 @@ async function checkRealCatalog(scripts){
     assert.equal(run('def()?.version'),entry.version);
     assert.equal(run('p().chief'),entry.chiefs[0]);
     assert.equal(run('wk().sessions.length'),0);
+    if(entry.profile&&!entry.config){
+      const ids=run('presetProfileIds(p())');
+      assert.equal(ids.length,entry.reporter==='family'?12:11,entry.id);
+      for(const id of ids)assert.ok(get('app').innerHTML.includes('data-exam="'+id+'" checked'),entry.id+' unchecked '+id);
+    }
     await click('phase','docs');await click('copy');
     assert.match(ctx.pasted,/分项披露规则/);
     await click('phase','data');

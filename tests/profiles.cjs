@@ -4,7 +4,7 @@ const {makeHarness, readScripts} = require('./smoke.cjs');
 
 const {run} = makeHarness();
 run(readScripts(path.join(__dirname, '../offline.html')));
-const {S, startPlan, fullPlan, decodePlan} = run('({S,startPlan,fullPlan,decodePlan})');
+const {S, startPlan, fullPlan, decodePlan, seedProfile} = run('({S,startPlan,fullPlan,decodePlan,seedProfile})');
 const cases = [...S.templates.values()].filter(d => d.profile);
 const diagnoses = new Map();
 const surnames = '赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏';
@@ -15,11 +15,15 @@ const required = ['A01.01','A01.02','A01.03','A01.04','A01.05',
 function checkProfile(d, q, index) {
   const spec = d.profile, family = d.reporter === 'family';
   const active = S.active(q), general = new Map(active.filter(c => c.code.startsWith('A')).map(c => [c.code,c]));
-  const value = code => general.get(code).value;
+  const value = code => general.get(code).value, recommended = new Set(S.recommended(q));
+  if (!family && !d.config) assert.ok(!general.get('A04.02')?.exam, d.id+' no proxy required');
   for (const code of family ? [...required,'A04.02'] : required) {
     const c = general.get(code);
     assert.ok(c?.value.trim(), d.id+' missing '+code);
-    assert.equal(c.exam, false, d.id+' scored '+code);
+    if (!d.config) {
+      assert.equal(c.exam, true, d.id+' did not select '+code);
+      assert.ok(recommended.has(c.id), d.id+' missing recommendation '+code);
+    }
     assert.notEqual(c.mode, 'opening', d.id+' opens with '+code);
     assert.equal(c.source, family ? 'family' : 'patient', d.id+' source '+code);
   }
@@ -95,6 +99,11 @@ for(const id of ['copd','neonatal-jaundice','type2-diabetes']){
  const d=S.templates.get(id);
  if(!d?.profile)continue;
  const w=startPlan(d), q=w.p;
+ const nameId=profileItems(q).find(c=>c.code==='A01.01').id;
+ S.setExam(q,nameId,false);
+ seedProfile(q);
+ assert.equal(S.state(q,nameId).exam,false,id+' profile regeneration reset a manual selection');
+ assert.equal(S.state(decodePlan(JSON.parse(JSON.stringify(fullPlan(w)))).p,nameId).exam,false);
  const form={mode:'new',id:'test-copy',dept:d.dept,dx:d.dx,chief:q.chief,version:'1.0.0'};
  const file=makeTeachingCase(q,{},form);
  assert.deepEqual(file.profile,d.profile);
@@ -104,4 +113,5 @@ for(const id of ['copd','neonatal-jaundice','type2-diabetes']){
  }
  const reopened=S.createFromTemplate(file.id,q.chief,file);
  assert.ok(S.active(reopened).some(c=>c.code==='A01.01'&&c.value));
+ assert.equal(S.state(reopened,nameId).exam,false,id+' ignored an explicitly configured template');
 }
