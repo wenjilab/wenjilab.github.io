@@ -1,22 +1,61 @@
 // Merge into an independent copy. No patient facts leave this browser.
 function withChecklist(target,raw){
  const list=copyObj(validateChecklist(raw)),plan=copyObj(target.p),custom=copyObj(target.custom);
- const bank=S.bank(plan),previous=plan.lists||[],lists=previous.filter(l=>l.id!==list.id);
+ const selectedBank=S.bank(plan),previous=plan.lists||[],lists=previous.filter(l=>l.id!==list.id);
  const prior=previous.find(l=>l.id===list.id);
  lists.push(list);checklistExtensions(lists);
- const chosen=new Set(lists.flatMap(l=>l.items.map(x=>x.code)));
+ // The COPD bank expands some mother-list codes and combines H03.05 with H01.04.
+ // Never copy a general label or threshold over distinct specialty fields.
+ function fieldIds(code){
+  if(plan.kind==='copd'&&code==='H03.05')return ['limit'];
+  if(EXTRA_CODE.test(code)||selectedBank.byId.has(code))return [code];
+  return selectedBank.items.filter(item=>item.code===code).map(item=>item.id)
+ }
+ const chosen=new Set(lists.flatMap(l=>l.items.flatMap(x=>fieldIds(x.code))));
  for(const old of prior?.items||[]){
-  if(chosen.has(old.code))continue;
-  if(EXTRA_CODE.test(old.code)){delete plan.entries[old.code];delete custom[old.code]}
-  else if(bank.byId.has(old.code))S.setExam(plan,old.code,false)
+  for(const id of fieldIds(old.code)){
+   if(chosen.has(id))continue;
+   if(EXTRA_CODE.test(id)){delete plan.entries[id];delete custom[id]}
+   else if(selectedBank.byId.has(id))S.setExam(plan,id,false)
+  }
  }
  plan.lists=lists;
+ const edits=new Map(),modeFor=source=>source==='patient'?'direct':source;
  for(const r of list.items){
-  const item=S.bank(plan).byId.get(r.code);
-  if(!item)throw Error('该病例已细分 '+r.code+'，请在清单中移除这一项，再到病例中逐项选择。');
-  if(item.source==='document'&&r.source!=='document')throw Error(r.code+' 仅支持查阅资料，请核对资料来源。');
-  S.write(plan,r.code,{exam:true,mode:r.mode,source:r.source,row:r.row,when:r.when,cue:r.cue,minimum:r.minimum});
-  custom[r.code]={name:r.name,ask:r.ask}
+  const base=S.basics.get(r.code),ids=fieldIds(r.code);
+  if(!ids.length)throw Error('当前病历缺少对应条目 '+r.code+'，请核对清单编号。');
+  const defaultMode=base&&modeFor(base.source);
+  const changedName=!base||base.name!==r.name;
+  const changedSource=!base||base.source!==r.source;
+  const changedMode=changedSource||r.mode!==defaultMode;
+  const changedRow=!base||base.rows[0]!==r.row;
+  if(ids.length>1&&(changedName||changedSource||changedMode||changedRow||r.minimum||r.when||r.cue||r.ask)){
+   throw Error(r.code+' 在该病例对应多个专科细项。请保留母表默认值，套用后逐项修改，或新建独立考点。')
+  }
+  for(const id of ids){
+   const c=S.state(plan,id);
+   if(!c)throw Error('未找到对应的病历条目 '+r.code);
+   const caregiver=S.definition(plan)?.reporter==='family'&&c.source==='patient'&&!plan.entries[id]?.source;
+   const source=changedSource?r.source:caregiver?'family':c.source;
+   if(c.item.source==='document'&&source!=='document')throw Error(r.code+' 仅支持查阅资料，请核对来源。');
+   const patch={exam:true};
+   if(changedSource||caregiver)patch.source=source;
+   if(changedMode){
+    if(!S.possibleModes(plan,source).includes(r.mode))throw Error(r.code+' 的披露时机与该病例的陈述者不符。');
+    patch.mode=r.mode
+   }else if(c.mode==='closed')patch.mode=source==='patient'&&(c.when||r.when)?'follow':modeFor(source);
+   if(changedRow)patch.row=r.row;
+   for(const field of ['when','cue','minimum'])if(r[field]||!base)patch[field]=r[field];
+   const override=changedName||r.ask?{name:changedName?r.name:(custom[id]?.name||c.name),ask:r.ask||custom[id]?.ask||hints[id]||''}:null;
+   if(edits.has(id)){
+    const old=edits.get(id);
+    if(override&&old.override&&stableText(override)!==stableText(old.override)||
+       Object.keys(patch).some(k=>Object.hasOwn(old.patch,k)&&old.patch[k]!==patch[k]))
+     throw Error('编号 '+r.code+' 与同一专科考点的设置冲突，请核对后再应用。')
+   }
+   edits.set(id,{patch,override});S.write(plan,id,patch);
+   if(override)custom[id]=override
+  }
  }
  plan.id=newKey();plan.title=(plan.title.replace(/^副本 · /,'')+' · '+list.name).slice(0,100);
  const created=makeWork(plan);created.custom=custom;return created
