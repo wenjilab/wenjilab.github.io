@@ -64,6 +64,12 @@ document.addEventListener('click',async e=>{
  case 'shiftDepts':shiftSpecialties(Number(v));break;
  case 'resetCases':typeCat='全部';caseQuery=deptFilter='';draw();break;
  case 'setup':setup(v);break;
+ case 'chartPaste':chartImport.open();break;
+ case 'chartExample':chartImport.example();break;
+ case 'chartAnalyze':chartImport.review();break;
+ case 'chartBack':chartImport.back();break;
+ case 'chartApply':chartImport.apply();break;
+ case 'paperPrint':printPaper();break;
  case 'create':{let id='new-'+Date.now();spaces.set(id,makeWork(seedProfile(S.create('custom'))));caseChange(id);scope='all';draw();configure();break}
  case 'reroll':{
  if(wk().demo||wk().sessions.length||!hasProfile(p()))return;
@@ -169,6 +175,7 @@ document.addEventListener('change',async e=>{
  case 'releaseMode':setReleaseMode(v);break;
  case 'graphPage':chartTopic='';displayedTurn=0;graphOffset=+v;draw();break;
  case 'openPlan':caseChange(v);break;
+ case 'documentKind':docTab=v;draw();break;
  case 'dept':chooseSpecialty(v,true);break;
  case 'section':section=v;pageRows=0;draw();break;
  case 'e_source':{const modes=S.possibleModes(p(),v);$('editModes').innerHTML=sel('e_mode',[['closed',S.modes.closed],...modes.map(k=>[k,S.modes[k]])],modes.includes('direct')?'direct':modes[0],'披露时机','wide');break}

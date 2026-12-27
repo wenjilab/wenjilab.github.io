@@ -520,6 +520,7 @@ const Studio = (() => {
       if(typeof obj.chief!=='string'||!obj.chief.trim())throw Error('病例缺少已选主诉。');
       p.templateKey=def.id;p.chief=obj.chief.trim().slice(0,200);
     }
+    if(!p.templateKey&&p.kind==='custom'&&obj.importedChart===true)p.importedChart=true;
     p.audience=['本科护生','规培护士'].includes(obj.audience)?obj.audience:'本科护生';
     p.department=typeof obj.department==='string'?obj.department.slice(0,80):'';
     for(const [id,e] of Object.entries(obj.entries)){

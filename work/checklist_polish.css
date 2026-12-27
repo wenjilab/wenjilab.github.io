@@ -1,0 +1,132 @@
+/* Authoring step 2. Keep the case, patient and selection in one compact summary. */
+#app .q-context{display:block;padding:0 19px;min-width:0;container-type:inline-size;border-color:#d9e3eb}
+.q-overview,.q-chief,.q-profile summary,.q-profile-note,.q-field-id{display:flex;align-items:center}
+.q-overview{justify-content:space-between;flex-wrap:wrap;gap:6px 20px;padding:11px 0}
+.q-chief{gap:12px;min-width:0;line-height:1.55}
+.q-chief span,.q-profile summary{font-size:14px;color:#536d83;font-weight:500}
+.q-chief span{flex:none}
+.q-chief strong{text-wrap:balance;min-width:0;color:#163d5f;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.q-chief .iconbtn{width:30px;height:30px;flex:none;color:#225f92}
+.q-chief .iconbtn svg{width:16px;height:16px}
+.q-context .summary-measures{gap:5px 20px}
+.q-context .summary-measures span{gap:7px;color:#49647a}
+.q-context .summary-measures span b{font-size:18px;color:#163d5f}
+.q-context .summary-measures .needs-data b{color:#9a5217}
+#app .q-context .btn.link{padding:3px 0;min-height:30px;color:#225f92;font-size:14px;gap:6px}
+#app .q-context .btn.link svg{width:16px;height:16px}
+#app .q-context .q-profile{container-type:inline-size;margin:0;border-top:1px solid #e3ebf1;border-radius:0}
+.q-profile summary{list-style:none;gap:8px;padding:12px 0;cursor:pointer}
+.q-profile summary::-webkit-details-marker{display:none}
+.q-profile summary:hover{color:#225f92}
+.q-profile summary span:first-of-type,.q-profile-more{flex:none}
+.q-profile summary svg{width:17px;height:17px;flex:none;color:#225f92}
+.q-profile summary svg:last-child{width:15px}
+.q-profile[open] summary svg:last-child{transform:rotate(180deg)}
+.q-profile .q-identity{margin:0 12px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#163d5f;font-weight:550}
+.q-profile-more{margin-left:auto;color:#225f92;font-size:13px}
+.q-profile[open] .q-profile-more{visibility:hidden}
+.q-profile .patient-fields{margin:0 -5px}
+.q-profile .q-profile-note{justify-content:space-between;padding:5px 0 11px;font-size:13px;color:#5d7487}
+#app .q-checklist{border-color:#d9e3eb}
+#app .q-checklist .q-filters{padding:13px 16px;gap:10px}
+#app .q-checklist .tabs .btn{color:#456078;font-size:14px;min-height:34px;padding:6px 11px;background:transparent;border:none;border-radius:6px}
+#app .q-checklist .tabs .btn:hover{background:#f3f7fb}
+#app .q-checklist .tabs .btn.active{color:#225f92;background:#eaf3fb}
+#app .q-checklist .tabs span+span{display:none}
+#app .q-checklist .q-filters .row{gap:9px;min-width:0}
+#app .q-checklist #questions th{background:#f3f7fa;color:#415b73;line-height:1.5}
+#app .q-checklist #questions th:first-child{width:60px}
+#app .q-checklist #questions th:nth-child(2){width:25%}
+#app .q-checklist #questions th:nth-child(3){width:auto}
+#app .q-checklist #questions th:nth-child(4){width:118px}
+#app .q-checklist #questions th:nth-child(5){width:154px}
+#app .q-checklist #questions th:nth-child(6){width:13%}
+#app .q-checklist #questions th:last-child{width:53px}
+#app .q-checklist #questions .namebtn{color:#163d5f;font-size:14px}
+#app .q-checklist #questions .cell{color:#365268;font-size:14px}
+#app .q-checklist #questions tr td{box-shadow:none}
+#app .q-checklist #questions .q-source{padding:0;border-radius:0;background:none;color:#4a657b;font-size:13px}
+#app .q-checklist #questions .src-document{color:#116b71}
+#app .q-checklist #questions .src-family{color:#61559b}
+#app .q-checklist #questions td.q-section{color:#50697d}
+#app .q-checklist #questions .smallsel select{border-color:#d5e1ea;color:#334f65}
+#app .q-checklist #questions td .namebtn small{color:#627a8c;margin-top:2px}
+#app .q-checklist #questions td .namebtn:hover,#app .q-checklist #questions td .cell:hover{color:#185b92}
+#app .q-checklist #questions tbody tr:hover{background:#f6fafe}
+#app .q-checklist #questions .q-pages{gap:10px}
+#app .q-checklist #questions .q-pages .row{gap:7px}
+#app .q-checklist #questions .q-pages .btn{font-size:13px;padding:6px 10px;min-height:34px}
+#app .q-checklist+.question-help{color:#536b81}
+#app .q-checklist+.question-help .btn{font-size:14px;padding-inline:0}
+@container (min-width:791px) and (max-width:920px){
+ #app .q-checklist #questions th:nth-child(2){width:23%}
+ #app .q-checklist #questions th:nth-child(4){width:98px}
+ #app .q-checklist #questions th:nth-child(5){width:146px}
+ #app .q-checklist #questions th:last-child{width:46px}
+ #app .q-checklist #questions :is(th,td){padding-inline:6px}
+}
+@container (min-width:791px){
+ #app .q-checklist #questions td{padding-block:10px}
+}
+@container (max-width:790px){
+ #app .q-checklist #questions tbody tr{grid-template-columns:26px minmax(0,1fr) minmax(0,auto) 32px;gap:5px 4px;padding:11px 13px 13px}
+ #app .q-checklist #questions td{min-width:0}
+ #app .q-checklist #questions td:first-child{grid-area:1/1}
+ #app .q-checklist #questions td:nth-child(2){grid-area:1/2/2/4}
+ #app .q-checklist #questions td.long{grid-area:2/2/3/5}
+ #app .q-checklist #questions td:nth-child(4){grid-area:3/2;min-width:0}
+ #app .q-checklist #questions td:nth-child(5){grid-area:3/3/4/5;width:135px}
+ #app .q-checklist #questions td.q-section{grid-area:4/2/5/5}
+ #app .q-checklist #questions td:last-child{grid-area:1/4}
+}
+@container (min-width:555px) and (max-width:790px){
+ #app .q-checklist #questions tbody tr{grid-template-columns:26px minmax(0,1fr) 90px 137px 32px;gap:6px}
+ #app .q-checklist #questions td:nth-child(2){grid-area:1/2}
+ #app .q-checklist #questions td.long{grid-area:2/2/3/4}
+ #app .q-checklist #questions td:nth-child(4){grid-area:1/3}
+ #app .q-checklist #questions td:nth-child(5){grid-area:1/4}
+ #app .q-checklist #questions td.q-section{grid-area:2/4/3/6}
+ #app .q-checklist #questions td:last-child{grid-area:1/5}
+}
+@container (max-width:550px){
+ .q-context .summary-measures{gap:5px 13px;width:100%}
+ .q-context .summary-measures span{gap:4px;font-size:13px}
+ .q-context .summary-measures b{font-size:16px}
+ #app .q-context .summary-measures .btn{margin-left:auto;font-size:13px}
+ .q-chief{gap:8px}
+ .q-chief strong{font-size:15px}
+ .q-profile .q-identity{margin-left:3px}
+ #app .q-checklist .q-filters{padding:10px}
+ #app .q-checklist .q-filters .tabs{display:flex;flex-wrap:nowrap;width:100%;gap:2px}
+ #app .q-checklist .q-filters .btn{flex:1;padding:6px 2px;font-size:13px}
+ #app .q-checklist .q-filters .btn span:first-child,.q-profile-more{display:none}
+ #app .q-checklist .q-filters .btn span+span{display:inline}
+ .q-profile summary svg:last-child{margin-left:auto}
+ #app .q-checklist #questions .q-pages{padding:10px}
+ #app .q-checklist #questions .q-pages .row{margin-left:auto}
+}
+@media(max-width:640px){
+ #app .q-context{padding-inline:12px}
+}
+/* Edit the answer and the grading criteria first. Less-used fields stay accessible. */
+#pop.q-field{width:min(510px,100vw)}
+#pop.q-field .modalhead{background:#fff;color:#163d5f}
+#pop.q-field .modalbody{padding-top:16px}
+#pop.q-field .modalbody .q-field-id{gap:10px;font-size:14px;font-weight:550;color:#355a77}
+#pop.q-field .q-field-id .check{margin:0;color:#225f92;font-size:14px;white-space:nowrap}
+#pop.q-field .modalbody label:not(.select,.check){font-size:14px;color:#254762;margin-top:15px}
+#pop.q-field .modalbody :is(textarea,input:not([type=checkbox]),select){font-size:15px;color:#203e56;line-height:1.6;padding-block:8px;border-color:#cedee9}
+#pop.q-field .q-source-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#pop.q-field .q-source-grid>div{min-width:0}
+#pop.q-field details{border-top:1px solid #dce6ed;margin:0;padding:13px 0}
+#pop.q-field textarea+details,#pop.q-field .modalbody>label+details{margin-top:18px}
+#pop.q-field summary{cursor:pointer;font-size:15px;color:#225f92}
+#pop.q-field summary small{font-weight:400;color:#617888;margin-left:8px}
+#pop.q-field details p{font-size:14px;line-height:1.75}
+#pop.q-field .modalfoot{gap:10px}
+@media(max-width:520px){
+ #pop.q-field .modalbody,#pop.q-field .modalhead,#pop.q-field .modalfoot{padding:15px}
+ #pop.q-field .q-source-grid{gap:9px}
+ #pop.q-field .q-source-grid select{font-size:13px}
+ #pop.printsheet .modalfoot .btn{font-size:13px;padding:7px}
+}

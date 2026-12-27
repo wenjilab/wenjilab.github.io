@@ -14,7 +14,14 @@ function presetProfileIds(q){
  if(!d?.profile||d.config)return [];
  return profileItems(q).filter(c=>c.code!=='A04.02'||d.reporter==='family').map(c=>c.id)
 }
-const hasProfile=q=>!!(Studio.definition(q)?.profile||(!q.templateKey&&q.entries['A01.05']?.value&&q.entries['A04.01']?.value));
+// Imported text can also contain a birthplace and a history source. Old generated
+// profiles include labelled notes, while early chart imports have only literal values.
+function hasProfile(q){
+ if(q.templateKey)return !!Studio.definition(q)?.profile;
+ if(q.importedChart)return false;
+ const birth=q.entries['A01.05'],source=q.entries['A04.01'];
+ return !!(birth?.value&&source?.value&&(birth.note||source.note))
+}
 function profileName(q){
  return hasProfile(q)?q.entries[q.kind==='copd'?'name':'A01.01']?.value||'':''
 }
@@ -60,10 +67,18 @@ function seedProfile(q,d=Studio.definition(q)){
  return q
 }
 function profilePanel(){
- if(!hasProfile(p())||wk().demo)return '';
- const items=profileItems(p()).filter(c=>p().entries[c.id]).map(c=>S.state(p(),c.id));
- const cell=c=>'<button type="button" '+act('edit',c.id)+' title="编辑'+profileFields[c.code]+'"><small>'+profileFields[c.code]+'</small><strong>'+esc(c.value||'待填写')+'</strong></button>';
- const cells=items.map(cell).join('');
- const reroll=wk().sessions.length?'':btn('reroll','重新生成','swap','link');
- return '<section class="panel patient-info"><div class="between wrap profile-head"><h3>'+icon('user')+'患者一般资料 <small>模拟</small></h3><div class="row wrap"><span>点击字段可编辑</span>'+reroll+'</div></div><div class="patient-fields">'+cells+'</div></section>'
+ if(wk().demo)return '';
+ const q=p(),seeded=hasProfile(q)&&!activeId.startsWith('import-');
+ const items=profileItems(q).filter(c=>q.entries[c.id]).map(c=>S.state(q,c.id)).filter(c=>seeded||c.value);
+ if(!items.length)return '';
+ const label=c=>c.value.replace(/^(?:患者姓名|姓名|性别|年龄)\s*[：:]\s*/,'');
+ const cell=c=>'<button type="button" '+act('edit',c.id)+' title="编辑'+profileFields[c.code]+'"><small>'+profileFields[c.code]+'</small><strong>'+esc(label(c)||'待填写')+'</strong></button>';
+ // Never seed a profile from an imported chart or fill in missing personal information.
+ const reroll=seeded&&!wk().sessions.length?btn('reroll','重新生成','swap','link'):'';
+ const identity=items.filter(c=>['A01.01','A01.02','A01.03'].includes(c.code)&&c.value).map(c=>esc(label(c))).join('　')||items.length+' 项';
+ // New, blank plans start with the generated profile open for immediate editing.
+ const old=$('qProfile'),expanded=old?.dataset.plan===activeId?old.open:activeId.startsWith('new-');
+ return '<details class="patient-info q-profile" id="qProfile" data-plan="'+esc(activeId)+'"'+(expanded?' open':'')+'>'+
+  '<summary>'+icon('user')+'<span>患者一般资料</span><span class="q-identity">'+identity+'</span><span class="q-profile-more">查看全部</span>'+icon('down')+'</summary>'+
+  '<div class="patient-fields">'+items.map(cell).join('')+'</div><div class="row q-profile-note"><span>点击字段可编辑教学资料</span>'+reroll+'</div></details>'
 }

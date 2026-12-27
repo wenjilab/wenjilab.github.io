@@ -10,32 +10,36 @@ function developerInfo(mobile=false){
  return `<div class="site-credit${mobile?' mobile-credit':''}">${mobile?'<b>问迹 WENJI · '+versionButton()+'</b>':''}<span>开发者 <strong lang="en">HF FENG</strong></span><span>联系方式 <a href="mailto:24984@qq.com">24984@qq.com</a></span></div>`
 }
 function sidebar(){
- const work=wk(),active=isAuthoring()?'build':'evaluate',num=S.metrics(p()).assessed;
+ const active=isAuthoring()?'build':'evaluate';
+ const hasPlan=!['home','evalHome','cases'].includes(page);
  $('nav').innerHTML=`<a class="brand" ${act('home')} href="${esc(online?siteRoot:location.pathname)}" aria-label="问迹 WENJI · 返回主页" title="返回主页">
   <picture><source media="(max-width:1050px)" srcset="${brandCompact}"><img src="${brandImage}" alt="问迹 WENJI · 护理问诊教学与评价"></picture>
  </a>
- <div class="navtitle">教学工作台</div><nav aria-label="主要功能">${navs.map(([id,name,ic])=>'<button '+act('area',id)+' class="'+(active===id?'current':'')+'" '+(active===id?'aria-current="page"':'')+'>'+icon(ic)+name+'</button>').join('')}</nav>
- ${['home','evalHome'].includes(page)?'':`<div class="sidecase"><div class="between"><small>${work.demo?'演示方案':'当前方案'}</small>${ib('settings','修改方案','settings')}</div>
- <button class="side-name" ${act('plans')} title="切换已打开的方案">${esc(stageLabel())}${icon('swap')}</button>
- <div class="side-count"><span><b>${num}</b> 个考点</span><span><b>${included().length}</b> 份问诊</span></div>
- <button class="side-save" ${act('bundle')}>${icon('download')} 导出当前方案</button></div>`}
- ${isAuthoring()?editingSidebar():ratingsSidebar()}<div class="helper"><button aria-label="设计依据" title="设计依据" ${act('theory')}>${icon('book')}设计依据</button><button aria-label="方案与文件" title="方案与文件" ${act('files')}>${icon('folder')}方案与文件</button></div>
+ <div class="navtitle">教学工作台</div><nav aria-label="主要功能">${navs.map(([id,name])=>'<button '+act('area',id)+' class="'+(active===id?'current':'')+'" '+(active===id?'aria-current="page"':'')+'>'+icon(id==='build'?'clipboard':'chart')+name+'</button>').join('')}</nav>
+ ${isAuthoring()?editingSidebar():ratingsSidebar()}
+ ${hasPlan?'<div class="plan-tools">'+btn('settings','病例设置','settings','link')+btn('bundle','导出方案','download','link')+'</div>':''}
+ <div class="helper"><button aria-label="方案与文件" title="方案与文件" ${act('files')}>${icon('folder')}方案与文件</button><button aria-label="设计依据" title="设计依据与统计口径" ${act('theory')}>${icon('book')}设计依据</button></div>
  ${localArchive.indicator()}${developerInfo()}`;
 }
 function head(title,desc,bar=''){
- const author=isAuthoring(),tabsHere=author?[['cases','选择病例'],['form','问诊清单'],['docs','病历与提示词']]:[['data','问诊记录'],['charts','图表总览'],['detail','考点明细'],['compare','记录对比'],['review','病历对照'],['draft','采集病历']];
- const tab=page==='results'?analysisTab:page;
- const caption=page==='cases'?'':desc;
- const meta=page==='results'&&cur()?turnLen(cur())+' 轮问答':page==='cases'?'':S.metrics(p()).assessed+' 个考点';
- return `<header class="top site-head"><div class="site-title">${classroom.sideButton()}<div class="heading"><div class="row"><h1>${author?'病历编制':'问诊评价'}</h1>${wk().demo?'<span class="demo">独立示例</span>':''}</div>${caption?'<div class="subhead">'+caption+'</div>':''}</div>
- </div><div class="row controls">${bar}${classroom.buttons()}</div></header>
- <div class="between tabbar phase"><div class="tabs" role="group" aria-label="工作步骤">${tabsHere.map(([k,n],i)=>'<button class="btn '+(tab===k?'active':'')+'" '+act('phase',k)+(tab===k?' aria-current="step"':'')+'>'+(author?'<span class="step-no">'+fmt(i+1)+'</span>':'')+n+'</button>').join('')}</div>
- <div class="meta">${meta}</div></div>
- ${wk().demo?'<div class="demo-warning between wrap"><span>慢阻肺教学示例 · 修改仅本次有效，不计入个人记录。</span>'+btn('returnPractice','返回我的方案','swap','link')+'</div>':''}`
+ const author=isAuthoring(),tabsHere=author?[['cases','准备病历'],['form','问诊清单'],['docs','病历与提示词']]:[['data','问诊记录'],['charts','图表总览'],['detail','考点明细'],['compare','记录对比'],['review','病历对照'],['draft','采集草稿'],['paper','病历打印']];
+ const tab=page==='results'?analysisTab:page,emptyIntake=page==='data'&&!wk().sessions.length;
+ const demo=wk().demo?`<button class="demo-warning" ${act('returnPractice')} title="演示修改仅本次有效。点击返回我的方案" aria-label="退出独立示例，返回我的方案"><span>教学示例</span>退出${icon('x')}</button>`:'';
+ const header=`<header class="top site-head${emptyIntake?' intake-head':''}"><div class="site-title">${classroom.sideButton()}<div class="heading"><div class="row"><h1>${author?'病历编制':'问诊评价'}</h1>${demo}</div>${desc?'<div class="subhead">'+desc+'</div>':''}</div>
+ </div><div class="row controls">${bar}${classroom.buttons()}</div></header>`;
+ if(emptyIntake)return header;
+ return header+`<div class="tabbar phase ${author?'build-steps':'review-steps'}"><div class="tabs" role="group" aria-label="工作步骤">${tabsHere.map(([k,n],i)=>'<button class="btn '+(tab===k?'active':'')+'" '+act('phase',k)+(tab===k?' aria-current="step"':'')+'>'+(author?'<span class="step-no">'+(i+1)+'</span>':'')+n+'</button>').join('')}</div></div>`
 }
-function caseLine(){return '<button class="link caseName" '+act('plans')+' title="切换方案">'+esc(p().department||'自建病例')+'<span>/</span>'+esc(stageLabel())+'<span class="case-version">'+esc(versionText(p()))+'</span>'+icon('swap')+'</button>'}
+// 自建病历的主诉可以来自原文，编辑后始终以清单中的内容为准。
+function displayChief(plan){
+ return plan.chief||plan.entries?.['B01.01']?.value||''
+}
+function caseLine(){
+ const description=[p().department||'自建病历',stageLabel(),versionText(p())].filter(Boolean).join(' · ');
+ return '<button class="link caseName" '+act('plans')+' title="切换方案 · '+esc(description)+'"><span class="plan-name">'+esc(stageLabel())+'</span>'+icon('swap')+'</button>'
+}
 function plansDialog(){
- modal('切换方案','<p>当前页面共打开 '+spaces.size+' 个方案。每个方案分别保留考点、问诊记录和复核结果。</p>'+[...spaces].map(([id,w])=>btn('switchPlan',(w.demo?'示例 · ':'')+[profileName(w.p),w.p.title,versionText(w.p)].filter(Boolean).join(' · ')+'　'+w.sessions.length+' 份记录',id===activeId?'mark':'file','choice',id)).join(''),btn('load','从本机打开','folder')+btn('nav','选择新病例','plus','primary','cases'))
+ modal('切换方案','<p>当前页面共打开 '+spaces.size+' 个方案。每个方案分别保留考点、问诊记录和复核结果。</p>'+[...spaces].map(([id,w])=>btn('switchPlan',(w.demo?'示例 · ':'')+[profileName(w.p),w.p.title,versionText(w.p)].filter(Boolean).join(' · ')+'　'+w.sessions.length+' 份记录',id===activeId?'mark':'file','choice',id)).join(''),btn('load','打开方案 JSON','folder')+btn('nav','选择新病例','plus','primary','cases'))
 }
 function changeArea(v){
  const destination=v==='build'?'home':'evalHome';
@@ -74,7 +78,7 @@ function authorChecks(){
  if(!selected.length)msg.push('尚未勾选可口述的考点。');
  if(missing.length)msg.push('有 '+missing.length+' 个口述考点缺少病例事实，提示词将跳过这些项目。');
  if(sources.length)msg.push('有 '+sources.length+' 项需要其他来源补充。');
- if(!msg.length)return note('复制患者提示词，在 AISP 中手动配置病例。问诊结束后，回到“问诊评价”导入逐轮文本。');
+ if(!msg.length)return '<p class="doc-caption">复制到 AISP 平台配置患者，问诊结束后导入对话文本。</p>';
  return '<div class="check-warn"><div>'+esc(msg.join(''))+'</div><div class="row wrap">'+missing.slice(0,6).map(c=>btn('edit',rowName(c),'pen','link',c.id)).join('')+btn('nav','核对清单','clipboard','link','form')+'</div></div>'
 }
 function uploadPanel(){
@@ -82,10 +86,10 @@ function uploadPanel(){
  <div class="intake-main panel"><h2>导入问诊对话</h2>
  <p class="sub">导入 AISP 导出的文本，或直接粘贴逐轮问答。每行请标明说话人。</p>
  <label id="dropzone" tabindex="0" for="textFile"><span>${lessonArt(true,0)}</span><b>选择或拖入 TXT 文件</b><small>支持批量导入 · UTF-8 编码 · 每个文件一份问诊</small></label>
- <div class="row wrap">${btn('paste','粘贴问诊文本','speech','primary')}${btn('load','打开已有方案','folder')}</div>
+ <div class="row wrap">${btn('paste','粘贴问诊文本','speech','primary')}${btn('load','打开方案 JSON','folder')}</div>
  <div class="intake-privacy">${icon('shield')}<span>仅导入脱敏模拟资料。记录保存在本机，共用电脑请在使用后清除。</span></div></div>
  <div class="intake-side panel"><div class="between wrap"><h3>本次评价</h3>${btn('plans','切换方案','swap','link')}</div>
- <h2>${esc(stageLabel())}</h2><p class="sub">${esc(p().chief||p().department||'自建方案')}</p>
+ <h2>${esc(stageLabel())}</h2><p class="sub">${esc(displayChief(p())||p().department||'自建方案')}</p>
  <div class="minirow">${chip('ok',S.metrics(p()).assessed+' 个已选考点')}${btn('nav','查看清单','clipboard','link','form')}</div>
  <p class="sub">${p().kind==='copd'?'慢阻肺部分考点可自动判读，结果可逐项复核。':'本病例需逐项复核。带清单编号的提问可按编号定位。'}</p>
  <div class="sample-action"><span>${icon('lecture')}课堂示例</span><p>使用独立的模拟记录，演示如何从图表回查问答证据。</p>${btn('demo','查看慢阻肺示例','chart','soft')}</div></div></section>`
@@ -128,9 +132,6 @@ function acceptFiles(){
   rememberRatings(activeId,wk().sessions.slice(saved));
   const n=pendingFiles.length;pendingFiles=[];goto(n===1?'results':'data');inform('已导入 '+n+' 份问诊。')
  }catch(e){wk().sessions.length=saved;wk().sid=old;modal('请核对文件','<p>'+esc(e.message)+'</p>',btn('close','关闭'))}
-}
-function draftView(){
- return '<section class="panel block"><div class="between wrap"><h2>护理入院评估草稿</h2><div class="row wrap">'+btn('draftCopy','复制草稿','copy','primary')+btn('draftTxt','下载 TXT','download')+btn('phase','对照病历','pages','','review')+'</div></div>'+note('仅收录本次问答中有原话支持、判为充分的资料。点击“病历对照”核对遗漏。')+'<pre id="draftBody">'+esc(draft())+'</pre></section>'
 }
 async function copyLocal(text,id){
  try{await navigator.clipboard.writeText(text);inform('已复制')}

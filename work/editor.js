@@ -1,16 +1,14 @@
 const bookmarks=new Set();
 let caseDisplay='card';
+// The initial editing buffer is not an authored case. Only surface real work.
+function activeCatalogPlan(){
+ return editingIds.includes(activeId)||localArchive.list().some(([id])=>id===activeId)
+}
 function currentBanner(){
- const active=def(),department=p().department||'自建病例';
- const label=active&&p().title===active.dx+' · 护理评估'?active.dx:p().title;
- return `<section class="current-banner plan-strip" aria-label="当前方案">
- ${scanIllustration()}
- <div class="strip-info">
- <div class="strip-title"><span>${wk().demo?'独立示例':'当前方案'}</span><h2>${esc(label)}</h2><small>${esc(versionText(p()))}</small></div>
- <p><span>${esc(department)}</span><span>${p().chief?'主诉　'+esc(p().chief):'已选 '+S.metrics(p()).assessed+' 个考点'}</span></p>
- </div>
- <div class="row strip-actions">${btn('plans','切换方案','swap','switch-plan')}${btn('phase','进入问诊清单','arrowRight','enter-plan','form')}</div>
- </section>`
+ const d=def(),latest=d&&S.templates.get(d.id);
+ const outdated=d&&(!latest||!sameTemplate(d,latest));
+ if(!outdated)return '';
+ return '<div class="catalog-version-note">'+icon('info')+'<span>保留的方案使用'+esc(versionText(p()))+'，新建时采用最新模板。</span>'+btn('phase','查看原方案','arrowRight','link','form')+'</div>'
 }
 // Use the active catalog, including departments introduced by local templates.
 function departmentsInCategory(){
@@ -84,13 +82,13 @@ function chooseSpecialty(d,fromSelect=false){
  $('caselist').innerHTML=caseCards()
 }
 function casesPage(){
- return head('病例选择','',btn('catalogTools','病例库管理','grid')+btn('load','打开方案','folder')+btn('create','自建病例','plus','primary'))+
+ return head('准备病历',activeCatalogPlan()?caseLine():'',btn('create','自建病历','plus')+btn('chartPaste','导入病历','clipboard','primary'))+
  currentBanner()+`<section class="catalog" aria-label="病例库">
- <div class="catalog-title between wrap"><div class="row"><h2>病例库</h2><span class="lib-stat">${N.ordered.length} 个专科 <i></i> ${S.templates.size} 个病例 <i></i> ${CATALOG.cases.flatMap(c=>c.chiefs).length} 个主诉</span></div>
+ <div class="catalog-tools"><div class="catalog-title between wrap"><div class="row">${scanIllustration()}<h2>病例库</h2><span class="lib-stat">${N.ordered.length} 个专科 <i></i> ${S.templates.size} 个病例</span>${ib('catalogTools','病例库管理','settings')}</div>
  <div class="row wrap find-row">${search('caseSearch',caseQuery,'搜索专科、诊断、简称或主诉')}${sel('dept',[['','全部专科'],...N.ordered.map(d=>[d,specialtyLabel(d)])],deptFilter,'专科筛选')}
  <div class="view-control" role="group" aria-label="排列方式">${[['card','grid','卡片视图'],['list','lineList','列表视图']].map(([k,i,n])=>`<button class="iconbtn" aria-pressed="${caseDisplay===k}" title="${n}" aria-label="${n}" ${act('caseDisplay',k)}>${icon(i)}</button>`).join('')}</div></div></div>
  <div id="libraryNotice" role="status">${libraryNotice()}</div><div class="catalog-filter"><div class="tabs" role="group" aria-label="专科大类">${['全部',...N.groups.map(x=>x[0]),'已收藏'].map(k=>`<button class="btn ${typeCat===k?'active':''}" ${act('category',k)} aria-pressed="${typeCat===k}">${k==='已收藏'?icon('star'):''}${k}${k==='已收藏'?'<span id="bookmark-count">'+bookmarks.size+'</span>':''}</button>`).join('')}</div></div>
- <div id="specialtyFilter">${specialtyRow()}</div>
+ <div id="specialtyFilter">${specialtyRow()}</div></div>
  <div id="caselist" aria-label="病例列表">${caseCards()}</div></section>`
 }
 function visibleCases(){
@@ -99,7 +97,7 @@ function visibleCases(){
  )),caseQuery)
 }
 function caseCards(){
- const list=visibleCases();
+ const list=visibleCases(),hasPlan=activeCatalogPlan();
  // Mark literal search terms only. A phonetic or alias match is not a correction to the diagnosis.
  const terms=caseQuery.normalize('NFKC').toLowerCase().trim().split(/\s+/u).filter(Boolean).slice(0,5);
  function highlight(text){
@@ -121,12 +119,12 @@ function caseCards(){
  }
  let heading=caseQuery.trim()||deptFilter||typeCat!=='全部'?`<div class="match-line row" role="status">找到 <b>${list.length}</b> 个病例${caseQuery.trim()?'，按相关性排序':''} ${btn('resetCases','清除筛选','x','link')}</div>`:'';
  return heading+'<div class="case-grid '+(caseDisplay==='list'?'as-list':'')+'">'+list.map(v=>{
-  const selected=sameTemplate(def(),v),star=bookmarks.has(v.id),name=star?'取消收藏':'收藏病例',g=N.groups.findIndex(k=>k[1].includes(v.dept));
+  const selected=hasPlan&&sameTemplate(def(),v),star=bookmarks.has(v.id),name=star?'取消收藏':'收藏病例',g=N.groups.findIndex(k=>k[1].includes(v.dept));
   const current=selected?p().chief:matchingSpace(v)?.[1].p.chief;
   const chief=v.chiefs.find(c=>terms.some(word=>c.toLowerCase().includes(word)))||current||v.chiefs[0];
   return `<article class="case-item${selected?' selected':''}">
-  <button class="case-main" ${act('setup',v.id)}>
-   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span><span class="dept-name" title="${esc(v.dept)}">${highlight(specialtyLabel(v.dept))}</span>${localCases.has(v.id)?'<span class="is-active">本地模板</span>':v.version!=='1.0.0'?'<span class="case-version">v'+esc(v.version)+'</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
+  <button class="case-main" title="${esc(v.dx)} · 模板 v${esc(v.version)}" ${act('setup',v.id)}>
+   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span><span class="dept-name" title="${esc(v.dept)}">${highlight(specialtyLabel(v.dept))}</span>${localCases.has(v.id)?'<span class="is-active">本地模板</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
    <strong>${highlight(v.dx)}</strong>
    <span class="case-chief" title="${esc(chief)}">${icon('speech')}<span>${highlight(chief)}</span></span><span class="case-arrow">${icon('chevron')}</span>
   </button>
@@ -160,7 +158,9 @@ function changeBookmark(id){
 }
 
 function setup(id){
- const d=S.templates.get(id),old=matchingSpace(d)?.[1],is=old?.p.chief||d.chiefs[0];
+ const d=S.templates.get(id),existing=matchingSpace(d);
+ const old=existing&&(editingIds.includes(existing[0])||localArchive.list().some(([key])=>key===existing[0]))?existing[1]:null;
+ const is=old?.p.chief||d.chiefs[0];
  const group=N.groups.findIndex(k=>k[1].includes(d.dept));
  modal('选择主诉',`<div class="chief-heading"><span class="med-icon c${group}">${specialtyIcon(d.dept)}</span>
  <div><div class="dept-chip">${esc(d.dept)} <span class="case-version">v${esc(d.version)}</span></div><h3>${esc(d.dx)}</h3></div></div>
@@ -169,7 +169,7 @@ function setup(id){
  <div class="chief-custom"><label class="option"><input type="radio" name="chief" value="other" ${!d.chiefs.includes(is)?'checked':''}>自拟主诉</label><input id="otherChief" aria-label="自拟主诉内容" maxlength="200" placeholder="主要症状与持续时间" value="${esc(!d.chiefs.includes(is)?is:'')}"></div>
  </div>
  ${old?'<p class="chief-tip">'+icon('info')+'保留当前主诉可继续编辑，更换主诉将新建独立方案。</p>':''}
- ${d.profile?'<p class="chief-disclaimer">新建时随机生成患者一般资料。病史及检查结果为教学模拟，使用前请按专科要求复核。</p>':''}
+ ${d.profile?'<p class="chief-disclaimer">一般资料随机生成。模拟病史和检查结果请在教学前复核。</p>':''}
  <details><summary>病例依据与原始出处 <span>（${d.refs.length}）</span></summary>
  ${d.change?'<p>本版修订　'+esc(d.change)+'</p>':''}<p>${esc(d.basis)}</p>${d.refs.map(r=>`<p><a target="_blank" rel="noopener noreferrer" href="${esc(r[2])}">${esc(r[0]+' · '+r[1])}</a></p>`).join('')}</details>`,btn('close','取消')+(old&&d.profile?btn('adoptFresh','新建同病种病例','plus','',id):'')+btn('adopt','配置问诊清单','clipboard','primary',id),'chief-picker')
 }
@@ -178,16 +178,22 @@ function configure(){
 }
 function formPage(){
  const m=S.metrics(p()),oral=S.active(p()).filter(c=>c.exam&&c.source!=='document'&&c.mode!=='closed').length;
- return head('问诊清单',caseLine(),btn('preset','预选与披露','settings')+btn('preview','预览清单','file')+btn('formCSV','导出清单','download')+btn('newCaseFile','导出标准病例','file')+btn('nav','生成提示词','pages','primary','docs'))+
- `<section class="panel case-summary between wrap">
- <div class="summary-heading"><h3>${esc(def()?.dx||p().title)}</h3><div>${p().chief?'<span>主诉</span>'+esc(p().chief):esc(p().department)}${btn('settings','编辑','pen','link')}</div></div>
- <div class="row wrap summary-measures"><span>已选考点 <b>${m.assessed}</b></span><span>开放问诊 <b>${oral}</b></span>${m.missing?'<span class="needs-data" title="包括背景资料">待补资料 <b>'+m.missing+'</b></span>':''}</div>
+ const filters=[['exam','已选考点','已选'],['rec','病例推荐','推荐'],['all','全部条目','全部'],['active','含背景资料','含背景'],['missing','待补资料','待补']];
+ const importedChief=!p().chief&&p().entries['B01.01']?.value;
+ const chief=p().chief||importedChief;
+ return head('问诊清单',caseLine(),btn('preview','预览与导出','file')+btn('nav','生成提示词','pages','primary','docs'))+
+ `<section class="panel case-summary q-context">
+ <div class="q-overview">
+ <div class="q-chief"><span>${chief?'主诉':'教学对象'}</span><strong>${esc(chief||p().audience)}</strong>${importedChief?ib('edit','编辑主诉','pen','B01.01'):ib('settings','编辑病例设置','pen')}</div>
+ <div class="row wrap summary-measures"><span>已选考点 <b>${m.assessed}</b></span><span>开放问诊 <b>${oral}</b></span>${m.missing?'<span class="needs-data" title="包括背景资料">待补资料 <b>'+m.missing+'</b></span>':''}${btn('preset','预选与披露','settings','link')}</div>
+ </div>${profilePanel()}
  </section>
- ${profilePanel()}
- <section class="panel formtable author-table"><div class="between wrap toolbar">${tabs([['exam','已选考点'],['rec','病例推荐'],['all','全部条目'],['active','含背景资料'],['missing','待补资料'] ],scope,'scope')}
- <div class="row wrap">${sel('section',[['','全部章节'],...objectList(CATALOG.groups)],section,'清单章节')}${search('formSearch',formQuery,'搜索项目或编号')}</div></div>
+ <section class="panel formtable author-table q-checklist">
+ <div class="between wrap toolbar q-filters">
+ <div class="tabs" role="group" aria-label="筛选范围">${filters.map(([key,label,short])=>'<button class="btn '+(scope===key?'active':'')+'" '+act('scope',key)+' aria-label="'+label+'" aria-pressed="'+(scope===key)+'" title="'+label+'"><span>'+label+'</span><span>'+short+'</span></button>').join('')}</div>
+ <div class="row">${sel('section',[['','全部章节'],...objectList(CATALOG.groups)],section,'清单章节')}${search('formSearch',formQuery,'搜索项目或编号')}</div></div>
  <div id="questions">${questionTable()}</div></section>
- <div class="between wrap sub question-help"><span>母表含 87 个主条目、395 个细项。取消勾选后仍可作为背景资料。若需完全移除，请同时选择“本例不开放”。</span>${btn('nav','查看病历与提示词','pages','primary','docs')}</div>`
+ <div class="between wrap sub question-help"><span>取消勾选后，已开放的内容仍会作为背景资料。若需移除，请将披露时机设为“本例不开放”。</span>${btn('nav','生成提示词','arrowRight','link','docs')}</div>`
 }
 function questionTable(){
  const all=units(),recommended=S.recommended(p()),query=formQuery.trim().toLowerCase();
@@ -195,26 +201,32 @@ function questionTable(){
  const max=Math.max(1,Math.ceil(list.length/20));pageRows=Math.min(pageRows,max-1);
  if(!list.length)return empty('当前条件没有条目','可切换至全部条目，按章节或名称添加考点。',btn('resetQ','查看全部条目'));
  const data=list.slice(pageRows*20,pageRows*20+20);
- return `<div class="scroll"><table aria-label="问诊清单条目"><thead><tr><th>考查</th><th>问诊项目</th><th>资料来源</th><th>披露时机</th><th>病例事实</th><th>病历栏目</th><th></th></tr></thead><tbody>${data.map(c=>`<tr>
- <td><input type="checkbox" aria-label="考查${esc(c.name)}" data-exam="${esc(c.id)}" ${c.exam?'checked':''}></td><td><button class="namebtn"${act('edit',c.id)}>${esc(rowName(c))}<small>${esc(c.code)} · ${esc(CATALOG.parents[c.code.slice(0,3)]?.name)}</small></button></td>
- <td><span class="q-source src-${c.source}">${esc(S.sources[c.source])}</span></td><td>${sel('mode_'+c.id,modesFor(c),c.mode,'披露时机 · '+c.name,'smallsel')}</td>
+ return `<div class="scroll"><table aria-label="问诊清单条目"><thead><tr><th>考查</th><th>问诊项目</th><th>病例事实</th><th>资料来源</th><th>披露时机</th><th>病历栏目</th><th aria-label="编辑"></th></tr></thead><tbody>${data.map(c=>`<tr>
+ <td><input type="checkbox" aria-label="考查${esc(c.name)}" data-exam="${esc(c.id)}" ${c.exam?'checked':''}></td>
+ <td><button class="namebtn"${act('edit',c.id)}>${esc(rowName(c))}<small>${esc(c.code)} · ${esc(CATALOG.parents[c.code.slice(0,3)]?.name)}</small></button></td>
  <td class="long"><button class="cell" title="${esc(c.value||'待填写')}"${act('edit',c.id)}>${c.value?esc(c.value):'<span class="gold">待填写</span>'}</button></td>
- <td class="q-section">${esc(S.rowText(c))}</td><td>${ib('edit','设置问法和判定要求','pen',c.id)}</td></tr>`).join('')}</tbody></table></div>
- <div class="between toolbar wrap"><span class="muted">共 ${list.length} 项 · 第 ${pageRows+1} / ${max} 页</span><div class="row">${btn('addRows','勾选本页','','soft')}${pageRows>0?btn('prevRows','上一页'):''}${pageRows<max-1?btn('nextRows','下一页'):''}</div></div>`
+ <td><span class="q-source src-${c.source}">${esc(S.sources[c.source])}</span></td>
+ <td>${sel('mode_'+c.id,modesFor(c),c.mode,'披露时机 · '+c.name,'smallsel')}</td>
+ <td class="q-section">${esc(S.rowText(c))}</td><td>${ib('edit','编辑'+rowName(c),'pen',c.id)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="between toolbar wrap q-pages"><span class="muted">共 ${list.length} 项 · 第 ${pageRows+1} / ${max} 页</span><div class="row">${btn('addRows','勾选本页','','soft')}${pageRows>0?btn('prevRows','上一页'):''}${pageRows<max-1?btn('nextRows','下一页'):''}</div></div>`
 }
 function editField(id){
  const c=S.state(p(),id),v=wk().custom[id]||{},base=CATALOG.parents[c.code.slice(0,3)],locked=c.item.source==='document';
- const field=(key,title,value,pl='',n=2)=>`<label>${title}<textarea rows="${n}" id="e_${key}" placeholder="${pl}" maxlength="2000">${esc(value)}</textarea></label>`;
- modal('编辑清单条目',`<div class="between"><span class="faint">${esc(c.code+'　'+base.name)}</span><label class="check"><input id="e_exam" type="checkbox" ${c.exam?'checked':''}>设为考点</label></div><label>清单显示名称<input class="wide" id="e_name" value="${esc(rowName(c))}" maxlength="90"></label>
- ${field('ask','建议问法或核对内容',v.ask??hints[id]??'', '可保留多种同义问法')}
- <div class="twocol"><label>信息来源${sel('e_source',locked?[[c.source,S.sources[c.source]]]:objectList(S.sources),c.source,'来源','wide')}</label><label>披露时机<span id="editModes">${sel('e_mode',modesFor(c),c.mode,'披露时机','wide')}</span></label></div>
- ${field('value','病例事实或角色可答内容',c.value,'缺失时保留空白')}
+ const field=(key,title,value,pl='',n=2)=>`<label for="e_${key}">${title}<textarea rows="${n}" id="e_${key}" placeholder="${pl}" maxlength="2000">${esc(value)}</textarea></label>`;
+ modal('编辑问诊项目',`<div class="between q-field-id"><span>${esc(c.code+'　'+base.name)}</span><label class="check"><input id="e_exam" type="checkbox" ${c.exam?'checked':''}>设为考点</label></div>
+ <label>项目名称<input class="wide" id="e_name" value="${esc(rowName(c))}" maxlength="90"></label>
+ ${field('value','病例事实或角色可答内容',c.value,'资料缺失时请留空',3)}
+ <div class="q-source-grid"><div><label for="e_source">资料来源</label>${sel('e_source',locked?[[c.source,S.sources[c.source]]]:objectList(S.sources),c.source,'来源','wide')}</div>
+ <div><label for="e_mode">披露时机</label><span id="editModes">${sel('e_mode',modesFor(c),c.mode,'披露时机','wide')}</span></div></div>
+ ${field('ask','建议问法或核对内容',v.ask??hints[id]??'', '可填写多种同义问法')}
  ${field('minimum','最低信息要求',c.minimum,'判断资料是否充分的依据')}
- ${field('when','具体追问的触发条件',c.when||c.trial?.trigger||'')}
- ${field('cue','泛问时提供的线索',c.cue)}
- <label>病历栏目${sel('e_row',CATALOG.forms.map(v=>[v.id,v.title]),c.row,'病历栏目','wide')}</label>
- ${field('note','参考病历表述',c.note,'空白时在参考病历中引用设定原话')}
- <details><summary>查看母表边界与判读说明</summary><p>${esc(base.range)}</p>${base.judgments.map(x=>'<p>'+esc(x)+'</p>').join('')}</details>`,btn('close','取消')+btn('saveField','保存条目','check','primary',id),'drawer')
+ <details ${c.mode==='follow'||c.when||c.cue?'open':''}><summary>追问条件与提示线索</summary>
+ ${field('when','触发追问的条件',c.when||c.trial?.trigger||'')}
+ ${field('cue','泛问时提供的线索',c.cue)}</details>
+ <details><summary>病历填写方式 <small>${esc(S.rowText(c))}</small></summary>
+ <label for="e_row">病历栏目</label>${sel('e_row',CATALOG.forms.map(v=>[v.id,v.title]),c.row,'病历栏目','wide')}
+ ${field('note','参考病历表述',c.note,'留空时引用病例事实原文')}</details>
+ <details><summary>母表范围与判读说明</summary><p>${esc(base.range)}</p>${base.judgments.map(x=>'<p>'+esc(x)+'</p>').join('')}</details>`,btn('close','取消')+btn('saveField','保存条目','check','primary',id),'drawer q-field')
 }
 function saveField(id){
  const mode=$('e_mode').value,source=$('e_source').value,k=x=>$('e_'+x).value.trim();
@@ -230,7 +242,7 @@ function preset(){
 }
 function preview(){
  const items=S.active(p()).filter(c=>c.exam);
- modal('问诊清单预览',`<h2>${esc(stageLabel())}</h2><p>${esc(p().chief||'')} · ${esc(p().audience)}</p>${items.map((c,i)=>`<div class="previewitem"><b>${i+1}. ${esc(rowName(c))}</b> ${chip('document',S.sources[c.source])}<p>${esc(wk().custom[c.id]?.ask??hints[c.id]??c.minimum??'')}</p><div class="answer">采集内容</div></div>`).join('')||'尚未选择考点。'}`,btn('formCSV','导出清单','download')+btn('print','打印清单','print','primary'),'printsheet')
+ modal('清单预览与导出',`<h2>${esc(stageLabel())}</h2><p>${esc([displayChief(p()),p().audience,items.length+' 项考点'].filter(Boolean).join(' · '))}</p>${items.map((c,i)=>`<div class="previewitem"><b>${i+1}. ${esc(rowName(c))}</b> ${chip('document',S.sources[c.source])}<p>${esc(wk().custom[c.id]?.ask??hints[c.id]??c.minimum??'')}</p><div class="answer">采集内容</div></div>`).join('')||'尚未选择考点。'}`,btn('formCSV','导出清单','download')+btn('newCaseFile','导出标准病例','file')+btn('print','打印清单','print','primary'),'printsheet')
 }
 function formCSV(){
  csv(stageLabel()+'_问诊清单',[['编号','细项ID','显示名称','建议问法或核对内容','来源','披露时机','最低信息要求','触发条件','病历栏目','病例事实'],...S.active(p()).filter(c=>c.exam).map(c=>[c.code,c.id,rowName(c),wk().custom[c.id]?.ask??hints[c.id],S.sources[c.source],S.modes[c.mode],c.minimum,c.when||c.trial?.trigger,S.rowText(c),c.value])])
