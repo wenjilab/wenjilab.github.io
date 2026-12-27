@@ -62,13 +62,13 @@ function resultsPage(){
 }
 // Keep the original plain text, including newlines, for copy and TXT export.
 function evidencedDraft(out){
- const rows=out.rows.filter(r=>r.status==='ok'&&r.evidence.length&&r.value);
+ const rows=assessmentRows(out);
  const fields=new Map();
  for(const r of rows){
   if(!fields.has(r.row))fields.set(r.row,[]);
   fields.get(r.row).push(r);
  }
- const item=source=>'<span class="draft-line"><button class="draft-focus" '+act('detail',source.id)+'>'+esc(source.name)+'</button><span>'+esc(source.value)+'</span><span class="turn-refs">'+source.evidence.map(n=>'<button class="draft-cite" aria-label="查看第 '+n+' 轮问答" '+act('turn',n)+'>第 '+n+' 轮</button>').join('')+'</span></span>';
+ const item=source=>'<span class="draft-line"><button class="draft-focus" '+(source.supplement?act('turn',source.evidence[0]):act('detail',source.id))+'>'+esc(source.name)+'</button><span>'+esc(source.value)+'</span><span class="turn-refs">'+source.evidence.map(n=>'<button class="draft-cite" aria-label="查看第 '+n+' 轮问答" '+act('turn',n)+'>第 '+n+' 轮</button>').join('')+'</span></span>';
  let section='',body='';
  for(const f of CATALOG.forms){
   if(!fields.has(f.id))continue;
@@ -79,7 +79,7 @@ function evidencedDraft(out){
  }
  if(!body)body=empty('暂无可写入的问诊资料','请先核对问答原话，确认哪些考点的资料充分。',btn('phase','复核考点','lineList','soft','detail'));
  return `<section class="panel eval-draft"><div class="toolbar between wrap">
- <div><h2>护理入院评估草稿</h2><p>仅收录有原话支持且资料充分的考点，点击轮次可核实。</p></div>
+ <div><h2>护理入院评估草稿</h2><p>按本次问答整理，含评分以外的明确回答。点击轮次查看原话。</p></div>
  <div class="row wrap">${btn('draftCopy','复制草稿','copy','primary')+btn('draftTxt','下载 TXT','download')+btn('phase','病历打印','print','','paper')}</div></div>
  <pre id="draftBody" class="draft-plain" aria-hidden="true">${esc(draft())}</pre><div class="draft-fields">${body}</div>
  <div class="toolbar between wrap"><span class="muted">${rows.length} 项已采集资料 · 模拟教学</span>${btn('phase','对照病历','pages','link','review')}</div></section>`
@@ -97,7 +97,7 @@ function detailList(out){
  return `<section class="panel outcome-table checks"><div class="between toolbar wrap">
  <h3>考点明细 <small>${detailFilter||detailGroup?'已筛选 '+filtered.length+' / '+out.rows.length+' 项':summary}</small></h3>
  <div class="row wrap">${sel('detailGroup',[['','全部主题'],...groups.map(v=>[v,v])],detailGroup,'选择主题')}${sel('detailFilter',[['','全部状态'],...objectList(states).map(([id,name])=>[id,name+' '+c[id]])],detailFilter,'选择状态')}${btn('clearFilter','重置','','link')}</div></div>
- ${filtered.length?`<div class="scroll"><table><thead><tr><th>问诊细项</th><th>判定</th><th>采集内容或判定说明</th><th>证据轮次</th><th>复核</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><button class="namebtn"${act('detail',r.id)}>${esc(r.name)}<small>${esc(r.code)} · ${esc(r.group)}</small></button></td><td>${chip(r.status)}</td><td class="long">${esc(r.value||r.reason)}</td><td data-label="证据轮次">${turnRefs(r)}</td><td>${btn('detail',cur().manual[r.id]?'已复核':'复核','','link',r.id)}</td></tr>`).join('')}</tbody></table></div>`:empty('没有符合条件的细项','可切换主题或判定状态。',btn('clearFilter','查看全部'))}</section>`
+ ${filtered.length?`<div class="scroll"><table><thead><tr><th>问诊细项</th><th>判定</th><th>采集内容或判定说明</th><th>证据轮次</th><th>复核</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><button class="namebtn"${act('detail',r.id)}>${esc(r.name)}<small>${esc(r.code)} · ${esc(r.group)}</small></button></td><td>${chip(r.status)}</td><td class="long">${esc(r.value||r.reason)}</td><td data-label="证据轮次">${turnRefs(r)}</td><td>${btn('detail',r.reviewed?'已复核':'复核','','link',r.id)}</td></tr>`).join('')}</tbody></table></div>`:empty('没有符合条件的细项','可切换主题或判定状态。',btn('clearFilter','查看全部'))}</section>`
 }
 function comparison(){
  const sessions=included(),data=sessions.map(analysis),array=data[0].rows;
@@ -142,8 +142,8 @@ function showText(s){
 
 function draft(){
  if(!cur())return '请在问诊记录页纳入记录后生成。';
- const {rows}=analysis(),list=rows.filter(r=>r.status==='ok'&&r.evidence.length&&r.value);
- let lines=['护理入院评估 · 模拟教学草稿','仅列本次清单考点中原话支持且资料充分的内容，需人工复核。',''];
+ const list=assessmentRows(analysis());
+ let lines=['护理入院评估 · 模拟教学草稿','仅列本次问答有原话支持的资料，含未计分的回答，需人工复核。',''];
  for(let sec of uniq(CATALOG.forms.map(x=>x.section))){
  const fields=CATALOG.forms.filter(x=>x.section===sec&&list.some(r=>r.row===x.id));if(!fields.length)continue;
  lines.push(sec);
@@ -195,11 +195,11 @@ function outputDialog(){
 }
 function resultCsv(all){
  let a=[['病例','记录','来源','完整性','考点编号','细项ID','主题','考点','判定','采集资料','判定依据','证据轮次','相关话轮','可评价','已人工复核','模板编号','模板版本','清单版本','规则版本','问迹版本']];
- for(const s of all?included():[cur()])for(const r of analysis(s).rows)a.push([stageLabel(),s.title,isSample(s)?'模拟':'导入',s.complete?'完整':'片段',r.code,r.id,r.group,r.name,states[r.status],r.value,r.reason,r.evidence.join('、'),r.context.join('、'),eligible([r]).length?'是':'否',s.manual[r.id]?'是':'否',...Object.values(recordVersions(p()))]);
+ for(const s of all?included():[cur()])for(const r of analysis(s).rows)a.push([stageLabel(),s.title,isSample(s)?'模拟':'导入',s.complete?'完整':'片段',r.code,r.id,r.group,r.name,states[r.status],r.value,r.reason,r.evidence.join('、'),r.context.join('、'),eligible([r]).length?'是':'否',r.reviewed?'是':'否',...Object.values(recordVersions(p()))]);
  csv(stageLabel()+(all?'_纳入记录':'_'+cur().title)+'_逐项判定',a)
 }
 function decodePlan(data){
- if(data?.versions&&(data.versions.rules!==RULES_VERSION||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
+ if(data?.versions&&(![RULES_VERSION,'copd-20261226'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
  let full=data.schema==='nursing-lab/1',v=full?data.p:data,pp=S.validateImport(v),w=makeWork(pp);
  if(full){
  w.trial=!!data.trial;
