@@ -127,7 +127,7 @@ const routes=(()=>{
  }
  function start(){
   started=true;
-  if(!active){draw();return}
+  if(!active){draw();if(online)welcomeIntro.ready();return}
   const item=takeReload();
   // A new tab may inherit copies of both sidebar lists from its opener.
   // Discard only those shortcuts. Never delete any archived work.
@@ -137,7 +137,8 @@ const routes=(()=>{
   window.addEventListener('pagehide',leave);
   window.addEventListener('popstate',()=>visit());
   window.addEventListener('hashchange',()=>visit());
-  visit(true,item)
+  visit(true,item);
+  welcomeIntro.ready()
  }
  return {start,sync}
 })();

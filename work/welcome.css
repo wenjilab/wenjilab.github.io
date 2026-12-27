@@ -9,7 +9,7 @@
 .welcome-sky{
  position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:inherit;overflow:hidden;
  border:1px solid #d5e6f5;background-color:#e9f5ff;
- background-image:url("data:image/webp;base64,/*CAMPUS_WEBP*/");
+ background-image:var(--campus);
  background-position:center bottom;background-size:100% 100%;background-repeat:no-repeat
 }
 .welcome-sky:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 44% 56% at 50% 45%,#ffffff61 0%,#ffffff10 68%,transparent 99%)}
