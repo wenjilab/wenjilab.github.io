@@ -91,7 +91,7 @@ function uploadPanel(){
  <div class="intake-side panel"><div class="between wrap"><h3>本次评价</h3>${btn('plans','切换方案','swap','link')}</div>
  <h2>${esc(stageLabel())}</h2><p class="sub">${esc(displayChief(p())||p().department||'自建方案')}</p>
  <div class="minirow">${chip('ok',S.metrics(p()).assessed+' 个已选考点')}${btn('nav','查看清单','clipboard','link','form')}</div>
- <p class="sub">${p().kind==='copd'?'慢阻肺部分考点可自动判读，结果可逐项复核。':'本病例需逐项复核。带清单编号的提问可按编号定位。'}</p>
+ <p class="sub">${reviewHint(p())}</p>
  <div class="sample-action"><span>${icon('lecture')}课堂示例</span><p>使用独立的模拟记录，演示如何从图表回查问答证据。</p>${btn('demo','查看慢阻肺示例','chart','soft')}</div></div></section>`
 }
 function pastePreview(){

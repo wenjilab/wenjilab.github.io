@@ -24,7 +24,7 @@ const paperOptions={
 function recordProof(out){
  const src=assessmentSources.get(out);
  const byId=new Map(out.turns.map(t=>[t.id,t]));
- const facts=(src?.result||interviewFacts(out.turns)).facts;
+ const facts=src?.clinical?{}:(src?.result||interviewFacts(out.turns)).facts;
  const proof=(f,role,value)=>uniq((f?.evidence||[]).filter(e=>{
   const t=byId.get(e.turn);
   return t?.role===role&&substantiveReply(t.a)&&e.role===role&&e.quote&&t.a.includes(e.quote)&&e.value===value
@@ -34,6 +34,7 @@ function recordProof(out){
 function paperCandidates(out,lookup=recordProof(out)){
  const {src,byId,facts,proof}=lookup,extra=[];
  if(!src)return extra;
+ if(src.clinical)return src.clinical.extras;
  const covered=new Set(out.rows.map(r=>r.id));
  const decisions=new Map(out.rows.map(r=>[r.code,r]));
  for(const f of Object.values(facts)){
@@ -54,12 +55,12 @@ function paperCandidates(out,lookup=recordProof(out)){
 function assessmentRows(out,selected){
  const lookup=recordProof(out),{byId,facts,proof}=lookup,list=[];
  for(const r of out.rows){
-  if(r.status!=='ok'||r.mode==='closed'||!Array.isArray(r.evidence)||!r.value||!S.forms.has(r.row)||r.row===58)continue;
+  if((r.status!=='ok'&&!(r.spoken&&r.status==='partial'))||r.mode==='closed'||!Array.isArray(r.evidence)||!r.value||!S.forms.has(r.row)||r.row===58)continue;
   const role=r.source==='patient'?'患者':r.source==='family'?'家属':'';
   if(!role)continue;
-  const evidence=r.reviewed?r.evidence.filter(id=>{
+  const evidence=r.reviewed||r.spoken?r.evidence.filter(id=>{
     const t=byId.get(id);
-    return t?.role===role&&t.a===r.value&&substantiveReply(t.a)
+    return t?.role===role&&(r.spoken?t.a.includes(r.value):t.a===r.value)&&substantiveReply(t.a)
   }):proof(facts[r.id],role,r.value).filter(id=>r.evidence.includes(id));
   if(evidence.length)list.push({...r,evidence})
  }
@@ -68,6 +69,10 @@ function assessmentRows(out,selected){
  const rank=r=>order.includes(r.id)?order.indexOf(r.id):order.length;
  return list.sort((a,b)=>a.row-b.row||rank(a)-rank(b))
 }
+function recordPrefix(r){
+ const short=r.spoken&&!Object.hasOwn(profileFields,r.code)&&r.value.replace(/[。！.，,、\s]/g,'').length<=6;
+ return (r.source==='family'?'家属述　':'')+(r.status==='partial'?'〔待补问〕':'')+(short?r.name+'　':'')
+}
 function paperEntries(out,selected){
  const fields=new Map(),sources=new Set(),identity=new Map(),marks=new Set();
  const add=(row,value)=>{
@@ -75,16 +80,18 @@ function paperEntries(out,selected){
   fields.get(row).add(value)
  };
  const rows=assessmentRows(out,selected);
+ const alias={'A01.01':'name','A01.02':'sex','A01.03':'age','A03.02':'spouse'};
  for(const r of rows){
   const role=r.source==='patient'?'患者':'家属',v=r.value;
   sources.add(role);
   const prefix={duration:'本次病程',tech:'吸入装置使用情况　',night:'居家',hours:'居家氧疗　',miss:'吸入药',freq:'日常吸入药　'};
-  const text=(role==='家属'?'家属述　':'')+(r.reviewed?'':prefix[r.id]||'')+v;
-  if(r.row===2&&role==='患者'&&['name','age','sex','A01.04','A01.05'].includes(r.id)&&v.length<=36&&!r.reviewed){
-   identity.set(r.id,v)
-  }else if(r.row===4&&['A03.01','A03.03','spouse','A03.04'].includes(r.id)&&!r.reviewed){
-   add(r.row,({spouse:'婚姻状况','A03.01':'职业','A03.03':'文化程度','A03.04':'现住址'})[r.id]+'　'+text)
-  }else if(r.row===6&&r.id==='A04.01'&&!r.reviewed){add(6,'本人陈述')}
+  const key=alias[r.id]||r.id;
+  const text=recordPrefix(r)+(r.reviewed?'':prefix[key]||'')+v;
+  if(r.row===2&&(role==='患者'||r.spoken)&&['name','age','sex','A01.04','A01.05'].includes(key)&&v.length<=36&&!r.reviewed){
+   identity.set(key,v)
+  }else if(r.row===4&&['A03.01','A03.03','spouse','A03.04'].includes(key)&&!r.reviewed){
+   add(r.row,({spouse:'婚姻状况','A03.01':'职业','A03.03':'文化程度','A03.04':'现住址'})[key]+'　'+text)
+  }else if(r.row===6&&r.id==='A04.01'&&role==='患者'&&!r.spoken&&!r.reviewed){add(6,'本人陈述')}
   else add(r.row,text);
   // Only mark specific, affirmative, structured facts. Free text from
   // manual review is shown verbatim without guessing what it means.
@@ -114,15 +121,15 @@ function paperEntries(out,selected){
 function paperView(out){
  const extra=paperCandidates(out);
  const options=extra.map(c=>'<label class="wp-choice"><input type="checkbox" checked value="'+esc(c.id)+'"><span><strong>'+esc(c.name)+'</strong>　'+esc(c.value)+
-  '<small>第 '+c.turn.id+' 轮　'+esc(c.turn.q)+'　患者答　'+esc(c.turn.a)+'</small></span></label>').join('');
+  '<small>第 '+c.turn.id+' 轮　'+esc(c.turn.q)+'　'+esc(c.turn.role)+'答　'+esc(c.turn.a)+'</small></span></label>').join('');
  const help=out.rows.some(r=>r.status==='review'||r.status==='partial'||r.status==='skip')?
   ' 资料有疑问时，请在考点明细中复核原话。':'';
  return '<section class="panel block wp-tools"><div class="between wrap"><h2>护理入院评估单</h2><div class="row wrap">'+
   btn('phase','考点明细','','link','detail')+btn('phase','采集草稿','','link','draft')+btn('paperPrint','打印 / 另存 PDF','print','primary')+'</div></div>'+
-  '<p>按本次问答自动填写，包含未列入评分的明确回答。未采集、回答不清或相互矛盾的资料留空。'+help+'</p>'+
+  '<p>按本次问答自动填写，包含未列入评分的明确回答。明确但不完整的专科回答标记为“待补问”。未采集、无法核实或相互矛盾的资料留空。'+help+'</p>'+
   '<details class="wp-guide-tools"><summary>打印设置与填写说明</summary><p>请选择 A4 纵向并关闭浏览器页眉和页脚。请逐项核对正文及勾选项。表中未勾选的选项不表示患者否认。问诊自述不能代替入院测量及查体资料。</p></details>'+
   (options?'<details class="wp-supplement"><summary id="wpExtra">核对自动补入的回答　<span id="wpCount">已补入 '+extra.length+' / '+extra.length+' 项</span></summary>'+
-   '<p>以下资料来自患者原话，不额外计分。取消勾选可从本次打印中移除，切换页面或刷新后恢复。</p><div id="wpExtras">'+options+'</div></details>':'')+
+   '<p>以下资料来自本次问答原文，不额外计分。取消勾选可从本次打印中移除，切换页面或刷新后恢复。</p><div id="wpExtras">'+options+'</div></details>':'')+
   '</section><div class="wp-report">'+paperSheets(out)+'</div>'
 }
 document.addEventListener('change',e=>{

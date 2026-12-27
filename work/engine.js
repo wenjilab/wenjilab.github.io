@@ -398,7 +398,7 @@ const Studio = (() => {
       value,note:note.trim(),origin:isChief?(typeof a.value==='string'?'教师设定的角色用语':'已选主诉的模拟口语'):changedText?'教师设定':item.origin||'',
       when:a.when??item.trigger??'',cue:a.cue??item.cue??'',
       minimum:a.minimum??trial?.minimum??'',
-      row:forms.has(a.row)?a.row:item.rows[0],trial,linked:item.id==='limit'?['H03.05']:[]};
+      row:forms.has(a.row)?a.row:clinicalFormRow(def,id,item.rows[0]),trial,linked:item.id==='limit'?['H03.05']:[]};
   }
   function write(p,id,edit) {
     if(!bank(p).byId.has(id))return;

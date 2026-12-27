@@ -2,7 +2,7 @@ const turnLen=s=>Transcript.parseText(s.raw).turns.length;
 function dataPage(){
  const top=head('问诊评价',wk().sessions.length?caseLine():'',wk().demo?btn('clone','复制为空白方案','copy','primary'):wk().sessions.length?btn('upload','导入 TXT','upload')+btn('paste','粘贴问答','plus','primary'):'');
  if(!wk().sessions.length)return top+uploadPanel();
- const hint=wk().demo?'四份示例来自同一病例，用于比较不同追问方式，不能视为四名学生的成绩。':p().kind==='copd'?'慢阻肺仅部分考点支持自动判读。请复核原话，问诊片段不能直接判为漏问。':'带清单编号的提问可按编号定位。请依据原话逐项复核。';
+ const hint=wk().demo?'四份示例来自同一病例，用于比较不同追问方式，不能视为四名学生的成绩。':reviewHint(p())+'问诊片段不能直接判为漏问。';
  return top+
  `<section class="panel eval-records"><div class="between wrap toolbar"><div class="row wrap filter-records">${search('dataSearch',dataQuery,'搜索记录或问答原文')}${sel('dataScope',[['','全部记录'],['sample','内置模拟'],['input','导入文本'],['review','含待复核项'],['partial','含待澄清项'],['miss','含确认漏问项'],['complete','完整问诊'],['clip','问诊片段'],['included','已纳入'],['excluded','已排除']],dataScope,'记录范围')}</div>
  <span class="muted">已纳入评价 <b>${included().length}</b> / ${wk().sessions.length} 份</span></div>
@@ -68,7 +68,7 @@ function evidencedDraft(out){
   if(!fields.has(r.row))fields.set(r.row,[]);
   fields.get(r.row).push(r);
  }
- const item=source=>'<span class="draft-line"><button class="draft-focus" '+(source.supplement?act('turn',source.evidence[0]):act('detail',source.id))+'>'+esc(source.name)+'</button><span>'+esc(source.value)+'</span><span class="turn-refs">'+source.evidence.map(n=>'<button class="draft-cite" aria-label="查看第 '+n+' 轮问答" '+act('turn',n)+'>第 '+n+' 轮</button>').join('')+'</span></span>';
+ const item=source=>'<span class="draft-line"><button class="draft-focus" '+(source.supplement?act('turn',source.evidence[0]):act('detail',source.id))+'>'+esc(source.name)+'</button><span>'+esc(recordPrefix(source)+source.value)+'</span><span class="turn-refs">'+source.evidence.map(n=>'<button class="draft-cite" aria-label="查看第 '+n+' 轮问答" '+act('turn',n)+'>第 '+n+' 轮</button>').join('')+'</span></span>';
  let section='',body='';
  for(const f of CATALOG.forms){
   if(!fields.has(f.id))continue;
@@ -147,7 +147,7 @@ function draft(){
  for(let sec of uniq(CATALOG.forms.map(x=>x.section))){
  const fields=CATALOG.forms.filter(x=>x.section===sec&&list.some(r=>r.row===x.id));if(!fields.length)continue;
  lines.push(sec);
- for(const f of fields)lines.push(f.title,...list.filter(r=>r.row===f.id).map(r=>'  '+r.name+'　'+r.value+'〔第 '+r.evidence.join('、')+' 轮〕'));
+ for(const f of fields)lines.push(f.title,...list.filter(r=>r.row===f.id).map(r=>'  '+r.name+'　'+recordPrefix(r)+r.value+'〔第 '+r.evidence.join('、')+' 轮〕'));
  lines.push('');
  }
  if(!list.length)lines.push('当前没有可写入的问诊资料。');
@@ -173,7 +173,7 @@ function docsPage(){
 function referencePage(){
  const refs=[['护理临床判断','Tanner，2006','结合患者线索、护生回应和后续追问开展反思。','10.3928/01484834-20060601-04'],['形成性反馈','Hattie 与 Timperley，2007','对照目标、现有资料和下一步可以怎样问。','10.3102/003465430298487'],['信息可视化任务分类','Shneiderman，1996','从全局分布进入主题，筛选考点，再按需回查原话。','10.1109/VL.1996.545307'],['虚拟患者学习分析','Furlan 等，2022，图 3','借鉴多轴展示方式。这里按主题计算充分率，不计算雷达面积。','10.2196/24372'],['门诊活动网络','Kocaballi 等，2019，图 4','借鉴网络表示方法。此处连线表示问诊、主题与考点的归属关系。','10.1093/jamia/ocz046'],['问诊反馈与原文核对','Liu 等，2025','用逐条反馈支持证据复核。','10.2196/73419']];
  modal('设计依据与统计口径',note('资料充分率＝有充分问答证据的细项数 ÷ 可评价问诊细项数。包含患者主动提供的信息。若所有可评价项均待复核，暂不显示比率。未开放、未触发、暂不可评和查阅资料项不进入分母。')+
- '<h4>结果如何判读</h4><p>资料充分程度仅描述本次信息采集。待澄清表示有提问或信息但不完整，待复核表示需教师回看，确认漏问需由教师标记。问答记录中同一项只计一次。</p><p>网络中的虚线提示待核对或已确认的缺口。线长不表示因果、强度或先后顺序。少于三个或超过八个主题时，雷达图切换为条形图。</p><h4>清单与病例</h4><p>系统以护理入院问诊清单为基础，按专科和病例配置考点。当前目录有 '+N.ordered.length+' 个专科、'+CATALOG.cases.length+' 个模拟病例。各专科可自动判读的范围不同。</p><p>慢阻肺演示记录按内置规则判读。其他专科按编号定位或由教师关联原话。编辑问法和最低要求后仍需人工复核，页面没有调用外部模型。</p><h4>理论依据与研究先例</h4>'+refs.map(([title,au,desc,doi])=>`<div class="ref"><a target="_blank" rel="noopener noreferrer" href="https://doi.org/${doi}">${title} · ${au}</a><p>${desc}</p></div>`).join('')+`<details><summary>教学使用与复核建议</summary>${ruleSheet.map(q=>'<p><b>'+esc(q.name)+'</b>　'+esc(q.text)+'</p>').join('')}</details>`,btn('close','关闭','','primary'),'drawer')
+ '<h4>结果如何判读</h4><p>资料充分程度仅描述本次信息采集。待澄清表示有提问或信息但不完整，待复核表示需教师回看，确认漏问需由教师标记。问答记录中同一项只计一次。</p><p>网络中的虚线提示待核对或已确认的缺口。线长不表示因果、强度或先后顺序。少于三个或超过八个主题时，雷达图切换为条形图。</p><h4>清单与病例</h4><p>系统以护理入院问诊清单为基础，按专科和病例配置考点。当前目录有 '+N.ordered.length+' 个专科、'+CATALOG.cases.length+' 个模拟病例。各专科可自动判读的范围不同。</p><p>预设病例按内置规则核对一般资料。已配置专科规则的病例结合提问、回答和陈述者判读，其余考点由教师核对。编辑问法和最低要求后仍需人工复核，页面没有调用外部模型。</p><h4>理论依据与研究先例</h4>'+refs.map(([title,au,desc,doi])=>`<div class="ref"><a target="_blank" rel="noopener noreferrer" href="https://doi.org/${doi}">${title} · ${au}</a><p>${desc}</p></div>`).join('')+`<details><summary>教学使用与复核建议</summary>${ruleSheet.map(q=>'<p><b>'+esc(q.name)+'</b>　'+esc(q.text)+'</p>').join('')}</details>`,btn('close','关闭','','primary'),'drawer')
 }
 function filesDialog(){
  const group=(title,buttons)=>'<section><h3>'+title+'</h3><div class="file-actions">'+buttons+'</div></section>';
@@ -199,7 +199,7 @@ function resultCsv(all){
  csv(stageLabel()+(all?'_纳入记录':'_'+cur().title)+'_逐项判定',a)
 }
 function decodePlan(data){
- if(data?.versions&&(![RULES_VERSION,'copd-20261226'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
+ if(data?.versions&&(![RULES_VERSION,'copd-20261226','copd-20261227'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
  let full=data.schema==='nursing-lab/1',v=full?data.p:data,pp=S.validateImport(v),w=makeWork(pp);
  if(full){
  w.trial=!!data.trial;

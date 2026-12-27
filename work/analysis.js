@@ -3,7 +3,7 @@
 const assessmentSources=new WeakMap();
 function substantiveReply(raw){
  const a=String(raw??'').trim();
- if(!/[\p{L}\d]/u.test(a)||/录音缺失|转写缺失|无法辨认|转写中断|录音中断|未转写|听不清|无应答|无回答|没有回答|拒答/.test(a))return false;
+ if(!/[\p{L}\d]/u.test(a)||/录音缺失|转写缺失|无法辨认|转写中断|录音中断|未转写|^[（(【\[]?听不清[）)】\]]?[。.]?$|(?:录音|转写|声音)听不清|无应答|无回答|没有回答|拒答/.test(a))return false;
  return !/^(?:(?:我|也|这个|具体|还|暂时|实在|真|不是|都|就|可|太|现在|自己|的|啊|呀|呢|了|吧|嗯|哦|抱歉|不好意思|谢谢|说不[出准清](?:来|楚)?|不[太大]?(?:清楚|知道|确定|记得|方便说|便回答|想说|愿说|愿意回答|好说)|记不[得清住]|忘了?|没(?:量|测|算)过|没留意|没注意|没什么要补充|没什么补充|没有要补充|没法回答|多少|缺失|沉默|[（()）【】\[\]。！!，,、.\s]))+$/.test(a)
 }
 function interviewFacts(turns,cfg={}){
@@ -77,6 +77,8 @@ function analyze(plan,session={}) {
   const copd=plan.kind==='copd', enabled=selected.map(c=>c.id);
   const cfg={enabled,complete,original:false,ambiguous,explicitHome:true};
   const result=copd&&turns.length?interviewFacts(turns,cfg):null;
+  const d=clinicalTemplate(plan);
+  const clinical=d&&turns.length?clinicalAssessment(plan,d,selected,turns,complete):null;
   const votes=new Map(result?evaluate(result,cfg).map(x=>[x.key,x]):[]);
   const byTurn=new Map(turns.map(t=>[t.id,t]));
   const order={'咳痰':['sput','color','texture','amount','ease'],'气促':['exert','limit'],'吸烟史':['smoke','packs','years'],'吸入用药':['drug','freq','tech'],'居家氧疗':['home','hours']};
@@ -106,7 +108,7 @@ function analyze(plan,session={}) {
   if(badTranscript)warnings.push('存在连续提问或缺失回答，请核对说话人和话轮边界。');
   if(result?.unparsed?.length)warnings.push('第'+result.unparsed.slice(0,8).join('、')+(result.unparsed.length>8?'等':'')+'轮有未识别内容，请回查原文。');
   if(result?.hold?.length)warnings.push('部分陈述需要核对，暂不判为资料充分。');
-  if(!copd&&turns.length)warnings.push('本专科仅按单个清单编号定位提问。请教师核对回答和资料来源后判定。');
+  if(!copd&&turns.length)warnings.push(reviewHint(plan));
   const rows=selected.map(c=>{
     const {id,code,name,source,mode,row,minimum}=c;
     const group=groupOf(id)||CATALOG.groups[code[0]]||'其他';
@@ -117,7 +119,7 @@ function analyze(plan,session={}) {
     const assigned=example&&contextMap[id]?contextMap[id].map(n=>crossRef.get(n)):z?.triggers||[];
     let context=sortIds(assigned),evidence=sortIds(z?.evidence||[...(f?.answers||[]),...(f?.asked||[]),...(f?.verified||[]),...(f?.uncertain||[]).map(u=>u.turn)]);
     evidence=evidence.filter(t=>byTurn.get(t).role===role);
-    let reviewed=false,status='review',value='',reason='',hint=hints[id]||minimum||'对照本项要求，结合原话复核。';
+    let reviewed=false,spoken=false,status='review',value='',reason='',hint=hints[id]||minimum||'对照本项要求，结合原话复核。';
     let label=z?.state||f?.status;
     const absent=!c.value&&!(example&&c.trial);
     if(source==='document'){
@@ -126,6 +128,9 @@ function analyze(plan,session={}) {
       status='skip';reason='本方案未开放此项。';context=[];evidence=[];
     }else if(!turns.length){
       status='skip';reason='尚无问答可供核对。';
+    }else if(clinical?.byId.has(id)){
+      ({status,value,evidence,context,reason,spoken=false}=clinical.byId.get(id));
+      context.push(...matches.map(t=>t.id));
     }else if(!f){
       context=matches.map(t=>t.id);
       if(absent) {status='skip';reason='病例事实尚未设定，需教师核对。'}
@@ -162,7 +167,7 @@ function analyze(plan,session={}) {
       }else if(manual.status==='miss'&&(!complete||badTranscript||absent||['off','inaudible','refused'].includes(label))){
         warnings.push(name+'缺少完整可评条件，未采用本次漏问判定。');
       }else{
-        status=manual.status;reviewed=true;
+        status=manual.status;reviewed=true;spoken=false;
         reason='教师复核'+(String(manual.note??'').trim()?' · '+String(manual.note).trim():'');
         if(hasTurn&&['ok','partial'].includes(status)){
           context.push(...evidence);evidence=[marked.id];value=marked.a;
@@ -174,12 +179,12 @@ function analyze(plan,session={}) {
       }
     }
     context=sortIds(context).filter(n=>!evidence.includes(n));
-    return {id,code,name,group,status,reason,value,evidence,context,hint,source,minimum,mode,row,reviewed};
+    return {id,code,name,group,status,reason,value,evidence,context,hint,source,minimum,mode,row,reviewed,spoken};
   });
   const rank=r=>keyOrder.includes(r.id)?keyOrder.indexOf(r.id):r.status==='document'?200:100;
   rows.sort((a,b)=>rank(a)-rank(b));
   const out={turns,rows,warnings:uniq(warnings)};
   const blocked=new Set(Object.entries(plan.entries).filter(([,e])=>e.mode==='closed'||(e.source&&e.source!=='patient')).map(([id])=>id));
-  assessmentSources.set(out,{copd,result,blocked});
+  assessmentSources.set(out,{copd,result,blocked,clinical});
   return out;
 }
