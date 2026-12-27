@@ -1,6 +1,6 @@
 #app .trial-note{color:#395f7b;background:#eaf1f6;border:1px solid #c5d7e5;display:inline-block;font-size:12px;font-weight:550;letter-spacing:1px;vertical-align:middle;border-radius:4px;padding:3px 7px;margin-left:12px;line-height:18px}
 #pop.chart-import{
- --ci-line:#d9e3eb;--ci-blue:#225f92;--ci-soft:#eaf3fb;--ci-navy:#163d5f;--ci-muted:#536c81;
+ --ci-line:var(--line);--ci-blue:var(--primary);--ci-soft:var(--pale);--ci-navy:var(--ink);--ci-muted:var(--shade);
  --ci-pad:26px;--ci-grid:minmax(0,1fr) minmax(0,1.4fr) 148px;
  width:min(780px,95vw);max-height:min(94dvh,940px);border-radius:10px;background:#fff;color:var(--ci-navy)
 }

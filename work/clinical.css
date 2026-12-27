@@ -78,24 +78,17 @@
 #app .phase .tabs .btn:not(.active):hover{background-color:#e0ebf2;color:var(--hover);border-radius:4px}
 #app .tabbar.phase{border-color:#c4d2df}
 #app .welcome .site-head{border-bottom:1px solid #c8d5de}
-.welcome-hero .wordmark{color:#103553;font-family:var(--serif);letter-spacing:.06em}
-.welcome-hero .wordmark small{color:#1a4b69}
-.welcome-step-icon svg,.scan-art{filter:saturate(.48) contrast(1.15)}
-.welcome-step>svg,.welcome-info>svg{color:#3d6581}
-.welcome-info,.welcome-box>svg{color:#465f73}
-.welcome-actions .btn.link{color:#154365}
-#welcomeSearch{color:#142f43}
-.welcome-sky{border-color:#bbcdd8}
+.scan-art{filter:saturate(.48) contrast(1.15)}
 #app :is(.panel,.stat,.graph,.docwrap,.patient-info),#pop .archive-intro{border-radius:7px}
 #app .panel,#app .graph{box-shadow:none}
 #app .hint,#app .note,#pop .hint{border-color:#c8dce8;background:#ecf3f7;color:#244c68}
 /* Give the entire interactive card a stable highlight, including on keyboard focus. */
-.welcome-step,.catalog .case-item,.stats .stat{transition:border-color .16s,background-color .16s,box-shadow .16s}
-.welcome-step:is(:hover,:focus-visible),#app .catalog .case-item:is(:hover,:focus-within){
+.catalog .case-item,.stats .stat{transition:border-color .16s,background-color .16s,box-shadow .16s}
+#app .catalog .case-item:is(:hover,:focus-within){
  transform:none;background:#f0f6fa;border-color:#60829d;box-shadow:inset 3px 0 #376587,var(--lift)
 }
 @media(prefers-reduced-motion:reduce),(hover:none){
- .welcome-step:hover>svg,.case-main:hover .case-arrow svg,#dropzone:hover span,.enter-plan:hover svg{transform:none}
+ .case-main:hover .case-arrow svg,#dropzone:hover span,.enter-plan:hover svg{transform:none}
 }
 .catalog .specialty-choice:not([aria-pressed=true]),.catalog .catalog-filter .tabs .btn:not(.active){color:#354f60}
 .catalog .specialty-row,.author-table .toolbar{border-color:#c6d5df}

@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['2.11.1','2026-12-27','圆形搜索按钮与教学界面优化',
+  '恢复病历编制和问诊评价首页的胶囊搜索框与圆形箭头，调整专科筛选、问诊清单和评价图表的显示，优化小屏操作与课堂演示。'],
  ['2.11.0','2026-12-27','专科问答判读与护理评估单',
   '为另外 42 个专科各选 1 个预设病例，增加口语问答判读。核对患者自述和家属代述，明确但不完整的专科回答在草稿和打印单中标记待补问。没有原话的资料保留空白。'],
  ['2.10.2','2026-12-27','慢阻肺问诊判读与评估单回填',

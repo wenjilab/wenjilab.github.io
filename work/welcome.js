@@ -107,12 +107,12 @@ function ratingGuide(index){
 function welcomePage(){
  const recent=recentEditing(),draft=recent&&localArchive.hasDraft(recent);
  const tools=recent?btn('continueRecent',draft?'恢复草稿':'继续编辑','clock','resume-work'):'';
- const actions=btn('nav','病例库','trail','','cases')+btn('chartPaste','导入病历','clipboard')+btn('create','自建病历','plus');
+ const actions=btn('nav','病例库','folder','primary','cases')+btn('chartPaste','导入病历','clipboard')+btn('create','自建病历','plus');
  return landing(false,tools,actions)
 }
 function evaluationHome(){
  const tools=recentRating()?btn('continueRating','继续评价','clock','resume-work'):'';
- const actions=btn('nav','导入问诊文本','upload','','data')+btn('demo','查看评价示例','chart');
+ const actions=btn('nav','导入问诊文本','upload','primary','data')+btn('demo','查看评价示例','chart');
  return landing(true,tools,actions)
 }
 function landing(rating,tools,actions){
@@ -123,23 +123,35 @@ function landing(rating,tools,actions){
  <header class="top site-head"><div class="site-title">${classroom.sideButton()}<div class="heading"><h1>${title}${online?'':'<span class="trial-note">离线版</span>'}</h1></div></div>
  <div class="row controls">${tools+(rating?btn('plans','切换方案','swap','header-link'):btn('localData','打开方案','folder','header-link'))+classroom.buttons()}</div></header>
  <section class="welcome-hero">
- <div class="welcome-sky" aria-hidden="true"></div>
+ <div class="welcome-sky" aria-hidden="true">${traceArt(rating)}</div>
  <h2 class="wordmark" aria-label="问迹 WENJI">${brandMark()}<span>问迹<small lang="en">WENJI</small></span></h2>
  <p class="brand-line">让每一次问诊，都有迹可循。</p>
  <div class="welcome-search" role="search">
- <div class="welcome-box">${icon('search')}<input id="welcomeSearch" type="search" role="combobox" aria-controls="welcomeResults" aria-autocomplete="list" aria-expanded="false" aria-label="${hint}" placeholder="${hint}" autocomplete="off" spellcheck="false" enterkeyhint="search" maxlength="100">
- <kbd aria-hidden="true">/</kbd><button type="button" id="welcomeFind" aria-label="${rating?'查找问诊记录':'查找病历'}" title="搜索"><span>搜索</span>${icon('arrowRight')}</button></div>
+ <div class="welcome-box">${icon('search')}<input id="welcomeSearch" type="search" role="combobox" aria-controls="welcomeResults" aria-autocomplete="list" aria-expanded="false" aria-label="${hint}" placeholder="${hint}" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-keyshortcuts="/" maxlength="100">
+ <button type="button" id="welcomeFind" aria-label="${rating?'查找问诊记录':'查找病历'}" title="搜索">${icon('arrowRight')}</button></div>
  <div id="welcomePopup" hidden><div id="welcomeCount" role="status"></div><div id="welcomeResults" aria-label="搜索结果" role="listbox"></div></div>
  </div>
  <div class="welcome-actions">${actions}</div>
  </section>
  <section class="welcome-steps"><div class="between"><h2>${rating?'问诊评价':'病历编制'}流程</h2>${rating?btn('theory','评价依据','book','link'):btn('demo','查看评价示例','chart','link')}</div>
  <div class="welcome-grid">${steps.map(([ic,label,detail],i)=>`<button class="welcome-step" ${act(rating?'ratingGuide':'guide',i)}>
- <span class="welcome-step-icon">${lessonArt(rating,i)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
+ <span class="welcome-step-icon">${icon(ic)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
  </section>
  <div class="welcome-info">${icon('shield')}<span>${info}</span>
  </div>
  </section>`
+}
+// The traces are decorative, never patient data. Keep the centre clear for the brand and search.
+function traceArt(rating){
+ const paths=Array.from({length:16},(_,i)=>{
+  const y=342+6*i;
+  return `<path d="M-12 ${y} C120 ${210+i*12} 230 ${525-i*5} 455 ${436+i*4} S780 ${379+i*13} 956 ${346+i*8} S1110 ${240+i*14} 1220 ${274+i*8}"/>`
+ }).join('');
+ const signal=rating?
+  '<path d="M0 187H55L95 155L134 180L186 126L224 158H278M925 168H994L1043 132L1086 163L1140 107H1200"/><circle cx="95" cy="155" r="5"/><circle cx="134" cy="180" r="5"/><circle cx="186" cy="126" r="6"/><circle cx="1043" cy="132" r="6"/><circle cx="1086" cy="163" r="5"/><circle cx="1140" cy="107" r="6"/>':
+  '<path d="M0 171H57Q65 171 70 164T84 164Q88 171 96 171H114L125 189 140 112 157 213 170 171H190Q200 171 209 157T230 157Q237 171 255 171H309M890 151H943Q951 151 957 145T969 145Q975 151 981 151H1007L1017 165 1030 107 1048 193 1060 151H1083Q1092 151 1099 141T1119 141Q1127 151 1135 151H1200"/><circle cx="57" cy="171" r="5"/><circle cx="1135" cy="151" r="5"/>';
+ return `<svg class="sky-ribbons" viewBox="0 250 1200 230" preserveAspectRatio="none" fill="none" stroke="currentColor">${paths}</svg>
+ <svg class="sky-signal" viewBox="0 70 1200 180" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2">${signal}</svg>`
 }
 // Search the local catalogue and user-assigned titles only. No URL or search history.
 function welcomeMatches(rating,query){

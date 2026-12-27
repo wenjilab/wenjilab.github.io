@@ -1,4 +1,4 @@
-/* The illustrated foreground and the welcome page use one embedded campus. */
+/* The campus illustration is confined to the five-second introduction. */
 body.is-opening{overflow:hidden;background:#f2f8fb}
 body.is-opening:not(.is-revealing)>:not(#intro):not(#bootNotice){visibility:hidden}
 #intro{
@@ -12,7 +12,7 @@ body.is-opening:not(.is-revealing)>:not(#intro):not(#bootNotice){visibility:hidd
 .intro-campus{
  position:absolute;inset:auto 0 0;height:min(56vh,33.333vw);z-index:-1;
  background:var(--campus) center bottom/100% auto no-repeat;
- mask-image:linear-gradient(transparent,#0008 36%,#000 90%);opacity:.82
+ mask-image:linear-gradient(transparent,#0008 36%,#000 90%);opacity:.52
 }
 .intro-campus:after{
  content:"";position:absolute;inset:0;
@@ -32,7 +32,7 @@ body.is-opening:not(.is-revealing)>:not(#intro):not(#bootNotice){visibility:hidd
  display:flex;flex-direction:column;justify-content:space-around;align-items:center;white-space:nowrap
 }
 .intro-type strong{
- font:700 calc(var(--emblem)*.70)/1.14 var(--serif);letter-spacing:.10em;
+ font:700 calc(var(--emblem)*.70)/1.14 var(--sans);letter-spacing:.10em;
  padding-left:.1em;color:#103553
 }
 .intro-type span{
@@ -40,7 +40,7 @@ body.is-opening:not(.is-revealing)>:not(#intro):not(#bootNotice){visibility:hidd
  letter-spacing:.59em;padding-left:.59em;color:#194f70
 }
 .intro-motto{
- margin:calc(var(--emblem)*.31) -.9em 0 0;font:500 clamp(16px,1.65vw,25px)/1.75 var(--serif);
+ margin:calc(var(--emblem)*.31) -.9em 0 0;font:500 clamp(16px,1.65vw,25px)/1.75 var(--sans);
  letter-spacing:.145em;color:#254865
 }
 .intro-base{
@@ -110,7 +110,7 @@ body.is-opening:not(.is-revealing)>:not(#intro):not(#bootNotice){visibility:hidd
 @keyframes wj-echo{0%{opacity:.87}100%{opacity:0;transform:translate(-50%,-50%) scale(4.8)}}
 @keyframes wj-name{0%{opacity:0;transform:translateX(-.27em);clip-path:inset(0 100% 0 0)}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0)}}
 @keyframes wj-appear{0%{opacity:0;transform:translateY(9px)}100%{opacity:1;transform:none}}
-@keyframes wj-campus{0%{opacity:.24}100%{opacity:.82}}
+@keyframes wj-campus{0%{opacity:.24}100%{opacity:.52}}
 @keyframes wj-out{to{opacity:0}}
 @media print{#intro{display:none!important}}
 @media(scripting:none){

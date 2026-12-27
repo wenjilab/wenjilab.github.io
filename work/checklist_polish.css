@@ -1,5 +1,5 @@
 /* Authoring step 2. Keep the case, patient and selection in one compact summary. */
-#app .q-context{display:block;padding:0 19px;min-width:0;container-type:inline-size;border-color:#d9e3eb}
+#app .q-context{display:block;padding:0 19px;min-width:0;container-type:inline-size;border-color:var(--line)}
 .q-overview,.q-chief,.q-profile summary,.q-profile-note,.q-field-id{display:flex;align-items:center}
 .q-overview{justify-content:space-between;flex-wrap:wrap;gap:6px 20px;padding:11px 0}
 .q-chief{gap:12px;min-width:0;line-height:1.55}
@@ -27,14 +27,14 @@
 .q-profile[open] .q-profile-more{visibility:hidden}
 .q-profile .patient-fields{margin:0 -5px}
 .q-profile .q-profile-note{justify-content:space-between;padding:5px 0 11px;font-size:13px;color:#5d7487}
-#app .q-checklist{border-color:#d9e3eb}
+#app .q-checklist{border-color:var(--line)}
 #app .q-checklist .q-filters{padding:13px 16px;gap:10px}
-#app .q-checklist .tabs .btn{color:#456078;font-size:14px;min-height:34px;padding:6px 11px;background:transparent;border:none;border-radius:6px}
+#app .q-checklist .tabs .btn{color:#456078;font-size:14px;min-height:34px;padding:6px 11px;background:transparent;border:none;border-radius:9px}
 #app .q-checklist .tabs .btn:hover{background:#f3f7fb}
-#app .q-checklist .tabs .btn.active{color:#225f92;background:#eaf3fb}
+#app .q-checklist .tabs .btn.active{color:var(--deep);background:var(--pale)}
 #app .q-checklist .tabs span+span{display:none}
 #app .q-checklist .q-filters .row{gap:9px;min-width:0}
-#app .q-checklist #questions th{background:#f3f7fa;color:#415b73;line-height:1.5}
+#app .q-checklist #questions th{background:#f4f7fa;color:#415b73;line-height:1.5}
 #app .q-checklist #questions th:first-child{width:60px}
 #app .q-checklist #questions th:nth-child(2){width:25%}
 #app .q-checklist #questions th:nth-child(3){width:auto}
@@ -42,8 +42,8 @@
 #app .q-checklist #questions th:nth-child(5){width:154px}
 #app .q-checklist #questions th:nth-child(6){width:13%}
 #app .q-checklist #questions th:last-child{width:53px}
-#app .q-checklist #questions .namebtn{color:#163d5f;font-size:14px}
-#app .q-checklist #questions .cell{color:#365268;font-size:14px}
+#app .q-checklist #questions .namebtn{color:var(--ink);font-size:14px;font-weight:600}
+#app .q-checklist #questions .cell{color:#365268;font-size:14px;line-height:1.65}
 #app .q-checklist #questions tr td{box-shadow:none}
 #app .q-checklist #questions .q-source{padding:0;border-radius:0;background:none;color:#4a657b;font-size:13px}
 #app .q-checklist #questions .src-document{color:#116b71}
@@ -52,7 +52,9 @@
 #app .q-checklist #questions .smallsel select{border-color:#d5e1ea;color:#334f65}
 #app .q-checklist #questions td .namebtn small{color:#627a8c;margin-top:2px}
 #app .q-checklist #questions td .namebtn:hover,#app .q-checklist #questions td .cell:hover{color:#185b92}
-#app .q-checklist #questions tbody tr:hover{background:#f6fafe}
+#app .q-checklist #questions tbody tr:is(:hover,:focus-within){background:#f4f9fd}
+#app .q-checklist #questions td .smallsel select{border-radius:8px}
+#app .q-checklist #questions input[type=checkbox]{accent-color:var(--primary)}
 #app .q-checklist #questions .q-pages{gap:10px}
 #app .q-checklist #questions .q-pages .row{gap:7px}
 #app .q-checklist #questions .q-pages .btn{font-size:13px;padding:6px 10px;min-height:34px}
@@ -104,6 +106,13 @@
  .q-profile summary svg:last-child{margin-left:auto}
  #app .q-checklist #questions .q-pages{padding:10px}
  #app .q-checklist #questions .q-pages .row{margin-left:auto}
+}
+@container (max-width:345px){
+ #app .q-checklist .q-filters .row{width:100%;gap:6px}
+ #app .q-checklist .q-filters .select{width:39%;min-width:0}
+ #app .q-checklist .q-filters select{padding-left:9px;font-size:13px}
+ #app .q-checklist .q-filters #formSearch{padding:6px 6px 6px 31px;font-size:13px}
+ #app .q-checklist .q-filters .find svg{left:9px;width:16px}
 }
 @media(max-width:640px){
  #app .q-context{padding-inline:12px}
