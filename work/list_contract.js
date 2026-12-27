@@ -4,9 +4,16 @@ function validateChecklist(x){
  const ok=(a,t)=>{if(!a)throw Error(t)};
  const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join('|')===keys.split(' ').sort().join('|');
  const text=(s,max,required=false)=>typeof s==='string'&&(!required||s.trim())&&s.length<=max&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(s);
- ok(exact(x,'schema id name dept version items')&&x.schema==='wenji-checklist/1','请选择问迹标准清单。');
+ // Original snapshots omit both category fields. Never rewrite a frozen record.
+ const keys='schema id name dept version items';
+ ok((exact(x,keys)||exact(x,keys+' level')||exact(x,keys+' level disease'))&&x.schema==='wenji-checklist/1','请选择问迹标准清单。');
  ok(text(x.id,63,true)&&KEY_OK.test(x.id)&&!x.id.includes('--')&&text(x.version,20,true)&&VER_OK.test(x.version),'请核对清单编号与版本。');
  ok(text(x.name,90,true)&&text(x.dept,80,true),'请填写清单名称与适用专科。');
+ if(Object.hasOwn(x,'level')){
+  ok(['通用','专科','疾病'].includes(x.level),'请选择清单层级。');
+  ok(x.level==='通用'?x.dept.trim()==='通用':x.dept.trim()!=='通用','通用清单的适用专科应为“通用”，专科和疾病清单请填写具体专科。');
+  ok(x.level==='疾病'?text(x.disease,100,true):!Object.hasOwn(x,'disease'),'仅疾病清单需要填写适用疾病，最多 100 个字。')
+ }
  ok(Array.isArray(x.items)&&x.items.length&&x.items.length<=500,'每份清单需要 1 至 500 项。');
  const codes=new Set(CATALOG.basics.map(i=>i.code)),seen=new Set();
  x.items.forEach((r,index)=>{

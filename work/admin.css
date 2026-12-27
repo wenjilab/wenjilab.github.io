@@ -50,3 +50,17 @@ body.wa-open{overflow:hidden!important}
 #waNotice{margin:0 auto 16px;border-radius:9px;padding:12px 16px;background:#fff1ec;color:#893515;max-width:800px}
 #waNotice.wa-ok{background:#e2f3ec;color:#145a47}
 @media(max-width:680px){#wjAdmin .wa-bar{gap:5px;min-height:60px}#wjAdmin .wa-head b,.wa-name{display:none}#wjAdmin .wa-strip .wa-bar{gap:12px;justify-content:space-between}#wjAdmin .wa-strip button{font-size:14px}#wjAdmin .wa-btn,#wjAdmin .wa-link{padding:8px 10px;font-size:13px}.wa-focus,#waCases article,#waLog article,.wa-box,#wjAdmin .wa-login{padding:15px}#wjAdmin .wa-bar img{width:76px}#wjAdmin .wa-body{padding-top:20px}.wa-tools{gap:5px}.wa-filter>*{flex:auto}.wa-ticket code{font-size:12px}}
+#waAudit{max-height:450px;overflow:auto}
+#waDrafts>p{padding:24px}
+.wa-records{border-radius:14px;overflow:hidden;border:1px solid #dce5ec;background:white}
+#wjAdmin .wa-records article,#waAudit article{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 20px;border-bottom:1px solid #e3eaf0}
+#wjAdmin .wa-records article:last-child,#waAudit article:last-child{border:0}
+#wjAdmin .wa-records article:hover{background:#f7fbfe}
+.wa-records small,#waAudit small{display:block;margin-top:3px;color:#59728a;font-size:13px}
+.wa-choice{flex:1 1 300px;display:flex;align-items:center;gap:15px;cursor:pointer;overflow-wrap:anywhere}
+.wa-choice input{width:17px;height:17px;flex:none;accent-color:#22649a}
+#waAudit article{padding:14px 0;overflow-wrap:anywhere}
+#waRelation .wa-filter{position:sticky;top:0;background:#f4f7fa;z-index:2}
+@media (max-width:680px){#wjAdmin .wa-strip .wa-bar{justify-content:flex-start}
+#wjAdmin .wa-records article{padding:12px}#wjAdmin .wa-lead h1{font-size:23px}
+#wjAdmin .wa-login .wa-logo svg{width:50px}#wjAdmin .wa-name{display:inline;color:#315876;overflow:hidden;max-width:56px;white-space:nowrap;font-size:12px;text-overflow:ellipsis}}

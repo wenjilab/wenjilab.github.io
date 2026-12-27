@@ -33,6 +33,7 @@ HEAD = {'code': '条目编号', 'name': '项目名称', 'source': '资料来源'
         'row': '病历栏目编号', 'ask': '建议问法或核对内容', 'minimum': '最低信息要求',
         'when': '触发追问的条件', 'cue': '泛问时提供的线索'}
 META = {'name': '清单名称', 'dept': '适用专科', 'id': '清单编号', 'version': '清单版本'}
+LEVELS = ('通用', '专科', '疾病')
 VERSION = r'(?:0|[1-9][0-9]{0,5})(?:\.(?:0|[1-9][0-9]{0,5})){2}'
 INVALID_TEXT = re.compile(r'[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]')
 
@@ -55,10 +56,20 @@ def check_text(value, title, limit, required=False):
 
 def validate_list(x):
     """Shared contract for JSON requests and Excel upload. Return the original object."""
+    fields = {'schema', *META, 'items'}
     require(isinstance(x, dict) and x.get('schema') == SCHEMA and
-            set(x) == {'schema', *META, 'items'}, '仅支持问迹标准问诊清单，请勿提交病历或评价数据。')
+            set(x) in (fields, fields | {'level'}, fields | {'level', 'disease'}),
+            '仅支持问迹标准问诊清单，请勿提交病历或评价数据。')
     check_text(x['name'], META['name'], 90, True)
     check_text(x['dept'], META['dept'], 80, True)
+    if 'level' in x:
+        require(x['level'] in LEVELS, '清单层级应为通用、专科或疾病。')
+        require((x['level'] == '通用') == (x['dept'].strip() == '通用'),
+                '通用清单的适用专科应为“通用”，专科和疾病清单请填写具体专科。')
+        if x['level'] == '疾病':
+            check_text(x.get('disease'), '适用疾病', 100, True)
+        else:
+            require('disease' not in x, '仅疾病清单需要填写适用疾病。')
     require(isinstance(x['id'], str) and re.fullmatch(r'[a-z][a-z0-9_-]{0,62}', x['id'])
             and '--' not in x['id'], '清单编号须以小写字母开头，限 63 位小写字母、数字、下划线或单个连字符。')
     require(isinstance(x['version'], str) and re.fullmatch(VERSION, x['version']),
@@ -154,7 +165,13 @@ def to_xlsx(checklist):
              '用三段数字区分修订版本，例如 1.0.1。']
     for n, ((key, name), hint) in enumerate(zip(META.items(), hints), 2):
         _line(settings, n, [name, data[key], hint], 42, label=True)
-    _line(settings, 7, ['使用说明', '先核对基本信息，再编辑“问诊清单”页。', '只导入问诊条目和清单设置。'], 32, banner=True)
+    _line(settings, 6, ['清单层级', data.get('level', ''), '请选择通用、专科或疾病。旧版留空时按适用专科分类。'], 42, label=True)
+    _line(settings, 7, ['适用疾病', data.get('disease', ''), '仅疾病清单需填写，例如慢性阻塞性肺疾病。'], 42, label=True)
+    levels = DataValidation(type='list', formula1='"' + ','.join(LEVELS) + '"',
+                            allow_blank=True, showErrorMessage=True)
+    settings.add_data_validation(levels)
+    levels.add('B6')
+    _line(settings, 9, ['使用说明', '先核对基本信息，再编辑“问诊清单”页。', '只导入问诊条目和清单设置。'], 32, banner=True)
     guide = [
         ('条目编号', '通用条目请从“条目母表”复制编号。自定义项目可使用 X01. 开头的编号，例如 X01.PAIN。', '小数点后填写 1 至 24 位大写字母、数字或下划线。同一清单内不能重复。'),
         ('项目名称', '前 5 列必填，每行一个项目。项目名称最多 90 字。', '建议问法、最低信息要求、触发条件和线索可选，每栏最多 2000 字。'),
@@ -162,7 +179,7 @@ def to_xlsx(checklist):
         ('病历栏目编号', '对照“病历栏目”选择数字编号。', '请填写实际栏目编号，勿填工作表的行号。'),
         ('导入前检查', '保留原表名和表头，使用纯文本。不要添加公式、链接或宏。', '只填写教学要求，不含患者资料、学生答卷或成绩。每份清单最多 500 项。'),
         ('模板格式', SCHEMA, '请将文件另存为 .xlsx。')]
-    for n, entry in enumerate(guide, 8):
+    for n, entry in enumerate(guide, 10):
         _line(settings, n, entry, 50, label=True)
     _line(rows, 1, ['病历栏目编号', '栏目名称', '所属章节'], 35, banner=True)
     for n, form in enumerate(MASTER['forms'], 2):
@@ -262,9 +279,19 @@ def _read(data):
         for ws in wb:
             require(ws.sheet_state == 'visible', '请取消隐藏工作表后再导入。')
             ws.reset_dimensions()  # Never trust the sheet's stored dimension.
-        meta = list(wb['清单设置'].iter_rows(max_col=3, max_row=13, values_only=True))
-        require(meta[12][1] == SCHEMA, '请使用问迹当前版本的 Excel 模板。')
+        meta = list(wb['清单设置'].iter_rows(max_col=3, max_row=15, values_only=True))
+        # The original template ended at row 13. Never silently drop scope fields.
+        legacy = len(meta) >= 13 and meta[6][0] == '使用说明' and meta[12][:2] == ('模板格式', SCHEMA)
+        scoped = (len(meta) >= 15 and meta[5][0] == '清单层级' and meta[6][0] == '适用疾病'
+                  and meta[14][:2] == ('模板格式', SCHEMA))
+        require(legacy or scoped, '请保留问迹模板中的清单设置字段和格式标记。')
         result = {'schema': SCHEMA, 'items': []}
+        if scoped:
+            if meta[5][1] not in (None, ''):
+                result['level'] = meta[5][1]
+            if meta[6][1] not in (None, ''):
+                require(result.get('level') == '疾病', '请先将清单层级设为疾病，再填写适用疾病。')
+                result['disease'] = meta[6][1]
         for n, (key, label) in enumerate(META.items(), 1):
             require(meta[n][0] == label, f'请保留清单设置 A{n + 1} 的字段名称。')
             result[key] = meta[n][1]

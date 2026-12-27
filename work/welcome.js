@@ -117,6 +117,9 @@ function evaluationHome(){
 }
 function landing(rating,tools,actions){
  const title=rating?'问诊评价':'病历编制',steps=rating?ratingSteps:welcomeSteps;
+ // Only the online authoring home exposes this entry. The mirror never accepts credentials.
+ const management=online&&location.hostname==='wenjilab.com'&&!rating&&page==='home'
+  ?'<a class="maintenance-link" href="'+esc(siteRoot+'admin')+'">管理员维护</a>':'';
  const hint=rating?'搜索问诊记录或病历名':'搜索专科、诊断或主诉';
  const info=rating?'请使用脱敏的模拟问诊资料。问诊记录与评价结果保存在本机。':'每 5 分钟自动保存编辑中的病历，数据仅保存在本机。';
  return `<section class="welcome ${rating?'welcome-evaluation':'welcome-author'}">
@@ -137,7 +140,7 @@ function landing(rating,tools,actions){
  <div class="welcome-grid">${steps.map(([ic,label,detail],i)=>`<button class="welcome-step" ${act(rating?'ratingGuide':'guide',i)}>
  <span class="welcome-step-icon">${icon(ic)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
  </section>
- <div class="welcome-info">${icon('shield')}<span>${info}</span>
+ <div class="welcome-info">${icon('shield')}<span>${info}</span>${management}
  </div>
  </section>`
 }
@@ -188,7 +191,7 @@ function showWelcomeMatches(allowEmpty=false){
  const none=rating?(input.value.trim()?'未找到匹配的问诊记录，请更换关键词。':'本机还没有纳入评价的问诊记录。可先导入文本或查看示例。'):'未找到匹配的病例，请更换关键词。';
  $('welcomeCount').textContent=items.length?(rating?'已纳入的问诊记录':'病历与病例模板')+' · '+items.length:none;
  $('welcomeResults').innerHTML=items.map(([action,id,title,sub,ic],i)=>
-  `<button type="button" role="option" aria-selected="false" id="suggest-${i}" tabindex="-1" ${act(action,id)}>${icon(ic)}<span>${esc(title)}</span><small>${esc(sub)}</small></button>`
+  `<button type="button" role="option" aria-selected="false" id="suggest-${i}" tabindex="-1" ${act(action,id)}>${icon(ic)}<span>${esc(title)}</span><small>${esc(action==='setup'?sub+' · '+publisherLabel(S.templates.get(id)):sub)}</small></button>`
  ).join('');
  input.removeAttribute('aria-activedescendant');
  $('welcomePopup').hidden=false;input.setAttribute('aria-expanded','true')

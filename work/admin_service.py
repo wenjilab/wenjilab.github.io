@@ -29,6 +29,12 @@ ROOT = Path('/var/lib/wenjiadmin')
 LIVE = Path('/srv/wenjilab/live/current/release.json')
 STORE = ROOT/'teaching.sqlite3'
 TTL = 8 * 3600
+ACCOUNTS = {
+    '10000': {'name': '管理员', 'role': 'super'},
+    '10001': {'name': 'HF', 'role': 'editor'},
+}
+LOGIN_LIMIT = 5
+LOGIN_WINDOW = 15 * 60
 MAX = 2000000
 CHECK = '/_wenji/release'
 API = '/_wenji/admin/'
@@ -89,18 +95,46 @@ def digest(s):
     return hashlib.sha256(s.encode('ascii')).hexdigest()
 
 def derive(password,salt):
-    check(isinstance(password,str) and 12<=len(password)<=128,400,'管理密码须为 12 至 128 个字符。')
-    return hashlib.scrypt(password.encode(),salt=salt,n=2**17,r=8,p=1,maxmem=192*1024**2)
+    # Login can verify a previously provisioned password. Web changes have a
+    # separate minimum-length check and always require the owner's approval.
+    check(isinstance(password,str) and 1<=len(password)<=128,400,'密码格式无效。')
+    return hashlib.scrypt(password.encode(),salt=salt,n=2**17,r=8,p=1,
+                          maxmem=192*1024**2,dklen=64)
+
+def provision_verifier(uid,salt_bytes,verifier_bytes):
+    """Offline installation only. Never accept verifier material over HTTP."""
+    check(isinstance(uid,str) and uid in ACCOUNTS and
+          isinstance(salt_bytes,bytes) and len(salt_bytes)==24 and
+          isinstance(verifier_bytes,bytes) and len(verifier_bytes)==64,400,
+          '账号或密码验证数据无效。')
+    with closing(store()) as db, db:
+        changed=db.execute('INSERT OR IGNORE INTO accounts VALUES(?,?,?)',
+                           (uid,salt_bytes,verifier_bytes))
+        check(changed.rowcount==1,409,'此账号已设置密码，不能重复初始化。')
+        db.execute('DELETE FROM sessions WHERE uid=?',(uid,))
+        db.execute('DELETE FROM login_failures WHERE uid=?',(uid,))
 
 def store():
     db=sqlite3.connect(STORE,timeout=5)
     db.executescript('''
-    CREATE TABLE IF NOT EXISTS access(id TEXT PRIMARY KEY, expires INTEGER, state TEXT, code TEXT UNIQUE);
-    CREATE TABLE IF NOT EXISTS login(id INTEGER PRIMARY KEY CHECK(id=1), salt BLOB, verifier BLOB);
+    CREATE TABLE IF NOT EXISTS accounts(uid TEXT PRIMARY KEY, salt BLOB NOT NULL,
+      verifier BLOB NOT NULL);
+    CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY, uid TEXT NOT NULL,
+      expires INTEGER NOT NULL, state TEXT NOT NULL, code TEXT UNIQUE);
+    CREATE TABLE IF NOT EXISTS login_failures(uid TEXT PRIMARY KEY,
+      attempts INTEGER NOT NULL, since INTEGER NOT NULL, blocked_until INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS lists(id TEXT,version TEXT,body TEXT,at INTEGER, archived INTEGER DEFAULT 0,
       PRIMARY KEY(id,version));
     CREATE INDEX IF NOT EXISTS lists_current ON lists(id,archived);
     ''')
+    # Carry forward the original owner's password exactly once. Pre-upgrade
+    # sessions have no account binding and cannot authorize any request.
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='login'").fetchone():
+        with db:
+            db.execute("""INSERT OR IGNORE INTO accounts(uid,salt,verifier)
+                          SELECT '10000',salt,verifier FROM login WHERE id=1""")
+            db.execute('DROP TABLE IF EXISTS access')
+            db.execute('DROP TABLE login')
     return db
 
 def unique(items):
@@ -129,46 +163,89 @@ def admin(path,h,raw):
     now=int(time.time())
     sid=digest(cookie_value(h))
     with closing(store()) as db, db:
-        db.execute('DELETE FROM access WHERE expires<=?',(now,))
-        def begin(state,ttl,code=None):
+        db.execute('DELETE FROM sessions WHERE expires<=?',(now,))
+        def begin(uid,state,ttl,code=None):
             key=secrets.token_hex(32)
-            db.execute('DELETE FROM access WHERE id=?',(sid,))
-            db.execute('INSERT INTO access VALUES(?,?,?,?)',(digest(key),now+ttl,state,code))
+            db.execute('DELETE FROM sessions WHERE id=?',(sid,))
+            db.execute('INSERT INTO sessions VALUES(?,?,?,?,?)',(digest(key),uid,now+ttl,state,code))
             return f'{COOKIE}={key}; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age={ttl}'
+        if path=='receipts':
+            from admin_cms import verify_receipts
+            return verify_receipts(db,request_json(raw)),None
         if path=='approve':
             code=request_json(raw).get('challenge')
             check(isinstance(code,str) and re.fullmatch('[a-f0-9]{32}',code))
             identity(h.get('Authorization',''),DOMAIN+API+'approve/'+code,True)
-            changed=db.execute("UPDATE access SET state='approved',code=NULL WHERE code=? AND state='pending' AND expires>?",(code,now))
+            changed=db.execute("UPDATE sessions SET state='approved',code=NULL WHERE code=? AND state='pending' AND expires>?",(code,int(time.time())))
             check(changed.rowcount==1,409,'验证已失效。')
             return {'approved':True},None
         check(h.get('Origin')==DOMAIN and h.get('X-Wenji')=='admin-v1')
         check(h.get('Content-Type','').split(';')[0]==('application/octet-stream' if path=='excel-in' else 'application/json'),415)
         data={} if path=='excel-in' else request_json(raw)
-        user=db.execute('SELECT salt,verifier FROM login WHERE id=1').fetchone()
-        entry=db.execute('SELECT state FROM access WHERE id=?',(sid,)).fetchone()
-        state=entry[0] if entry else ''
+        entry=db.execute('SELECT state,uid FROM sessions WHERE id=?',(sid,)).fetchone()
+        state,uid=entry if entry else ('','')
+        def profile(verified=False,password=True):
+            return dict(active=True,verified=verified,password=password,uid=uid,
+                        initial=False,setup=False,**ACCOUNTS[uid])
+        guest=dict(active=False,verified=False,password=True,initial=False,setup=False)
         if path=='status':
+            if uid not in ACCOUNTS or state not in ('active','verified','approved'):
+                return guest,None
+            has_password=db.execute('SELECT 1 FROM accounts WHERE uid=?',(uid,)).fetchone() is not None
             if state=='approved':
-                return {'active':True,'verified':True,'password':bool(user)},begin('verified',TTL)
-            return {'active':state in ('active','verified'),'verified':state=='verified','password':bool(user)},None
+                return profile(True,has_password),begin(uid,'verified',TTL)
+            return profile(state=='verified',has_password),None
         if path=='challenge':
+            uid=data.get('uid')
+            check(isinstance(uid,str) and uid in ACCOUNTS,400,'请填写有效的管理账号。')
             code=secrets.token_hex(16)
-            return {'challenge':code},begin('pending',600,code)
+            return {'challenge':code,'uid':uid},begin(uid,'pending',600,code)
         if path=='login':
-            check(user and hmac.compare_digest(derive(data.get('password'),user[0]),user[1]),401,'登录失败，请核对管理密码。')
-            return {'active':True},begin('active',TTL)
+            uid=data.get('uid')
+            password=data.get('password')
+            failed='登录失败，请核对账号和密码。'
+            limited='该账号连续登录失败，请在 15 分钟后重试，或通过 GitHub 验证。'
+            check(isinstance(uid,str) and uid in ACCOUNTS,401,failed)
+            attempts,since,blocked=db.execute(
+                'SELECT attempts,since,blocked_until FROM login_failures WHERE uid=?',
+                (uid,)).fetchone() or (0,now,0)
+            check(blocked<=now,429,limited)
+            if now-since>=LOGIN_WINDOW:
+                attempts,since=0,now
+            user=db.execute('SELECT salt,verifier FROM accounts WHERE uid=?',(uid,)).fetchone()
+            if not (isinstance(password,str) and 1<=len(password)<=128 and
+                    not re.search(r'[\ud800-\udfff]',password) and user and
+                    hmac.compare_digest(derive(password,user[0]),user[1])):
+                attempts+=1
+                blocked=now+LOGIN_WINDOW if attempts>=LOGIN_LIMIT else 0
+                db.execute('INSERT OR REPLACE INTO login_failures VALUES(?,?,?,?)',
+                           (uid,attempts,since,blocked))
+                # Reject raises an exception. Preserve failed attempts across
+                # requests, IP changes and service restarts.
+                db.commit()
+                raise Reject(429,limited) if blocked else Reject(401,failed)
+            db.execute('DELETE FROM login_failures WHERE uid=?',(uid,))
+            return profile(),begin(uid,'active',TTL)
         if path=='logout':
-            db.execute('DELETE FROM access WHERE id=?',(sid,))
-            return {'active':False},f'{COOKIE}=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'
-        check(state in ('active','verified'),401)
+            db.execute('DELETE FROM sessions WHERE id=?',(sid,))
+            return guest,f'{COOKIE}=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'
+        check(state in ('active','verified') and uid in ACCOUNTS,401)
+        user_role=ACCOUNTS[uid]['role']
         if path=='password':
-            check(state=='verified')
+            check(state=='verified' and set(data)=={'password'})
+            password=data['password']
+            check(isinstance(password,str) and 12<=len(password)<=128 and
+                  password.strip() and not re.search(r'[\ud800-\udfff]',password),
+                  400,'管理密码须为 12 至 128 个字符。')
             salt=secrets.token_bytes(24)
-            verifier=derive(data.get('password'),salt)
-            db.execute('INSERT OR REPLACE INTO login VALUES(1,?,?)',(salt,verifier))
-            db.execute('DELETE FROM access')
-            return {'active':True},begin('active',TTL)
+            verifier=derive(password,salt)
+            db.execute('INSERT OR REPLACE INTO accounts VALUES(?,?,?)',(uid,salt,verifier))
+            db.execute('DELETE FROM sessions WHERE uid=?',(uid,))
+            db.execute('DELETE FROM login_failures WHERE uid=?',(uid,))
+            return profile(),begin(uid,'active',TTL)
+        if path.startswith('cms/'):
+            from admin_cms import handle
+            return handle(db,uid,user_role,path[4:],data),None
         if path=='read':
             return [json.loads(row[0]) for row in db.execute('SELECT body FROM lists WHERE archived=0 ORDER BY at DESC,id')],None
         if path=='history':
@@ -186,6 +263,7 @@ def admin(path,h,raw):
             db.execute('INSERT INTO lists(id,version,body,at) VALUES(?,?,?,?)',(i,v,json.dumps(value,ensure_ascii=False),now))
             return value,None
         if path=='remove':
+            check(user_role=='super',403,'只有超级管理员可以归档清单。')
             change=db.execute('UPDATE lists SET archived=1 WHERE id=? AND version=? AND archived=0',(str(data.get('id')),str(data.get('version'))))
             check(change.rowcount==1,409,'该清单已更新或归档，请刷新。')
             return {'archived':True},None
@@ -240,5 +318,8 @@ def run(mode):
             try:Handler(conn,('local',0),mode)
             except OSError:pass
 
-if __name__=='__main__':run(sys.argv[1])
+if __name__=='__main__':
+    # A service started by filename must share its Reject class with admin_cms.
+    sys.modules['admin_service']=sys.modules[__name__]
+    run(sys.argv[1])
 
