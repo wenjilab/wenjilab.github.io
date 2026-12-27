@@ -93,6 +93,37 @@ jobs:
           node tests/feedback.cjs offline.html
           node tests/smoke.cjs offline.html
           node tests/catalog.cjs
+      - name: 为主站同步生成公开文件清单
+        env:
+          SOURCE: ${{ needs.backup.outputs.source }}
+          TAG: ${{ needs.backup.outputs.tag }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, json, os, re
+          from pathlib import Path
+          root = Path('dist')
+          files = {}
+          for f in sorted(root.rglob('*')):
+              name = f.relative_to(root).as_posix()
+              if f.is_symlink():
+                  raise ValueError(name)
+              if f.is_dir() or name == '.nojekyll':
+                  continue
+              if not f.is_file() or name == 'release.json' or len(name) > 240 or not all(
+                  re.fullmatch(r'[A-Za-z0-9_-][A-Za-z0-9_.-]*', part) for part in name.split('/')
+              ):
+                  raise ValueError(name)
+              if f.stat().st_size > 32 * 1024**2:
+                  raise ValueError(name)
+              files[name] = [f.stat().st_size, hashlib.sha256(f.read_bytes()).hexdigest()]
+          if not {'index.html','cases/index.html','evaluate/index.html','data/index.json'} <= files.keys():
+              raise ValueError('Missing required pages')
+          if len(files) > 800 or sum(v[0] for v in files.values()) > 256 * 1024**2:
+              raise ValueError('Release exceeds mirror limits')
+          doc = dict(schema=1, source=os.environ['SOURCE'], tag=os.environ['TAG'],
+                     run=int(os.environ['GITHUB_RUN_ID']), attempt=int(os.environ['GITHUB_RUN_ATTEMPT']), files=files)
+          (root / 'release.json').write_text(json.dumps(doc, sort_keys=True) + '\n', encoding='utf-8')
+          PY
       - name: 仅打包本次生成的静态站点
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
