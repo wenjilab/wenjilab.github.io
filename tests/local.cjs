@@ -711,7 +711,7 @@ async function check(browser, url) {
   await page.reload();
   await saved(page);
   assert.equal(page.url(),url.href+'build/checklist');
-  assert.match(await page.innerText('#nav .side-name'),/旧版方案副本/);
+  assert.match(await page.innerText('#app .caseName'),/旧版方案副本/);
   await verifyReview(page);
   const imported = await bundle(page);
   assert.equal(imported.p.title, legacy.p.title);
