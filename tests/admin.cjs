@@ -6,7 +6,7 @@ const path=require('node:path');
 const fs=require('node:fs');
 const {chromium}=require('playwright');
 const root=path.resolve(__dirname,'../dist');
-const source='https://wenji-test.invalid';
+const source='https://wenjilab.com';
 const access='synthetic test only 123';
 const code='X01.CHECK01',answer='仅供本地核验的模拟患者陈述',transcript='仅供本地模拟的评估文本';
 async function test(){
@@ -33,7 +33,7 @@ async function test(){
    check(!url.search&&!url.hash&&!body.includes(answer)&&!body.includes(transcript)&&!/(?:sessions|caseSnapshot|rawText|judgeNote)/.test(body),'private material in API request to '+endpoint);
    if(endpoint==='status'){
     if(approved){approved=false;verified=active=true}
-    return reply({active,password,verified})
+    return reply({active,password,verified,...(active?{uid:'10000',name:'管理员',role:'super'}:{})})
    }
    if(endpoint==='challenge')return reply({challenge:'a'.repeat(32)});
    if(endpoint==='login'){
@@ -50,6 +50,7 @@ async function test(){
     for(const v of saved)if(v.list.id===data.id)v.archived=true;
     saved.unshift({list:data,archived:false});return reply(data)
    }
+   if(p.endsWith('/cms/history'))return reply([]);
    if(endpoint==='history')return reply(saved.map(({list:{id,name,version},archived})=>({id,name,version,at:1,archived})));
    if(endpoint==='get')return reply(saved.find(x=>x.list.id===data.id&&x.list.version===data.version).list);
    if(endpoint==='remove'){
@@ -75,7 +76,7 @@ async function test(){
   check(address()==='/admin','initial URL '+address());
   check(await one('#app').evaluate(x=>x.inert),'foreground editor not inert');
   check(await page.locator('#waCases').count()===0,'admin UI available before login');
-  await admin('challenge');assert.equal(await one('.wa-ticket code').innerText(),'a'.repeat(32));
+  await one('#waUid').fill('10000');await admin('challenge');assert.equal(await one('.wa-ticket code').innerText(),'a'.repeat(32));
   approved=true;await admin('status');
   await one('#waNew').fill(access);await one('#waAgain').fill(access);await admin('set');
   await show('#waNotice.wa-ok');
@@ -123,12 +124,12 @@ async function test(){
   await intoAdmin();await show('.wl-list');await admin('out');await show('[data-wa=challenge]');
   assert.equal(await page.locator('.wl').count(),0);assert.equal(active,false);
   if(!await page.locator('#waPassword').count()){failures.push('password input missing after logout');await page.goto(source+'/admin')}
-  await one('#waPassword').fill('wrong test password');await admin('login');await show('#waNotice');
+  await one('#waUid').fill('10000');await one('#waPassword').fill('wrong test password');await admin('login');await show('#waNotice');
   assert.equal(active,false);await one('#waPassword').fill(access);await one('#waPassword').press('Enter');
   await show('#waCases article');assert(active);
   await admin('back');await gone('#wjAdmin');assert.notEqual(address(),'/admin');
   phase='browser history';
-  await page.goto(source+'/cases');await intoAdmin();await show('#waCases article');await page.goBack();
+  await page.goto(source+'/cases');await page.goto(source+'/admin');await show('#waCases article');await page.goBack();
   check(address()==='/cases','history URL '+address());check(!await page.locator('#wjAdmin').count(),'history failed to close admin');
   await page.goForward();await show('#wjAdmin');check(address()==='/admin','forward URL '+address());
   phase='mobile navigation';
