@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['2.11.0','2026-12-27','专科问答判读与护理评估单',
+  '为另外 42 个专科各选 1 个预设病例，增加口语问答判读。核对患者自述和家属代述，明确但不完整的专科回答在草稿和打印单中标记待补问。没有原话的资料保留空白。'],
  ['2.10.2','2026-12-27','慢阻肺问诊判读与评估单回填',
   '改进一般资料、吸入药、排痰及居家氧疗的识别。区分否认、未问、回答不清和家属病史。采集草稿与打印共用问答证据，明确的非评分资料也可回填。旧问诊按新规则重新判读，保留原文和人工复核记录。'],
  ['2.10.1','2026-12-27','首页预加载与课堂操作优化',
