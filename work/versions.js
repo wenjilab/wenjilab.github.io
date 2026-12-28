@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.5.0','2026-12-29','DeepSeek 主判与逐项原话核验',
+  '主站管理员确认发送后，默认由 DeepSeek V4.1 Flash 对照当前清单逐项判读。网站核验来源、轮次和引文并计算资料充分率。未问、已问不详、主动披露和待复核分别展示，教师复核优先。'],
  ['3.4.0','2026-12-29','问答证据、混合判读与复核追踪',
   '分别呈现护生提问、患者回答和病历采纳情况。改进口语主诉、跨轮追问和不详回答的识别。分开查看一般资料和其余考点。主站管理模式默认选用 DeepSeek V4.1 Flash，问诊统计区分初评、复核与模拟数据，模型用量支持查看批次与耗时。'],
  ['3.3.0','2026-12-28','独立管理看板与混合判读试点',

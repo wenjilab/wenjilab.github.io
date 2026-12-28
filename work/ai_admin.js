@@ -42,11 +42,11 @@ async function mountAiAdmin(root,account,expire){
  }
  function config(){
   const s=stat;
-  if(!s){$m('config').innerHTML='<h2>混合判读</h2><p>未读取到服务配置。仍可查看本地规则结果。</p>';return}
+  if(!s){$m('config').innerHTML='<h2>模型判读</h2><p>未读取到服务配置。仍可查看本地规则结果。</p>';return}
   const title=!s.configured?'未配置密钥':!s.enabled?'已停用':'已启用';
   const checkbox=(id,text,active,disabled)=>'<label class="wam-check"><input type="checkbox" id="wam-'+id+'"'+checked(active)+lock(disabled)+'>'+text+'</label>';
   const input=(id,text,num)=>'<label>'+text+'<input type="number" id="wam-'+id+'" required step="0.01" min="0.01" max="50" value="'+esc(num)+'"'+lock(!superUser)+'></label>';
-  $m('config').innerHTML='<div class="wam-head"><h2>混合判读</h2><span class="wam-status'+(s.configured&&s.enabled?' wam-on':'')+'">'+title+'</span></div>'+
+  $m('config').innerHTML='<div class="wam-head"><h2>模型判读</h2><span class="wam-status'+(s.configured&&s.enabled?' wam-on':'')+'">'+title+'</span></div>'+
    '<form id="wam-form"><fieldset id="wam-settings"><div class="wam-fields">'+
    '<label>初次判读<select id="wam-primary"'+lock(!verified)+'>'+modelOptions(s.primary)+'</select></label>'+
    '<label>疑难复核<select id="wam-secondary"'+lock(!verified)+'>'+modelOptions(s.secondary)+'</select></label>'+

@@ -216,7 +216,7 @@ const visitStats=(()=>{
   }
   modal('教学使用统计','<p>各项均为自愿选择。关闭统计不影响病历编制和问诊评价。</p>'+
    '<label class="visit-opt"><input id="visitYes" type="checkbox" '+(x.visitor?'checked':'')+'><span><b>分享访问统计</b>记录随机浏览器标识、功能区、访问时间、前台停留时长、登录方式和连接 IP。管理员登录另有安全记录。</span></label>'+
-   '<label class="visit-opt"><input id="visitNumbers" type="checkbox" '+(x.share?'checked':'')+(x.visitor?'':' disabled')+'><span><b>另分享新导入问诊的计数</b>按初评和最新判读统计轮次、一般资料和其余要点计数。后续混合判读和人工复核会更新同一份摘要。统计不上传病历、问答、姓名、诊断或文件名。</span></label>'+
+   '<label class="visit-opt"><input id="visitNumbers" type="checkbox" '+(x.share?'checked':'')+(x.visitor?'':' disabled')+'><span><b>另分享新导入问诊的计数</b>按初评和最新判读统计轮次、一般资料和其余要点计数。后续模型判读和人工复核会更新同一份摘要。统计不上传病历、问答、姓名、诊断或文件名。</span></label>'+
    '<label class="visit-opt"><input id="visitTest" type="checkbox" '+(x.test?'checked':'')+(x.visitor?'':' disabled')+'><span><b>标为模拟测试</b>新访问与新导入问诊可在后台与日常使用分开统计。</span></label>'+
    (outbox.size?'<p class="visit-note" role="status">'+outbox.size+' 份计数尚未同步，保存选择后重试。</p>':'')+
    '<p class="visit-note">数据存于问迹首尔主站，IP 保留 7 天，访问与问诊明细保留 30 天。仅经 GitHub 验证的超级管理员可查看完整 IP。关闭访问统计会请求删除本浏览器的统计记录，请在清除浏览器数据前操作。</p>',

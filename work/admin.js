@@ -209,14 +209,14 @@ const adminUI=(()=>{
   return pair('<section class="wa-box wd-depth">'+head('初评与最新判读')+
    series('首次导入',s.initial)+series('最新结果',s)+
    '<p>已更新 '+amount(s.updated)+' 份。初评待复核 '+amount(s.initial.review)+' 项、确认漏问 '+amount(s.initial.miss)+
-   ' 项。复核与混合判读均更新原记录，按首次上报日期统计。</p></section>',
+   ' 项。复核与模型判读均更新原记录，按首次上报日期统计。</p></section>',
    '<section class="wa-box wd-depth">'+head('分组充分率')+
    (s.segmented?series('一般资料',s.general)+series('其余要点',s.other)+
     '<p>可分组 '+amount(s.segmented)+' 份。已问不详 '+amount(s.unknown)+' 项，疑似漏问 '+amount(s.absent)+' 项。疑似漏问已计入待复核，不计作确认漏问。</p>':empty('历史记录没有分组数据'))+'</section>')
  }
  function interviews(data){
   const s=data.summary;
-  const stage=r=>({manual:'教师复核',hybrid:'混合判读',local:'本地初评'})[r.stage]||'历史初评';
+  const stage=r=>({manual:'教师复核',hybrid:'模型判读',local:'本地初评'})[r.stage]||'历史初评';
   return stats(metric('问诊评价',amount(s.interviews),s.testInterviews?'含模拟测试 '+amount(s.testInterviews)+' 份':'按评价次数统计','speech'),metric('问答轮次',amount(s.turns),'累计轮次','lineList'),
    metric('评价要点',amount(s.total),'资料充分 '+amount(s.ok)+' 项','clipboard'),metric('待复核',amount(s.review),'待澄清 '+amount(s.partial)+' 项','focus'))+
    pair(trend('评价趋势',data.daily,'interviews','问诊评价','turns','问答轮次'),breakdown(s))+
