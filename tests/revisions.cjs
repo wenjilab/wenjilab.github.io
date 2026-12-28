@@ -154,3 +154,4 @@ assert.equal(S.definition(reopened.p).version,'1.1.0');assert.equal(reopened.ses
 assert.equal(row(analyze(reopened.p,reopened.sessions[0]),id).reason,'教师复核 · 保留旧版复核');
 console.log('Revision checks passed:',tested,'specialty templates + COPD,',oral,'specialty answers,',general,'general profiles, repeat export, omissions, sources, changed questions, unrelated copies, frozen history and paper.');
 require('./checklist_merge.cjs');
+require('./model_primary.cjs');

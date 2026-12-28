@@ -46,7 +46,7 @@ const judge=run(`(first=>{
 })`);
 assert(judge(packet));
 // Real quotation, wrong feature/time. Keep the checked model packet as it
-// arrived and apply the local evidence notes to scoring and review only.
+// arrived. Quarantine invalid proof without keyword upgrades to valid partial replies.
 function misattributed(data){
  const result=reply(data);
  const set=(id,n,value,fields={})=>Object.assign(result.items.find(r=>r.id===id),
@@ -68,9 +68,9 @@ const verifyAudits=run(`(first=>{
  assert.equal(row('color').ai.first.state,'conflict');assert.equal(row('color').ai.first.q[0],41);
  assert.equal(row('color').status,'review');assert.equal(row('color').value,'');
  assert(!assessmentRows(o).some(x=>x.id==='color'||x.value==='目前黄，既往白'));
- assert.equal(raw('texture').ask,'direct');assert.equal(row('texture').ai.first.ask,'volunteer');
- assert.equal(raw('drug').state,'partial');assert.equal(row('drug').ai.first.state,'ok');
- assert.equal(row('drug').value,'使用长效吸入药');
+ assert.equal(raw('texture').ask,'direct');assert.equal(row('texture').ai.first.ask,'direct');
+ assert.equal(raw('drug').state,'partial');assert.equal(row('drug').ai.first.state,'partial');assert.equal(row('drug').status,'partial');
+ assert.equal(row('drug').value,first.items.find(r=>r.id==='drug').quote);
  assert.match(WenjiAI.detail(row('color')),/本机核对/);
  const saved=decodePlan(JSON.parse(JSON.stringify(fullPlan(w))));
  assert.equal(JSON.stringify(saved.sessions[0].hybrid.first),before);
@@ -91,7 +91,7 @@ if(process.argv.includes('--browser'))(async()=>{
   const source=fs.readFileSync(path.join(dir,'index.html'),'utf8').replace('if(fromRelease)checkCatalog();',`
     window.mockTest={admin:()=>adminUI.identity().active,seed:()=>{
       const w=startPlan({...DEMO_TEMPLATE,profile:{min:70,max:75,unit:'岁',sex:'男'}}),s=initSession('u-pilot','本地测试',toText(WenjiAI.copd().turns));
-      w.sessions.push(s);w.sid=s.id;activeId='copd';spaces.set(activeId,w);goto('results')
+      w.sessions.push(s);w.sid=s.id;activeId='copd';spaces.set(activeId,w);goto('results');WenjiAI.offer()
     }, get:()=>analysis(),privacy:()=>WenjiAI.run(WenjiAI.models[0].id,WenjiAI.copd().items,[{q:'手机号',a:'13900000000',role:'患者',id:1}]).catch(e=>e.message)};
   `);
   await page.route('**/*',async r=>{
@@ -102,7 +102,7 @@ if(process.argv.includes('--browser'))(async()=>{
    }
    const data=req.postDataJSON();
    requests.push([p,data]);
-   if(p.endsWith('/ai/status'))return r.fulfill({json:{enabled:true,configured:true,primary:models[0].id,secondary:models[1].id,review:true}});
+   if(p.endsWith('/ai/status'))return r.fulfill({json:{enabled:true,configured:true,primary:models[2].id,secondary:models[1].id,review:true}});
    if(p.endsWith('/admin/status'))return r.fulfill({json:{active:true,uid:'10001',role:'editor',name:'沙盒'}});
    if(p.endsWith('/ai/run')){
     sent.push(data);
@@ -118,13 +118,13 @@ if(process.argv.includes('--browser'))(async()=>{
    const btn=page.locator('[data-a="hybrid"]');
    if(base===mirror){assert.equal(await btn.count(),0);assert.equal(requests.length,0);continue}
    assert.match(await page.evaluate(()=>window.mockTest.privacy()),/联系方式/);
-   await btn.click();await page.waitForSelector('#wjAIConsent');
+   await page.waitForSelector('#wjAIConsent');
    assert.equal(sent.length,0);assert(await page.locator('#wjAIRun').isDisabled());
    await page.click('[data-a="close"]:visible');assert.equal(sent.length,0);
    await btn.click();await page.check('#wjAIConsent');await page.click('#wjAIRun');
    await page.waitForSelector('[data-a="aiClear"]');
    assert.equal(sent.length,2);
-   assert.deepEqual(sent.map(x=>x.model),[models[0].id,models[1].id]);
+   assert.deepEqual(sent.map(x=>x.model),[models[2].id,models[1].id]);
    assert.deepEqual(sent[1].items.map(x=>x.id),['color']);
    assert.deepEqual(sent[0].turns,patient.turns);
    assert.deepEqual(sent[0].items,patient.items);
