@@ -30,6 +30,8 @@ COUNTS = ('turns', 'total', *CATEGORIES)
 EVENTS = ('start', 'view', 'beat', 'end', 'interview')
 EVENT_FIELDS = {'event', 'visitor', 'session', 'route', 'consent', 'seq'}
 SUMMARY_FIELDS = {'id', *COUNTS}
+MORE_FIELDS = {'revision', 'stage', 'test', 'general', 'unknown', 'absent'}
+PAGE_SIZE = 100
 VALID_ID = re.compile('[0-9a-f]{32}')
 SQL = (
     # A session can cover multiple Beijing calendar dates. Keep daily subtotals
@@ -52,6 +54,15 @@ SQL = (
         total INTEGER, ok INTEGER, partial INTEGER, review INTEGER, miss INTEGER)''',
     'CREATE INDEX IF NOT EXISTS mi_at ON metric_interviews(at)',
     'CREATE INDEX IF NOT EXISTS mi_owner ON metric_interviews(owner)',
+    # Keep the 3.3 table layout intact. It always contains the latest counters.
+    # These supplemental rows contain the first counters plus the current split.
+    '''CREATE TABLE IF NOT EXISTS metric_assessments(
+        item TEXT PRIMARY KEY, revision INTEGER, stage TEXT, test INTEGER,
+        updated INTEGER, turns INTEGER, total INTEGER, ok INTEGER, partial INTEGER,
+        review INTEGER, miss INTEGER, gtotal INTEGER, gok INTEGER, gpartial INTEGER,
+        greview INTEGER, gmiss INTEGER, unknown INTEGER, absent INTEGER)''',
+    'CREATE TABLE IF NOT EXISTS metric_simulations(item TEXT PRIMARY KEY)',
+    'CREATE TABLE IF NOT EXISTS metric_test_visits(sid TEXT PRIMARY KEY)',
     # Short-lived tombstones prevent in-flight requests undoing a withdrawal.
     'CREATE TABLE IF NOT EXISTS metric_revoked(token TEXT PRIMARY KEY, expires INTEGER)',
     'CREATE INDEX IF NOT EXISTS mr_at ON metric_revoked(expires)',
@@ -90,6 +101,13 @@ def display_ip(raw, full):
     return ':'.join(parsed.exploded.split(':')[:3]) + ':*'
 
 
+def cleanup(db):
+    # These private tags share the retention and deletion rules of their parents.
+    for table in ('metric_assessments','metric_simulations'):
+        db.execute(f'DELETE FROM {table} WHERE item NOT IN (SELECT item FROM metric_interviews)')
+    db.execute('DELETE FROM metric_test_visits WHERE sid NOT IN (SELECT sid FROM metric_visits)')
+
+
 def prune(db, now=None):
     """Also callable by an independent maintenance job when the site is idle."""
     if now is None:
@@ -100,8 +118,10 @@ def prune(db, now=None):
     for table in ('metric_visits', 'metric_logins'):
         db.execute(f'UPDATE {table} SET ip=NULL WHERE ip IS NOT NULL AND at<=?',
                    (now-IP_LIFETIME,))
-    db.execute('DELETE FROM metric_visits WHERE day<?', (midnight(now)-29*DAY,))
-    db.execute('DELETE FROM metric_interviews WHERE at<=?', (now-LIFETIME,))
+    expired = db.execute('DELETE FROM metric_visits WHERE day<?', (midnight(now)-29*DAY,)).rowcount
+    expired += db.execute('DELETE FROM metric_interviews WHERE at<=?', (now-LIFETIME,)).rowcount
+    if expired:
+        cleanup(db)
     db.execute('DELETE FROM metric_logins WHERE at<=?', (now-LIFETIME,))
     db.execute('DELETE FROM metric_rate WHERE expires<=?', (now,))
     db.execute('DELETE FROM metric_revoked WHERE expires<=?', (now,))
@@ -144,18 +164,62 @@ def validate(data):
           and data.get('route') in ROUTES and number(data.get('seq'), 1, 2**31-1),
           400, message)
     fields = EVENT_FIELDS.copy()
+    if kind == 'start' and 'test' in data:
+        fields.add('test')
+        check(type(data['test']) is bool, 400, message)
     if kind in ('beat', 'end') or 'seconds' in data:
         fields.add('seconds')
         check(number(data.get('seconds'), 0, 2**31-1), 400, message)
     if kind == 'interview':
         fields.update(('summary', 'share'))
         r = data.get('summary')
-        check(data.get('share') is True and isinstance(r, dict) and set(r) == SUMMARY_FIELDS
+        check(data.get('share') is True and isinstance(r, dict) and set(r) in (SUMMARY_FIELDS, SUMMARY_FIELDS | MORE_FIELDS)
               and identifier(r['id']) and number(r['turns'], 1, 10000)
               and number(r['total'], 0, 2000)
               and all(number(r[k], 0, r['total']) for k in CATEGORIES)
               and sum(r[k] for k in CATEGORIES) == r['total'], 400, message)
+        if 'revision' in r:
+            g = r['general']
+            check(type(r['test']) is bool and number(r['revision'], 1, 2**31-1)
+                  and r['stage'] in ('local', 'hybrid', 'manual')
+                  and (r['revision'] != 1 or r['stage'] == 'local')
+                  and isinstance(g, list) and len(g)==5
+                  and all(number(v, 0, r[k]) for v,k in zip(g, COUNTS[1:]))
+                  and sum(g[1:]) == g[0] and number(r['unknown'], 0, r['total'])
+                  and number(r['absent'], 0, r['review'])
+                  and r['absent']+r['unknown'] <= r['total'], 400, message)
     check(set(data) == fields, 400, message)
+
+
+def interview(db, raw, owner, item, now):
+    # A token is unique to a consented assessment. Revisions do not create
+    # extra visits, move the original date, or extend data retention.
+    key = digest('interview:' + raw + ':' + item['id'])
+    values = tuple(item[k] for k in COUNTS)
+    version = item.get('revision', 1)
+    if version == 1:
+        new = db.execute('INSERT OR IGNORE INTO metric_interviews VALUES(?,?,?,?,?,?,?,?,?)',
+                         (key, owner, now, *values)).rowcount
+        if new and 'revision' in item:
+            db.execute('INSERT INTO metric_assessments VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+                       (key, version, 'local', item['test'], now, *values, *item['general'],
+                        item['unknown'], item['absent']))
+            if item['test']:
+                db.execute('INSERT INTO metric_simulations VALUES(?)', (key,))
+        return {'ok':True}
+    previous = db.execute('''SELECT a.revision,a.turns,a.test FROM metric_assessments a
+                             JOIN metric_interviews i ON i.item=a.item
+                             WHERE a.item=? AND i.owner=?''', (key,owner)).fetchone()
+    check(previous is not None, 409, '初评未收到或统计已过保留期限。')
+    check(previous[1] == item['turns'] and previous[2] == item['test'], 400, '更新与原始问诊不符。')
+    if previous[0] < version:
+        db.execute('''UPDATE metric_assessments SET revision=?,stage=?,updated=?,gtotal=?,gok=?,
+                      gpartial=?,greview=?,gmiss=?,unknown=?,absent=? WHERE item=?''',
+                   (version,item['stage'],now,*item['general'],item['unknown'],item['absent'],key))
+        db.execute('''UPDATE metric_interviews SET total=?,ok=?,partial=?,review=?,miss=?
+                      WHERE item=? AND owner=?''', (*values[1:],key,owner))
+    return {'ok':True}
+
 
 
 def ingest(db, h, data, uid='', verified=False):
@@ -173,33 +237,36 @@ def ingest(db, h, data, uid='', verified=False):
     if kind == 'forget':
         removed = db.execute('DELETE FROM metric_visits WHERE visitor=?', (visitor,)).rowcount
         removed += db.execute('DELETE FROM metric_interviews WHERE owner=?', (owner,)).rowcount
+        if removed:
+            cleanup(db)
         if not removed:
             # Bound unsolicited tombstones without blocking an actual erasure.
             rate(db, now, 'unused:' + (ip or 'unknown'), 240)
-        db.execute('DELETE FROM metric_rate WHERE k=?', (digest('minute:' + visitor),))
+        db.execute('DELETE FROM metric_rate WHERE k IN (?,?)',
+                   (digest('minute:' + visitor),digest('minute:assess:' + visitor)))
         db.execute('INSERT OR REPLACE INTO metric_revoked VALUES(?,?)', (revoked, now+900))
         return {'ok': True}
     if db.execute('SELECT 1 FROM metric_revoked WHERE token=?', (revoked,)).fetchone():
         return {'ok': True}
     rate(db, now, 'address:' + (ip or 'unknown'), 2400)
-    rate(db, now, visitor, 90)
+    if (kind=='interview' and 'revision' in data['summary']) or (kind=='start' and data.get('test')):
+        # Batch assessment uploads have a different allowance than heartbeat events.
+        rate(db, now, 'assess:' + visitor, 360)
+    else:
+        rate(db, now, visitor, 90)
     sid = digest('tab:' + data['session'] + ':' + raw)
     previous = db.execute('''SELECT day,seq,sample_at,reported FROM metric_visits
                      WHERE sid=? ORDER BY day DESC LIMIT 1''', (sid,)).fetchone()
     seq, route = data['seq'], data['route']
     if kind == 'interview':
         check(previous is not None, 409, '缺少已同意的访问记录。')
-        # Hash a fresh random per-assessment ID, never a case or transcript ID.
-        # A delayed packet, redraw or retry cannot inflate the count.
-        item = data['summary']
-        key = digest('interview:' + raw + ':' + item['id'])
-        db.execute('INSERT OR IGNORE INTO metric_interviews VALUES(?,?,?,?,?,?,?,?,?)',
-                   (key, owner, now, *(item[k] for k in COUNTS)))
-        return {'ok': True}
+        return interview(db, raw, owner, data['summary'], now)
     if previous and (kind == 'start' or seq <= previous[1]):
         return {'ok': True}
     if not previous and kind not in ('start', 'view'):
         return {'ok': True}
+    if kind == 'start' and data.get('test'):
+        db.execute('INSERT OR IGNORE INTO metric_test_visits VALUES(?)',(sid,))
     if uid not in app.ACCOUNTS:
         uid = ''
     method = ('github' if verified else 'password') if uid else 'guest'
@@ -237,15 +304,21 @@ def empty():
                 aiCalls=0, aiFailed=0, aiPending=0, aiCost=0, aiInput=0, aiOutput=0)
 
 
-def usage(db, start, summary, daily):
+def usage(db, start, summary, daily, scope='all', page=1):
     """Same metering source as model administration, independent of tracker opt-in."""
     import admin_ai as ai
     ai.tables(db)
     models = {}
-    sql = '''SELECT opened,uid,model,state,inp,outp,charge
-             FROM ai_usage WHERE opened>=? ORDER BY opened DESC,rowid DESC'''
-    calls = []
-    for at, uid, model, state, ni, no, charge in db.execute(sql, (start,)):
+    meta = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='ai_call_meta'").fetchone()
+    extend = ',b.batch,b.sample,b.elapsed' if meta else ',NULL,NULL,NULL'
+    sql = 'SELECT a.opened,a.uid,a.model,a.state,a.inp,a.outp,a.charge'+extend+' FROM ai_usage a '
+    if meta:
+        sql += 'LEFT JOIN ai_call_meta b ON a.ticket=b.ticket '
+    sql += 'WHERE a.opened>=? ORDER BY a.opened DESC,a.rowid DESC'
+    calls, count = [], 0
+    for at, uid, model, state, ni, no, charge, batch, sample, elapsed in db.execute(sql, (start,)):
+        if scope!='all' and bool(batch)!=(scope=='test'):
+            continue
         d = daily.get(midnight(at))
         if d is None:
             continue
@@ -268,9 +341,12 @@ def usage(db, start, summary, daily):
                 row['aiInput'] += ni
                 row['aiOutput'] += no
                 row['aiCost'] += charge
-        if len(calls) < 100:
+        count += 1
+        if batch:
+            summary['testCalls'] += 1
+        if (page-1)*PAGE_SIZE < count <= page*PAGE_SIZE:
             no_usage = pending or (failed and ni == 0)
-            calls.append(dict(at=at, uid=uid, model=model, state=state,
+            calls.append(dict(at=at, uid=uid, model=model, state=state, batch=batch, sample=sample, elapsed=elapsed,
                               input=None if no_usage else ni, output=None if no_usage else no,
                               cost=None if pending else charge/ai.UNIT))
     for m in models.values():
@@ -280,10 +356,62 @@ def usage(db, start, summary, daily):
     return list(models.values()), calls
 
 
+def interviews(db, start, summary, daily, scope, page):
+    # No free text, no countable identity, no pseudonym is exposed to admins.
+    current = dict.fromkeys(COUNTS[1:], 0)
+    initial, general, other = current.copy(), current.copy(), current.copy()
+    summary.update(initial=initial, general=general, other=other, updated=0,
+                   testInterviews=0, segmented=0, unknown=0, absent=0)
+    fields = ','.join('i.'+k for k in COUNTS)
+    sql = '''SELECT i.at,''' + fields + ''',s.item IS NOT NULL,a.updated,a.stage,
+             a.total,a.ok,a.partial,a.review,a.miss,a.gtotal,a.gok,a.gpartial,a.greview,a.gmiss,
+             a.unknown,a.absent,a.revision
+             FROM metric_interviews i LEFT JOIN metric_assessments a ON i.item=a.item
+             LEFT JOIN metric_simulations s ON i.item=s.item
+             WHERE i.at>=? ORDER BY i.at DESC,i.rowid DESC'''
+    records = []
+    for row in db.execute(sql,(start,)):
+        at = row[0]
+        test, updated, stage = row[7:10]
+        if scope!='all' and bool(test)!=(scope=='test'):
+            continue
+        day = daily.get(midnight(at))
+        if day is None:
+            continue
+        result = dict(zip(COUNTS,row[1:7]))
+        for bucket in (summary,day):
+            bucket['interviews'] += 1
+            for k,n in result.items():
+                bucket[k] += n
+        summary['testInterviews'] += test
+        first = dict(zip(COUNTS[1:], row[10:15])) if stage else result
+        for k in initial:
+            initial[k] += first[k]
+        if stage:
+            summary['segmented'] += 1
+            summary['updated'] += int(row[22]>1)
+            summary['unknown'] += row[20]
+            summary['absent'] += row[21]
+            for k,val in zip(COUNTS[1:], row[15:20]):
+                general[k] += val
+                other[k] += result[k]-val
+        if (page-1)*PAGE_SIZE < summary['interviews'] <= page*PAGE_SIZE:
+            entry = dict(at=at, **result)
+            if stage:
+                entry.update(updated=updated, stage=stage, revision=row[22], initial=first,
+                             generalTotal=row[15],generalOK=row[16],unknown=row[20],absent=row[21])
+            if test:
+                entry['test']=True
+            records.append(entry)
+    return records
+
+
 def report(db, uid, role, verified, data):
     check(uid in app.ACCOUNTS and role == app.ACCOUNTS[uid]['role'], 401)
-    check(isinstance(data, dict) and set(data) <= {'days', 'fullIp'}, 400, '请核对统计范围。')
+    check(isinstance(data, dict) and set(data) <= {'days', 'fullIp', 'scope', 'page'}, 400, '请核对统计范围。')
     days, full = data.get('days', 7), data.get('fullIp', False)
+    scope, page = data.get('scope','all'), data.get('page',1)
+    check(scope in ('all','test','regular') and number(page,1,1000000),400,'请核对来源和页码。')
     check(type(days) is int and days in (1, 7, 30) and type(full) is bool, 400, '请核对统计范围。')
     check(not full or (verified is True and role == 'super'), 403, '请先用超级管理员账号通过 GitHub 验证。')
     now = int(time.time())
@@ -291,6 +419,9 @@ def report(db, uid, role, verified, data):
     prune(db, now)
     daily = {day: dict(date=date_label(day), **empty()) for day in range(start, midnight(now)+1, DAY)}
     summary = empty()
+    summary['testCalls'] = 0
+    segment = {'all':'','test':' AND sid IN (SELECT sid FROM metric_test_visits)',
+               'regular':' AND sid NOT IN (SELECT sid FROM metric_test_visits)'}[scope]
 
     def visits(row, numbers):
         visitors, sessions, views, seconds, timed = numbers
@@ -299,7 +430,7 @@ def report(db, uid, role, verified, data):
 
     aggregate = '''count(DISTINCT visitor),count(DISTINCT sid),sum(views),sum(seconds),
                 count(DISTINCT CASE WHEN seconds IS NOT NULL THEN sid END)
-                FROM metric_visits WHERE day>=?'''
+                FROM metric_visits WHERE day>=?''' + segment
     visits(summary, db.execute('SELECT '+aggregate, (start,)).fetchone())
     for day, *stats in db.execute('SELECT day,'+aggregate+' GROUP BY day', (start,)):
         if day in daily:
@@ -307,15 +438,16 @@ def report(db, uid, role, verified, data):
     # Query one contact row per session. Only the most recent page and login
     # state are displayed; the report never exposes persistent pseudonyms.
     recents = []
-    for at, last, route, views, seconds, ip, account, method in db.execute('''
+    for at, last, route, views, seconds, ip, account, method, test in db.execute('''
         WITH totals AS (
             SELECT sid,min(at) AS first,max(day) AS recent,sum(views) AS pv,sum(seconds) AS duration
-            FROM metric_visits WHERE day>=? GROUP BY sid
-        ) SELECT t.first,v.last,v.route,t.pv,t.duration,v.ip,v.uid,v.method
+            FROM metric_visits WHERE day>=?''' + segment + ''' GROUP BY sid
+        ) SELECT t.first,v.last,v.route,t.pv,t.duration,v.ip,v.uid,v.method,
+          v.sid IN (SELECT sid FROM metric_test_visits)
           FROM totals t JOIN metric_visits v ON v.sid=t.sid AND v.day=t.recent
           ORDER BY v.last DESC,v.rowid DESC LIMIT 100''', (start,)):
         recents.append(dict(at=at, last=last, route=route, views=views, seconds=seconds,
-                            ip=display_ip(ip, full), uid=account, method=method))
+                            ip=display_ip(ip, full), uid=account, method=method, test=bool(test)))
     for day, cnt in db.execute('''SELECT ((at+28800)/86400)*86400-28800, count(*)
             FROM metric_logins WHERE at>=? GROUP BY 1''', (start,)):
         if day in daily:
@@ -324,22 +456,11 @@ def report(db, uid, role, verified, data):
     logins = [dict(at=at, uid=account, method=method, ip=display_ip(ip, full))
               for at, account, method, ip in db.execute('''SELECT at,uid,method,ip
               FROM metric_logins WHERE at>=? ORDER BY at DESC,rowid DESC LIMIT 100''', (start,))]
-    for day, cnt, *counts in db.execute('''SELECT ((at+28800)/86400)*86400-28800,
-            count(*),sum(turns),sum(total),sum(ok),sum(partial),sum(review),sum(miss)
-            FROM metric_interviews WHERE at>=? GROUP BY 1''', (start,)):
-        if day in daily:
-            daily[day]['interviews'] = cnt
-            summary['interviews'] += cnt
-            for key, n in zip(COUNTS, counts):
-                daily[day][key] = n
-                summary[key] += n
-    interviews = [dict(at=row[0], **dict(zip(COUNTS, row[1:])))
-                  for row in db.execute('''SELECT at,turns,total,ok,partial,review,miss
-                    FROM metric_interviews WHERE at>=? ORDER BY at DESC,rowid DESC LIMIT 100''',
-                                        (start,))]
-    models, calls = usage(db, start, summary, daily)
+    records=interviews(db,start,summary,daily,scope,page)
+    models,calls=usage(db,start,summary,daily,scope,page)
     return dict(days=days, generatedAt=now, fullIp=full, summary=summary, daily=list(daily.values()),
-                visits=recents, logins=logins, interviews=interviews, models=models, calls=calls)
+                scope=scope, page=page, pageSize=PAGE_SIZE, visits=recents, logins=logins,
+                interviews=records, models=models, calls=calls)
 
 
 if __name__ == '__main__':

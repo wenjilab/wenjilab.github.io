@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.4.0','2026-12-29','问答证据、混合判读与复核追踪',
+  '分别呈现护生提问、患者回答和病历采纳情况。改进口语主诉、跨轮追问和不详回答的识别。分开查看一般资料和其余考点。主站管理模式默认选用 DeepSeek V4.1 Flash，问诊统计区分初评、复核与模拟数据，模型用量支持查看批次与耗时。'],
  ['3.3.0','2026-12-28','独立管理看板与混合判读试点',
   '主站集中管理病历模板、清单版本、修订记录和模型用量。可选择分享访问统计和问诊计数。管理员可用脱敏模拟问答复核模型判读。改进痰色等证据识别，首页增加北京时间和节气。'],
  ['3.1.0','2026-12-27','管理员模式与病例署名',

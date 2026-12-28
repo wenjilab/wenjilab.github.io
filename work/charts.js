@@ -30,7 +30,7 @@ function radar(rows){
  const y=29+i*42;
  return hit('group',z.name,z.name,textAt(6,y,cut(z.name,9),{a:'start'})+`<rect x="145" y="${y-12}" width="216" height="12" fill="#e9f0fa" rx="6"/><rect x="145" y="${y-12}" width="${216*z.ok/z.total}" height="12" fill="${plotInk.ok}" rx="6"/>`+textAt(450,y,z.ok+'/'+z.total+'  '+percent(z.ok,z.total),{a:'end',w:650}))}).join(''),'按主题展示资料充分率')
  }
- const n=dimensions.length,x=240,y=n===5?181:176,R=n===5?122:109,coord=(i,ratio)=>[x+R*ratio*Math.sin(2*i*Math.PI/n),y-R*ratio*Math.cos(2*i*Math.PI/n)],polygon=v=>dimensions.map((g,i)=>coord(i,v(i,g)).map(a=>a.toFixed(1)).join(',')).join(' ');
+ const n=dimensions.length,x=240,y=181,R=99,coord=(i,ratio)=>[x+R*ratio*Math.sin(2*i*Math.PI/n),y-R*ratio*Math.cos(2*i*Math.PI/n)],polygon=v=>dimensions.map((g,i)=>coord(i,v(i,g)).map(a=>a.toFixed(1)).join(',')).join(' ');
  let s='';
  for(let k=5;k>0;k--)s+=`<polygon points="${polygon(()=>k/5)}" fill="${k%2?'#f2f7fc':'#fcfdff'}" stroke="#c9dcef" stroke-linejoin="round"/>`;
  dimensions.forEach((z,i)=>{const [a,b]=coord(i,1);s+=`<path d="M${x} ${y}L${a} ${b}" stroke="#cddeee"/>`});
@@ -39,7 +39,10 @@ function radar(rows){
  if(prev)s+=`<polygon points="${polygon((i,z)=>prev[i].ok/prev[i].total)}" stroke="#c0761e" stroke-width="2.6" stroke-dasharray="6 5" fill="none"/>`;
  dimensions.forEach((z,i)=>{
  const [a,b]=coord(i,z.ok/z.total),[lx,ly]=coord(i,1),rad=i*2*Math.PI/n;
- const tx=lx+Math.sin(rad)*55,ty=ly-29*Math.cos(rad)-4;
+ const vertical=Math.cos(rad);
+ const side=Math.abs(vertical)<.4;
+ const tx=side?(Math.sin(rad)<0?63:417):lx+Math.sin(rad)*(n>=7?83:72);
+ const ty=side?ly-8:ly+(vertical>0?-49:35);
  s+=hit('group',z.name,z.name+' · '+z.ok+'/'+z.total,`<circle cx="${a}" cy="${b}" r="5.2" fill="white" stroke="#15587f" stroke-width="3"/><rect x="${tx-62}" y="${ty-18}" width="124" height="44" fill="#ffffff" fill-opacity="0"/>`+textAt(tx,ty,cut(z.name,7),{f:17,w:650})+textAt(tx,ty+21,percent(z.ok,z.total)+'  ('+z.ok+'/'+z.total+')',{c:'#15587f',w:600,f:16}));
  });
  return svg('radar',480,355,s,'按各主题纳入的细项数计算资料充分率')

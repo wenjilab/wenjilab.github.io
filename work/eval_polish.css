@@ -153,3 +153,15 @@
  #app .eval-draft .draft-line>*{margin-right:8px}
 }
 #app .wp-guide-tools{font-size:14px;margin-top:8px;color:#225f92}#app .wp-guide-tools summary{cursor:pointer;width:fit-content}
+/* v3.4 Separate collection from documentation, including at lecture scale. */
+.wj-profile,.wj-decision{display:flex;align-items:center;flex-wrap:wrap;gap:12px 25px;line-height:1.65;color:#36536d;font-size:14px;margin:10px 0 17px}
+.wj-profile>span{display:flex;align-items:center;gap:9px}
+.wj-profile b{color:#193e5d;font-variant-numeric:tabular-nums}
+.wj-profile small{font-size:13px;color:#52687c;margin-left:auto}
+.wj-progress{height:5px;width:75px;background:#dce7f0;border-radius:9px;overflow:hidden}.wj-progress i{display:block;height:100%;background:#217c77}
+.wj-profile>span+span i{background:#316692}
+.wj-decision{background:#eff5fa;padding:14px;border-radius:10px;justify-content:space-between;gap:9px}
+.wj-decision dd{font-weight:650;margin:2px 0 0;color:#123955}
+.wj-decision dt,.wj-sub{display:block;font-size:12px;color:#475f75}
+.wj-sub{margin-top:5px}
+@media(max-width:670px){.wj-profile{gap:5px 10px}.wj-profile>span{width:100%}.wj-profile small{margin:3px 0 0}.wj-progress{flex:1}.wj-decision{padding:12px 8px;font-size:13px}}

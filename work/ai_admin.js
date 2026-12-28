@@ -34,7 +34,7 @@ async function mountAiAdmin(root,account,expire){
   return error?.message||'管理服务暂不可用，请稍后重试。'
  }
  function header(){
-  root.innerHTML='<div class="wa-lead"><div><h1>模型管理</h1><p>阿里云百炼 · 北京　/　教学管理试用</p></div>'+btn('refresh','刷新用量')+'</div>'+
+  root.innerHTML='<div class="wa-lead"><div><h1>模型管理</h1><p>阿里云百炼 · 北京　/　教学判读与测试</p></div>'+btn('refresh','刷新用量')+'</div>'+
    '<div class="wam" id="wam-panel"><div role="status" aria-live="polite" id="wam-notice" hidden></div>'+
    '<div class="wam-grid"><section class="wa-box" id="wam-config">正在读取服务配置…</section>'+
    '<section class="wa-box" id="wam-meter"><h2>调用与预算</h2><p>等待后台返回用量。</p></section></div>'+
@@ -50,7 +50,7 @@ async function mountAiAdmin(root,account,expire){
    '<form id="wam-form"><fieldset id="wam-settings"><div class="wam-fields">'+
    '<label>初次判读<select id="wam-primary"'+lock(!verified)+'>'+modelOptions(s.primary)+'</select></label>'+
    '<label>疑难复核<select id="wam-secondary"'+lock(!verified)+'>'+modelOptions(s.secondary)+'</select></label>'+
-   input('daily','每日限额（元）',s.daily)+input('limit','累计限额（元）',s.limit)+'</div>'+
+   input('daily','常规日限额（元）',s.daily)+input('limit','累计限额（元）',s.limit)+'</div>'+
    '<div class="wam-checks">'+checkbox('enabled','启用模型调用',s.enabled,!superUser||(!s.enabled&&(!verified||!s.configured)))+
    checkbox('review','启用二次复核',s.review,!superUser||(!s.review&&!verified))+'</div>'+
    (!s.configured?'<p>需在服务器配置百炼密钥。此处不接收或显示密钥。</p>':'')+
@@ -61,19 +61,19 @@ async function mountAiAdmin(root,account,expire){
  function meter(){
   const s=stat;
   if(!s){$m('meter').innerHTML='<h2>调用与预算</h2><p>暂无用量数据，请稍后刷新。</p>';return}
-  const totals=[['今日已计',s.today,s.daily],['累计已计',s.spent,s.limit],['待结算预留',s.reserved]];
+  const totals=[['今日已计',s.today],['累计已计',s.spent,s.limit],['待结算预留',s.reserved]];
   $m('meter').innerHTML='<div class="wam-head"><h2>调用与预算</h2><small>人民币 · 北京时间</small></div>'+
    '<dl class="wam-budget">'+totals.map(([label,value,cap])=>'<div><dt>'+label+'</dt><dd>'+money(value)+(cap?'<small> / '+money(cap)+'</small>':'')+'</dd></div>').join('')+'</dl>'+
    '<div class="wam-scroll" tabindex="0" aria-label="各模型调用统计"><table><thead><tr><th>模型</th><th>调用</th><th>失败</th><th>输入</th><th>输出</th><th>费用</th></tr></thead><tbody>'+
    models.map(m=>{const row=s.usage.find(r=>r.model===m.id)||{calls:0,failed:0,input:0,output:0,cost:0};
     return '<tr><th scope="row">'+esc(m.label)+'</th>'+[row.calls,row.failed,row.input,row.output].map(n=>'<td>'+amount(n)+'</td>').join('')+'<td>'+money(row.cost)+'</td></tr>'
-   }).join('')+'</tbody></table></div><p>输入、输出按 Token 统计。费用为用量估算，实际扣款以百炼账单为准。达到限额后仍可进行本地评价。</p>'+
+   }).join('')+'</tbody></table></div><p>输入、输出按 Token 统计。费用为用量估算，实际扣款以百炼账单为准。常规日限额用于账号密码登录的调用。GitHub 验证后的管理测试及服务器授权的专项批次可使用全部剩余累计额度。每份均提交完整问答与所选口述清单。</p>'+
    '<small>判读版本 '+esc(s.version)+'　·　规则 '+esc(RULES_VERSION)+'</small>'
  }
  const settings=()=>({primary:$m('primary').value,secondary:$m('secondary').value,daily:$m('daily').valueAsNumber,limit:$m('limit').valueAsNumber,
   enabled:$m('enabled').checked,review:$m('review').checked});
  const changed=()=>superUser&&stat&&Object.entries(settings()).some(([key,v])=>v!==stat[key]);
- const runAllowed=()=>stat?.configured&&stat.enabled&&!changed()&&stat.today+stat.reserved<stat.daily&&stat.spent+stat.reserved<stat.limit;
+ const runAllowed=()=>stat?.configured&&stat.enabled&&!changed()&&(stat.fullBudget||(stat.regularToday??(stat.today+stat.reserved))<stat.daily)&&stat.spent+stat.reserved<stat.limit;
  function canRun(){
   if(!$m('run'))return;
   $m('run').disabled=busy||!runAllowed()||!$m('consent').checked;
@@ -82,7 +82,7 @@ async function mountAiAdmin(root,account,expire){
   root.querySelector('[data-aim="refresh"]').disabled=busy;
   if($m('settings'))$m('settings').disabled=busy;
   $m('stop').hidden=!comparing;
-  $m('blocked').textContent=!stat?'未读取到服务配置。':changed()?'请先保存设置或刷新用量。':!stat.configured?'密钥未配置，仅显示规则结果。':!stat.enabled?'模型调用已关闭。':!runAllowed()?'试用额度不足或仍有待结算请求。':''
+  $m('blocked').textContent=!stat?'未读取到服务配置。':changed()?'请先保存设置或刷新用量。':!stat.configured?'密钥未配置，仅显示规则结果。':!stat.enabled?'模型调用已关闭。':!runAllowed()?'可用额度不足或仍有待结算请求。':''
  }
  function testView(){
   const {src}=trial();

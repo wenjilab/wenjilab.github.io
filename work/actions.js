@@ -156,7 +156,7 @@ document.addEventListener('click',async e=>{
  if(status==='miss'&&!note){$('feedbackErr').textContent='请填写确认漏问的理由。';return}
  if(!status)delete s.manual[v];else s.manual[v]={status,turn,note};
  const o=analysis();if(status&&!o.rows.find(r=>r.id===v)?.reviewed){if(old)s.manual[v]=old;else delete s.manual[v];$('feedbackErr').textContent=o.warnings.at(-1)||'当前证据不支持这一结论。';return}
- shut();draw();inform('复核已应用，图表和明细已同步');break}
+ shut();draw();visitStats.update(s);inform('复核已应用，图表和明细已同步');break}
  case 'svg':if($(v))saveSvg(v);break;
  case 'enlarge':if($(v))modal(({radar:'问诊主题充分率',network:'问诊关系网络图',timeline:'问诊话轮轨迹'})[v],'<div class="largePlot">'+$(v).outerHTML.replace('id="'+v+'"','id="bigplot"')+'</div>',btn('svg','导出 SVG','download','',v)+btn('close','关闭','','primary'),'zoom');break;
  case 'doc':docTab=v;draw();break;

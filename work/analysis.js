@@ -120,7 +120,7 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
     const assigned=example&&contextMap[id]?contextMap[id].map(n=>crossRef.get(n)):z?.triggers||[];
     let context=sortIds(assigned),evidence=sortIds(z?.evidence||[...(f?.answers||[]),...(f?.asked||[]),...(f?.verified||[]),...(f?.uncertain||[]).map(u=>u.turn)]);
     evidence=evidence.filter(t=>byTurn.get(t).role===role);
-    let reviewed=false,spoken=false,status='review',value='',reason='',hint=hints[id]||minimum||'对照本项要求，结合原话复核。';
+    let reviewed=false,spoken=false,parts,information,status='review',value='',reason='',hint=hints[id]||minimum||'对照本项要求，结合原话复核。';
     let label=z?.state||f?.status;
     const absent=!c.value&&!(example&&c.trial);
     if(source==='document'){
@@ -130,7 +130,7 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
     }else if(!turns.length){
       status='skip';reason='尚无问答可供核对。';
     }else if(clinical?.byId.has(id)){
-      ({status,value,evidence,context,reason,spoken=false}=clinical.byId.get(id));
+      ({status,value,evidence,context,reason,spoken=false,parts,information}=clinical.byId.get(id));
       context.push(...matches.map(t=>t.id));
     }else if(!f){
       context=matches.map(t=>t.id);
@@ -162,13 +162,13 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
       status='review';value='';reason='本项定义或判读条件已变更，请按新要求复核原话。'
     }
     if(manual&&source!=='document'&&mode!=='closed'&&turns.length&&['ok','partial','miss','review','skip'].includes(manual.status)){
-      const hasTurn=marked&&marked.role===role&&!noAnswer(marked.a)&&substantiveReply(marked.a)&&!f?.uncertain?.some(e=>e.turn===marked.id&&!f.evidence.some(x=>x.turn===marked.id));
+      const hasTurn=marked&&marked.role===role&&!unknownFor(c,marked)&&!noAnswer(marked.a)&&substantiveReply(marked.a)&&!f?.uncertain?.some(e=>e.turn===marked.id&&!f.evidence.some(x=>x.turn===marked.id));
       if(manual.status==='ok'&&!hasTurn){
         warnings.push(name+'需关联来源相符且有明确回答的原话，未采用本次充分判定。');
       }else if(manual.status==='miss'&&(!complete||badTranscript||absent||['off','inaudible','refused'].includes(label))){
         warnings.push(name+'缺少完整可评条件，未采用本次漏问判定。');
       }else{
-        status=manual.status;reviewed=true;spoken=false;
+        status=manual.status;reviewed=true;spoken=false;parts=undefined;information=undefined;
         reason='教师复核'+(String(manual.note??'').trim()?' · '+String(manual.note).trim():'');
         if(hasTurn&&['ok','partial'].includes(status)){
           context.push(...evidence);evidence=[marked.id];value=marked.a;
@@ -180,7 +180,19 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
       }
     }
     context=sortIds(context).filter(n=>!evidence.includes(n));
-    return {id,code,name,group,status,reason,value,evidence,context,hint,source,minimum,mode,row,reviewed,spoken};
+    const na=['document','skip'].includes(status);
+    const candidate=sortIds([...(f?.asked||[]),...(f?.verified||[]),...matches.map(t=>t.id)]);
+    const oral=clinical?.byId.get(id);
+    const askedTurns=na?[]:sortIds(candidate.concat(oral?.askedTurns||[],oral?.spoken?oral.evidence:[],oral?.information==='unknown'?oral.evidence:[]));
+    const uncertain=information==='unknown'||label==='unknown'||status==='partial'&&!value&&evidence.some(n=>unknownFor(c,byTurn.get(n)));
+    if(!information)information=status==='miss'?'absent':status==='partial'&&uncertain?'unknown':
+      status==='review'&&!reviewed&&complete&&!badTranscript&&!askedTurns.length&&!evidence.length&&
+       (label==='candidate'||oral?.reason?.startsWith('未识别到来源相符'))?'absent':status;
+    const ask=na?'na':status==='miss'?'none':askedTurns.length?
+      (askedTurns.length>1||f?.verified?.length||evidence.some(i=>i<askedTurns[0])?'follow':'direct'):
+      label==='vol'&&status==='ok'?'volunteer':information==='absent'?'none':'uncertain';
+    return {id,code,name,group,status,reason,value,evidence,context,hint,source,minimum,mode,row,reviewed,spoken,
+      ask,askedTurns,information,...(parts?{parts}:{})};
   });
   const rank=r=>keyOrder.includes(r.id)?keyOrder.indexOf(r.id):r.status==='document'?200:100;
   rows.sort((a,b)=>rank(a)-rank(b));
@@ -189,7 +201,11 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
   // A copied or unrelated template must not fall through to the COPD
   // supplementary-record path just because it has no matching rules.
   const manualOnly=!copd&&!d&&!!(template?.profile||template?.config);
-  assessmentSources.set(out,{copd,result,blocked,clinical,manualOnly});
+  assessmentSources.set(out,{copd,result,blocked,clinical,manualOnly,complete:complete&&!badTranscript});
   if(session.hybrid)WenjiAI.merge(out,session,plan,custom);
+  // Only rows that the actual report generator can substantiate count as
+  // printable. Unscored supplements are never counted as oral achievements.
+  const recorded=new Set(assessmentRows(out).filter(r=>!r.supplement).map(r=>r.id));
+  for(const r of rows)r.recordable=recorded.has(r.id);
   return out;
 }

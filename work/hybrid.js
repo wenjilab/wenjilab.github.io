@@ -1,6 +1,7 @@
 // Paid inference is always an explicit, authenticated request on the main site.
 // No fetch at import / redraw. Only the typed transcript and the oral rubric travel.
 const WenjiAI=(()=>{
+ const defaultModel='deepseek-v4.1-flash-1214';
  const models=[
   {id:'qwen3.8-flash',label:'千问 3.8 Flash'},
   {id:'qwen3.7-plus-2026-05-26',label:'千问 3.7 Plus'},
@@ -123,6 +124,48 @@ const WenjiAI=(()=>{
   const rubric=new Map(items.map(c=>[c.id,c]));
   return new Map(packet.items.map(m=>[m.id,checkOralEvidence(rubric.get(m.id),m,turns)]))
  }
+ // A quotation from the chief complaint can precede the two targeted
+ // questions. Count it only as context. The recorded evidence remains the
+ // independently matched, verbatim replies for this specific criterion.
+ function combinedAgreement(r,m,turns){
+  if(r.status!=='ok'||r.parts?.length!==2||m.state!=='ok'||m.subject!=='self'||!m.quote.trim())return false;
+  if(!r.evidence.every(n=>m.q.includes(n)&&m.a.includes(n)))return false;
+  return m.a.some(n=>{
+   const t=turns[n-1];
+   return n<r.evidence[0]&&openingQuestion(t.q)&&t.a.includes(m.quote)&&compatibleReply(r,t)&&!unknownFor(r,t)
+  })
+ }
+ function separateEvidence(r,models,out){
+  // A prompt citation is not a response and does not authorize printing.
+  // Preserve the local question act when a provider omits its citations.
+  const all=ns=>uniq(ns).sort((x,y)=>x-y);
+  const cited=models.filter(m=>m.subject!=='other'&&!['na','conflict','absent'].includes(m.state));
+  const agreeing=cited.filter(m=>m.a.some(n=>r.evidence.includes(n)));
+  const questions=agreeing.filter(m=>['direct','follow'].includes(m.ask)).flatMap(m=>m.q)
+   .filter(n=>r.evidence.includes(n)&&!openingQuestion(out.turns[n-1].q));
+  if(questions.length&&r.ask!=='volunteer'){
+   r.askedTurns=all([...r.askedTurns,...questions]);
+   if(r.ask!=='follow')r.ask=r.askedTurns.length>1||agreeing.some(m=>m.ask==='follow')?'follow':'direct'
+  }
+  if(models.every(m=>!suspect(r,m,out.turns)||combinedAgreement(r,m,out.turns)))return;
+  // Uncertainty remains evidence of a question, including when an external
+  // classifier treats the same negative/uncertain sentence as sufficient.
+  if(r.information==='unknown'&&!r.value&&r.evidence.length){
+   r.status='partial';return
+  }
+  if(r.status==='partial'&&!r.value&&models.every(m=>['partial','unknown'].includes(m.state)&&m.subject!=='other'))return;
+  // Agreement that a literal reply covers only part of a requirement.
+  // The print path still needs a separately grounded value for this row.
+  if(r.status==='partial'&&r.spoken&&r.value&&models.every(m=>m.state==='partial'&&m.subject==='self'&&m.quote.trim()&&
+    r.evidence.some(n=>m.a.includes(n)&&out.turns[n-1].a.includes(m.quote))))return;
+  const missing=r.information==='absent'&&!r.askedTurns.length&&assessmentSources.get(out)?.complete&&
+    models.every(m=>m.state==='absent'&&m.ask==='none'&&!m.q.length&&!m.a.length);
+  r.context=all([...r.context,...r.evidence]);
+  r.status='review';r.evidence=[];r.value='';r.spoken=false;delete r.parts;
+  r.information=missing?'absent':'review';
+  if(!r.askedTurns.length)r.ask=missing?'none':'uncertain';
+  r.reason=missing?'完整问答中未定位到该项，需教师核实是否漏问。':'请对照本次问答原文核实，模型建议尚未计分或写入病历。'
+ }
  function merge(out,session,plan,custom){
   const h=session.hybrid,items=rubric(plan,custom);
   if(h.bind!==bind(plan,session,items)){
@@ -144,12 +187,8 @@ const WenjiAI=(()=>{
    r.ai={first:a,second:b,initial:r.status};
    if(r.reviewed||r.status==='skip'||r.status==='document')continue;
    r.context=uniq([...r.context,...[a,b].filter(Boolean).flatMap(x=>[...x.q,...(x.rawQ||[]),...x.a])]).filter(n=>!r.evidence.includes(n)).sort((x,y)=>x-y);
-   if(!suspect(r,a,out.turns)&&!suspect(r,b,out.turns))continue;
-   if(r.status==='partial'&&[a,b].filter(Boolean).every(m=>['partial','unknown'].includes(m.state)&&m.subject!=='other')&&!r.value)continue;
-   // Quarantine conflicts, including false positives from the rule bank.
-   r.context=uniq([...r.context,...r.evidence]).sort((x,y)=>x-y);
-   r.status='review';r.evidence=[];r.value='';r.spoken=false;pending++;
-   r.reason='请对照本次问答原文核实，模型建议尚未计分或写入病历。'
+   separateEvidence(r,[a,b].filter(Boolean),out);
+   if(r.status==='review')pending++
   }
   out.hybrid={first,second,pending,at:h.at,fallback:h.fallback===true};
  }
@@ -174,7 +213,9 @@ const WenjiAI=(()=>{
  }
  function clear(){
   if(cur()?.hybrid&&confirm('清除本次模型判读并恢复本地结果？教师复核意见会保留。')){
-   delete cur().hybrid;draw()
+   delete cur().hybrid;
+   if(typeof visitStats!=='undefined')visitStats.update?.(cur());
+   draw()
   }
  }
  let busy=false;
@@ -184,7 +225,7 @@ const WenjiAI=(()=>{
   const source=analyze(plan,{...s,hybrid:null},w.custom),turns=onlyTurns(source.turns);
   const current=()=>cur()===s&&wk()===w&&plan===w.p&&pilot()&&binding===bind(plan,s,rubric(plan,w.custom));
   checkFields(items,turns);
-  const cfg=await status();
+  const cfg={primary:defaultModel,...await status()};
   if(!current())return;
   if(!cfg.enabled||!cfg.configured)fail('模型服务未启用，请在主站「模型管理」中核对配置。');
   modal('混合判读 · 模拟教学',
@@ -210,10 +251,12 @@ const WenjiAI=(()=>{
      try{data.second=await run(cfg.secondary,held,turns)}catch{data.fallback=true}
     }
     if(!current())return;
-    s.hybrid=data;if(go.isConnected)shut();draw();inform('判读完成。分歧项请按原文复核。')
+    s.hybrid=data;
+    if(typeof visitStats!=='undefined')visitStats.update?.(s);
+    if(go.isConnected)shut();draw();inform('判读完成。分歧项请按原文复核。')
    }catch(e){msg.textContent='未替换原有结果。'+e.message;if(!go.isConnected)inform('本次判读未完成，已保留原结果。')}
    finally{busy=false}
   }
  }
- return {models,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
+ return {models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
 })();

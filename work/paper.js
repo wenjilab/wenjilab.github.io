@@ -58,7 +58,12 @@ function assessmentRows(out,selected){
   if((r.status!=='ok'&&!(r.spoken&&r.status==='partial'))||r.mode==='closed'||!Array.isArray(r.evidence)||!r.value||!S.forms.has(r.row)||r.row===58)continue;
   const role=r.source==='patient'?'患者':r.source==='family'?'家属':'';
   if(!role)continue;
-  const evidence=r.reviewed||r.spoken?r.evidence.filter(id=>{
+  // A multi-turn entry is a sequence of literal replies. Check each
+  // citation separately and reject the whole entry if even one is stale.
+  const evidence=r.parts ? (Array.isArray(r.parts)&&r.parts.length===r.evidence.length&&
+   r.parts.map(x=>x.text).join('　')===r.value&&r.parts.every((x,i)=>{
+    const t=byId.get(x.turn);return r.evidence[i]===x.turn&&t?.role===role&&t.a===x.text&&substantiveReply(t.a)
+   })?r.evidence:[]) : r.reviewed||r.spoken?r.evidence.filter(id=>{
     const t=byId.get(id);
     return t?.role===role&&(r.spoken?t.a.includes(r.value):t.a===r.value)&&substantiveReply(t.a)
   }):proof(facts[r.id],role,r.value).filter(id=>r.evidence.includes(id));

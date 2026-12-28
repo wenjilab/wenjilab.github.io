@@ -38,6 +38,27 @@ function newRecord(title,raw,complete){
  const s=initSession('u'+newKey(),label,raw,complete);
  analysis(s);wk().sessions.push(s);wk().sid=s.id;dataScope=dataQuery='';clearFilters();analysisTab='charts'
 }
+function assessmentDecision(r){
+ const ask=({direct:'主动询问',follow:'追问核实',volunteer:'主动披露',none:'未见提问',uncertain:'待核对提问',na:'不适用'})[r.ask]||'待核对提问';
+ const info=({ok:'回答充分',partial:'部分取得',unknown:'已问不详',absent:'未见资料',review:'资料待复核',skip:'不适用',document:'查阅资料'})[r.information]||states[r.status];
+ const paper=r.recordable?(r.status==='partial'?'注明待补问':'采纳证据'):'暂不写入';
+ return {ask,info,paper}
+}
+function outcomeSplit(out){
+ const a=eligible(out.rows),g=a.filter(r=>r.group==='基本信息与资料来源'),clinical=a.filter(r=>r.group!=='基本信息与资料来源');
+ if(!g.length||!clinical.length)return '';
+ function score(label,rows){
+  const n=rows.filter(r=>r.status==='ok').length;
+  return '<span>'+label+'<b>'+n+' / '+rows.length+'</b><span class="wj-progress" aria-hidden="true"><i style="width:'+100*n/rows.length+'%"></i></span>'+percent(n,rows.length)+'</span>'
+ }
+ return '<div class="wj-profile" aria-label="分项资料充分率">'+score('一般资料',g)+score('其余问诊',clinical)+
+ '<small>已问不详 '+a.filter(r=>r.information==='unknown').length+'　·　未见资料 '+a.filter(r=>r.information==='absent').length+'　·　确认漏问由教师判定</small></div>'
+}
+function decisionBlock(r){
+ if(['document','skip'].includes(r.status))return '';
+ const d=assessmentDecision(r);
+ return '<dl class="wj-decision"><div><dt>护生提问</dt><dd>'+d.ask+'</dd></div><div><dt>取得资料</dt><dd>'+d.info+'</dd></div><div><dt>写入病历</dt><dd>'+d.paper+'</dd></div></dl>'
+}
 function stats(out){
  const z=counts(out.rows),n=eligible(out.rows).length;
  const pending=n>0&&z.review===n;
@@ -56,9 +77,9 @@ function resultsPage(){
  if(analysisTab==='compare')return html+comparison();
  if(out.warnings.length)html+=note(esc(out.warnings.join(' ')));
  if(analysisTab==='review')return html+contrast(out);
- if(analysisTab==='charts')html+=WenjiAI.banner(s,out)+stats(out)+charts(out);
+ if(analysisTab==='charts')html+=WenjiAI.banner(s,out)+stats(out)+outcomeSplit(out)+charts(out);
  if(analysisTab==='detail')html+=detailList(out);
- return html+`<div class="between wrap footnote"><span>${isSample(s)?esc(labelDesc(s.id))+' · ':''}充分率包含主动披露的信息。待复核项需人工确认，不作为考试成绩。</span>${btn('logic','查看统计口径','info','link')}</div>`
+ return html+`<div class="between wrap footnote"><span>${isSample(s)?esc(labelDesc(s.id))+' · ':''}充分率包含患者主动披露的资料。已问不详不作漏问。待复核项需人工确认，不作为考试成绩。</span>${btn('logic','查看统计口径','info','link')}</div>`
 }
 // Keep the original plain text, including newlines, for copy and TXT export.
 function evidencedDraft(out){
@@ -97,7 +118,7 @@ function detailList(out){
  return `<section class="panel outcome-table checks"><div class="between toolbar wrap">
  <h3>考点明细 <small>${detailFilter||detailGroup?'已筛选 '+filtered.length+' / '+out.rows.length+' 项':summary}</small></h3>
  <div class="row wrap">${sel('detailGroup',[['','全部主题'],...groups.map(v=>[v,v])],detailGroup,'选择主题')}${sel('detailFilter',[['','全部状态'],...objectList(states).map(([id,name])=>[id,name+' '+c[id]])],detailFilter,'选择状态')}${btn('clearFilter','重置','','link')}</div></div>
- ${filtered.length?`<div class="scroll"><table><thead><tr><th>问诊细项</th><th>判定</th><th>采集内容或判定说明</th><th>证据轮次</th><th>复核</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><button class="namebtn"${act('detail',r.id)}>${esc(r.name)}<small>${esc(r.code)} · ${esc(r.group)}</small></button></td><td>${chip(r.status)}</td><td class="long">${esc(r.value||r.reason)}</td><td data-label="证据轮次">${turnRefs(r)}</td><td>${btn('detail',r.reviewed?'已复核':'复核','','link',r.id)}</td></tr>`).join('')}</tbody></table></div>`:empty('没有符合条件的细项','可切换主题或判定状态。',btn('clearFilter','查看全部'))}</section>`
+ ${filtered.length?`<div class="scroll"><table><thead><tr><th>问诊细项</th><th>判定</th><th>采集内容或判定说明</th><th>证据轮次</th><th>复核</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><button class="namebtn"${act('detail',r.id)}>${esc(r.name)}<small>${esc(r.code)} · ${esc(r.group)}</small></button></td><td>${chip(r.status)}<small class="wj-sub">${esc(assessmentDecision(r).info)}</small></td><td class="long">${esc(r.value||r.reason)}</td><td data-label="证据轮次">${turnRefs(r)}</td><td>${btn('detail',r.reviewed?'已复核':'复核','','link',r.id)}</td></tr>`).join('')}</tbody></table></div>`:empty('没有符合条件的细项','可切换主题或判定状态。',btn('clearFilter','查看全部'))}</section>`
 }
 function comparison(){
  const sessions=included(),data=sessions.map(analysis),array=data[0].rows;
@@ -124,7 +145,7 @@ function showDetail(id){
  const question=wk().custom[id]?.ask||r.hint;
  const editable=r.status!=='document'&&r.mode!=='closed';
  modal(r.name,`<div class="between">${chip(r.status)}<span class="muted">${esc(r.code)} · ${esc(S.rowText(c))}</span></div>
- ${WenjiAI.detail(r)}<h4>判定说明</h4><p>${esc(r.reason)}</p>${r.value?`<div class="callout">${esc(r.value)}</div>`:''}
+ ${decisionBlock(r)}${WenjiAI.detail(r)}<h4>判定说明</h4><p>${esc(r.reason)}</p>${r.value?`<div class="callout">${esc(r.value)}</div>`:''}
  ${r.minimum?`<h4>最低信息要求</h4><p>${esc(r.minimum)}</p>`:''}
  ${question&&!['ok','skip','document'].includes(r.status)?`<h4>补问或核对建议</h4><p>${esc(question)}</p>`:''}
  <div class="between"><h4>问答依据</h4>${btn('transcript','查看全部原话','','link')}</div>${snip||'<p class="muted">尚无可直接关联的原话。</p>'}
@@ -195,12 +216,12 @@ function outputDialog(){
  <p class="file-note">反馈网页不含问答原文。打印时可另存为 PDF。评价报告、评估单和 CSV 可能包含问诊资料或复核意见，请在分享前核对。</p>`,'','workspace-files')
 }
 function resultCsv(all){
- let a=[['病例','记录','来源','完整性','考点编号','细项ID','主题','考点','判定','采集资料','判定依据','证据轮次','相关话轮','可评价','已人工复核','模板编号','模板版本','清单版本','规则版本','问迹版本']];
- for(const s of all?included():[cur()])for(const r of analysis(s).rows)a.push([stageLabel(),s.title,isSample(s)?'模拟':'导入',s.complete?'完整':'片段',r.code,r.id,r.group,r.name,states[r.status],r.value,r.reason,r.evidence.join('、'),r.context.join('、'),eligible([r]).length?'是':'否',r.reviewed?'是':'否',...Object.values(recordVersions(p()))]);
+ let a=[['病例','记录','来源','完整性','考点编号','细项ID','主题','考点','判定','采集资料','判定依据','证据轮次','相关话轮','可评价','已人工复核','模板编号','模板版本','清单版本','规则版本','问迹版本','提问方式','提问轮次','资料获取','病历采纳']];
+ for(const s of all?included():[cur()])for(const r of analysis(s).rows)a.push([stageLabel(),s.title,isSample(s)?'模拟':'导入',s.complete?'完整':'片段',r.code,r.id,r.group,r.name,states[r.status],r.value,r.reason,r.evidence.join('、'),r.context.join('、'),eligible([r]).length?'是':'否',r.reviewed?'是':'否',...Object.values(recordVersions(p())),assessmentDecision(r).ask,(r.askedTurns||[]).join('、'),assessmentDecision(r).info,assessmentDecision(r).paper]);
  csv(stageLabel()+(all?'_纳入记录':'_'+cur().title)+'_逐项判定',a)
 }
 function decodePlan(data){
- if(data?.versions&&(![RULES_VERSION,'clinical-20261227-r2','clinical-20261227','copd-20261226','copd-20261227'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
+ if(data?.versions&&(![RULES_VERSION,'clinical-20261228-r3','clinical-20261227-r2','clinical-20261227','copd-20261226','copd-20261227'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
  let full=data.schema==='nursing-lab/1',v=full?data.p:data,pp=S.validateImport(v),w=makeWork(pp);
  if(full){
  w.trial=!!data.trial;

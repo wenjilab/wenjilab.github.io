@@ -45,6 +45,7 @@ ask: direct 为针对性提问，follow 为追问或核实，volunteer 为患者
 药物种类或装置和实际用药频次分别核对。若考点只要求种类或装置，明确描述所用类别或装置即可，不因忘记商品名降级。支、盒、瓶等数量不能换算为服用或吸入次数；只有实际使用次数或明确的分时用药陈述才支持每日频次。
 subject: self 表示描述患者本人（含按要求由家属代述患者），other 表示旁人，unknown 表示无法确定。
 state: ok 表示回答已达到要求，包括明确否认；partial 表示获得部分信息；unknown 表示不详、拒答、未听清等；absent 表示无此资料；conflict 表示陈述矛盾、主体不明或需复核；na 只表示明确未满足触发条件。提问本身不得证明回答。把他人的情况或医生举例当作患者本人事实是错误的。只说医生要求每天吸氧数小时不表明已执行。
+逐轮合并互补回答。后续用比喻或生活实例说明清楚的内容，可与前面回答一起判断。前面说没量过、后来给出相对变化，不属矛盾。说不清、需要翻资料不能推作否认。不把紧急联络人自动当成能提供实际支持者。针对每项，a 列出所有必要答语轮次，quote 只摘一轮中最能支持结论的原话。
 quote 必须逐字摘录 a 所列某一轮回答中的连续片段，不拼接，不改写，不加省略号，保留关键否定、主体及时间；没有相符回答则为空字符串。只在 ok 或 partial 时填 value（简短标准化资料），其余为空字符串。why 用不超过30字说明依据。返回指定 JSON，不要返回其它内容。"""
 
 ENUMS = {'ask': ['direct', 'follow', 'volunteer', 'none'],
@@ -129,7 +130,7 @@ def build_request(data):
         last = turn['id']
     user = encode({'items': items, 'turns': turns})
     body = {'model': data['model'], 'stream': False, 'enable_thinking': False,
-            'temperature': 0, 'max_tokens': 768 + 192 * len(items),
+            'temperature': 0, 'max_tokens': min(16384, 1024 + 288 * len(items)),
             'messages': [{'role': 'system', 'content': PROMPT}, {'role': 'user', 'content': user}],
             'response_format': {'type': 'json_schema', 'json_schema': {
                 'name': 'wenji_interview', 'strict': True, 'schema': schema(items)}}}
@@ -212,12 +213,21 @@ def tables(db):
         id INTEGER PRIMARY KEY CHECK(id=1), enabled INTEGER, main TEXT,
         secondary TEXT, review INTEGER, daily INTEGER, cap INTEGER)''')
     db.execute('INSERT OR IGNORE INTO ai_settings VALUES(1,0,?,?,0,?,?)',
-               (FLASH, PLUS, 2*UNIT, 50*UNIT))
+               (DEEP, PLUS, 2*UNIT, 50*UNIT))
     db.execute('''CREATE TABLE IF NOT EXISTS ai_usage (
         ticket TEXT PRIMARY KEY, uid TEXT, model TEXT, opened INTEGER, day TEXT,
         state TEXT, inp INTEGER, outp INTEGER, charge INTEGER)''')
     db.execute('CREATE INDEX IF NOT EXISTS ai_window ON ai_usage(opened)')
     db.execute('CREATE INDEX IF NOT EXISTS ai_day ON ai_usage(day)')
+    db.execute('''CREATE TABLE IF NOT EXISTS ai_call_meta(
+        ticket TEXT PRIMARY KEY,batch TEXT NOT NULL,sample TEXT NOT NULL,elapsed INTEGER)''')
+    db.execute('CREATE INDEX IF NOT EXISTS ai_batches ON ai_call_meta(batch,sample)')
+    db.execute('''CREATE TABLE IF NOT EXISTS ai_test_grants(
+        proof TEXT PRIMARY KEY,batch TEXT NOT NULL UNIQUE,expires INTEGER NOT NULL)''')
+    db.execute('''CREATE TABLE IF NOT EXISTS ai_test_inputs(
+        batch TEXT,signature TEXT,sample TEXT, PRIMARY KEY(batch,signature), UNIQUE(batch,sample))''')
+    db.execute("DELETE FROM ai_test_grants WHERE expires<=?", (int(time.time()),))
+    db.execute("DELETE FROM ai_test_inputs WHERE batch NOT IN (SELECT batch FROM ai_test_grants)")
     # A restart loses in-memory jobs. After a grace period settle any orphaned
     # reservation as an estimated failure, never refund or replay a possible call.
     stale = db.execute("SELECT ticket FROM ai_usage WHERE state='pending' AND opened<?",
@@ -243,6 +253,12 @@ def totals(db, day):
         FROM ai_usage""", (day,)).fetchone()
 
 
+def routine_total(db,day):
+    return db.execute("""SELECT COALESCE(SUM(a.charge),0) FROM ai_usage a
+        LEFT JOIN ai_call_meta m ON m.ticket=a.ticket
+        WHERE (a.day=? OR a.state='pending') AND coalesce(m.batch,'')=''""",(day,)).fetchone()[0]
+
+
 def status(db):
     spent, today, reserved = totals(db, instant().date().isoformat())
     usage = []
@@ -253,7 +269,8 @@ def status(db):
             FROM ai_usage WHERE model=? AND state!='pending'""", (model,)).fetchone()
         usage.append(dict(model=model, calls=calls, failed=failed, input=inp, output=outp, cost=cost/UNIT))
     return dict(**settings(db), configured=credential() is not None, version=VERSION,
-                spent=spent/UNIT, today=today/UNIT, reserved=reserved/UNIT, usage=usage)
+                spent=spent/UNIT, today=today/UNIT, reserved=reserved/UNIT, usage=usage,
+                regularToday=routine_total(db, instant().date().isoformat())/UNIT)
 
 
 def money(n):
@@ -292,6 +309,7 @@ def expire():
 def worker(file, ticket, access, wire, data, reserve):
     # If no usage arrives after dispatch, keep the conservative reservation as
     # an estimated cost. Do not retry a request which may already be billable.
+    started = time.monotonic()
     model = data['model']
     charge, inp, outp = reserve, 0, 0
     answer = None
@@ -319,6 +337,8 @@ def worker(file, ticket, access, wire, data, reserve):
             content = reply['choices'][0]['message']['content']
             parsed = service.request_json(content.encode('utf-8'))
             rows = validate_result(parsed, data)
+            if access[1] in encode(rows) or SENSITIVE.search(encode(rows)):
+                raise ValueError()
             answer = dict(model=model, items=rows, input=inp, output=outp, cost=charge/UNIT, version=VERSION)
     except Exception:
         # Neither upstream response bodies nor error strings may leave this scope.
@@ -328,6 +348,8 @@ def worker(file, ticket, access, wire, data, reserve):
             updated = db.execute("""UPDATE ai_usage SET state=?,inp=?,outp=?,charge=?
                 WHERE ticket=? AND state='pending'""",
                 ('done' if answer else 'failed', inp, outp, charge, ticket))
+            db.execute('UPDATE ai_call_meta SET elapsed=? WHERE ticket=?',
+                       (round(1000*(time.monotonic()-started)),ticket))
             if updated.rowcount != 1:
                 raise ValueError()
     except Exception:
@@ -338,7 +360,30 @@ def worker(file, ticket, access, wire, data, reserve):
                                  expires=time.monotonic() + POLL_TTL)
 
 
-def enqueue(db, uid, sid, data):
+def input_signature(data):
+    ordered = json.dumps(dict(items=data['items'],turns=data['turns']),
+                         ensure_ascii=False,sort_keys=True,separators=(',',':'))
+    return hashlib.sha256(ordered.encode()).hexdigest()
+
+
+def register_batch(db, samples, batch, key):
+    # Local service operator only. Never exposed through an HTTP management command.
+    check(re.fullmatch(r'QA[0-9]{2}-[a-z0-9]{8}',batch) and re.fullmatch('[0-9a-f]{64}',key),400)
+    check(0 < len(samples) <= 500,400)
+    entries=[]
+    for sample in samples:
+        label=sample['id']
+        check(re.fullmatch(r'[a-zA-Z0-9_-]{1,32}',label),400)
+        build_request(dict(items=sample['items'],turns=sample['turns'],model=DEEP,requestId='0'*32))
+        entries.append((batch,input_signature(sample),label))
+    tables(db)
+    check(not db.execute('SELECT 1 FROM ai_call_meta WHERE batch=?',(batch,)).fetchone(),409)
+    db.execute('INSERT INTO ai_test_grants VALUES(?,?,?)',
+               (service.digest('pilot:'+key),batch,int(time.time())+5400))
+    db.executemany('INSERT INTO ai_test_inputs VALUES(?,?,?)',entries)
+
+
+def enqueue(db, uid, sid, data, batch='', verified=False):
     cfg = settings(db)
     check(cfg['enabled'], 409, '模型判读尚未启用。')
     access = credential()
@@ -346,30 +391,42 @@ def enqueue(db, uid, sid, data):
     wire, tokens = build_request(data)
     model = data['model']
     fingerprint = hashlib.sha256(wire).digest()
-    ticket = service.digest(uid + ':' + data['requestId'])
+    sample=''
+    if batch:
+        matched=db.execute('SELECT sample FROM ai_test_inputs WHERE batch=? AND signature=?',
+                           (batch,input_signature(data))).fetchone()
+        check(matched is not None,403,'问答或清单不在已核准的模拟批次内。')
+        sample=matched[0]
+        ticket=service.digest(':'.join((uid,batch,sample,model)))
+    else:
+        ticket=service.digest(uid + ':' + data['requestId'])
     with _lock:
         prior = _jobs.get(ticket)
         if prior:
             check(prior['sid'] == sid and prior['hash'] == fingerprint, 409, '此请求编号已使用。')
             return {'job': ticket}
         active = [j for j in _jobs.values() if j['expires'] == float('inf')]
-        check(len(active) < 4 and sum(j['uid'] == uid for j in active) < 3,
+        if batch:
+            check(sum(j['uid']=='qa' for j in active)<10,429,'已有十项专项测试在执行，请稍后再试。')
+        else:
+            check(sum(j['uid']!='qa' for j in active) < 4 and sum(j['uid'] == uid for j in active) < 3,
               429, '当前任务较多，请等待已有任务结束。')
     check(not db.execute('SELECT 1 FROM ai_usage WHERE ticket=?',(ticket,)).fetchone(),
           409, '此请求已处理或已过期。为避免重复计费，请先核对记录。')
     now = int(time.time())
-    count, personal = db.execute('SELECT count(*),coalesce(sum(uid=?),0) FROM ai_usage WHERE opened>?',
+    count, personal = db.execute("SELECT count(*),coalesce(sum(uid=?),0) FROM ai_usage WHERE opened>? AND uid!='qa'",
                                  (uid,now-60)).fetchone()
-    check(count < 20 and personal < 12, 429, '调用过于频繁，请一分钟后再试。')
+    check(batch or (count < 20 and personal < 12), 429, '调用过于频繁，请一分钟后再试。')
     # The byte count (including schema and a message overhead allowance) is a
     # conservative token bound. Round no currency values before settlement.
     reserve = amount(model, len(wire)+1024, tokens)
     day = instant().date().isoformat()
     spent, today, held = totals(db, day)
     check(spent + held + reserve <= money(cfg['limit']) and
-          today + held + reserve <= money(cfg['daily']), 429, '预算不足以预留本次费用，请核对每日和累计限额。')
+          (batch or verified or routine_total(db,day) + reserve <= money(cfg['daily'])), 429, '预算不足以预留本次费用，请核对每日和累计限额。')
     db.execute("INSERT INTO ai_usage VALUES(?,?,?,?,?,'pending',0,0,?)",
                (ticket,uid,model,now,day,reserve))
+    db.execute('INSERT INTO ai_call_meta VALUES(?,?,?,NULL)',(ticket,batch,sample))
     # The worker has its own connection; commit the reservation before any I/O.
     db.commit()
     with _lock:
@@ -387,16 +444,31 @@ def enqueue(db, uid, sid, data):
     return {'job': ticket}
 
 
-def handle(db, uid, role, verified, sid, path, data):
+def batch_request(db, key, path, data):
+    check(re.fullmatch('[a-f0-9]{64}',key) and path in ('status','run','result'),403)
+    tables(db)
+    sid=service.digest('pilot:'+key)
+    found=db.execute('SELECT batch FROM ai_test_grants WHERE proof=? AND expires>?',
+                     (sid,int(time.time()))).fetchone()
+    check(found,403,'专项测试凭证无效或已过期。')
+    batch=found[0]
+    if path=='status':
+        cfg=settings(db)
+        return dict(enabled=cfg['enabled'],configured=credential() is not None,
+                    primary=cfg['primary'],version=VERSION,batch=batch)
+    return handle(db,'qa','test',False,sid,path,data,batch)
+
+
+def handle(db, uid, role, verified, sid, path, data, batch=''):
     expire()
     tables(db)
     if path == 'status':
         check(not data, 400, '无需提供额外参数。')
-        return status(db)
+        return dict(status(db), fullBudget=bool(verified))
     if path == 'config':
         return configure(db, role, verified, data)
     if path == 'run':
-        return enqueue(db, uid, sid, data)
+        return enqueue(db, uid, sid, data, batch, verified)
     if path == 'result':
         check(exact(data, ('job',)) and isinstance(data['job'], str), 400, '请提供任务编号。')
         with _lock:
