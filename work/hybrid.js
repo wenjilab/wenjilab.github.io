@@ -105,7 +105,7 @@ const WenjiAI=(()=>{
   return {items,turns:onlyTurns(out.turns),rows,targets}
  }
  // Bind local evidence to exact question text, rubric, teaching version and rules.
- // A stored review is never allowed to create an automatic positive or a missed mark.
+ // Revalidate stored rows against the same raw dialogue and ordered rubric on every read.
  function bind(plan,session,items){
   return JSON.stringify([RULES_VERSION,plan.id,plan.templateKey,S.definition(plan)?.version,session.raw,session.complete,items])
  }
@@ -113,63 +113,57 @@ const WenjiAI=(()=>{
   if(h?.schema==='wenji-ai/1'&&good(h.bind,400000)&&good(h.at,32)&&JSON.stringify(h).length<=850000)
     s.hybrid=copyObj(h)
  }
- function suspect(r,m,turns){
-  if(!r||!m||r.reviewed||r.status==='skip'||r.status==='document')return false;
-  if(r.status!=='ok'||m.state!=='ok'||m.subject!=='self')return true;
-  return !r.evidence.some(i=>m.a.includes(i)&&turns[i-1]?.a.includes(m.quote))
- }
- // Always audit a copy. Session snapshots and the benchmark retain the verified
- // provider output, so local reinterpretation never becomes provider evidence.
+ // Keep the provider's response immutable. Validators may quarantine evidence,
+ // never promote a partial judgement to full credit by local keyword rules.
  function audited(packet,items,turns){
   const rubric=new Map(items.map(c=>[c.id,c]));
-  return new Map(packet.items.map(m=>[m.id,checkOralEvidence(rubric.get(m.id),m,turns)]))
+  return new Map(packet.items.map(m=>{
+   const audited=checkOralEvidence(rubric.get(m.id),m,turns);
+   return [m.id,audited.state==='conflict'?audited:m]
+  }))
  }
- // A quotation from the chief complaint can precede the two targeted
- // questions. Count it only as context. The recorded evidence remains the
- // independently matched, verbatim replies for this specific criterion.
- function combinedAgreement(r,m,turns){
-  if(r.status!=='ok'||r.parts?.length!==2||m.state!=='ok'||m.subject!=='self'||!m.quote.trim())return false;
-  if(!r.evidence.every(n=>m.q.includes(n)&&m.a.includes(n)))return false;
-  return m.a.some(n=>{
-   const t=turns[n-1];
-   return n<r.evidence[0]&&openingQuestion(t.q)&&t.a.includes(m.quote)&&compatibleReply(r,t)&&!unknownFor(r,t)
-  })
- }
- function separateEvidence(r,models,out){
-  // A prompt citation is not a response and does not authorize printing.
-  // Preserve the local question act when a provider omits its citations.
-  const all=ns=>uniq(ns).sort((x,y)=>x-y);
-  const cited=models.filter(m=>m.subject!=='other'&&!['na','conflict','absent'].includes(m.state));
-  const agreeing=cited.filter(m=>m.a.some(n=>r.evidence.includes(n)));
-  const questions=agreeing.filter(m=>['direct','follow'].includes(m.ask)).flatMap(m=>m.q)
-   .filter(n=>r.evidence.includes(n)&&!openingQuestion(out.turns[n-1].q));
-  if(questions.length&&r.ask!=='volunteer'){
-   r.askedTurns=all([...r.askedTurns,...questions]);
-   if(r.ask!=='follow')r.ask=r.askedTurns.length>1||agreeing.some(m=>m.ask==='follow')?'follow':'direct'
+ function decision(m,turns,complete){
+  const ids=ns=>uniq(ns).sort((a,b)=>a-b),targeted=['direct','follow'].includes(m.ask);
+  const q=ids(m.q),a=ids(m.a),quote=m.quote.trim();
+  const record={ask:m.ask,askedTurns:targeted?q:[],evidence:[],context:ids([...q,...a,...(m.rawQ||[])]),
+    information:'review',status:'review',value:'',spoken:false,reason:'模型证据需要核实，请对照原话。'};
+  const hold=reason=>({...record,reason});
+  if(m.state==='conflict'||m.subject==='other')return hold(m.audit||'陈述冲突、对象不明或原话校验未通过。');
+  if(targeted!==!!q.length||m.q.length!==q.length||m.a.length!==a.length||
+      q.some(n=>!turns[n-1]?.q.trim()))return hold('提问标记与引用轮次不一致。');
+  if(m.state==='na'&&!q.length&&!a.length&&!m.value.trim()&&m.ask==='none')
+   return {...record,status:'skip',information:'skip',ask:'na',reason:'模型判定本项不适用。请核对触发条件。'};
+  if(m.state==='absent'&&m.ask==='none'&&!a.length&&!m.value.trim()){
+   if(!complete)return {...record,status:'skip',information:'skip',reason:'记录不完整，不推定漏问。'};
+   return {...record,status:'miss',information:'absent',reason:'模型在完整记录中未找到对应提问或主动披露。可由教师核对。'}
   }
-  if(models.every(m=>!suspect(r,m,out.turns)||combinedAgreement(r,m,out.turns)))return;
-  // Uncertainty remains evidence of a question, including when an external
-  // classifier treats the same negative/uncertain sentence as sufficient.
-  if(r.information==='unknown'&&!r.value&&r.evidence.length){
-   r.status='partial';return
+  if(m.ask==='none'||!a.length||a.some(n=>!turns[n-1]?.a.trim()))return hold('未定位到来源相符的回答。');
+  const evidence={...record,evidence:a,context:q.filter(n=>!a.includes(n))};
+  if(m.state==='unknown'||(targeted&&m.state==='absent'))
+   return {...evidence,status:'partial',information:'unknown',reason:'已有问答，但未获得明确资料。'};
+  if(!['ok','partial'].includes(m.state)||m.subject!=='self'||!quote)return hold('缺少有效回答引文或陈述对象不明。');
+  const proof=a.map(n=>turns[n-1]).find(t=>t.a.includes(quote)&&substantiveReply(t.a)&&!nonPatientClaim(t.a));
+  if(!proof)return hold('未找到可核实的患者资料，暂不计作充分。');
+  // Only original words can reach the printable record. A short value may
+  // replace the quote only if literally supported by it (identity fields).
+  const literal=m.value.trim(),identity=['name','age','sex','A01.01','A01.02','A01.03','A01.04','A01.05'].includes(m.id);
+  const value=identity&&literal&&quote.includes(literal)?literal:quote;
+  const partialProfile=m.state==='partial'&&(identity||/^A0[1-4]\./.test(m.id));
+  const row={...evidence,status:m.state,information:m.state,spoken:!partialProfile,value:partialProfile?'':value,
+   reason:(targeted?'已核对提问轮次和回答原文。':'由回答者主动提供，未据此认定护生提问。')+
+    (m.state==='partial'?'资料不完整，请继续追问。':'资料达到本项要求。')};
+  if(!partialProfile&&!identity&&a.length>1){
+   const parts=a.map(n=>({turn:n,text:turns[n-1].a}));
+   if(parts.every(x=>substantiveReply(x.text)&&!nonPatientClaim(x.text))){
+    row.parts=parts;row.value=parts.map(x=>x.text).join('　')
+   }
   }
-  if(r.status==='partial'&&!r.value&&models.every(m=>['partial','unknown'].includes(m.state)&&m.subject!=='other'))return;
-  // Agreement that a literal reply covers only part of a requirement.
-  // The print path still needs a separately grounded value for this row.
-  if(r.status==='partial'&&r.spoken&&r.value&&models.every(m=>m.state==='partial'&&m.subject==='self'&&m.quote.trim()&&
-    r.evidence.some(n=>m.a.includes(n)&&out.turns[n-1].a.includes(m.quote))))return;
-  const missing=r.information==='absent'&&!r.askedTurns.length&&assessmentSources.get(out)?.complete&&
-    models.every(m=>m.state==='absent'&&m.ask==='none'&&!m.q.length&&!m.a.length);
-  r.context=all([...r.context,...r.evidence]);
-  r.status='review';r.evidence=[];r.value='';r.spoken=false;delete r.parts;
-  r.information=missing?'absent':'review';
-  if(!r.askedTurns.length)r.ask=missing?'none':'uncertain';
-  r.reason=missing?'完整问答中未定位到该项，需教师核实是否漏问。':'请对照本次问答原文核实，模型建议尚未计分或写入病历。'
+  return row
  }
  function merge(out,session,plan,custom){
   const h=session.hybrid,items=rubric(plan,custom);
-  if(h.bind!==bind(plan,session,items)){
-   out.warnings.push('问答或清单已变更，先前的模型结果已停用。');return
+  if(h.schema!=='wenji-ai/1'||h.bind!==bind(plan,session,items)){
+   out.warnings.push('问答、清单或判读版本已变更。原模型结果已停用，请重新判读。');return
   }
   let first,second;
   try{
@@ -178,23 +172,31 @@ const WenjiAI=(()=>{
     const ids=h.second.items.map(i=>i.id);
     second=verified(h.second,h.second.model,items.filter(i=>ids.includes(i.id)),out.turns)
    }
-  }catch{out.warnings.push('模型记录无法通过证据校验，已使用本地规则。');return}
+  }catch{out.warnings.push('模型记录未通过校验，请重新判读。');return}
   const checked=audited(first,items,out.turns),rechecked=second&&audited(second,items,out.turns);
+  const complete=assessmentSources.get(out)?.complete===true;
   let pending=0;
   for(const r of out.rows){
    const a=checked.get(r.id),b=rechecked?.get(r.id);
-   if(!a)continue;
-   r.ai={first:a,second:b,initial:r.status};
-   if(r.reviewed||r.status==='skip'||r.status==='document')continue;
-   r.context=uniq([...r.context,...[a,b].filter(Boolean).flatMap(x=>[...x.q,...(x.rawQ||[]),...x.a])]).filter(n=>!r.evidence.includes(n)).sort((x,y)=>x-y);
-   separateEvidence(r,[a,b].filter(Boolean),out);
+   if(!a||r.status==='document'||r.mode==='closed')continue;
+   r.ai={first:a,second:b};
+   if(r.reviewed||r.status==='skip')continue;
+   const vote=decision(a,out.turns,complete);
+   if(b){
+    const check=decision(b,out.turns,complete);
+    if(check.status!==vote.status||check.information!==vote.information){
+     Object.assign(vote,{status:'review',information:'review',spoken:false,value:'',reason:'两次判读不一致，请教师核对。'});
+     delete vote.parts
+    }
+   }
+   delete r.parts;Object.assign(r,vote);
    if(r.status==='review')pending++
   }
   out.hybrid={first,second,pending,at:h.at,fallback:h.fallback===true};
  }
  function detail(r){
   if(!r.ai)return '';
-  return '<section class="wj-evidence"><h4>模型建议 · 仅供复核</h4>'+[r.ai.first,r.ai.second].filter(Boolean).map((x,i)=>
+  return '<section class="wj-evidence"><h4>模型判读与原话</h4>'+[r.ai.first,r.ai.second].filter(Boolean).map((x,i)=>
    '<p><b>'+(i?'复核':'初判')+' · '+esc(stateNames[x.rawState||x.state])+'</b>　'+esc(asks[x.rawAsk||x.ask])+
    ((x.rawQ||x.q).length?' · 提问第 '+(x.rawQ||x.q).join('、')+' 轮':'')+'</p>'+
    (x.quote?'<p>回答第 '+x.a.join('、')+' 轮　“'+esc(x.quote)+'”</p>':'')+'<p>'+esc(x.why)+'</p>'+
@@ -204,12 +206,12 @@ const WenjiAI=(()=>{
   const active=pilot()&&!wk().demo;
   if(!s.hybrid&&!active)return '';
   const h=out.hybrid;
-  const title=h?'混合判读 · '+label(h.first.model)+(h.second?' + '+label(h.second.model):''):'本地规则判读';
-  let text=h?('需人工核对 '+h.pending+' 项 · 本次估算 ¥'+(h.first.cost+(h.second?.cost||0)).toFixed(5)+(h.fallback?' · 复核模型未完成，分歧项留给教师。':'')):'默认只在本机处理。';
+  const title=h?'模型主判 · '+label(h.first.model)+(h.second?' + '+label(h.second.model):''):(s.hybrid?'模型记录已停用':'本机预览 · 尚未使用模型');
+  let text=h?('需人工核对 '+h.pending+' 项 · 本次估算 ¥'+(h.first.cost+(h.second?.cost||0)).toFixed(5)+(h.fallback?' · 复核模型未完成，分歧项留给教师。':'')):'确认后按完整问答逐项判读，本机核验原话并计算充分率。';
   if(s.hybrid&&!h)text+=' 已停用旧判读。';
   return '<section class="wj-hybrid between wrap"><div><strong>'+esc(title)+'</strong><p>'+esc(text)+'</p></div><div class="row wrap">'+
     (h&&h.pending?btn('status','核对原话','lineList','','review'):'')+(s.hybrid?btn('aiClear','恢复本地判读','','link'):'')+
-    (active?btn('hybrid',h?'重新判读':'混合判读','activity','soft'):'')+'</div></section>'
+    (active?btn('hybrid',h?'重新判读':'使用模型判读','activity','primary'):'')+'</div></section>'
  }
  function clear(){
   if(cur()?.hybrid&&confirm('清除本次模型判读并恢复本地结果？教师复核意见会保留。')){
@@ -222,16 +224,16 @@ const WenjiAI=(()=>{
  async function dialog(){
   if(!pilot()||wk().demo||!cur()||busy)return;
   const w=wk(),s=cur(),plan=w.p,items=rubric(plan,w.custom),binding=bind(plan,s,items);
-  const source=analyze(plan,{...s,hybrid:null},w.custom),turns=onlyTurns(source.turns);
+  const parsed=Transcript.parseText(s.raw.trim()),turns=onlyTurns(parsed.turns);
   const current=()=>cur()===s&&wk()===w&&plan===w.p&&pilot()&&binding===bind(plan,s,rubric(plan,w.custom));
   checkFields(items,turns);
   const cfg={primary:defaultModel,...await status()};
-  if(!current())return;
+  if(!current()||page!=='results')return;
   if(!cfg.enabled||!cfg.configured)fail('模型服务未启用，请在主站「模型管理」中核对配置。');
-  modal('混合判读 · 模拟教学',
+  modal('模型主判 · 模拟教学',
    '<p><b>'+esc(s.title)+'</b>　'+turns.length+' 轮问答 · '+items.length+' 个口述考点</p>'+
    '<p>经问迹首尔服务器向阿里云百炼北京地域发送本次问答和清单。请移除真实姓名、住址、联系方式及其他身份信息。仅限模拟问诊。</p>'+
-   '<p>初判使用 '+esc(label(cfg.primary))+(cfg.review?'。存在分歧时会再用 '+esc(label(cfg.secondary))+' 核对相关考点，第二次也会发送完整对话。':'。')+'按实际用量计费。关闭弹窗不会撤销已提交的调用。</p>'+
+   '<p>本次主判使用 '+esc(label(cfg.primary))+(cfg.review?'。有证据冲突时会再用 '+esc(label(cfg.secondary))+' 核对相关考点，第二次也会发送完整对话。':'。')+'按实际用量计费。关闭弹窗不会撤销已提交的调用。</p>'+
    '<details><summary>核对拟发送的完整内容</summary><pre class="wj-send">'+esc(JSON.stringify({items,turns},null,2))+'</pre></details>'+
    '<label class="check"><input id="wjAIConsent" type="checkbox">已核实为脱敏模拟资料，同意发送并按上述方式计费。</label><p role="status" id="wjAIStatus"></p>',
    btn('close','取消')+'<button type="button" class="btn primary" disabled id="wjAIRun">确认判读</button>');
@@ -243,7 +245,7 @@ const WenjiAI=(()=>{
    try{
     const first=await run(cfg.primary,items,turns);
     const checked=audited(first,items,turns);
-    const held=items.filter(i=>suspect(source.rows.find(r=>r.id===i.id),checked.get(i.id),turns));
+    const held=items.filter(i=>!s.manual?.[i.id]&&decision(checked.get(i.id),turns,s.complete&&!parsed.ambiguous).status==='review');
     const data={schema:'wenji-ai/1',bind:binding,first,at:new Date().toISOString()};
     if(held.length&&cfg.review&&cfg.primary!==cfg.secondary&&current()&&!go.isConnected)data.fallback=true;
     if(held.length&&cfg.review&&cfg.primary!==cfg.secondary&&current()&&go.isConnected){
@@ -253,10 +255,16 @@ const WenjiAI=(()=>{
     if(!current())return;
     s.hybrid=data;
     if(typeof visitStats!=='undefined')visitStats.update?.(s);
-    if(go.isConnected)shut();draw();inform('判读完成。分歧项请按原文复核。')
+    if(go.isConnected)shut();draw();inform('模型判读完成，已按原话校验并更新评分。')
    }catch(e){msg.textContent='未替换原有结果。'+e.message;if(!go.isConnected)inform('本次判读未完成，已保留原结果。')}
    finally{busy=false}
   }
  }
- return {models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
+ // A single new import opens the consent step for an authorized operator.
+ // Neither preview nor cancellation starts a billed request.
+ function offer(){
+  if(!pilot()||wk().demo||!cur()||busy)return;
+  dialog().catch(e=>inform('本次保留本机预览。'+e.message))
+ }
+ return {offer,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
 })();

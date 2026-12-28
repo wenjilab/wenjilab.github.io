@@ -130,7 +130,7 @@ document.addEventListener('click',async e=>{
  case 'cancelFiles':pendingFiles=[];shut();break;
  case 'acceptFiles':acceptFiles();break;
  case 'paste':if(!noImportInDemo())pasteDialog();break;
- case 'addRecord':try{newRecord($('recordName').value,$('rawText').value,$('recordFull').checked);draftText='';goto('results');visitStats.summarize([cur()])}catch(er){$('pasteErr').textContent=er.message}break;
+ case 'addRecord':try{newRecord($('recordName').value,$('rawText').value,$('recordFull').checked);draftText='';goto('results');visitStats.summarize([cur()]);WenjiAI.offer()}catch(er){$('pasteErr').textContent=er.message}break;
  case 'resetData':dataQuery=dataScope='';draw();break;
  case 'inclAll':case 'exclAll':{
  const matches=filteredData();

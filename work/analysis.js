@@ -74,10 +74,11 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
   const selected=Studio.active(plan).filter(c=>c.exam),raw=String(session.raw??'').trim();
   const {turns,ambiguous}=raw?Transcript.parseText(raw):{turns:[],ambiguous:false};
   const warnings=[],complete=session.complete===true&&turns.length>0;
-  const copd=copdRulesApply(plan), enabled=selected.map(c=>c.id);
+  const primary=!!session.hybrid;
+  const copd=!primary&&copdRulesApply(plan), enabled=selected.map(c=>c.id);
   const cfg={enabled,complete,original:false,ambiguous,explicitHome:true};
   const result=copd&&turns.length?interviewFacts(turns,cfg):null;
-  const d=clinicalTemplate(plan);
+  const d=primary?null:clinicalTemplate(plan);
   const template=Studio.definition(plan);
   const clinical=d&&turns.length?clinicalAssessment(plan,d,selected,turns,complete,custom):null;
   const votes=new Map(result?evaluate(result,cfg).map(x=>[x.key,x]):[]);
@@ -109,7 +110,7 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
   if(badTranscript)warnings.push('存在连续提问或缺失回答，请核对说话人和话轮边界。');
   if(result?.unparsed?.length)warnings.push('第'+result.unparsed.slice(0,8).join('、')+(result.unparsed.length>8?'等':'')+'轮有未识别内容，请回查原文。');
   if(result?.hold?.length)warnings.push('部分陈述需要核对，暂不判为资料充分。');
-  if(!copd&&turns.length)warnings.push(reviewHint(plan));
+  if(!primary&&!copd&&turns.length)warnings.push(reviewHint(plan));
   const rows=selected.map(c=>{
     const {id,code,name,source,mode,row,minimum}=c;
     const group=groupOf(id)||CATALOG.groups[code[0]]||'其他';
@@ -129,6 +130,13 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
       status='skip';reason='本方案未开放此项。';context=[];evidence=[];
     }else if(!turns.length){
       status='skip';reason='尚无问答可供核对。';
+    }else if(primary){
+      // Construct neutral rows before attaching the checked model packet.
+      // Template answers and the legacy classifiers have no vote in this mode.
+      evidence=[];context=[];reason='等待有效的模型证据。';
+      if(code==='A03.02'&&c.value==='不适用'&&template?.reporter==='family'){
+        status='skip';reason='病例明确标注婚姻状况不适用。'
+      }
     }else if(clinical?.byId.has(id)){
       ({status,value,evidence,context,reason,spoken=false,parts,information}=clinical.byId.get(id));
       context.push(...matches.map(t=>t.id));
@@ -200,7 +208,7 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
   const blocked=new Set(Object.entries(plan.entries).filter(([,e])=>e.mode==='closed'||(e.source&&e.source!=='patient')).map(([id])=>id));
   // A copied or unrelated template must not fall through to the COPD
   // supplementary-record path just because it has no matching rules.
-  const manualOnly=!copd&&!d&&!!(template?.profile||template?.config);
+  const manualOnly=primary||(!copd&&!d&&!!(template?.profile||template?.config));
   assessmentSources.set(out,{copd,result,blocked,clinical,manualOnly,complete:complete&&!badTranscript});
   if(session.hybrid)WenjiAI.merge(out,session,plan,custom);
   // Only rows that the actual report generator can substantiate count as
