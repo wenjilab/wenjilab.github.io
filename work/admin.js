@@ -91,7 +91,20 @@ const adminUI=(()=>{
  const menu={...reportTabs,cases:'病例模板',drafts:'云端草稿',lists:'问诊清单库',history:'修订与发布',models:'模型管理',account:'登录与安全'};
  const menuGroups=[['使用分析',Object.keys(reportTabs)],['教学内容',['cases','drafts','lists','history']],['系统设置',['models','account']]];
  const symbols={overview:'grid',visits:'family',interviews:'speech',usage:'chart',cases:'book',drafts:'save',lists:'clipboard',history:'clock',models:'sliders',account:'user'};
- let days=7;
+ let days=7,metricScope='all',metricPage=1;
+ function filters(data){
+  if(!data.scope)return '';
+  const buttons=[['all','全部'],['regular','日常使用'],['test','模拟测试']].map(([code,label])=>
+   '<button type="button" data-wa="source" data-wval="'+code+'" aria-pressed="'+(code===metricScope)+'">'+label+'</button>').join('');
+  const note=tab==='usage'?'模拟测试仅含通过主站发起的专项批次。':tab==='visits'?'来源筛选只影响访问统计。管理登录记录独立保留。':
+   '访问和问诊按上报时的标记分类。专项模型调用按测试批次分类。';
+  return '<div class="wd-segment"><div class="wd-days" role="group" aria-label="数据来源">'+buttons+'</div><small>'+note+'</small></div>'
+ }
+ function pager(data,total){
+  const page=data.page||1,n=Math.max(1,Math.ceil(total/(data.pageSize||100)));
+  return n<=1&&page===1?'':'<div class="wd-pagination">'+(page>1?button('detailPage','上一页','',Math.min(page-1,n)):'')+
+   '<span>第 '+page+' / '+n+' 页 · 共 '+amount(total)+' 条</span>'+(page<n?button('detailPage','下一页','',page+1):'')+'</div>'
+ }
  function navigation(){
   const links=menuGroups.map(([title,tabs])=>'<div class="wd-group"><strong>'+title+'</strong>'+tabs.map(k=>
    '<button type="button" data-wa="tab" data-wval="'+k+'" aria-current="'+(tab===k?'page':'false')+'">'+icon(symbols[k])+menu[k]+'</button>').join('')+'</div>').join('');
@@ -169,7 +182,7 @@ const adminUI=(()=>{
   return stats(
    metric('独立访客',amount(s.visitors),'浏览量 '+amount(s.views),'family','visits'),
    metric('访问次数',amount(s.visits),'平均停留 '+duration(s.avgSeconds),'clock','visits'),
-   metric('问诊评价',amount(s.interviews),'问答轮次 '+amount(s.turns),'speech','interviews'),
+   metric('问诊评价',amount(s.interviews),'问答轮次 '+amount(s.turns)+(s.testInterviews?' · 模拟 '+amount(s.testInterviews)+' 份':''),'speech','interviews'),
    metric('模型调用',amount(s.aiCalls),'预估费用 '+cost(s.aiCost),'graph','usage'))+
    pair(trend('访问趋势',data.daily,'visitors','独立访客','visits','访问次数'),breakdown(s))+
    tools()+'<div class="wd-footnote">'+icon('info')+'<span>'+visitorNote+' 问诊仅含自愿上报的评价摘要。</span></div>'
@@ -185,27 +198,47 @@ const adminUI=(()=>{
    metric('管理登录',amount(s.logins),'仅计成功登录','user'))+
    '<div class="wd-info"><span>来源 IP 保留 7 天，过期或未采集时显示“—”。'+(canReveal()?'切换页面后恢复脱敏。':'仅通过 GitHub 验证的超级管理员可查看完整 IP。')+'</span>'+access+'</div>'+
    table('访问明细',['访问时间','最近活动','最近页面','来源 IP','登录方式','账号','浏览量','停留时长'],
-    data.visits.map(r=>[stamp(r.at),stamp(r.last),pageName(r.route),r.ip,method(r.method),r.uid||'—',amount(r.views),duration(r.seconds)]),visitorNote+' 最多显示最近 100 条。')+
+    data.visits.map(r=>[stamp(r.at),stamp(r.last),pageName(r.route)+(r.test?' · 测试':''),r.ip,method(r.method),r.uid||'—',amount(r.views),duration(r.seconds)]),visitorNote+' 最多显示最近 100 条。')+
    table('管理登录记录',['登录时间','账号','登录方式','来源 IP'],data.logins.map(r=>[stamp(r.at),r.uid,method(r.method),r.ip]),'成功登录时独立记录，用于管理审计。最多显示最近 100 条。')
+ }
+ function compareAssessment(s){
+  if(!s.initial||!s.interviews)return '';
+  const series=(label,r)=>'<div class="wd-measure"><b>'+label+'</b><span>'+amount(r.ok)+' / '+amount(r.total)+' 充分</span>'+
+   '<strong>'+(r.total?(100*r.ok/r.total).toFixed(1)+'%':'—')+'</strong></div>'+
+   '<div class="wd-progress" aria-hidden="true"><i style="width:'+(r.total?100*r.ok/r.total:0)+'%"></i></div>';
+  return pair('<section class="wa-box wd-depth">'+head('初评与最新判读')+
+   series('首次导入',s.initial)+series('最新结果',s)+
+   '<p>已更新 '+amount(s.updated)+' 份。初评待复核 '+amount(s.initial.review)+' 项、确认漏问 '+amount(s.initial.miss)+
+   ' 项。复核与混合判读均更新原记录，按首次上报日期统计。</p></section>',
+   '<section class="wa-box wd-depth">'+head('分组充分率')+
+   (s.segmented?series('一般资料',s.general)+series('其余要点',s.other)+
+    '<p>可分组 '+amount(s.segmented)+' 份。已问不详 '+amount(s.unknown)+' 项，疑似漏问 '+amount(s.absent)+' 项。疑似漏问已计入待复核，不计作确认漏问。</p>':empty('历史记录没有分组数据'))+'</section>')
  }
  function interviews(data){
   const s=data.summary;
-  return stats(metric('问诊评价',amount(s.interviews),'按评价次数统计','speech'),metric('问答轮次',amount(s.turns),'累计轮次','lineList'),
+  const stage=r=>({manual:'教师复核',hybrid:'混合判读',local:'本地初评'})[r.stage]||'历史初评';
+  return stats(metric('问诊评价',amount(s.interviews),s.testInterviews?'含模拟测试 '+amount(s.testInterviews)+' 份':'按评价次数统计','speech'),metric('问答轮次',amount(s.turns),'累计轮次','lineList'),
    metric('评价要点',amount(s.total),'资料充分 '+amount(s.ok)+' 项','clipboard'),metric('待复核',amount(s.review),'待澄清 '+amount(s.partial)+' 项','focus'))+
    pair(trend('评价趋势',data.daily,'interviews','问诊评价','turns','问答轮次'),breakdown(s))+
-   table('问诊评价明细',['上报时间','问答轮次','要点总数',...statusKeys.map(k=>states[k])],
-    data.interviews.map(r=>[stamp(r.at),amount(r.turns),amount(r.total),...statusKeys.map(k=>amount(r[k]))]),interviewNote+' 最多显示最近 100 条。')
+   compareAssessment(s)+
+   table('问诊评价明细',['上报时间','问答轮次','要点总数',...statusKeys.map(k=>states[k]),'最新方式','数据来源','初评充分','初评待复核','初评漏问','一般资料充分','其余要点充分','已问不详','疑似漏问','最近更新'],
+    data.interviews.map(r=>[stamp(r.at),amount(r.turns),amount(r.total),...statusKeys.map(k=>amount(r[k])),
+     stage(r),r.test?'模拟测试':'日常使用',amount(r.initial?.ok??r.ok),amount(r.initial?.review??r.review),amount(r.initial?.miss??r.miss),
+     r.stage?amount(r.generalOK)+' / '+amount(r.generalTotal):'—',r.stage?amount(r.ok-r.generalOK)+' / '+amount(r.total-r.generalTotal):'—',
+     amount(r.unknown),amount(r.absent),stamp(r.updated)]),interviewNote+' 旧版初评仅保留原计数。',pager(data,s.interviews))
  }
  function usage(data){
   const s=data.summary;
   const status=k=>k==='pending'?'处理中':k==='done'?'成功':k==='failed'?'失败':'—';
-  return stats(metric('模型调用',amount(s.aiCalls),'处理中 '+amount(s.aiPending),'graph'),
+  return stats(metric('模型调用',amount(s.aiCalls),'处理中 '+amount(s.aiPending)+(s.testCalls?' · 模拟含处理中 '+amount(s.testCalls):''),'graph'),
    metric('调用失败',amount(s.aiFailed),'含在调用次数中','alert'),metric('输入 Token',amount(s.aiInput),'输出 '+amount(s.aiOutput)+' Token','pages'),
    metric('预估费用',cost(s.aiCost),'人民币','chart'))+
    table('各模型用量',['模型','调用次数','失败','处理中','输入 Token','输出 Token','预估费用'],
     data.models.map(r=>[r.model,amount(r.calls),amount(r.failed),amount(r.pending),amount(r.input),amount(r.output),cost(r.cost)]),modelNote,shortcut('models','模型管理'))+
-   table('调用记录',['调用时间','账号','模型','状态','输入 Token','输出 Token','预估费用'],
-    data.calls.map(r=>[stamp(r.at),r.uid||'—',r.model,status(r.state),amount(r.input),amount(r.output),cost(r.cost)]),'最多显示最近 100 条。')
+   table('调用记录',['调用时间','账号','模型','状态','输入 Token','输出 Token','预估费用','耗时（秒）','测试批次','样本编号'],
+    data.calls.map(r=>[stamp(r.at),r.uid==='qa'?'专项测试':r.uid||'—',r.model,status(r.state),amount(r.input),amount(r.output),cost(r.cost),
+      Number.isFinite(r.elapsed)?(r.elapsed/1000).toFixed(3):'—',r.batch||'—',r.sample||'—']),
+     '每次请求单独记录。耗时从服务端发出请求计至完成判读，不含浏览器等待。',pager(data,s.aiCalls+s.aiPending))
  }
  const canReveal=()=>account.role==='super'&&account.verified;
  async function report(reveal=false){
@@ -216,11 +249,11 @@ const adminUI=(()=>{
    '<div id="wdReport" aria-busy="true" data-full="'+fullIp+'"><div class="wa-box" role="status">正在读取统计数据…</div></div>';
   const host=$wa('#wdReport');
   try{
-   const data=await call('metrics/report',{days,fullIp});
+   const data=await call('metrics/report',{days,fullIp,...(metricScope!=='all'?{scope:metricScope}:{}),...(metricPage>1?{page:metricPage}:{})});
    if(host!==$wa('#wdReport'))return;
    if(data.days!==days||!data.summary||!!data.fullIp!==fullIp)throw Error('返回的统计数据不完整。');
    $wa('.wd-date').textContent='北京时间 · '+stamp(data.generatedAt)+' 更新';
-   host.innerHTML=({overview,visits,interviews,usage})[tab](data)
+   host.innerHTML=filters(data)+({overview,visits,interviews,usage})[tab](data)
   }catch(e){
    if(host!==$wa('#wdReport'))return;
    host.innerHTML='<div class="wa-box" role="alert"><h2>暂时无法读取统计数据</h2><p>'+esc(e.message)+'</p>'+button('refresh','重新读取')+'</div>'+tools()
@@ -241,7 +274,7 @@ const adminUI=(()=>{
   WenjiLists.reset();root.remove();root=null;
   document.body.classList.remove('wa-open');visitStats.view();
   for(const id of ['nav','app','lectureStrip'])$(id).inert=false;
-  target=null;challenge='';restore=[];drafts=[];timeline=[];relatedState=null;return true
+  metricPage=1;metricScope='all';target=null;challenge='';restore=[];drafts=[];timeline=[];relatedState=null;return true
  }
  async function call(path,value={},binary=false){
   const resp=await fetch('/_wenji/admin/'+path,{method:'POST',cache:'no-store',credentials:'same-origin',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':binary?'application/octet-stream':'application/json','X-Wenji':'admin-v1'},body:binary?value:JSON.stringify(value)});
@@ -316,7 +349,7 @@ const adminUI=(()=>{
  }
  async function panel(which){
   if(!free())return;
-  WenjiLists.reset();tab=which;shell('',true);
+  WenjiLists.reset();tab=which;metricPage=1;shell('',true);
   if(Object.hasOwn(reportTabs,tab))return report();
   if(tab==='drafts')return showDrafts();
   if(tab==='lists')return WenjiLists.mount($wa('#waView'),api);
@@ -356,7 +389,11 @@ const adminUI=(()=>{
   }
   if((id==='tab'||id==='shortcut')&&Object.hasOwn(menu,val))return panel(val);
   if(Object.hasOwn(reportTabs,tab)){
-   if(id==='range'&&[1,7,30].includes(+val)){days=+val;return report()}
+   if(id==='range'&&[1,7,30].includes(+val)){metricPage=1;days=+val;return report()}
+   if(id==='source'&&['all','test','regular'].includes(val)){metricPage=1;metricScope=val;return report()}
+   if(id==='detailPage'&&Number.isInteger(+val)&&+val>=1&&+val<=1000000){
+    metricPage=+val;await report();$wa('.wd-pagination')?.scrollIntoView({block:'center'});return
+   }
    if(id==='refresh'||id==='mask')return report();
    if(id==='reveal'&&tab==='visits'&&canReveal())return report(true)
   }

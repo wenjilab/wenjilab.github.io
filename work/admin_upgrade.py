@@ -203,6 +203,8 @@ def backup(root,live,snapshot):
         for (name,) in tables:
             need(re.fullmatch('metric_[a-z_]+',name),'Unexpected metrics table')
             clean.execute('DROP TABLE '+name)
+        for name in ('ai_test_grants','ai_test_inputs'):
+            clean.execute('DROP TABLE IF EXISTS '+name)
         clean.commit()
         clean.execute('VACUUM')
         with closing(sqlite3.connect(root/DATABASE.name)) as target:
@@ -322,7 +324,7 @@ def upgrade(ref,expected):
 
 
 def deploy(live,files,original,updated,snapshot):
-    root=BACKUPS/time.strftime('%Y%m%dT%H%M%SZ-v33',time.gmtime())
+    root=BACKUPS/time.strftime('%Y%m%dT%H%M%SZ-v34',time.gmtime())
     info=DATABASE.stat()
     backed_up=False
     try:
@@ -343,7 +345,8 @@ def deploy(live,files,original,updated,snapshot):
             reload_nginx()
         run('systemctl','start',SOCKET)
         probe()
-        replace(CRON,SCHEDULE)
+        if not CRON.exists() or CRON.read_bytes()!=SCHEDULE:
+            replace(CRON,SCHEDULE)
     except BaseException:
         print('Upgrade failed. Restoring previous service.',flush=True)
         try:

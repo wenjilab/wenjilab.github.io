@@ -284,16 +284,165 @@ const profilePrompts={
  'A03.01':/工作|职业|做什么的|上班|退休/,'A03.03':/学历|文化程度|读[过到]|毕业|上过.*学/,
  'A03.04':/现住|住址|住在|住哪|住什么地方|家在哪/,'A03.05':/联系|通知谁/,'A04.01':/病史|陈述/
 };
+// Separate retrieval, the question act and sufficiency. A mention inside
+// "不知道有没有…" is not affirmative evidence, nor is it a denial.
+function uncertainReply(text){
+ const a=String(text||'').replace(/(?:听|看|瞧|视物|听着|看着|听得|看得)(?:特别|很|有点|有些|太)?不清楚/g,'');
+ return /记不(?:起|得|清|准|住)|(?:回)?想不(?:起来|起了|全|清)|(?:不|没)(?:太|大|是很|怎么|有)?(?:知道|记得|清楚|确定|了解|弄清|留意|注意过|搞清)|说不(?:清|准|出)|答不(?:出|上)|分不清|搞不清|没印象|完全忘了|想不出|无法(?:确定|回忆|确认|判断)|没法(?:确定|回忆|确认|判断)|(?:还?得|需要).{0,5}(?:翻|查|核对|问问).{0,5}(?:药|记录|病历|家|人)|看不出来.{0,10}没量|称不准|叫不上来|不详/.test(a)
+}
+function openingQuestion(q){
+ if(/(?:碰到|遇到|什么时候|什么情况|何时|哪里|什么姿势|什么环境|哪种|在怎样).{0,12}最(?:让|令)?(?:您|你)?(?:难受|困扰|不舒服|不适)/.test(q))return false;
+ return /主诉|主要.{0,8}(?:不舒服|不适|问题|症状|难受)|哪.{0,6}(?:不舒服|不适|难受)|怎么不舒服|(?:为什么|为啥|什么原因|怎么会).{0,6}(?:来(?:到|咱们|这|我们)?(?:医院|院|门诊|急诊|这里|看病)|住院|就诊|看病)|(?:看病|来院|来医院|就诊|住院).{0,5}(?:原因|为了什么|什么事)|怎么了|最(?:让|令)?(?:您|你|孩子|宝宝|他|她)?(?:难受|困扰|不舒服|不适)/.test(q)
+}
+function registrationQuestion(q){
+ return /紧急联系人|(?:有事|急事|紧急情况|发生意外|万一|需要通知).{0,13}(?:联系|通知)|(?:联系|通知).{0,12}(?:姓名|名字|姓名|关系|电话)|(?:姓名|名字).{0,6}关系|病史.{0,12}(?:陈述|提供|代述)|性别|民族|婚姻状况|文化程度|出生地|怎么称呼|叫什么名字/.test(q)
+}
+function acceptsRule(rule,a,q){return typeof rule==='function'?rule(a,q):rule.test(a)}
+function compatibleReply(c,t){
+ if(t.role!==(c.source==='patient'?'患者':'家属')||!clinicalReply(t.a))return false;
+ if(/(?:我)?(?:没有?|没能|没太|没怎么|没有完全|不太)(?:听清楚?|听懂|明白)(?:你|您|问题|刚才|说)|(?:能不能|可以|麻烦).{0,6}(?:再说|重复)一遍/.test(t.a))return false;
+ if(/隔壁床|其他病人|别的病人|病友/.test(t.a))return false;
+ if(c.source==='patient'&&!/家族|亲属|家人|家里|伴侣|支持|照护|父母|同胞|遗传|谁|联系|爱人/.test(c.name)&&
+   (nonPatientClaim(t.a)||/^(?:我(?:的)?|俺)?(?:爸爸?|妈妈?|老婆|老公|父亲|母亲|爱人|老伴|妻子|丈夫|儿子|女儿|姐姐|弟弟|哥哥|妹妹)(?!说|看|发现|告诉|觉得|提醒|帮)/.test(t.a)))return false;
+ return true
+}
+// Avoid confusing a rough estimate with a missing answer. "没量过，但比
+// 平常多一倍" may meet a comparison requirement. Do not infer the volume.
+function unknownFor(c,t){
+ if(/药|化疗/.test(c.name)&&/(?:正在|每天|新加|做了|加了|一直|这次|用了|换了|改为)[^，。]{0,22}(?:降压药|降血糖药|利尿药|利尿剂|吸入药|抗凝药|化疗|铂)/.test(t.a)&&
+   /[，,。；;][^，,。；;]{0,10}(?:名字|药名|叫什么|名称)/.test(t.a)&&!uncertainReply(t.a.split(/[，,。；;]/)[0]))return false;
+ if(c.code==='A04.02'&&t.role==='家属'&&/年幼|太小|儿童|年龄|言语|说话|表达/.test(t.a))return false;
+ return uncertainReply(t.a)||/^(?:我|还|也|都|完全|真的?|这个|实在|早就|给|已经|暂时|有些|这会儿)*(?:忘记了?|忘了?|没数过?|没量过?|没算过?|没测过?|没看过?|没印象|没法回答|不方便说|不愿意说)[了的呀啊吧。！!，,、.\s]*$/.test(t.a)
+}
+function oralParts(ts){
+ const parts=ts.map(t=>({turn:t.id,text:t.a}));
+ return {parts,value:parts.map(p=>p.text).join('　'),evidence:parts.map(p=>p.turn),spoken:true}
+}
+// These paired cues are semantic dimensions of an item, not patient facts.
+// Only consecutive, topic-linked replies from the same speaker may be combined.
+const oralFacets=[
+ [/起身|站立|站稳|起床/,/起身|站|起床|起来|坐起|椅子|头晕|眼前/,/晕|站|扶|稳|眼前|发黑|打晃/],
+ [/尿量|小便量/,/小便|尿量|尿壶|尿布|排尿|尿多|尿少/,/尿|毫升|壶|量过|少|多|估计|估摸|刻度/],
+ [/尿液外观|尿色|泡沫/,/尿|小便|泡沫/,/泡沫|泡泡|水泡|黄色|浑浊|清亮|印子/],
+ [/胎动/,/胎动|宝宝.{0,8}动|孩子.{0,8}动|肚子.{0,6}动/,/动|感觉到|没觉得少/],
+ [/血糖/,/血糖|血糖仪|测糖/,/血糖仪|测|空腹|餐后|毫摩尔/],
+ [/血压|呼吸暂停|睡眠呼吸/,/血压|呼吸停|呼吸暂停|睡眠呼吸/,/血压|呼吸停|呼吸暂停|睡眠呼吸/],
+ [/月经|经量|行经|痛经/,/月经|例假|经期|来潮|大姨妈|痛经/,/干净|经期|月经|姨妈|疼|痛|天|量|少|多/],
+ [/饮水|喝水|吃奶|奶量/,/喝水|喝.{0,5}水|饮水|喝奶|吃奶/,/奶|喝|少了|多了|毫升|半份|一半/],
+ [/饭量|食量|进食量|每餐/,/吃|饭|每餐|一顿|饭碗/,/碗|顿|一半|少了|吃/],
+ [/清洁|刷牙/,/刷牙|牙线|牙缝|邻面清洁/,/刷|牙线|清洁/],
+ [/夜间|夜醒|睡眠|入睡|失眠/,/睡|夜里|弄醒|醒来|夜间/,/睡|痒醒|晚上|夜里|夜灯|难眠/],
+ [/照明|通道|跌倒因素/,/照明|亮吗|夜间|灯光|灯|绊脚|通道/,/灯|绊|垫子|黑|滑|通道/],
+ [/站立|下床|起坐|转移|移到|卧床|活动受限|减少活动/,/床|椅子|下地|活动|坐起|扶|起来/,/扶|搭把手|床|帮|活动|坐起|能走|不能走/],
+ [/精细活动|手指|穿衣|纽扣/,/衣服|穿衣|扣子|纽扣|拉链|手指/,/扣|拉链|手指|穿衣/],
+ [/行为|反应|意识/,/说话|反应|回答|行为|意识/,/回答|回话|反应|问他|问她|慢了|清醒|迷糊/],
+ [/交流|听力/,/听|说话|交流|写字|耳朵/,/听|写给|耳朵|说话/],
+ [/工作|离岗|休息日/,/工作|休息日|下班|放假|周末|车间|休假/,/歇|休息|加重|好转|喘|咳|轻了|松快/],
+ [/支持者|支持系统|困难时|求助/,/难受|心里|不好受|陪|倾诉|说说话|求助|找谁|想到谁/,/姐|哥|弟|妹|友|妈|爸|母|父|伴|儿子|女儿|陪|爱人|配偶|丈夫|妻子|帮忙/],
+ [/光|车灯/,/灯|光|开车|车灯|夜间/,/光|灯|车|刺眼|看不清/],
+ [/眼痒|流泪|咳嗽|喘息/,/眼|咳|喘|流泪/,/痒|泪|咳|喘/],
+ [/平卧|坐起|躺平/,/躺|平卧|坐起|坐着/,/憋|喘|躺|坐起|缓解/],
+ [/接触史|接触者/,/身边|接触|周围|碰面|一起|同事/,/同事|亲戚|同学|同房|家人|朋友|接触|碰面/],
+ [/肿块|包块|脖子|颈部/,/肿|包|鼓|脖子|颈部|疙瘩|乳房/,/包|鼓|脖|颈|乳房|肿|镜子|躺|缩|摸/],
+ [/消退|回纳|脱出/,/肿|包|鼓|排便|解完|推|缩/,/推|缩回|脱出|鼓出/],
+ [/冲洗|降温/,/处理|冲|抹|冷却|敷|洗/,/水|冲|抹|洗|敷|涂/],
+ [/跌倒|着地|摔倒|头部受伤|撞击/,/倒|跌|摔|碰|撞|磕|地面/,/滑|摔|倒|碰|撞|磕|着地|着的地/],
+ [/最后正常|末次正常|首次发现异常/,/最后|正常|好好的|发现|发觉|不对劲/,/正常|[点时分]|[0-9][:：]/],
+ [/胸痛|腹痛|疼痛|疼|腰痛|肢体痛|放射|活动及休息|痛起|转移顺序/,/疼|痛|放射|胸口|腰|肚|歇|停下|坐下/,/疼|痛|歇|上楼|腰|肚|胸口|针扎|还疼|串|脐|没断/]
+];
+function distinctAnswers(t,u){
+ if(t.role!==u.role||u.id!==t.id+1||t.q===u.q||t.a===u.a||
+    /更正|刚才说错|记错|前面说错|不对[，,。]|说反了|改口/.test(t.a+u.a))return false;
+ const no=/^(?:我|一直|并|从来|平时|现在|目前|都|还|也|真的?|完全)*(?:没(?:有)?|从未|不|无|不是|否认)(?:过|的|了|啊|呀|呢|吧)?[。！!，,、.\s]*$/;
+ if(no.test(t.a)||no.test(u.a))return false;
+ const period=/以前|原来|从前|之前|最初|平[常时]|起先|最开始|原先|一开始|上次|最早|先是/;
+ const now=/现在|这(?:几|阵|回|次|周|星期)|今天|后来|接着|最近|目前|那时|随后|第一次/;
+ const shift=period.test(t.q+t.a)&&now.test(u.q+u.a);
+ const noSide=/左|右/;
+ const oppose=(x,y)=>x.test(t.a)&&!y.test(t.a)&&!x.test(u.a)&&y.test(u.a)||y.test(t.a)&&!x.test(t.a)&&x.test(u.a)&&!y.test(u.a);
+ if(!shift&&noSide.test(t.a)&&noSide.test(u.a)&&oppose(/左/,/右/)&&!/跑|串|放射|变过|蔓延/.test(u.q))return false;
+ if(!shift&&oppose(/(?:多了|增加|增多)/,/(?:减少|变少|少了)/))return false;
+ const polarity=a=>Array.from(a.matchAll(/(没有?|不|否认|未|无|有|会|是|很|总是)(?:再|感觉|出现|觉得|发生|过|得|会|怎么|一点|明显)*(发热|发烧|流泪|咳嗽|胸痛|胸疼|腹痛|肚子疼|头晕|晕倒|痛经|眼痒|气喘|喘|咳|吸烟|抽烟|高血压|糖尿病|过敏|疼痛|疼|痛)/g),m=>[m[2],/^(?:没|不|否认|未|无)/.test(m[1])]);
+ if(!shift&&polarity(t.a).some(([feature,neg])=>polarity(u.a).some(([item,no])=>feature===item&&neg!==no)))return false;
+ return true
+}
+// Validate that two answers provide *different* parts of a requirement.
+// Numerical values must be paired with their clinical subject. This also
+// prevents a neighbouring duration becoming a frequency or medication dose.
+function complementary(c,t,u){
+ const q=t.q+' '+u.q,a=t.a+' '+u.a;
+ const cues=[
+  [/平卧.*肿块|缩小.*回纳/,/躺|平卧/,/小了|变小|消退|缩小/,/自行|自己|手推|推回|缩回/],
+  [/活动时.*胸痛/,/活动|跑|走|爬楼|上楼/,/晕|黑|胸痛|胸口/,/晕厥|晕倒|胸口|胸疼|胸痛/],
+  [/吸烟状态/,/烟/,/不抽|戒|不吸|在抽|吸烟/,/戒|支|包|年|根/,/以前|过去|原先/],
+  [/站立不稳|起身.*头晕/,/站|起来|起身|坐起/,/晕|发黑|眩晕/,/扶|站稳|晃|稳住|摔/],
+  [/时间及是否持续|时间.*持续情况/,/疼|痛|发作/,/[零一二两三四五六七八九十半0-9]+(?:个)?(?:小时|钟头|分钟|天|周|月|点|时)/,/持续|一直|没断|时好时坏|间断|阵发|没停|还疼/],
+  [/发现.*情境|发现.*经过/,/发现|注意到|看到|摸到/,/镜子|洗澡|洗脸|触摸|体检|检查|照片|拍照|提醒|发现/,/块|包|肿|鼓|脖|颈|隆起/],
+  [/胎动.*变/,/胎动|宝宝.*动|肚子里.*动/,/有动|胎动|踢|在动/,/没.{0,4}少|平常|以往|和平时|没变|减少|变少|明显多/],
+  [/行经.*天数|经期.*变化/,/行经|经期|月经|例假|干净/,/[零一二两三四五六七八九十半0-9]+天|一周/,/[零一二两三四五六七八九十半0-9]+天|一周/,/干净|结束|来.{0,3}天/],
+  [/痛经.*影响/,/月经|经期|痛经|例假/,/痛|疼/,/耽误|上班|活动|工作|请假|休息|上学|影响/],
+  [/饮水量|饮水或吃奶|喝水量|奶量/,/饮水|喝|吃奶/,/喝|奶|少了|少多了/,/喝|一半|半份|毫升/],
+  [/接触史/,/身边|接触|周围|上一次|碰面/,/发热|发烧|症状|咳|感染/,/碰面|一[起块]|开会|接触|见面/],
+  [/车灯|强光/,/光|车灯|开灯/,/晚上|夜间|车|光|太阳/,/刺眼|看不清|更糊|更模糊/],
+  [/有效交流|书面辅助/,/说话|听|交流/,/左|右|字|纸/,/听得清|听清|写给|看字|听得到/],
+  [/经量.*变化/,/月经|经量/,/多|少|改变|变化/,/干净|结束|经期/],
+  [/夜间照明|通道.*跌倒/,/照明|亮吗|夜间|灯光|灯|绊脚|通道/,/灯|亮|看不清|摸黑/,/地毯|绊|垫子|滑|杂物|台阶/],
+  [/规律.*变化/,/痛|疼/,/[点时分天周月]|钟头/,/[点时分天周月]|钟头/,/痛|疼/],
+  [/肿物脱出.*回纳/,/肛|排便|大便|推回/,/鼓|包|肿|出来|脱出/,/缩回|推|回去|回纳/],
+  [/尿液外观|泡沫变化/,/尿|小便/,/泡泡|泡沫/,/泡沫|泡泡/],
+  [/睡眠|入睡|夜间醒/,/睡|痒|醒/,/痒醒|睡不着|难眠|早醒|夜醒|醒了/,/次|晚|天|夜|回|小时/],
+  [/血糖监测/,/血糖|测糖/,/血糖仪|指尖|采血|在家测|自测|自己测/,/[零一二两三四五六七八九十百0-9]+[.点上下左右多次]?|高于|低于|正常/],
+  [/行为.*平时|反应.*不同/,/反应|回答|说话|行为/,/不一样|反应|回答|问他|问她|说话|慢了/,/反应|回答|回[话答]|变慢|慢了|等一|过一会/],
+  [/起坐.*椅子|移到椅子/,/床|坐起/,/坐起|起来|起身/,/扶|挪到|搭把手|过去|搬|协助|自己移/],
+  [/食量.*变化|进食量.*比/,/吃|饭|一顿/,/碗|克|一半|两|份|个馒头/,/吃|碗|克|一半|两|份|个馒头/],
+  [/工作.*变化|休息日|离岗/,/休息日|歇|假|离岗|离开|几天.{0,3}(?:不[进去]|不上)|周末/,/好些|松快|重|轻|加剧|缓解|没变/,/咳|憋|喘|气短/],
+  [/头部受伤.*撞击/,/摔|撞|倒|碰|磕/,/小时|分钟|钟头|点|刚才|昨天|今天|昨晚/,/脑|头|额|太阳穴/,/磕|撞|摔|碰/],
+  [/卧床.*活动/,/床|下地|活动/,/卧床|在床|躺|固定/,/下地|站起|走|活动|起不来/],
+  [/支持者|需要支持/,/想找|陪|求助|倾诉|心里|困难/,/姐|哥|弟|妹|友|家人|妈|爸|母|父|伴|儿子|女儿|配偶|丈夫|妻子/,/找到|联系|能来|愿意|陪伴|陪我/]
+ ];
+ const earlier=/以前|之前|原来|原先|从前|平[时常]|过去|先前|原本/,later=/现在|这[阵回几]|今天|昨天|昨日|目前|最近|才干净/;
+ return cues.some(([name,question,one,two,extra])=>name.test(c.name)&&question.test(q)&&one.test(t.a)&&two.test(u.a)&&(!extra||extra.test(a))&&
+  (!/行经.*天数|食量.*变化|经期.*变化|规律.*变化/.test(c.name)||earlier.test(t.a+t.q)&&later.test(u.a+u.q))&&
+  (!/起坐.*椅子/.test(c.name)||/椅子|转移/.test(u.q)))
+}
+function pairedSupport(c,t,u,rule){
+ if(!rule||!distinctAnswers(t,u)||!compatibleReply(c,t)||!compatibleReply(c,u)||unknownFor(c,t)||unknownFor(c,u))return null;
+ const q=t.q+' '+u.q,a=t.a+' '+u.a;
+ if(/休息日|较长离岗/.test(c.name)&&!/休息日|休假|周末|几天|离岗|离开|不去|不上班|放假/.test(q))return null;
+ if(/经量.*更换/.test(c.name)&&!/卫生|用[品量]|换|巾|垫/.test(u.a+u.q))return null;
+ if(/行经.*天数/.test(c.name)&&!/干净|出血|结束|[一二两三四五六七八九十0-9]天/.test(t.a))return null;
+ if(/饮水|喝水|吃奶|奶量/.test(c.name)&&(!/饮水量|饮水或吃奶|喝水量|奶量/.test(c.name)||/呕|吐|尿|拉肚|大便|进食|措施/.test(q)||/呕|吐|尿|拉肚|大便/.test(a)))return null;
+ if(/睡眠|入睡|夜间醒/.test(c.name)&&!/睡|醒|次|频率|夜|天|晚|多久|几回/.test(u.q))return null;
+ if(/吸烟状态/.test(c.name)&&(!/停|戒|抽|吸烟|烟量/.test(u.q)||!/戒|烟|支|包|根/.test(u.a)))return null;
+ if(/头部受伤.*撞击/.test(c.name)&&!/磕|碰(?!到?以?后|完)|撞|摔|着地|打到/.test(u.a))return null;
+ if(complementary(c,t,u))return {certain:true,anchor:true,explicit:true};
+ const facets=oralFacets.filter(([name])=>name.test(c.name));
+ const touches=(row)=>acceptsRule(rule[0],row.q,row.q)&&acceptsRule(rule[1],row.a,row.q);
+ const first=touches(t),second=touches(u);
+ const anchor=facets.some(([,topic,reply])=>topic.test(q)&&reply.test(a));
+ if(!anchor&&!(first&&second))return null;
+ const link=/^(?:再|那|还|您说|你说|刚才|后来|当时|现在|以前|是|有|没|在|这|上[一回次]|多少|多久|跟|和|另外|要是|大概|您是|您估|当|拿|一[天次]|不按|解完|疼|平时|得|您和|最|过去|第|能|会|冲|您还|您看|想)/;
+ const next=second||facets.some(([,topic,reply])=>topic.test(u.q)&&reply.test(u.a))||
+   link.test(u.q)&&/(呢|哪|多少|多久|还|变化|时候|能|那|几|记|多少|上[一回次]|躺|松快|怎么|不一样|陪|休息|灯|多长|以前|区别|比|为什么|影响|站稳|喝|没|发现|什么|位置|先|多少|谁|时间|过吗)/.test(u.q);
+ if(!next||!first&&!facets.some(([,topic,reply])=>topic.test(t.q)&&reply.test(t.a)))return null;
+ if(!first&&!second&&!anchor)return null;
+ const expected=rule.slice(2);
+ const ruleOk=acceptsRule(rule[1],a,q)&&expected.length>0&&expected.every(test=>acceptsRule(test,a,q));
+ const certain=anchor&&ruleOk&&expected.some(test=>!acceptsRule(test,t.a,t.q))&&
+   (first&&second||anchor&&facets.some(([,topic,reply])=>reply.test(t.a)&&reply.test(u.a)));
+ return {ruleOk,certain,anchor,first,second}
+}
+
 function clinicalAssessment(plan,d,selected,turns,complete,custom){
  const bank=clinicalBank(d),byId=new Map(),extras=[];
- const details=turns.filter(t=>!/(?:主要|这次|今天).{0,4}(?:哪里|哪儿|什么地方)(?:不舒服|不适|难受)|紧急联系人|病史.{0,8}(?:陈述|提供)|性别|民族|婚姻状况|文化程度|出生地|怎么称呼|叫什么名字/.test(t.q));
+ const details=turns.filter(t=>!openingQuestion(t.q)&&!registrationQuestion(t.q));
  const test=(rule,text,q)=>typeof rule==='function'?rule(text,q):rule.test(text);
  const target=(role,t)=>t.role===(role==='patient'?'患者':'家属');
  const rows=new Map(selected.map(c=>[c.id,c]));
  const chief=Studio.state(plan,'B01.01');
  const patientObservation=t=>d.id!=='heart-failure'||t.role!=='患者'||!nonPatientClaim(t.a);
  const openings=turns.filter(t=>target(chief.source,t)&&clinicalReply(t.a)&&patientObservation(t)&&
-  /主诉|主要.{0,8}(?:不舒服|不适|问题|症状|难受)|哪.{0,6}(?:不舒服|不适|难受)|怎么不舒服|为什么.{0,3}(?:来院|住院|就诊|来看病)|怎么了|最难受/.test(t.q)&&
+  openingQuestion(t.q)&&!unknownFor(chief,t)&&
   t.a.length>=4&&!/^(?:我)?(?:没什么|没有|无)(?:特别|明显)?(?:不适|不舒服|问题|症状)?[。！!]*$/.test(t.a));
  if(chief.mode!=='closed'&&chief.source!=='document'&&!rows.has(chief.id)&&clinicalFieldMatches(d,chief,custom)&&new Set(openings.map(t=>t.a)).size===1){
   const t=openings[0];
@@ -307,9 +456,9 @@ function clinicalAssessment(plan,d,selected,turns,complete,custom){
   if(!clinicalFieldMatches(d,c,custom)){
    byId.set(id,{status:'review',value:'',evidence:[],context:[],reason:'本项定义或判读条件已变更，请按新要求复核原话。'});continue
   }
-  const relevant=[],hits=[];
+  const relevant=[],hits=[],unsure=[];
   for(const t of profile?turns:details){
-   if(!target(source,t))continue;
+   if(!target(source,t)||/还有什么.{0,10}(?:问到|补充)|还有别的.{0,6}补充|谢谢.{0,8}配合/.test(t.q))continue;
    if(profile){
     const value=clinicalProfile(code,t);
     if(value)hits.push({t,value,status:'ok'});
@@ -317,15 +466,30 @@ function clinicalAssessment(plan,d,selected,turns,complete,custom){
    }
    if(!test(rule[0],t.q,t.q))continue;
    relevant.push(t.id);
-   if(!clinicalReply(t.a)||!patientObservation(t)||!test(rule[1],t.a,t.q))continue;
-   if(/^(?:我)?(?:没有?|没能|没太|没怎么|没有完全|不太)(?:听清楚?|听懂|明白)(?:你|您|问题|刚才|说)|(?:能不能|可以|麻烦).{0,6}(?:再说|重复)一遍/.test(t.a))continue;
-   if(source==='patient'&&/^(?:我(?:的)?|俺)?(?:爸爸?|妈妈?|老婆|老公|父亲|母亲|爱人|老伴|妻子|丈夫|儿子|女儿|姐姐|弟弟|哥哥|妹妹)(?!说|看|发现|告诉|觉得|提醒|帮)/.test(t.a)&&
-    !/家族|亲属|家人|家里|伴侣|支持|照护|父母|同胞|遗传|谁|联系|爱人/.test(t.q+c.name))continue;
+   if(unknownFor(c,t)){if(patientObservation(t)&&!nonPatientClaim(t.a))unsure.push(t.id);continue}
+   if(!compatibleReply(c,t)||!patientObservation(t)||!test(rule[1],t.a,t.q))continue;
    const status=rule.slice(2).every(r=>test(r,t.a,t.q))?'ok':'partial';
    hits.push({t,value:t.a,status})
   }
   const answer=hits[0],evidence=hits.map(h=>h.t.id),context=uniq([...relevant,...evidence]);
+  if(!profile&&rule&&hits.length<=2){
+   const groups=[];
+   for(let k=1;k<details.length;k++){
+    const t=details[k-1],u=details[k];
+    if(!target(source,t)||!target(source,u)||!evidence.every(x=>x===t.id||x===u.id))continue;
+    const group=pairedSupport(c,t,u,rule);
+    if(group?.certain&&(!hits.length||hits.length>1||hits[0].status==='partial'||group.explicit))groups.push([t,u])
+   }
+   if(groups.length===1){
+    const ts=groups[0];
+    byId.set(id,{status:'ok',context,reason:'相邻问答相互补充，合并原话后已覆盖本项要求。',...oralParts(ts)});continue
+   }
+  }
   if(!hits.length){
+   if(unsure.length){
+    byId.set(id,{status:'partial',information:'unknown',value:'',context,evidence:unsure,
+     reason:'已提问，答者未能确认该项资料。保留提问记录，不作肯定或否定结论。'});continue
+   }
    if(code==='A03.02'&&c.value==='不适用'&&d.reporter==='family'){
     byId.set(id,{status:'skip',reason:'此病例婚姻状况不适用。',context:[],evidence:[],value:''});continue
    }

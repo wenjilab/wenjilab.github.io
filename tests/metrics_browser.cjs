@@ -5,6 +5,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  const events=[],errors=[],origin='https://wenjilab.com',mirror='https://home.wenjilab.com';
  try{
   const page=await browser.newPage({serviceWorkers:'block'});
+  let failOnce=false;
   page.setDefaultTimeout(6500);
   const src=fs.readFileSync('dist/index.html','utf8').replace('if(fromRelease)checkCatalog();',
    "window.localTest={go:goto,paint:draw,paste:pasteDialog,summary:()=>counts(eligible(analysis().rows)),hidden:x=>{Object.defineProperty(document,'hidden',{configurable:true,value:x});document.dispatchEvent(new Event('visibilitychange'))}};");
@@ -15,7 +16,9 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    if(u.origin===origin&&p==='/_wenji/admin/metrics/ingest'){
     const data=r.request().postDataJSON();
     if(r.request().headers()['x-wenji']!=='admin-v1'||r.request().headers().referer)errors.push('header');
-    events.push(data);return r.fulfill({json:{ok:true}})
+    events.push(data);
+    if(failOnce&&data.event==='interview'){failOnce=false;return r.fulfill({status:429,json:{ok:false}})}
+    return r.fulfill({json:{ok:true}})
    }
    errors.push(p);return r.abort()
   });
@@ -41,7 +44,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   await page.waitForSelector('#homeClock');await click('#visitChoice');
   await page.check('#visitNumbers');await act('visitSave');await paste(3);await wait('interview');
   const first=events.find(e=>e.event==='interview'),totals=await page.evaluate(()=>localTest.summary());
-  assert.deepEqual(Object.keys(first.summary).sort(),['id','turns','total','ok','partial','review','miss'].sort());
+  assert.deepEqual(Object.keys(first.summary).sort(),['id','turns','total','ok','partial','review','miss','stage','revision','test','general','absent','unknown'].sort());
   assert.equal(first.summary.turns,2);for(const k of ['ok','partial','review','miss'])assert.equal(first.summary[k],totals[k]);
   assert.equal(first.summary.total,totals.ok+totals.partial+totals.review+totals.miss);
   await page.evaluate(()=>{localTest.paint();localTest.paint()});
@@ -59,6 +62,22 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
   assert.deepEqual(events.at(-1),{event:'forget',visitor:starts[0].visitor});
   await page.evaluate(()=>localTest.go('cases'));await page.waitForTimeout(200);
   assert.equal(events.at(-1).event,'forget');assert.doesNotMatch(JSON.stringify(events),/机密|咳嗽|患者|十年|黄痰|copd|https:/);
-  assert.deepEqual(errors,[]);console.log('PASS opt-in, mirror, local evaluation, summary only, visibility, reload, deletion and privacy')
+  events.splice(0);await page.evaluate(()=>localTest.go('evalHome'));await click('#visitChoice');
+  await page.check('#visitYes');await page.check('#visitNumbers');await page.check('#visitTest');
+  await act('visitSave');await wait('start');assert.equal(events[0].test,true);
+  failOnce=true;await paste(4);await wait('interview');
+  await page.waitForFunction(()=>document.querySelector('#visitQueue')?.textContent.includes('待重试'));
+  const firstTry=events.find(e=>e.event==='interview');
+  assert(firstTry.summary.test);assert.equal(firstTry.summary.revision,1);
+  await page.reload();await page.evaluate(()=>localTest.go('evalHome'));await page.waitForSelector('#visitChoice');
+  for(let n=0;n<80&&events.filter(e=>e.event==='interview').length<2;n++)await page.waitForTimeout(40);
+  const retries=events.filter(e=>e.event==='interview');
+  assert.equal(retries.length,2);assert.deepEqual(retries[1].summary,firstTry.summary);
+  assert.notEqual(retries[1].session,firstTry.session);
+  await page.waitForSelector('#visitQueue',{state:'hidden'});
+  await click('#visitChoice');await act('visitOff');await wait('forget');
+  assert(!await page.evaluate(()=>Object.keys(localStorage).some(k=>k.startsWith('wenji-usage-v1:assessment:'))));
+  assert.doesNotMatch(JSON.stringify(events),/机密|咳嗽|患者|十年|黄痰|copd|https:/);
+  assert.deepEqual(errors,[]);console.log('PASS opt-in, mirror, evaluation, summary only, visibility, 429 retry, reload, deletion and privacy')
  }catch(e){console.error(errors,e);process.exitCode=1}finally{await browser.close()}
 })();

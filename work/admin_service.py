@@ -185,6 +185,10 @@ def admin(path,h,raw):
         if path.startswith('metrics/'):
             check(len(raw)<=1024,413)
         data={} if path=='excel-in' else request_json(raw)
+        if h.get('X-Wenji-Batch') is not None:
+            check(path in ('ai/status','ai/run','ai/result'),403)
+            from admin_ai import batch_request
+            return batch_request(db,h.get('X-Wenji-Batch'),path[3:],data),None
         entry=db.execute('SELECT state,uid FROM sessions WHERE id=?',(sid,)).fetchone()
         state,uid=entry if entry else ('','')
         if path=='metrics/ingest':
