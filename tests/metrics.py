@@ -215,6 +215,87 @@ class Metrics(unittest.TestCase):
         self.assertEqual(rep['models'][0]['calls'], 2)
         self.assertNotIn('ticket-', json.dumps(rep))
 
+    def test_interview_revisions_and_privacy(self):
+        self.send(test=True)
+        start = dict(SUMMARY, revision=1, stage='local', test=True,
+                     general=[11, 11, 0, 0, 0], unknown=1, absent=1)
+        model = dict(start, revision=2, stage='hybrid', ok=25, review=0, absent=0)
+        manual = dict(model, revision=3, stage='manual', ok=24, miss=1)
+        for invalid in [model, dict(start, notes='PRIVATE'), dict(start, stage='manual'),
+                        dict(start, general=[12, 11, 0, 0, 0]), dict(start, absent=2),
+                        dict(start, test='true'), dict(start, revision=0)]:
+            with self.subTest(invalid=invalid), self.assertRaises(app.Reject):
+                self.send('interview', 2, summary=invalid)
+        self.send('interview', 2, summary=start)
+        self.assertEqual(self.read()['summary']['absent'], 1)
+        for invalid in (dict(model, test=False), dict(model, turns=43)):
+            with self.assertRaises(app.Reject):
+                self.send('interview', 3, summary=invalid)
+        self.now += 60
+        self.send('interview', 3, summary=model)
+        after_model = self.read()['summary']
+        self.assertEqual((after_model['ok'], after_model['unknown'], after_model['absent']), (25, 1, 0))
+        self.now += 60
+        self.send('interview', 4, summary=manual)
+        self.now += 60
+        self.send('interview', 5, summary=start)
+        self.send('interview', 6, summary=model)
+        report = metrics.report(self.db, '10000', 'super', True, dict(scope='test'))
+        s, (r,) = report['summary'], report['interviews']
+        self.assertEqual((s['interviews'], s['updated'], s['segmented'], s['visits']), (1, 1, 1, 1))
+        self.assertEqual((r['at'], r['updated'], r['stage'], r['revision']), (NOW, NOW+120, 'manual', 3))
+        self.assertEqual(s['initial'], r['initial'])
+        for key in metrics.COUNTS[1:]:
+            self.assertEqual(s['initial'][key], start[key])
+            self.assertEqual(s[key], manual[key])
+            self.assertEqual(s['general'][key]+s['other'][key], s[key])
+        self.assertEqual(s['general']['total'], 11)
+        self.assertEqual(s['other']['miss'], 1)
+        self.assertNotIn('PRIVATE', ''.join(self.db.iterdump()))
+        with self.db:
+            metrics.ingest(self.db, HEAD, dict(event='forget', visitor=V))
+        for name in ['interviews', 'assessments', 'simulations', 'test_visits']:
+            self.assertEqual(self.db.execute('SELECT count(*) FROM metric_'+name).fetchone()[0], 0)
+
+    def test_batch_and_usage_pagination(self):
+        self.send(test=True)
+        for i in range(135):
+            row = dict(SUMMARY, id=f'{i:032x}', revision=1, stage='local', test=True,
+                       general=[11, 11, 0, 0, 0], unknown=1, absent=1)
+            self.send('interview', 2+i*2, summary=row)
+            self.send('interview', 3+i*2, summary=dict(row, revision=2, stage='hybrid'))
+        self.send(session='1'*32)
+        self.send('interview', 2, session='1'*32)
+        with self.db:
+            ai.tables(self.db)
+            for i in range(136):
+                ticket = 'ticket-'+str(i)
+                self.db.execute('INSERT INTO ai_usage VALUES (?,?,?,?,?,?,?,?,?)',
+                                (ticket, 'qa' if i else '10000', ai.DEEP, NOW, '2026-12-28',
+                                 'done', 1800, 450, 125000))
+                if i:
+                    self.db.execute('INSERT INTO ai_call_meta VALUES(?,?,?,?)',
+                                    (ticket, 'QA34abcdefgh', f'N{i:03d}', 1000+i))
+        def view(scope, page=1):
+            return metrics.report(self.db, '10000', 'super', True, dict(scope=scope, page=page))
+        p1, p2, normal = view('test'), view('test', 2), view('regular')
+        self.assertEqual(p1['summary'], p2['summary'])
+        for k in ('interviews', 'calls'):
+            self.assertEqual((len(p1[k]), len(p2[k]), len(normal[k])), (100, 35, 1))
+        for k in ('aiCalls', 'interviews'):
+            self.assertEqual((p1['summary'][k], normal['summary'][k], self.read()['summary'][k]),
+                             (135, 1, 136))
+        self.assertEqual((p1['summary']['visits'], normal['summary']['visits']), (1, 1))
+        self.assertEqual((p1['summary']['testCalls'], p1['summary']['updated']), (135, 135))
+        self.assertEqual(p1['calls'][0]['elapsed'], 1135)
+        self.assertEqual(p2['calls'][-1]['sample'], 'N001')
+        self.assertIsNone(normal['calls'][0]['batch'])
+        for bad in [dict(scope='private'), dict(scope='test', page=True), dict(scope='test', page=0)]:
+            with self.assertRaises(app.Reject):
+                view(**bad)
+        for private in ['ticket-', V, S, SUMMARY['id']]:
+            self.assertNotIn(private, json.dumps([p1, p2, normal]))
+
     def test_atomic_rollback(self):
         with self.assertRaises(RuntimeError):
             with self.db:
