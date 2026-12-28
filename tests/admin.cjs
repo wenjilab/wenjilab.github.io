@@ -42,6 +42,7 @@ async function test(){
    }
    if(endpoint==='logout'){active=verified=false;return reply({active})}
    if(!active)return reply({error:'请重新登录。'},401);
+   if(endpoint==='report')return reply({error:'报表服务暂未上线'},404);
    if(endpoint==='password'&&verified){password=data.password===access;verified=false;return reply({active})}
    if(endpoint==='read')return reply(saved.filter(x=>!x.archived).map(x=>x.list));
    if(endpoint==='save'){
@@ -126,15 +127,15 @@ async function test(){
   if(!await page.locator('#waPassword').count()){failures.push('password input missing after logout');await page.goto(source+'/admin')}
   await one('#waUid').fill('10000');await one('#waPassword').fill('wrong test password');await admin('login');await show('#waNotice');
   assert.equal(active,false);await one('#waPassword').fill(access);await one('#waPassword').press('Enter');
-  await show('#waCases article');assert(active);
+  await show('#wdReport');await admin('tab','cases');await show('#waCases article');assert(active);
   await admin('back');await gone('#wjAdmin');assert.notEqual(address(),'/admin');
   phase='browser history';
-  await page.goto(source+'/cases');await page.goto(source+'/admin');await show('#waCases article');await page.goBack();
+  await page.goto(source+'/cases');await page.goto(source+'/admin');await show('#wdReport');await admin('tab','cases');await show('#waCases article');await page.goBack();
   check(address()==='/cases','history URL '+address());check(!await page.locator('#wjAdmin').count(),'history failed to close admin');
   await page.goForward();await show('#wjAdmin');check(address()==='/admin','forward URL '+address());
   phase='mobile navigation';
   await page.setViewportSize({width:375,height:800});
-  await show('#waCases article');
+  await show('#wdReport');await admin('tab','cases');await show('#waCases article');
   const fits=async()=>check(await one('#wjAdmin').evaluate(e=>e.scrollWidth<=e.clientWidth+1),'mobile overflow');
   await fits();await admin('tab','lists');await show('.wl-list');await fits();
   await lists('edit');await fits();await lists('back');

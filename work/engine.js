@@ -1,3 +1,10 @@
+// 用于患者本人的症状和测量值。病友的经历、亲属本人的症状和医护举例
+// 都不能作为患者证据。混合陈述保留原轮次供复核，不按关键词挪用。
+function nonPatientClaim(a){
+ if(/(?:隔壁|隔壁那|旁边|同屋|同病房|对面|邻)(?:的|那位|那张|那个)?(?:床|病人|患者|病友|大爷|大妈)|其他病人|别的病人|病友/.test(a))return true;
+ if(/(?:爸爸?|妈妈?|父亲|母亲|哥哥|姐姐|弟弟|妹妹|老伴|家人|女儿|儿子|丈夫|妻子|爱人|配偶|媳妇|老公|老婆)(?!(?:说|发现|告诉|看见|提醒)[，,]?我|帮我|给我)[^，,。；;]{0,14}(?:躺平|平卧|气促|气短|喘|憋|咳|痰|肿|称重|称体重|称了|重了|胖了|瘦了|吸氧)/.test(a))return true;
+ return /(?:医生|大夫|护士|医师|护生).{0,12}(?:如果|要是|假如|一旦|万一|假设|举例)|(?:^|[，,。；;])(?:如果|要是|假如|一旦|万一|假设).{0,30}(?:告诉|报告|告知|联系|就医|复诊|通知)/.test(a)
+}
 const Transcript = (() => {
 const D = {spec: CATALOG.spec};
 const sourcePacket = {}; const sourceFacts = [];
@@ -32,7 +39,9 @@ function extract(turns,attach=false,options={}){
   const medTopic=inhaler.test(q+a)||inhalerCtx>0&&id-inhalerCtx<=2&&medFollow;
   const deviceStep=/(?:屏(?:住)?气|憋(?:住)?气|按压|按下|吸气|呼气|吸完药|按喷|装药|摇匀)/.test(a);
   const technique=medTopic&&deviceStep&&/(?:不(?:太)?确定|不知道|拿不准|不清楚|不会|搞不清|没法|做不到|没办法|不[能会]|总是忘|忘记|有困难|跟不上|配合不好|掌握不好|不协调|不知|要不要)/.test(a);
-  const asked={};for(const [k,re] of Object.entries(R)){if(!re.test(q))continue;
+  const asked={};for(const [k,re] of Object.entries(R)){
+    const colorFollow=k==='color'&&sputCtx&&id===phlegmCtx+1&&/^(?:那|那么|它|现在|目前|这几天|这两天|咳出来的|吐出来的|是|，|,| ){0,5}(?:什么颜色|什么色|啥颜色|啥色)(?:的|呢|呀|啊|[？?。 ])*$/.test(q);
+    if(!re.test(q)&&!colorFollow)continue;
     if(k==='color'&&R.oldcolor.test(q)&&!/现在|目前|这几天|由.*变|白变黄/.test(q))continue;
     if(['hours','night','flow'].includes(k)&&(!/吸氧|用氧|氧气|制氧|氧疗/.test(q)&&!ctx||/在院|住院|病房|医院|医嘱/.test(q)))continue;
     if(['home'].includes(k)&&/住院|病房|医院|医嘱/.test(q)&&!/家/.test(q))continue;
@@ -50,6 +59,7 @@ function extract(turns,attach=false,options={}){
   }
   if(missingAudio(a)||missingAudio(q)&&q){silent.push(id);continue}
   if(r.role==='家属'){families.push(id);continue}
+  if(nonPatientClaim(a)){unparsed.push(id);continue}
   if(/[?？]|(?:吗|么|是不是|还是|请问|您是问|您说的是)[。！ ]*$/.test(a)||
      /(?:您(?:的)?|你(?:的)?|家里)(?:爱人|家人|配偶|老伴|父亲|母亲|儿子|女儿|家属|丈夫|妻子).{0,10}(?:几岁|多大|抽烟|吸烟|吸氧|过敏|吸入药|长效药|咳|病)/.test(q)){
      unparsed.push(id);continue
@@ -104,11 +114,13 @@ function extract(turns,attach=false,options={}){
     if(old)add('oldcolor','平时为'+old[1]+'痰',old[0]);
     if(asked.oldcolor&&!old&&(match=a.match(/^([白黄绿])(?:色|的|痰)/)))add('oldcolor','平时为'+match[1]+'痰',match[0]);
     const cur=old?a.slice(old.index+old[0].length-1):a;
-    let current=cur.match(/(?:现在|目前|最近|这几天|这两天|变成|转为|变|痰(?:是|呈|都变成|都变|变成|偏|发|的颜色是)?)[^。；，,]{0,4}?([黄白绿])(?:色|痰|了|的|而|又|黏|粘|稠|$|[，。])|([黄白绿])(?:色)?[黏粘稠浓]{0,2}痰/);
-    if(!current&&asked.color&&!asked.oldcolor&&!old)current=cur.match(/^([黄白绿])(?:色|的|痰|[。 ]|$)/);
-    if(current&&!/不[是发变].{0,2}[黄白绿]|没有变黄|没变黄|不黄|没发黄|不发黄/.test(a)&&!((asked.oldcolor||old)&&!/现在|目前|这几天|变|近期|最近/.test(a)))add('color','现为'+(current[1]||current[2])+'痰',current[0]);
+    // 限定颜色的主语和时态，避免把纸巾、痰杯的颜色或担忧写成痰色。
+    let current=cur.match(/(?:现在|目前|最近|这几天|这两天|变成|转为|变|痰(?:液|色|的颜色)?)(?:已经|看着|看起来|有点|都|也|是|呈|偏|发|变成|变|成了|浅|深|淡){0,4}([黄白绿])(?:色|痰|了|的|而|又|黏|粘|稠|$|[，。])|([黄白绿])(?:色)?[黏粘稠浓]{0,2}痰/);
+    if(!current&&asked.color)current=cur.match(/(?:^|[，,。；;])(?:现在|目前|最近|这[一二两三几]天)?(?:我)?(?:(?:吐|咳|咯)出(?:来)?的痰?)?(?:都|全)?(?:是|呈|有点|偏|发)?([黄白绿])\1?(?:色|的|痰|[。 ]|$)/);
+    const uncertainColor=/不[是发变].{0,2}[黄白绿]|(?:没(?:有)?|不)(?:变成?|发)?[黄白绿]|担心|害怕|怕会|如果|假如|万一|会变|会转/.test(a);
+    if(current&&!uncertainColor&&!((asked.oldcolor||old)&&!/现在|目前|这几天|这两天|变|近期|最近/.test(a)))add('color','现为'+(current[1]||current[2])+'痰',current[0]);
     if(/不[黏粘稠]|不太[黏粘稠]|稀薄|痰很稀|水样痰/.test(a))add('texture',/稀薄|水样|很稀/.test(a)?'痰液稀薄':'痰液不黏稠');
-    else if(/又[黏粘]又稠|[粘黏]稠|痰(?:特别|很|有点|比较)?[黏粘稠]|[黏粘]痰|很[黏粘稠]/.test(a)&&!/不(?:太|是很|是)?[黏粘稠]|没有[黏粘]痰/.test(a))add('texture','痰液黏稠');
+    else if(/又[黏粘]又稠|[粘黏]稠|[黏粘]糊糊|痰(?:特别|很|有点|比较)?[黏粘稠]|[黏粘]痰|[很挺][黏粘稠]/.test(a)&&!/不(?:太|是很|是)?[黏粘稠]|没有[黏粘]痰/.test(a))add('texture','痰液黏稠');
     if(asked.amount||(/痰/.test(a)&&/量比平时|比平时多|比平时少/.test(a))||/痰量|(?:痰|咳痰).{0,3}(?:变多|多了|多些|更多|比平时|变少|少了|很多|很少|几口|增多|减少)/.test(a)){
       if(/两倍|2倍/.test(a)&&/平时|平常|以前|原来/.test(a)&&!/不是|没|否认/.test(a))add('amount','痰量约为平时的2倍');
       else if(/比(?:原来|平时|以前)[^，。]{0,3}多|多了|增多|变多|明显增加|痰多了/.test(a)&&!/没有增多|没多|没有比.*多|没比.*多|没(?:有)?.*多了|没有变多|比.*不多/.test(a))add('amount','痰量较平时增多');
@@ -219,7 +231,7 @@ function extract(turns,attach=false,options={}){
     else{
       if(/^(?:我)?(?:用的?|在用|吸)[，,。！]|在家吸氧|在家每晚吸[一二两三四五六七八九十0-9]+个?小时|家里.*(?:用氧|吸氧)|在家.*用氧|每天.*吸氧|晚上.*吸氧|在家用制氧机|家里有.*制氧机.*在家用|在家.*(?:用|开)制氧机/.test(a)||asked.home&&/^(?:用|吸|在用|用的|有在用|有在吸)[。！]?$/.test(a)){add('home',/制氧机/.test(a)?'家中使用制氧机吸氧':'在家吸氧');homeCtx=id}
       if(/晚上睡觉时用|夜间睡眠时|夜里睡觉.*用|晚上用|晚上吸氧|夜间吸氧/.test(a))add('night','夜间'+(/睡觉|睡眠/.test(a)?'睡眠时':'')+'吸氧');
-      if((match=a.match(/([\d一二两三四五六七八九十半.]+)\s*(?:个)?小时/))&&!nonReply(a)&&!/睡了|能睡|睡上|睡.{0,2}个小时|活动|锻炼|工作|步行|每次|医嘱|医生让|要求|建议/.test(a)&&(/每天|每日|一天|每晚|吸氧|用氧|氧疗|晚.*点.*早/.test(a+q)||asked.hours))add('hours','自述每日吸氧约'+match[1]+'小时',match[0]);
+      if((match=a.match(/([\d一二两三四五六七八九十半.]+)\s*个?(?:小时|钟头)/))&&!nonReply(a)&&!/睡了|能睡|睡上|睡.{0,2}个?(?:小时|钟头)|活动|锻炼|工作|步行|每次|医嘱|医生让|要求|建议/.test(a)&&(/每天|每日|一天|每晚|吸氧|用氧|氧疗|晚.*点.*早/.test(a+q)||asked.hours))add('hours','自述每日吸氧约'+match[1]+'小时',match[0]);
       else if(asked.hours&&nonReply(a))unsure('hours');
       if((match=a.match(/(\d+(?:\.\d+)?)\s*(?:L\s*\/\s*min|升\s*\/\s*分(?:钟)?|升每分钟)/i))&&!nonReply(a))add('flow','自述居家氧流量'+match[1]+' L/min',match[0]);
     }

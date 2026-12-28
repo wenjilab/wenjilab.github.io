@@ -67,8 +67,8 @@ function clearFilters(){chartTopic='';displayedTurn=0;activeChart=null;detailGro
 function draw(top=false){
  if(page!=='results'||analysisTab!=='charts')activeChart=null;
  refreshSession();rememberEditing();syncRatings();localArchive.capture();sidebar();
- $('app').innerHTML=({home:welcomePage,evalHome:evaluationHome,cases:casesPage,form:formPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+developerInfo(true)+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>资料仅在本机处理，重要记录请导出备份。</span></footer>';
- classroom.refresh();setupSpecialties();routes.sync();
+ $('app').innerHTML=({home:welcomePage,evalHome:evaluationHome,cases:casesPage,form:formPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+developerInfo(true)+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>默认本地评价，云端判读需单独确认。重要记录请导出备份。</span></footer>';
+ classroom.refresh();setupSpecialties();routes.sync();visitStats.view();
  const selectedStep=$('app').querySelector('.phase [aria-current="step"]');
  if(selectedStep?.parentElement&&selectedStep.parentElement.scrollWidth>selectedStep.parentElement.clientWidth){
   selectedStep.parentElement.scrollLeft=selectedStep.offsetLeft-selectedStep.parentElement.offsetLeft-16

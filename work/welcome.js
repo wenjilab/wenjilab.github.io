@@ -115,6 +115,68 @@ function evaluationHome(){
  const actions=btn('nav','导入问诊文本','upload','primary','data')+btn('demo','查看评价示例','chart');
  return landing(true,tools,actions)
 }
+// Beijing civil time (UTC+08:00), independent of the device's display zone.
+// Local solar-term starts in DDhhmm, two per month from 小寒 onwards. Converted
+// from NAOJ's UT+9 almanac to UT+8 before bundling (including date rollovers).
+// https://eco2.mtk.nao.ac.jp/koyomi/yoko/2027/rekiyou272.html
+// https://eco.mtk.nao.ac.jp/cgi-bin/koyomi/cande/phenomena_sy.cgi?year=2028
+// 2026 checked against https://www.hko.gov.hk/tc/gts/astronomy/Solar_Term.htm
+const homeClock=(()=>{
+ const starts={
+  2024:'060449 202207 041627 191213 051023 201106 041502 192200 050810 202100 051210 210451 062220 221544 070809 222255 071111 222044 080300 230615 070620 220356 062317 211721',
+  2025:'051033 200400 032210 181807 051607 201701 042049 200356 051357 210255 051757 211042 070405 222129 071352 230434 071652 230219 080841 231151 071204 220936 070505 212303',
+  2026:'051623 200945 040402 182352 052159 202246 050240 200939 051949 210837 052348 211625 070957 230313 071943 231019 072241 230805 081429 231738 071752 221523 071053 220450',
+  2027:'052210 201530 040946 190533 060340 210425 050817 201518 060125 211418 060526 212211 071537 230905 080127 231614 080428 231402 082017 232333 072339 222116 071638 221042',
+  2028:'060355 202122 041531 191126 050925 201017 041403 192109 050712 202010 051116 210402 062130 221454 070721 222201 071022 221945 080209 230513 070527 220254 062225 211620',
+  2029:'050942 200301 032121 181708 051518 201602 041958 200256 051308 210156 051710 210948 070322 222042 071312 230352 071612 230139 080758 231108 071117 220849 070414 212214',
+  2030:'051531 200854 040308 182300 052103 202152 050141 200844 051846 210741 052245 211531 070855 230225 071847 230936 072153 230727 081345 231701 071709 221445 071008 220410',
+  2031:'052123 201448 040858 190451 060251 210341 050728 201431 060035 211328 060436 212117 071449 230810 080043 231523 080350 231315 081943 232249 072306 222033 071603 220956',
+  2032:'060316 202031 041449 191032 050840 200922 041318 192014 050626 201915 051028 210309 062041 221405 070633 222118 070938 221911 080130 230446 070454 220231 062153 211556',
+  2033:'050908 200233 032042 181634 051432 201523 041908 200213 051214 210111 051613 210901 070225 221953 071216 230302 071520 230052 080714 231028 071041 220816 070345 212146',
+  2034:'051505 200827 040241 182230 052032 202117 050106 200804 051809 210657 052207 211444 070818 230136 071809 230848 072114 230640 081307 231616 071634 221405 070937 220334',
+  2035:'052056 201414 040832 190416 060222 210303 050654 201349 052355 211243 060351 212033 071401 230729 072354 231444 080303 231239 081858 232216 072224 222003 071526 220931',
+  2036:'060244 202011 041420 191014 050812 200903 041246 191950 050549 201845 050947 210232 061958 221323 070549 222032 070855 221823 080049 230359 070415 220145 062116 211513',
+ };
+ for(const year in starts) starts[year]=starts[year].split(' ');
+ const terms='小寒 大寒 立春 雨水 惊蛰 春分 清明 谷雨 立夏 小满 芒种 夏至 小暑 大暑 立秋 处暑 白露 秋分 寒露 霜降 立冬 小雪 大雪 冬至'.split(' ');
+ function read(ms){
+  const bj=new Date(ms+8*3600000),year=bj.getUTCFullYear(),month=bj.getUTCMonth();
+  const iso=bj.toISOString(),day=iso.slice(8,10),clock=iso.slice(11,19);
+  const dates=starts[year],i=month*2;
+  const at=day+clock.slice(0,2)+clock.slice(3,5);
+  // January before 小寒 is still the preceding year's 冬至.
+  const term=dates?terms[(i+(at>=dates[i+1]?1:at>=dates[i]?0:-1)+24)%24]:'';
+  return {date:year+'年'+(month+1)+'月'+Number(day)+'日　星期'+'日一二三四五六'[bj.getUTCDay()],clock,term,iso:iso.slice(0,19)+'+08:00'}
+ }
+ let timer;
+ function schedule(now){
+  clearTimeout(timer);
+  if(!document.hidden)timer=setTimeout(tick,1000-now%1000)
+ }
+ function tick(){
+  clearTimeout(timer);
+  const root=$('homeClock');
+  if(document.hidden||!root?.isConnected)return;
+  const now=Date.now(),v=read(now);
+  const time=root.querySelector('time'),date=root.querySelector('.beijing-date'),term=root.querySelector('.beijing-term');
+  time.dateTime=v.iso;time.textContent=v.clock;
+  if(date.textContent!==v.date)date.textContent=v.date;
+  if(term.textContent!==v.term){term.textContent=v.term;term.parentElement.hidden=!v.term}
+  schedule(now)
+ }
+ function view(){
+  const now=Date.now(),v=read(now);
+  schedule(now);
+  return `<div id="homeClock" aria-live="off">
+   <span class="beijing-date">${v.date}</span>
+   <span>${icon('clock')}北京时间 <time datetime="${v.iso}">${v.clock}</time></span>
+   <span class="beijing-season"${v.term?'':' hidden'}>节气 <b class="beijing-term">${v.term}</b></span>
+  </div>`
+ }
+ document.addEventListener('visibilitychange',tick);
+ window.addEventListener('pageshow',tick);
+ return {read,view}
+})();
 function landing(rating,tools,actions){
  const title=rating?'问诊评价':'病历编制',steps=rating?ratingSteps:welcomeSteps;
  // Only the online authoring home exposes this entry. The mirror never accepts credentials.
@@ -140,8 +202,9 @@ function landing(rating,tools,actions){
  <div class="welcome-grid">${steps.map(([ic,label,detail],i)=>`<button class="welcome-step" ${act(rating?'ratingGuide':'guide',i)}>
  <span class="welcome-step-icon">${icon(ic)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
  </section>
- <div class="welcome-info">${icon('shield')}<span>${info}</span>${management}
+ <div class="welcome-info">${icon('shield')}<span>${info}</span>${management}${visitStats.link()}
  </div>
+ ${rating?'':homeClock.view()}
  </section>`
 }
 // The traces are decorative, never patient data. Keep the centre clear for the brand and search.

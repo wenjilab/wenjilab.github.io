@@ -11,9 +11,14 @@ document.addEventListener('click',async e=>{
  case 'close':stagedLibrary=null;pendingFiles=[];shut();break;
  case 'theory':case 'logic':referencePage();break;
  case 'files':filesDialog();break;
+ case 'hybrid':await WenjiAI.dialog();break;
+ case 'aiClear':WenjiAI.clear();break;
  case 'adminPanel':shut();adminUI.open(true);break;
  case 'versions':versionHistory();break;
  case 'playIntro':if(online){shut();welcomeIntro.replay()}break;
+ case 'visitOptions':visitStats.dialog();break;
+ case 'visitSave':visitStats.save();break;
+ case 'visitOff':visitStats.save(true);break;
  case 'localData':localArchive.manage();break;
  case 'continueRecent':continueRecent();break;
  case 'resumeEditing':resumeEditing(v);break;
@@ -87,6 +92,7 @@ document.addEventListener('click',async e=>{
  case 'cloudSaveCase':await downloadCase('draft');break;
  case 'downloadSigned':await downloadCase('signed');break;
  case 'manageSave':if(adminUI.identity().active)caseExportDialog(!adminUI.isCopy());break;
+ case 'manageDashboard':if(adminUI.identity().active){shut();await adminUI.open(true,'overview')}break;
  case 'manageDrafts':if(adminUI.identity().active){shut();await adminUI.open(true,'drafts')}break;
  case 'previewExport':if(justExported)stageDefinitions([justExported]);break;
  case 'readCases':shut();$('caseFile').click();break;
@@ -124,7 +130,7 @@ document.addEventListener('click',async e=>{
  case 'cancelFiles':pendingFiles=[];shut();break;
  case 'acceptFiles':acceptFiles();break;
  case 'paste':if(!noImportInDemo())pasteDialog();break;
- case 'addRecord':try{newRecord($('recordName').value,$('rawText').value,$('recordFull').checked);draftText='';goto('results')}catch(er){$('pasteErr').textContent=er.message}break;
+ case 'addRecord':try{newRecord($('recordName').value,$('rawText').value,$('recordFull').checked);draftText='';goto('results');visitStats.summarize([cur()])}catch(er){$('pasteErr').textContent=er.message}break;
  case 'resetData':dataQuery=dataScope='';draw();break;
  case 'inclAll':case 'exclAll':{
  const matches=filteredData();

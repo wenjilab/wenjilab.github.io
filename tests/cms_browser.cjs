@@ -109,7 +109,11 @@ async function test(){
    await show('#waUid');
    assert.equal(await page.locator('#waCases,#waDrafts').count(),0);
    await one('#waUid').fill(uid);await one('#waPassword').fill(credentials[uid]);
-   await admin('login');await show('#waCases article');
+   await admin('login');await show('#wdReport .wd-stat');await admin('tab','visits');
+   await show('#wdReport .wd-table tbody');
+   assert.match(await one('#wdReport').innerText(),/账号密码/);
+   assert.equal(await page.locator('[data-wa=reveal]').count(),0);
+   await admin('tab','cases');await show('#waCases article');
    assert.equal(await page.locator('#waCases article').count(),count);
    const cookie=(await context.cookies(origin)).find(x=>x.name==='__Host-wenjiadmin');
    assert(cookie&&cookie.httpOnly&&cookie.secure&&cookie.sameSite==='Strict');
@@ -161,6 +165,9 @@ async function test(){
   await one('#rawText').fill('护生：您今天哪里不舒服？\n患者：'+prompt+'。');
   await ui('addRecord');await show('#app .review-steps');
   await ui('area','build');await ui('continueRecent');await show('#questions');
+  phase='editor round trip through dashboard';
+  await ui('files');await ui('manageDashboard');await show('#wdReport .wd-stat');
+  await admin('back');await show('#questions');
   phase='cloud draft';
   await ui('files');await ui('manageSave');await show('#releaseId');
   assert.equal(await one('#releaseId').inputValue(),'lgib');

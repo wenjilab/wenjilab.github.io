@@ -86,8 +86,147 @@ const adminUI=(()=>{
  const actions=git+'/actions/workflows/pages.yml';
  const link=(url,name)=>'<a class="wa-link" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+name+icon('arrowRight')+'</a>';
  const button=(id,label,style='',value='')=>'<button type="button" class="wa-btn '+style+'" data-wa="'+id+'" data-wval="'+esc(value)+'">'+esc(label)+'</button>';
- const menu={cases:'病例管理',drafts:'云端草稿',lists:'问诊清单库',history:'版本与发布',account:'登录与安全'};
- let root=null,account={},target=null,challenge='',tab='cases',restore=[],search='',dept='';
+ // Dashboard data lives only in the active view. Detached reports never update a new session.
+ const reportTabs={overview:'数据总览',visits:'访问与登录',interviews:'问诊统计',usage:'模型用量'};
+ const menu={...reportTabs,cases:'病例模板',drafts:'云端草稿',lists:'问诊清单库',history:'修订与发布',models:'模型管理',account:'登录与安全'};
+ const menuGroups=[['使用分析',Object.keys(reportTabs)],['教学内容',['cases','drafts','lists','history']],['系统设置',['models','account']]];
+ const symbols={overview:'grid',visits:'family',interviews:'speech',usage:'chart',cases:'book',drafts:'save',lists:'clipboard',history:'clock',models:'sliders',account:'user'};
+ let days=7;
+ function navigation(){
+  const links=menuGroups.map(([title,tabs])=>'<div class="wd-group"><strong>'+title+'</strong>'+tabs.map(k=>
+   '<button type="button" data-wa="tab" data-wval="'+k+'" aria-current="'+(tab===k?'page':'false')+'">'+icon(symbols[k])+menu[k]+'</button>').join('')+'</div>').join('');
+  return '<aside class="wd-side"><div class="wd-logo"><img src="'+brandCompact+'" alt="问迹"><b>管理中心</b></div>'+
+   '<div class="wd-links" role="navigation" aria-label="管理中心">'+links+'</div>'+
+   '<div class="wd-version">问迹教学管理　v'+esc(APP_VERSION)+'</div></aside>'
+ }
+ function adminHeader(){
+  return '<header class="wd-top"><button type="button" data-wa="back">'+icon('arrowRight')+'返回工作台</button>'+
+   '<div class="wa-space"></div><div class="wd-account">'+icon('user')+'<b>'+esc(account.name)+'</b>'+
+   '<span>'+esc(account.uid)+' · '+(account.role==='super'?'超级管理员':'病例维护')+'</span></div>'+button('out','退出登录','wa-plain')+'</header>'
+ }
+ const amount=x=>Number.isFinite(x)?x.toLocaleString('zh-CN'):'—';
+ const cost=x=>Number.isFinite(x)?'¥'+x.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:6}):'—';
+ const timestamp=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+ const stamp=x=>Number.isFinite(x)&&x>0&&x<8640000000000?timestamp.format(x*1000):'—';
+ function duration(value){
+  if(!Number.isFinite(value))return '—';
+  const n=Math.round(value);
+  return (n>=3600?Math.floor(n/3600)+'时':'')+(n>=60?Math.floor(n/60)%60+'分':'')+(n%60)+'秒'
+ }
+ const metric=(label,value,detail,glyph,dest='')=>{
+  const tag=dest?'button':'div';
+  return '<'+tag+(dest?' type="button" data-wa="shortcut" data-wval="'+dest+'"':'')+' class="wd-stat">'+
+    '<span>'+label+icon(glyph)+'</span><strong>'+esc(value)+'</strong><small>'+esc(detail)+'</small></'+tag+'>'
+ };
+ const shortcut=(key,label)=>button('shortcut',label,'wa-plain',key);
+ function tools(){
+  return '<div class="wd-tools">'+[['cases','编辑病例模板',published.cases.length+' 个共享病例'],['lists','更新问诊清单','支持 Excel 导入导出'],['history','查看修改记录','病例与清单的历史版本'],['models','管理模型','模型选择与预算设置']].map(([key,label,note])=>
+   '<button type="button" data-wa="shortcut" data-wval="'+key+'">'+icon(symbols[key])+'<span>'+label+'<small>'+note+'</small></span>'+icon('chevron')+'</button>').join('')+'</div>'
+ }
+ const empty=text=>'<div class="wd-empty">'+icon('chart')+esc(text)+'</div>';
+ const head=(title,action='')=>'<div class="wd-label"><h2>'+title+'</h2>'+action+'</div>';
+ function trend(title,daily,key,label,other,second){
+  const legend='<div class="wd-legend"><span><i></i>'+label+'</span><span><i></i>'+second+'</span></div>';
+  const max=Math.max(0,...daily.flatMap(r=>[r[key],r[other]]));
+  const ticks=Math.min(max,4);
+  const scale=ticks?Math.ceil(max/ticks)*ticks:0;
+  const bars=daily.map((row,i)=>{
+   const date=esc(row.date),show=daily.length<10||i===daily.length-1||i%6===0;
+   const text=date+'　'+label+' '+amount(row[key])+' · '+second+' '+amount(row[other]);
+   const bar=k=>'<i style="height:'+(scale>0&&Number.isFinite(row[k])?Math.max(0,100*row[k]/scale):0)+'%"></i>';
+   return '<div tabindex="0" class="wd-column" role="img" aria-label="'+text+'">'+bar(key)+bar(other)+
+    (show?'<small>'+date.slice(5).replace('-','/')+'</small>':'')+
+    '<span aria-hidden="true" class="wd-tip" style="--wd-pos:'+100*i/Math.max(1,daily.length-1)+'%">'+date+'<br>'+label+'　'+amount(row[key])+'<br>'+second+'　'+amount(row[other])+'</span></div>'
+  }).join('');
+  return '<section class="wa-box wd-trend">'+head(title,legend)+(max>0?'<div class="wd-plot">'+
+   Array.from({length:ticks+1},(_,i)=>'<div class="wd-grid" style="bottom:'+i*100/ticks+'%"><span>'+amount(i*scale/ticks)+'</span></div>').join('')+
+   '<div class="wd-columns">'+bars+'</div></div>':empty('所选时段暂无记录'))+'</section>'
+ }
+ const statusKeys=['ok','partial','review','miss'];
+ function breakdown(s){
+  let at=0;
+  const hues=['#23877e','#e2ab55','#6286bf','#ba6873'];
+  const rows=statusKeys.map((k,i)=>'<li><i style="background:'+hues[i]+'"></i>'+states[k]+'<b>'+amount(s[k])+'</b></li>').join('');
+  const fill=s.total?statusKeys.map((k,i)=>{
+   const start=at;at+=s[k]*100/s.total;
+   return hues[i]+' '+start+'% '+at+'%'
+  }).join(','):'';
+  return '<section class="wa-box wd-breakdown">'+head('问诊要点分布',tab==='overview'?shortcut('interviews','查看详情'):'')+
+    (s.total?'<div class="wd-distribution"><div class="wd-ring" style="background:conic-gradient('+fill+')"><div><strong>'+amount(s.total)+'</strong><small>要点总数</small></div></div><ul>'+rows+'</ul></div>':empty('所选时段暂无问诊要点'))+'</section>'
+ }
+ function table(title,labels,rows,note='',action=''){
+  return '<section class="wa-box wd-table">'+head(title,action)+(note?'<p>'+note+'</p>':'')+
+   (!rows.length?empty('所选时段暂无记录'):'<div class="wd-scroll" tabindex="0" role="region" aria-label="'+title+'"><table aria-label="'+title+'"><thead><tr>'+labels.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+
+   rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>')+'</section>'
+ }
+ const stats=(...cards)=>'<div class="wd-stats">'+cards.join('')+'</div>';
+ const pair=(left,right)=>'<div class="wd-pair">'+left+right+'</div>';
+ const visitorNote='仅统计同意上报的访问，独立访客按浏览器去重。停留时长按页面活跃时间估算，仅对有记录的会话取平均，缺失时显示“—”。';
+ const interviewNote='仅汇总自愿上报的问诊评价次数与要点计数，不含问诊原文、患者信息或个人评分。';
+ const modelNote='调用次数含失败请求，不含处理中请求。费用按本地价表估算，失败请求可能计入预留金额。实际费用以百炼账单为准。';
+ function overview(data){
+  const s=data.summary;
+  return stats(
+   metric('独立访客',amount(s.visitors),'浏览量 '+amount(s.views),'family','visits'),
+   metric('访问次数',amount(s.visits),'平均停留 '+duration(s.avgSeconds),'clock','visits'),
+   metric('问诊评价',amount(s.interviews),'问答轮次 '+amount(s.turns),'speech','interviews'),
+   metric('模型调用',amount(s.aiCalls),'预估费用 '+cost(s.aiCost),'graph','usage'))+
+   pair(trend('访问趋势',data.daily,'visitors','独立访客','visits','访问次数'),breakdown(s))+
+   tools()+'<div class="wd-footnote">'+icon('info')+'<span>'+visitorNote+' 问诊仅含自愿上报的评价摘要。</span></div>'
+ }
+ function visits(data){
+  const s=data.summary;
+  const method=x=>x==='github'?'GitHub 验证':x==='password'?'账号密码':x==='guest'?'访客':'—';
+  const pageName=x=>({home:'首页',cases:'病历编制',evaluate:'问诊评价',admin:'管理中心'})[x]||'其他';
+  const access=data.fullIp?button('mask','隐藏完整 IP'):canReveal()?button('reveal','查看完整 IP'):'';
+  return stats(metric('独立访客',amount(s.visitors),'页面浏览 '+amount(s.views)+' 次','family'),
+   metric('访问次数',amount(s.visits),'按访问会话计数','activity'),
+   metric('平均停留',duration(s.avgSeconds),'有效会话 '+amount(s.timed)+' · 累计 '+duration(s.seconds),'clock'),
+   metric('管理登录',amount(s.logins),'仅计成功登录','user'))+
+   '<div class="wd-info"><span>来源 IP 保留 7 天，过期或未采集时显示“—”。'+(canReveal()?'切换页面后恢复脱敏。':'仅通过 GitHub 验证的超级管理员可查看完整 IP。')+'</span>'+access+'</div>'+
+   table('访问明细',['访问时间','最近活动','最近页面','来源 IP','登录方式','账号','浏览量','停留时长'],
+    data.visits.map(r=>[stamp(r.at),stamp(r.last),pageName(r.route),r.ip,method(r.method),r.uid||'—',amount(r.views),duration(r.seconds)]),visitorNote+' 最多显示最近 100 条。')+
+   table('管理登录记录',['登录时间','账号','登录方式','来源 IP'],data.logins.map(r=>[stamp(r.at),r.uid,method(r.method),r.ip]),'成功登录时独立记录，用于管理审计。最多显示最近 100 条。')
+ }
+ function interviews(data){
+  const s=data.summary;
+  return stats(metric('问诊评价',amount(s.interviews),'按评价次数统计','speech'),metric('问答轮次',amount(s.turns),'累计轮次','lineList'),
+   metric('评价要点',amount(s.total),'资料充分 '+amount(s.ok)+' 项','clipboard'),metric('待复核',amount(s.review),'待澄清 '+amount(s.partial)+' 项','focus'))+
+   pair(trend('评价趋势',data.daily,'interviews','问诊评价','turns','问答轮次'),breakdown(s))+
+   table('问诊评价明细',['上报时间','问答轮次','要点总数',...statusKeys.map(k=>states[k])],
+    data.interviews.map(r=>[stamp(r.at),amount(r.turns),amount(r.total),...statusKeys.map(k=>amount(r[k]))]),interviewNote+' 最多显示最近 100 条。')
+ }
+ function usage(data){
+  const s=data.summary;
+  const status=k=>k==='pending'?'处理中':k==='done'?'成功':k==='failed'?'失败':'—';
+  return stats(metric('模型调用',amount(s.aiCalls),'处理中 '+amount(s.aiPending),'graph'),
+   metric('调用失败',amount(s.aiFailed),'含在调用次数中','alert'),metric('输入 Token',amount(s.aiInput),'输出 '+amount(s.aiOutput)+' Token','pages'),
+   metric('预估费用',cost(s.aiCost),'人民币','chart'))+
+   table('各模型用量',['模型','调用次数','失败','处理中','输入 Token','输出 Token','预估费用'],
+    data.models.map(r=>[r.model,amount(r.calls),amount(r.failed),amount(r.pending),amount(r.input),amount(r.output),cost(r.cost)]),modelNote,shortcut('models','模型管理'))+
+   table('调用记录',['调用时间','账号','模型','状态','输入 Token','输出 Token','预估费用'],
+    data.calls.map(r=>[stamp(r.at),r.uid||'—',r.model,status(r.state),amount(r.input),amount(r.output),cost(r.cost)]),'最多显示最近 100 条。')
+ }
+ const canReveal=()=>account.role==='super'&&account.verified;
+ async function report(reveal=false){
+  const slot=$wa('#waView'),fullIp=!!(reveal&&tab==='visits'&&canReveal()&&!document.hidden);
+  slot.innerHTML='<div class="wa-lead wd-lead"><div><h1>'+reportTabs[tab]+'</h1><small class="wd-date">按北京时间统计</small></div>'+
+   '<div class="wa-tools"><div class="wd-days" role="group" aria-label="统计时段">'+[1,7,30].map(d=>
+    '<button type="button" data-wa="range" data-wval="'+d+'" aria-pressed="'+(d===days)+'">'+(d===1?'今天':'近 '+d+' 天')+'</button>').join('')+'</div>'+button('refresh','刷新')+'</div></div>'+
+   '<div id="wdReport" aria-busy="true" data-full="'+fullIp+'"><div class="wa-box" role="status">正在读取统计数据…</div></div>';
+  const host=$wa('#wdReport');
+  try{
+   const data=await call('metrics/report',{days,fullIp});
+   if(host!==$wa('#wdReport'))return;
+   if(data.days!==days||!data.summary||!!data.fullIp!==fullIp)throw Error('返回的统计数据不完整。');
+   $wa('.wd-date').textContent='北京时间 · '+stamp(data.generatedAt)+' 更新';
+   host.innerHTML=({overview,visits,interviews,usage})[tab](data)
+  }catch(e){
+   if(host!==$wa('#wdReport'))return;
+   host.innerHTML='<div class="wa-box" role="alert"><h2>暂时无法读取统计数据</h2><p>'+esc(e.message)+'</p>'+button('refresh','重新读取')+'</div>'+tools()
+  }finally{host.setAttribute('aria-busy','false')}
+ }
+ let root=null,account={},target=null,challenge='',tab='overview',restore=[],search='',dept='';
  const chosen=()=>target?target.p.title:'新建一份空白病历';
  const $wa=s=>root?.querySelector(s);
  function message(msg='',good=false){
@@ -100,7 +239,7 @@ const adminUI=(()=>{
   if(!root)return true;
   if(!force&&!free())return false;
   WenjiLists.reset();root.remove();root=null;
-  document.body.classList.remove('wa-open');
+  document.body.classList.remove('wa-open');visitStats.view();
   for(const id of ['nav','app','lectureStrip'])$(id).inert=false;
   target=null;challenge='';restore=[];drafts=[];timeline=[];relatedState=null;return true
  }
@@ -110,6 +249,7 @@ const adminUI=(()=>{
   const data=await resp.json().catch(()=>null);
   if(!resp.ok||!data){
    if(resp.status===401&&account.active)expire()
+   if(path==='metrics/report'&&resp.status===404&&data?.error==='未找到操作。')throw Error('主站统计服务正在升级，病例与清单仍可从下方入口维护。')
    throw Error(data?.error||(resp.status===429?'尝试过于频繁，请稍后再试。':'暂时无法连接管理服务，请稍后重试。'))
   }
   return data
@@ -134,18 +274,18 @@ const adminUI=(()=>{
  }
  function shell(html,logged=false){
   if(!root)return;
-  root.innerHTML='<header class="wa-head"><div class="wa-bar"><img src="'+brandCompact+'" alt="问迹"><b>教学管理</b><div class="wa-space"></div>'+
-   (logged?'<span class="wa-name">'+esc(identityText())+'</span>'+button('out','退出登录','wa-plain'):'')+button('back','返回工作台','wa-plain')+'</div></header>'+
-   (logged?'<div class="wa-strip"><div class="wa-bar" role="navigation" aria-label="教学管理">'+Object.entries(menu).map(([id,label])=>'<button type="button" data-wa="tab" data-wval="'+id+'" aria-current="'+(id===tab?'page':'false')+'">'+label+'</button>').join('')+'</div></div>':'')+
-   '<div class="wa-body"><div id="waNotice" role="alert" hidden></div><div id="waView">'+html+'</div></div>';
+  const body='<div class="wa-body"><div id="waNotice" role="alert" hidden></div><div id="waView">'+html+'</div></div>';
+  root.innerHTML=logged?'<div class="wd-shell">'+navigation()+'<div class="wd-stage">'+adminHeader()+body+'</div></div>':
+    '<header class="wa-head"><div class="wa-bar"><img src="'+brandCompact+'" alt="问迹"><b>教学管理</b><div class="wa-space"></div>'+button('back','返回工作台','wa-plain')+'</div></header>'+body;
+  if(logged)$wa('[aria-current="page"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
   root.scrollTop=0
  }
  function drawLogin(){
   if(!root)return;
-  shell('<section class="wa-login"><div class="wa-logo">'+markSvg+'</div><h1>问迹教学管理</h1><p>病例编制与问诊清单维护</p>'+
+  shell('<section class="wa-login"><div class="wa-logo">'+markSvg+'</div><h1>问迹教学管理</h1><p>数据看板、病例模板与问诊清单</p>'+
    (challenge?'<div class="wa-ticket">账号 '+esc(loginUid)+' · 本次验证编号 10 分钟内有效<code>'+esc(challenge)+'</code>'+button('copy','复制编号')+' '+link(actions,'打开 GitHub')+'</div><p>请用仓库所有者账号运行工作流，在「管理验证编号」中填写此编号，其余选项保持默认。</p>'+button('status','已验证，继续','wa-primary')+button('cancelAuth','返回密码登录','wa-plain'):
     '<label>管理账号<input id="waUid" name="username" type="text" autocomplete="username" inputmode="numeric" maxlength="5" placeholder="请输入账号" value="'+esc(loginUid)+'"></label><label>管理密码<input id="waPassword" name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="请输入密码"></label>'+button('login','登录','wa-primary')+button('challenge','通过 GitHub 验证管理员','wa-plain'))+
-   '<small>仅限教学内容维护人员。普通用户可直接返回工作台。</small></section>')
+   '<small>仅限教学内容维护人员。<br>成功登录时记录方式、时间及来源 IP，用于管理审计。</small></section>')
  }
  function drawAccount(){
   $wa('#waView').innerHTML='<div class="wa-lead"><h1>登录与安全</h1><p>'+esc(identityText())+' · 登录有效期 8 小时</p></div><section class="wa-box wa-security"><h2>管理密码</h2>'+
@@ -155,13 +295,13 @@ const adminUI=(()=>{
   const depts=[...new Set(published.cases.map(x=>x.dept))];
   $wa('#waView').innerHTML='<div class="wa-lead"><div><h1>共享病例库</h1><p>'+published.cases.length+' 个病例　·　'+depts.length+' 个专科</p></div><div class="wa-tools">'+button('import','导入标准病例')+button('new','＋ 新建病历','wa-primary')+'</div></div>'+
    '<div class="wa-focus"><div>'+icon('clipboard')+'<strong>'+esc(target?target.p.title:'选择下方病例，或新建病历')+'</strong></div><div class="wa-tools">'+(target?button('edit','编辑副本')+button('export','导出标准病例'):'')+button('tab','选用问诊清单','wa-primary','lists')+'</div></div>'+
-   '<div class="wa-filter"><input id="waFind" type="search" aria-label="检索病例" placeholder="检索病例名称、专科或编号" value="'+esc(search)+'"><select id="waDept" aria-label="按专科筛选"><option value="">全部专科</option>'+depts.map(d=>'<option '+(d===dept?'selected':'')+'>'+esc(d)+'</option>').join('')+'</select></div><div id="waCases"></div>';
+   '<p class="wd-helper">编辑模板将打开病历编制台。请在「方案与文件」中保存云端草稿，核对后导出署名文件并提交至 GitHub。</p><div class="wa-filter"><input id="waFind" type="search" aria-label="检索病例" placeholder="检索病例名称、专科或编号" value="'+esc(search)+'"><select id="waDept" aria-label="按专科筛选"><option value="">全部专科</option>'+depts.map(d=>'<option '+(d===dept?'selected':'')+'>'+esc(d)+'</option>').join('')+'</select></div><div id="waCases"></div>';
   renderCases()
  }
  function renderCases(){
   const key=search.toLowerCase().trim();
   const a=published.cases.filter(d=>(!dept||dept===d.dept)&&[d.id,d.dx,d.dept,...d.chiefs,...(d.aliases||[])].join(' ').toLowerCase().includes(key));
-  $wa('#waCases').innerHTML=a.map(d=>'<article><div><strong>'+esc(d.dx)+'</strong><small>'+esc(d.dept)+'　·　'+esc(d.id)+'　·　v'+esc(d.version)+'　·　发布者 '+esc(publisherName(d))+'</small></div><div class="wa-tools">'+button('use','套用清单','wa-plain',d.id)+button('revise','修订','',d.id)+button('copyCase','复制','',d.id)+(account.role==='super'&&d.id!=='copd'?button('shelve','下架文件','wa-plain',d.id):'')+'</div></article>').join('')||'<div class="wa-box">没有符合条件的病例。</div>'
+  $wa('#waCases').innerHTML=a.map(d=>'<article><div><strong>'+esc(d.dx)+'</strong><small>'+esc(d.dept)+'　·　'+esc(d.id)+'　·　v'+esc(d.version)+'　·　发布者 '+esc(publisherName(d))+'</small></div><div class="wa-tools">'+button('use','套用清单','wa-plain',d.id)+button('revise','编辑模板','',d.id)+button('copyCase','复制','',d.id)+(account.role==='super'&&d.id!=='copd'?button('shelve','下架文件','wa-plain',d.id):'')+'</div></article>').join('')||'<div class="wa-box">没有符合条件的病例。</div>'
  }
  async function history(){
   const slot=$wa('#waView');
@@ -172,13 +312,15 @@ const adminUI=(()=>{
   const [rows,audit]=await Promise.all([call('history'),cms('history')]);
   if(slot!==$wa('#waView'))return;
   timeline=audit;activity();restore=rows;
-  $wa('#waLog').innerHTML=rows.map((r,i)=>'<article><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.id)+' · v'+esc(r.version)+'　'+new Date(r.at*1000).toLocaleString('zh-CN')+'　'+(r.archived?'已归档':'使用中')+'</small></div><div class="wa-tools">'+button('oldX','导出 Excel','',i)+(r.archived&&account.role==='super'?button('restore','还原','',i):'')+'</div></article>').join('')||'还没有保存记录。'
+  $wa('#waLog').innerHTML=rows.map((r,i)=>'<article><div><strong>'+esc(r.name)+'</strong><small>'+esc(r.id)+' · v'+esc(r.version)+'　'+stamp(r.at)+'　'+(r.archived?'已归档':'使用中')+'</small></div><div class="wa-tools">'+button('oldX','导出 Excel','',i)+(r.archived&&account.role==='super'?button('restore','还原','',i):'')+'</div></article>').join('')||'还没有保存记录。'
  }
  async function panel(which){
   if(!free())return;
   WenjiLists.reset();tab=which;shell('',true);
+  if(Object.hasOwn(reportTabs,tab))return report();
   if(tab==='drafts')return showDrafts();
   if(tab==='lists')return WenjiLists.mount($wa('#waView'),api);
+  if(tab==='models')return mountAiAdmin($wa('#waView'),account,expire);
   if(tab==='account')return drawAccount();
   if(tab==='history')return history();
   casesView()
@@ -212,7 +354,12 @@ const adminUI=(()=>{
    if(password!==$wa('#waAgain').value)throw Error('两次输入的密码不一致。');
    await call('password',{password});account.verified=false;account.password=true;drawAccount();message('已更新管理密码。',true);return
   }
-  if(id==='tab')return panel(val);
+  if((id==='tab'||id==='shortcut')&&Object.hasOwn(menu,val))return panel(val);
+  if(Object.hasOwn(reportTabs,tab)){
+   if(id==='range'&&[1,7,30].includes(+val)){days=+val;return report()}
+   if(id==='refresh'||id==='mask')return report();
+   if(id==='reveal'&&tab==='visits'&&canReveal())return report(true)
+  }
   if(id==='new'){start(makeWork(seedProfile(S.create('custom'))));scope='all';draw();configure();return}
   if(id==='import'){leave(true);routes.sync(true);$('caseFile').click();return}
   if(id==='restore'&&account.role!=='super')throw Error('仅超级管理员可以还原清单。');
@@ -244,10 +391,10 @@ const adminUI=(()=>{
   if(root)return;
   if(fromEditor)window.history.pushState({},'',siteRoot+'admin');
   target=fromEditor&&['form','docs','data','results'].includes(page)&&!wk().demo?wk():null;
-  tab=destination||(target?'lists':'cases');search=dept='';
+  tab=destination||(target?'lists':'overview');search=dept='';
   document.title='教学管理 · 问迹 WENJI';
   const host=root=document.createElement('div');root.id='wjAdmin';root.setAttribute('role','main');
-  document.body.append(root);document.body.classList.add('wa-open');
+  document.body.append(root);document.body.classList.add('wa-open');visitStats.view();
   for(const id of ['nav','app','lectureStrip'])$(id).inert=true;
   root.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&e.target.id==='waPassword')$wa('[data-wa=login]')?.click()});
   root.addEventListener('input',e=>{if(e.target.id==='waFind'){search=e.target.value;renderCases()}});
@@ -266,8 +413,9 @@ const adminUI=(()=>{
  if(online&&window.addEventListener){
   window.addEventListener('pageshow',e=>{if(e.persisted&&root)location.reload()});
   document.addEventListener('visibilitychange',async()=>{
+   if(document.hidden&&$wa('#wdReport[data-full="true"]'))report();
    if(account.active&&document.visibilityState==='visible'){
-    try{const res=await call('status');if(!res.active||res.uid!==account.uid)expire()}
+    try{const res=await call('status');if(!res.active||res.uid!==account.uid||res.role!==account.role||res.verified!==account.verified)expire()}
     catch(e){message(e.message)}
    }
   })
@@ -276,7 +424,7 @@ const adminUI=(()=>{
  const onMain=()=>online&&location.hostname==='wenjilab.com';
  const identityText=()=>account.name+' · '+account.uid+' · '+(account.role==='super'?'超级管理员':'病例维护');
  const who=uid=>publisherLabels[uid]||'未署名';
- const timeText=x=>new Date(x.at*1000).toLocaleString('zh-CN',{hour12:false});
+ const timeText=x=>stamp(x.at);
  const sourceCase=id=>published.cases.find(x=>x.id===id);
  const currentDraft=()=>cloud.get(wk().p)?.item;
  let cloud=new WeakMap(),drafts=[],timeline=[],relatedState=null,loginUid='';
@@ -286,13 +434,13 @@ const adminUI=(()=>{
   try{if(res.active)sessionStorage.setItem('wenji-maintenance','1');else sessionStorage.removeItem('wenji-maintenance')}catch{}
  }
  function expire(notify=true){
-  setAccount({});target=null;challenge='';drafts=[];timeline=[];restore=[];relatedState=null;tab='cases';WenjiLists.reset();
+  setAccount({});target=null;challenge='';drafts=[];timeline=[];restore=[];relatedState=null;tab='overview';WenjiLists.reset();
   if(root){drawLogin();if(notify)message('管理会话已结束，请重新登录。')}
  }
  function editorTools(){
   if(!onMain()||!account.active)return '';
   return (['form','docs'].includes(page)&&!wk().demo?btn('manageSave','保存云端草稿','file'):'')+
-    btn('manageDrafts','云端草稿','folder')+btn('adminPanel','选用问诊清单','clipboard')
+    btn('manageDrafts','云端草稿','folder')+btn('adminPanel','选用问诊清单','clipboard')+btn('manageDashboard','管理看板','grid')
  }
  async function cms(op,options={}){
   const actor=account.uid;
@@ -424,7 +572,13 @@ const adminUI=(()=>{
  }
  try{
   if(onMain()&&sessionStorage.getItem('wenji-maintenance')==='1'&&!location.pathname.includes('/admin')){
-   call('status').then(res=>{if(!root)setAccount(res)}).catch(()=>{})
+   call('status').then(res=>{
+    if(root)return;
+    const restored=res.active&&!account.active;
+    setAccount(res);
+    // The session check can finish after a locally restored result has drawn.
+    if(restored&&page==='results'&&!$('pop').open&&$('app').querySelector('.review-steps'))draw()
+   }).catch(()=>{})
   }
  }catch{}
  return {open,leave,isOpen:()=>!!root,identity:()=>({...account}),isCopy:()=>copies.has(wk().p),editorTools,currentDraft,saveDraft,issueCase}
