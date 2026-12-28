@@ -190,5 +190,6 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
   // supplementary-record path just because it has no matching rules.
   const manualOnly=!copd&&!d&&!!(template?.profile||template?.config);
   assessmentSources.set(out,{copd,result,blocked,clinical,manualOnly});
+  if(session.hybrid)WenjiAI.merge(out,session,plan,custom);
   return out;
 }

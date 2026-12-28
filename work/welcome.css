@@ -6,7 +6,7 @@
  .welcome-evaluation{--trace:#5599a7;--tint:#e7f4f6;--accent:#286478;--focus:#6ca4ae}
  .welcome-hero{
   position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;flex-direction:column;
-  min-height:clamp(384px,calc(100svh - 330px),805px);padding:clamp(40px,5.4svh,76px) 24px;
+  min-height:clamp(384px,calc(100svh - 330px - var(--clock-room,0px)),805px);padding:clamp(40px,5.4svh,76px) 24px;
   border-radius:24px;background:var(--tint)
  }
  /* Only the decorative layer clips. Search results can extend below the hero. */
@@ -120,7 +120,7 @@
  .welcome-step:hover>svg,#welcomeFind:hover svg{transform:translateX(2px)}
 }
 @media screen and (max-height:800px) and (min-width:1051px){
- .welcome-hero{min-height:clamp(330px,calc(100svh - 293px),515px);padding-block:31px}
+ .welcome-hero{min-height:clamp(330px,calc(100svh - 293px - var(--clock-room,0px)),515px);padding-block:31px}
  .welcome .wordmark{font-size:clamp(48px,min(4.8vw,8.2svh),68px)}
  .welcome .brand-line{margin-top:15px}
  .welcome-search,.welcome-actions{margin-top:19px}
@@ -136,7 +136,7 @@
  .welcome-step-icon svg{width:23px;height:23px}
 }
 @media screen and (max-width:1050px){
- .welcome-hero{min-height:clamp(356px,calc(100svh - 385px),570px);padding:32px 20px}
+ .welcome-hero{min-height:clamp(356px,calc(100svh - 385px - var(--clock-room,0px)),570px);padding:32px 20px}
  .welcome-search{width:min(96%,570px)}
  .welcome .wordmark{font-size:clamp(46px,6.2vw,62px)}
  .welcome .brand-line{margin-top:15px}
@@ -295,3 +295,20 @@ body:has(#saveToast:not([hidden])) #msg{bottom:135px}
  #pop.publish-sheet .modalfoot .btn{padding-inline:6px;min-width:0;white-space:normal}
  #pop.publish-sheet .modalfoot .btn svg{display:none}
 }
+
+/* Home clock uses the same layout on the main site and its mirror. */
+@media screen{
+ .welcome-author{--clock-room:30px}
+ #homeClock{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 15px;margin:6px auto 0;font-size:13px;line-height:1.6;color:#48627a;font-variant-numeric:tabular-nums}
+ #homeClock>span:not([hidden]){display:inline-flex;align-items:center;white-space:nowrap;gap:5px}
+ #homeClock svg{width:15px;height:15px;color:#426e8d}
+ #homeClock time{font-weight:600;color:#204f74}
+ #homeClock .beijing-season{padding-left:15px;border-left:1px solid #d6e3eb}
+ #homeClock .beijing-term{color:#176c70;font-weight:600}
+}
+@media screen and (max-width:490px){
+ #homeClock{gap:2px 12px;font-size:12px}
+ #homeClock .beijing-date{flex-basis:100%;justify-content:center}
+ #homeClock .beijing-season{padding-left:12px}
+}
+@media print{#homeClock{display:none!important}}

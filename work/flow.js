@@ -94,7 +94,7 @@ function uploadPanel(){
  <p class="sub">导入 AISP 导出的文本，或直接粘贴逐轮问答。每行请标明说话人。</p>
  <label id="dropzone" tabindex="0" for="textFile"><span>${lessonArt(true,0)}</span><b>选择或拖入 TXT 文件</b><small>支持批量导入 · UTF-8 编码 · 每个文件一份问诊</small></label>
  <div class="row wrap">${btn('paste','粘贴问诊文本','speech','primary')}${btn('load','打开方案 JSON','folder')}</div>
- <div class="intake-privacy">${icon('shield')}<span>仅导入脱敏模拟资料。记录保存在本机，共用电脑请在使用后清除。</span></div></div>
+ <div class="intake-privacy">${icon('shield')}<span>仅导入脱敏模拟资料。默认在本机评价，混合判读需另行确认。共用电脑请在使用后清除。</span></div></div>
  <div class="intake-side panel"><div class="between wrap"><h3>本次评价</h3>${btn('plans','切换方案','swap','link')}</div>
  <h2>${esc(stageLabel())}</h2><p class="sub">${esc(displayChief(p())||p().department||'自建方案')}</p>
  <div class="minirow">${chip('ok',S.metrics(p()).assessed+' 个已选考点')}${btn('nav','查看清单','clipboard','link','form')}</div>
@@ -137,7 +137,7 @@ function acceptFiles(){
  try{
   for(let [i,r] of pendingFiles.entries())newRecord(r.title,r.raw,!r.ambiguous&&$('full_'+i).checked);
   rememberRatings(activeId,wk().sessions.slice(saved));
-  const n=pendingFiles.length;pendingFiles=[];goto(n===1?'results':'data');inform('已导入 '+n+' 份问诊。')
+  const n=pendingFiles.length;pendingFiles=[];goto(n===1?'results':'data');inform('已导入 '+n+' 份问诊。');visitStats.summarize(wk().sessions.slice(saved))
  }catch(e){wk().sessions.length=saved;wk().sid=old;modal('请核对文件','<p>'+esc(e.message)+'</p>',btn('close','关闭'))}
 }
 async function copyLocal(text,id){

@@ -160,6 +160,7 @@ def version(v):
 
 def admin(path,h,raw):
     from admin_excel import validate_list, to_xlsx, from_xlsx
+    import admin_metrics
     now=int(time.time())
     sid=digest(cookie_value(h))
     with closing(store()) as db, db:
@@ -181,9 +182,14 @@ def admin(path,h,raw):
             return {'approved':True},None
         check(h.get('Origin')==DOMAIN and h.get('X-Wenji')=='admin-v1')
         check(h.get('Content-Type','').split(';')[0]==('application/octet-stream' if path=='excel-in' else 'application/json'),415)
+        if path.startswith('metrics/'):
+            check(len(raw)<=1024,413)
         data={} if path=='excel-in' else request_json(raw)
         entry=db.execute('SELECT state,uid FROM sessions WHERE id=?',(sid,)).fetchone()
         state,uid=entry if entry else ('','')
+        if path=='metrics/ingest':
+            logged=uid if state in ('active','verified') and uid in ACCOUNTS else ''
+            return admin_metrics.ingest(db,h,data,logged,state=='verified'),None
         def profile(verified=False,password=True):
             return dict(active=True,verified=verified,password=password,uid=uid,
                         initial=False,setup=False,**ACCOUNTS[uid])
@@ -193,6 +199,7 @@ def admin(path,h,raw):
                 return guest,None
             has_password=db.execute('SELECT 1 FROM accounts WHERE uid=?',(uid,)).fetchone() is not None
             if state=='approved':
+                admin_metrics.login(db,h,uid,'github')
                 return profile(True,has_password),begin(uid,'verified',TTL)
             return profile(state=='verified',has_password),None
         if path=='challenge':
@@ -225,12 +232,15 @@ def admin(path,h,raw):
                 db.commit()
                 raise Reject(429,limited) if blocked else Reject(401,failed)
             db.execute('DELETE FROM login_failures WHERE uid=?',(uid,))
+            admin_metrics.login(db,h,uid,'password')
             return profile(),begin(uid,'active',TTL)
         if path=='logout':
             db.execute('DELETE FROM sessions WHERE id=?',(sid,))
             return guest,f'{COOKIE}=; Secure; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'
         check(state in ('active','verified') and uid in ACCOUNTS,401)
         user_role=ACCOUNTS[uid]['role']
+        if path=='metrics/report':
+            return admin_metrics.report(db,uid,user_role,state=='verified',data),None
         if path=='password':
             check(state=='verified' and set(data)=={'password'})
             password=data['password']
@@ -243,6 +253,9 @@ def admin(path,h,raw):
             db.execute('DELETE FROM sessions WHERE uid=?',(uid,))
             db.execute('DELETE FROM login_failures WHERE uid=?',(uid,))
             return profile(),begin(uid,'active',TTL)
+        if path.startswith('ai/'):
+            from admin_ai import handle
+            return handle(db,uid,user_role,state=='verified',sid,path[3:],data),None
         if path.startswith('cms/'):
             from admin_cms import handle
             return handle(db,uid,user_role,path[4:],data),None
@@ -297,6 +310,8 @@ class Handler(BaseHTTPRequestHandler):
                 result,cookie=sync(self.headers.get('Authorization','')),None
             else:
                 check(self.path.startswith(API) and 0<n,404)
+                if self.path.startswith(API+'metrics/'):
+                    check(n<=1024,413)
                 result,cookie=admin(self.path[len(API):],self.headers,self.rfile.read(n))
             self.reply(200,result,cookie)
         except Reject as e:self.reply(e.code,{'error':e.message})
@@ -311,8 +326,12 @@ def run(mode):
     sock=socket.socket(fileno=3)
     sock.settimeout(90)
     while True:
+        pilot=sys.modules.get('admin_ai') if mode=='admin' else None
+        if pilot:pilot.expire()
         try:conn,_=sock.accept()
-        except socket.timeout:return
+        except socket.timeout:
+            if pilot and pilot.expire():continue
+            return
         with conn:
             conn.settimeout(15)
             try:Handler(conn,('local',0),mode)

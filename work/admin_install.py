@@ -1,7 +1,7 @@
-"""Install the two Wenji sockets on the existing Ubuntu mirror. No timer changes.
+"""First installation on an Ubuntu mirror. Use admin_upgrade.py on existing services.
 
 Run as root after inspecting the existing site. Requires the full commit and
-an authenticated (locally verified) digest table for the three service files.
+an authenticated (locally verified) digest table in SERVICE_FILES order.
 """
 import hashlib
 import json
@@ -10,14 +10,17 @@ from pathlib import Path
 import pwd
 import re
 import shutil
-import sqlite3
 import subprocess
 import sys
 import tempfile
 import time
 from urllib.request import urlopen
 
-SERVICE_FILES = ('admin_service.py','admin_excel.py','admin_master.json')
+SERVICE_FILES = ('admin_service.py', 'admin_ai.py', 'admin_metrics.py', 'admin_excel.py', 'admin_cms.py', 'admin_master.json',
+                 'admin_check.js', 'contract.js', 'model.js', 'list_contract.js')
+CRON = Path('/etc/cron.d/wenji-metrics')
+PRUNE = ['/usr/bin/python3','-E','-s','-B','/opt/wenjiadmin/admin_metrics.py','prune']
+SCHEDULE = ('17 * * * * wenjiadmin ' + ' '.join(PRUNE) + '\n').encode()
 UNITS = Path('/etc/systemd/system')
 APP = Path('/opt/wenjiadmin')
 BACKUPS = Path('/var/backups/wenjiadmin')
@@ -90,6 +93,7 @@ limit_req_zone $binary_remote_addr zone=wenji_gh:1m rate=12r/m;
             ('= /_wenji/admin/login','login','admin',4,32),
             ('= /_wenji/admin/challenge','login','admin',4,32),
             ('^~ /_wenji/admin/','ui','admin',12,32)]:
+        address="    proxy_set_header X-Real-IP $remote_addr;\n" if backend=="admin" else ""
         locations.append(f"""location {path} {{
     if ($host != wenjilab.com) {{ return 404; }}
     if ($request_method != POST) {{ return 405; }}
@@ -97,7 +101,7 @@ limit_req_zone $binary_remote_addr zone=wenji_gh:1m rate=12r/m;
     limit_req_status 429;
     client_max_body_size 2m;
     client_body_timeout 15s;
-    proxy_pass http://unix:/run/wenjilab-{backend}.sock:;
+{address}    proxy_pass http://unix:/run/wenjilab-{backend}.sock:;
     proxy_set_header Host wenjilab.com;
     proxy_set_header Connection close;
     proxy_connect_timeout 4s;
@@ -157,6 +161,11 @@ def probe(path,data,expect):
 
 def install(ref,digests,live):
     needed(os.geteuid()==0 and re.fullmatch('[a-f0-9]{40}',ref),'Require root and full Git revision')
+    needed(not (STATE/'teaching.sqlite3').exists() and not (APP/'admin_service.py').exists()
+           and not CRON.exists(),'Use admin_upgrade.py for existing installations')
+    needed(len(digests)==len(SERVICE_FILES) and all(re.fullmatch('[a-f0-9]{64}',s) for s in digests),
+           'Supply a reviewed digest for every service file')
+    needed(capture('systemctl','is-active','cron')=='active','Inactive cron service')
     needed(Path('/usr/local/sbin/wenjilab-sync').is_file(),'Check existing synchronization script')
     access=capture('systemctl','show','wenjilab-sync.service','-p','ReadWritePaths','--value')
     needed(access and all(re.fullmatch(r'/(?:srv|var/(?:lib|backups|cache|log|www)|run)/wenji[a-zA-Z0-9_./-]*',s) and '..' not in s for s in access.split()),'Check existing mirror write paths: '+access)
@@ -167,6 +176,7 @@ def install(ref,digests,live):
         files[APP/'admin_service.py']=files[APP/'admin_service.py'].replace(b'/srv/wenjilab/live/current/release.json',live.encode())
     files[LIMITS],files[INCLUDE]=nginx()
     files[site]=config
+    files[CRON]=SCHEDULE
     for name,user,mode,w in [(SUITES[0],'wenjiadmin','admin',str(STATE)),(SUITES[1],'wenjisync','sync',access)]:
         files[UNITS/(name+'.socket')],files[UNITS/(name+'.service')]=unit(name,user,mode,w)
     needed(not APP.is_symlink() and not STATE.is_symlink(),'Check install location')
@@ -183,13 +193,10 @@ def install(ref,digests,live):
             shutil.copy2(p,dst)
             copies[p]=dst
     shutil.copy2(live,backup/'release.json')
-    if (STATE/'teaching.sqlite3').is_file():
-        with sqlite3.connect(STATE/'teaching.sqlite3') as old, sqlite3.connect(backup/'teaching.sqlite3') as new:
-            old.backup(new)
     call('nginx','-t')
     needed(capture('systemctl','is-active','nginx')=='active','Nginx inactive')
     env=dict(os.environ,DEBIAN_FRONTEND='noninteractive',NEEDRESTART_MODE='l')
-    libs=['python3-openpyxl','python3-defusedxml','python3-jwt','python3-cryptography']
+    libs=['nodejs','python3-openpyxl','python3-defusedxml','python3-jwt','python3-cryptography']
     if any(subprocess.run(['dpkg','-s',p],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode for p in libs):
         call('apt-get','-qq','update',env=env)
         call('apt-get','-y','--no-install-recommends','install',*libs,env=env)
@@ -205,9 +212,20 @@ def install(ref,digests,live):
         subprocess.run(['systemctl','stop',*sockets,*[v+'.service' for v in SUITES]],check=False)
     try:
         if any(UNITS/x in copies for x in sockets):stop()
-        for f,body in files.items():replace(f,body)
+        for f,body in files.items():
+            if f!=CRON:replace(f,body)
         call('runuser','-u','wenjiadmin','--','/usr/bin/python3','-E','-B','-s','-c',
-             'import admin_excel, admin_service,defusedxml; print("Master", len(admin_excel.CODES)); assert len(admin_excel.CODES)==395',cwd=APP)
+             '''import os
+os.umask(0o077)
+from contextlib import closing
+import admin_excel, admin_service, admin_ai, admin_metrics, admin_cms, defusedxml
+assert len(admin_excel.CODES)==395
+with closing(admin_service.store()) as db, db:
+    admin_cms.prepare(db)
+    admin_ai.tables(db)
+    admin_metrics.prune(db)
+''',cwd=APP)
+        call('runuser','-u','wenjiadmin','--',*PRUNE)
         call('nginx','-t')
         call('systemctl','daemon-reload')
         call('systemctl','enable','--now',*sockets)
@@ -215,7 +233,10 @@ def install(ref,digests,live):
         time.sleep(1)
         probe('admin/status','{}',200)
         probe('admin/read','{}',401)
+        probe('admin/metrics/report','{}',401)
+        probe('admin/ai/status','{}',401)
         probe('release','',403)
+        replace(CRON,SCHEDULE)
         print('Management ready. Existing sync timer unchanged.',flush=True)
     except BaseException:
         print('Reverting configuration',flush=True)
@@ -235,4 +256,7 @@ def install(ref,digests,live):
         raise
 
 if __name__=='__main__':
-    install(sys.argv[1],sys.argv[2:5],sys.argv[5] if len(sys.argv)>5 else '/srv/wenjilab/live/current/release.json')
+    end=2+len(SERVICE_FILES)
+    if len(sys.argv) not in (end,end+1):
+        raise SystemExit('Usage: admin_install.py COMMIT_SHA DIGEST... [LIVE_MANIFEST]')
+    install(sys.argv[1],sys.argv[2:end],sys.argv[end] if len(sys.argv)>end else '/srv/wenjilab/live/current/release.json')

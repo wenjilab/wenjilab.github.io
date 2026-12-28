@@ -1,0 +1,5 @@
+.wj-hybrid{display:flex;gap:12px;background:var(--paper,#f4f9fb);border:1px solid #d2e2ea;border-radius:14px;padding:14px 18px;margin:14px 0;color:#254861}
+.wj-hybrid p,.wj-evidence p{font-size:14px;color:#47677b;margin:5px 0;line-height:1.6}
+.wj-evidence{background:#f2f7fa;border-radius:10px;padding:8px 16px;margin:12px 0;overflow-wrap:anywhere}
+.wj-send{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.6 monospace;max-height:32vh;overflow:auto;color:#264965}
+@media print{.wj-hybrid{display:none}}

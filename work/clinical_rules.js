@@ -291,7 +291,8 @@ function clinicalAssessment(plan,d,selected,turns,complete,custom){
  const target=(role,t)=>t.role===(role==='patient'?'患者':'家属');
  const rows=new Map(selected.map(c=>[c.id,c]));
  const chief=Studio.state(plan,'B01.01');
- const openings=turns.filter(t=>target(chief.source,t)&&clinicalReply(t.a)&&
+ const patientObservation=t=>d.id!=='heart-failure'||t.role!=='患者'||!nonPatientClaim(t.a);
+ const openings=turns.filter(t=>target(chief.source,t)&&clinicalReply(t.a)&&patientObservation(t)&&
   /主诉|主要.{0,8}(?:不舒服|不适|问题|症状|难受)|哪.{0,6}(?:不舒服|不适|难受)|怎么不舒服|为什么.{0,3}(?:来院|住院|就诊|来看病)|怎么了|最难受/.test(t.q)&&
   t.a.length>=4&&!/^(?:我)?(?:没什么|没有|无)(?:特别|明显)?(?:不适|不舒服|问题|症状)?[。！!]*$/.test(t.a));
  if(chief.mode!=='closed'&&chief.source!=='document'&&!rows.has(chief.id)&&clinicalFieldMatches(d,chief,custom)&&new Set(openings.map(t=>t.a)).size===1){
@@ -316,7 +317,7 @@ function clinicalAssessment(plan,d,selected,turns,complete,custom){
    }
    if(!test(rule[0],t.q,t.q))continue;
    relevant.push(t.id);
-   if(!clinicalReply(t.a)||!test(rule[1],t.a,t.q))continue;
+   if(!clinicalReply(t.a)||!patientObservation(t)||!test(rule[1],t.a,t.q))continue;
    if(/^(?:我)?(?:没有?|没能|没太|没怎么|没有完全|不太)(?:听清楚?|听懂|明白)(?:你|您|问题|刚才|说)|(?:能不能|可以|麻烦).{0,6}(?:再说|重复)一遍/.test(t.a))continue;
    if(source==='patient'&&/^(?:我(?:的)?|俺)?(?:爸爸?|妈妈?|老婆|老公|父亲|母亲|爱人|老伴|妻子|丈夫|儿子|女儿|姐姐|弟弟|哥哥|妹妹)(?!说|看|发现|告诉|觉得|提醒|帮)/.test(t.a)&&
     !/家族|亲属|家人|家里|伴侣|支持|照护|父母|同胞|遗传|谁|联系|爱人/.test(t.q+c.name))continue;

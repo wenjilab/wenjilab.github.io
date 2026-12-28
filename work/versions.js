@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.3.0','2026-12-28','独立管理看板与混合判读试点',
+  '主站集中管理病历模板、清单版本、修订记录和模型用量。可选择分享访问统计和问诊计数。管理员可用脱敏模拟问答复核模型判读。改进痰色等证据识别，首页增加北京时间和节气。'],
  ['3.1.0','2026-12-27','管理员模式与病例署名',
   '主站首页新增管理员维护。支持病例云端草稿、三级清单、关联病例批量修订和版本还原。共享病例显示发布者，署名文件经人工提交、核验后同步两站。'],
  ['3.0.1','2026-12-27','通用清单与专科考点匹配',

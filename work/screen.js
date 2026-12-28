@@ -56,7 +56,7 @@ function resultsPage(){
  if(analysisTab==='compare')return html+comparison();
  if(out.warnings.length)html+=note(esc(out.warnings.join(' ')));
  if(analysisTab==='review')return html+contrast(out);
- if(analysisTab==='charts')html+=stats(out)+charts(out);
+ if(analysisTab==='charts')html+=WenjiAI.banner(s,out)+stats(out)+charts(out);
  if(analysisTab==='detail')html+=detailList(out);
  return html+`<div class="between wrap footnote"><span>${isSample(s)?esc(labelDesc(s.id))+' · ':''}充分率包含主动披露的信息。待复核项需人工确认，不作为考试成绩。</span>${btn('logic','查看统计口径','info','link')}</div>`
 }
@@ -124,7 +124,7 @@ function showDetail(id){
  const question=wk().custom[id]?.ask||r.hint;
  const editable=r.status!=='document'&&r.mode!=='closed';
  modal(r.name,`<div class="between">${chip(r.status)}<span class="muted">${esc(r.code)} · ${esc(S.rowText(c))}</span></div>
- <h4>判定说明</h4><p>${esc(r.reason)}</p>${r.value?`<div class="callout">${esc(r.value)}</div>`:''}
+ ${WenjiAI.detail(r)}<h4>判定说明</h4><p>${esc(r.reason)}</p>${r.value?`<div class="callout">${esc(r.value)}</div>`:''}
  ${r.minimum?`<h4>最低信息要求</h4><p>${esc(r.minimum)}</p>`:''}
  ${question&&!['ok','skip','document'].includes(r.status)?`<h4>补问或核对建议</h4><p>${esc(question)}</p>`:''}
  <div class="between"><h4>问答依据</h4>${btn('transcript','查看全部原话','','link')}</div>${snip||'<p class="muted">尚无可直接关联的原话。</p>'}
@@ -184,7 +184,7 @@ function filesDialog(){
  btn('newCaseFile','导出标准病例','file')+btn('clone','创建无记录的副本','copy')+
  btn('settings','病例设置','settings')+btn('demo','查看教学示例','chart')+
  (online&&typeof adminUI!=='undefined'&&adminUI.editorTools?.()||''))}
- <p class="file-note">换设备或备份时，请导出完整方案。文件含问诊原文、已排除的记录和复核意见，请妥善保管。仅导出病例配置时，不含问诊记录、自定义显示名称和建议问法。</p>`,'','workspace-files')
+ <p class="file-note">换设备或备份时，请导出完整方案。文件含问诊原文、已排除的记录和复核意见和已保存的模型建议，请妥善保管。仅导出病例配置时，不含问诊记录、自定义显示名称和建议问法。</p>`,'','workspace-files')
 }
 function outputDialog(){
  modal('导出结果',`<p class="file-status">${icon('speech')}${esc(sessionText(cur()))}</p>
@@ -200,7 +200,7 @@ function resultCsv(all){
  csv(stageLabel()+(all?'_纳入记录':'_'+cur().title)+'_逐项判定',a)
 }
 function decodePlan(data){
- if(data?.versions&&(![RULES_VERSION,'clinical-20261227','copd-20261226','copd-20261227'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
+ if(data?.versions&&(![RULES_VERSION,'clinical-20261227-r2','clinical-20261227','copd-20261226','copd-20261227'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
  let full=data.schema==='nursing-lab/1',v=full?data.p:data,pp=S.validateImport(v),w=makeWork(pp);
  if(full){
  w.trial=!!data.trial;
@@ -212,6 +212,7 @@ function decodePlan(data){
  let re=samples.find(t=>t.id===s.id&&t.raw===s.raw),q=initSession(re?.id||(/^u[A-Za-z0-9-]{1,90}$/.test(String(s.id))?String(s.id):'u'+newKey()),s.title.slice(0,64),s.raw,s.complete===true&&!parsed.ambiguous);
  q.included=s.included!==false;
  for(const [key,x] of Object.entries(s.manual||{}))if(S.bank(pp).byId.has(key)&&x&&typeof x.note==='string'&&['ok','review','partial','skip','miss'].includes(x.status))q.manual[key]={turn:Number(x.turn)||0,status:x.status,note:x.note.slice(0,2000)};
+ if(s.hybrid)WenjiAI.restore(q,s.hybrid);
  analyze(pp,q);return q
  });
  if(new Set(w.sessions.map(s=>s.id)).size!==w.sessions.length)throw Error('重复的记录编号。');
