@@ -10,7 +10,7 @@ import subprocess
 BASE = Path(__file__).resolve().parent
 WORK = BASE / 'work'
 OUT = BASE / 'dist'
-MODULES = ('model', 'list_contract', 'contract', 'ingest', 'search', 'engine', 'profile', 'clinical_rules', 'clinical_general', 'clinical_med', 'clinical_surg', 'analysis', 'core', 'scan', 'specialties',
+MODULES = ('model', 'list_contract', 'contract', 'ingest', 'search', 'engine', 'profile', 'encounter', 'clinical_rules', 'clinical_general', 'clinical_med', 'clinical_surg', 'analysis', 'core', 'scan', 'specialties',
            'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'routes', 'versions', 'match', 'chart_import', 'paper', 'lists', 'ai_evidence', 'hybrid', 'ai_admin', 'groups', 'admin', 'metrics', 'scenario', 'actions')
 def read(name):
     return (WORK / name).read_text(encoding='utf-8')
@@ -97,6 +97,15 @@ def build():
         raise ValueError('网页路径无效')
     paths={Path(s)/'index.html' for s in slugs}
     script='\n'.join(read(n+'.js') for n in MODULES)
+    # The reviewed teaching material belongs to the application. Do not
+    # change the original signed patient files or any archived case.
+    encounters=json.loads(read('encounters.json'), object_pairs_hook=unique_keys)
+    for key, story in encounters.items():
+        if not isinstance(story.get('vitals'),list) or len(story['vitals'])!=6 or not all(
+                isinstance(story.get(k),str) and story[k].strip()
+                for k in ('version','dx','time','onset','impact','history','observe','exam','concern','priority','check','url')):
+            raise ValueError(f'{key} 教学资料不完整')
+    script=script.replace('/*ENCOUNTER_DATA*/',encode(encounters))
     mark=read('mark.svg').strip()
     script=script.replace('/*WELCOME_ART*/',encode(read('welcome.svg'))).replace('/*BRAND_MARK*/',encode(mark))
     script=script.replace('/*BRAND_IMAGE*/',brand_image(mark)).replace('/*BRAND_COMPACT*/',brand_image(mark,True))
