@@ -1,0 +1,305 @@
+{
+  "schema": "aisp-case/1",
+  "id": "perihilar-cholangiocarcinoma",
+  "version": "1.0.1",
+  "kind": "custom",
+  "sort": 313,
+  "dept": "肝胆胰外科",
+  "dx": "肝门部胆管癌（术前胆道引流后）",
+  "chiefs": [
+    "眼黄、尿色加深3周，胆道引流后7天",
+    "眼白发黄3周，伴皮肤瘙痒2周"
+  ],
+  "openings": [
+    "三个星期前眼白黄了，尿也深了，一个星期前放了引流管。",
+    "眼白黄了有三个星期了，身上也痒了两个星期。"
+  ],
+  "items": [
+    [
+      "B03.07",
+      "黄疸出现及加重经过",
+      "症状",
+      "三周前先看见眼白发黄，过了几天脸和身上也黄了，放管子前一天比一天黄。",
+      "patient"
+    ],
+    [
+      "G04.03",
+      "尿色及近期变化",
+      "病史",
+      "刚发现眼睛黄那阵儿，小便像浓茶，这几天比原来浅些了。",
+      "patient"
+    ],
+    [
+      "G01.02",
+      "排便颜色的变化",
+      "病史",
+      "以前大便是黄褐色的，这半个月颜色很浅，有时看着灰白。",
+      "patient"
+    ],
+    [
+      "B04.01",
+      "瘙痒部位与起始时间",
+      "症状",
+      "两周前开始痒，胳膊、小腿和背上都痒，晚上最厉害。",
+      "patient"
+    ],
+    [
+      "I01.02",
+      "瘙痒对夜间睡眠的影响",
+      "病史",
+      "昨晚还是痒醒了两次，抓一阵才能再睡。",
+      "patient"
+    ],
+    [
+      "B04.04",
+      "近期有无寒战或发热",
+      "症状",
+      "放管子前后都没发过烧，也没冷得打哆嗦。",
+      "patient"
+    ],
+    [
+      "I03.01",
+      "有无新发或加重的腹痛",
+      "症状",
+      "肚子里一直不疼，这两天也没新添什么疼的地方。",
+      "patient"
+    ],
+    [
+      "B06.03",
+      "胆道引流的时间和方式",
+      "病史",
+      "七天前在那边医院从肚皮上穿进去一根管子，把胆汁引到外面的袋子里。",
+      "patient"
+    ],
+    [
+      "B06.04",
+      "引流后黄疸、瘙痒是否缓解",
+      "症状",
+      "眼白比上周淡些了，身上也没那么痒，可还没完全好。",
+      "patient"
+    ],
+    [
+      "E02.02",
+      "日常观察到的引流液颜色和量的变化",
+      "病史",
+      "袋里是清亮的深黄色液体，每天都能流出来，没见突然变少，也没看见血。",
+      "patient"
+    ],
+    [
+      "I04.04",
+      "穿刺口不适及敷料渗漏",
+      "症状",
+      "翻身扯着管子时，针眼那儿有点疼，纱布上没见漏出来的水。",
+      "patient"
+    ],
+    [
+      "E03.02",
+      "对带管期间需及时报告的情况有何了解",
+      "病史",
+      "我知道发烧得赶紧跟护士说，袋子里突然不流了该怎么办，我还没弄明白。",
+      "patient"
+    ],
+    [
+      "P08.03",
+      "交接记录中的导管固定、穿刺口和引流量",
+      "资料",
+      "转科交接单记载左侧肝内胆管经皮经肝外引流管固定牢靠，穿刺口无渗液，前24小时引出清亮深黄色胆汁460毫升。",
+      "document"
+    ],
+    [
+      "P10.01",
+      "梗阻部位和细胞学依据",
+      "资料",
+      "引流前磁共振胰胆管成像示左右肝管汇合部狭窄伴上游胆管扩张。胆管刷检见腺癌细胞，多学科讨论诊断肝门部胆管癌。",
+      "document"
+    ],
+    [
+      "P10.02",
+      "胆红素变化趋势及采样时间",
+      "资料",
+      "转诊记录示引流前总胆红素238 μmol/L，引流后第7天为126 μmol/L。仍需结合肝功能及拟保留肝脏情况复评。",
+      "document"
+    ]
+  ],
+  "basis": "本例因肝门部胆管梗阻接受术前胆道引流，转入肝外科继续评估。梳理黄疸、尿便颜色和瘙痒的变化，主动核实发热、寒战、腹痛、引流骤减及穿刺口渗漏。区分患者感受与交接记录中的客观数据。术前是否引流由多学科团队个体化评估，病程和数值为模拟教学设定。",
+  "refs": [
+    [
+      "中华消化外科杂志 · 2025",
+      "肝门部胆管癌诊断和治疗指南（2025版）",
+      "https://www.ddzxhospital.com/library/up_f/file/20250328/202503281316540064.pdf"
+    ],
+    [
+      "BSG · Gut",
+      "British Society of Gastroenterology guidelines for the diagnosis and management of cholangiocarcinoma",
+      "https://www.bsg.org.uk/getmedia/eeb6686a-02b1-4e7d-9298-3547c9fcb972/British-Society-of-Gastroenterology-guidelines-for-the-diagnosis-and-management-of-cholangiocarcinoma.pdf"
+    ],
+    [
+      "中华现代护理杂志 · 2020",
+      "经皮肝穿刺胆道引流术管路护理专家共识",
+      "https://cmab.yiigle.com/uploads/guide_html/%E7%BB%8F%E7%9A%AE%E8%82%9D%E7%A9%BF%E5%88%BA%E8%83%86%E9%81%93%E5%BC%95%E6%B5%81%E6%9C%AF%E7%AE%A1%E8%B7%AF%E6%8A%A4%E7%90%86%E4%B8%93%E5%AE%B6%E5%85%B1%E8%AF%86%20-%20%E4%B8%AD%E5%8D%8E%E7%8E%B0%E4%BB%A3%E6%8A%A4%E7%90%86%E6%9D%82%E5%BF%97.html"
+    ],
+    [
+      "Seminars in Interventional Radiology",
+      "Complications of Percutaneous Biliary Procedures",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC8354729/"
+    ]
+  ],
+  "change": "",
+  "config": {
+    "title": "肝门部胆管癌（术前胆道引流后） · 护理评估",
+    "audience": "本科护生",
+    "entries": {
+      "A01.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A04.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "B01.01": {
+        "exam": false,
+        "mode": "opening",
+        "row": 9
+      },
+      "B03.07": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B04.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B04.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.06": {
+        "exam": false,
+        "mode": "document",
+        "row": 8
+      },
+      "E02.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "E03.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "G01.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "G04.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I01.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I04.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "P08.03": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.01": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.02": {
+        "exam": true,
+        "mode": "document"
+      }
+    },
+    "custom": {}
+  },
+  "aliases": [
+    "肝外科",
+    "胆管癌",
+    "肝门胆管癌",
+    "肝门部胆管腺癌",
+    "Klatskin瘤",
+    "Klatskin",
+    "pCCA",
+    "梗阻性黄疸",
+    "经皮肝穿刺胆道引流",
+    "PTCD",
+    "PTBD",
+    "ganmenbudanguanai",
+    "gmbdga",
+    "danguanai",
+    "dga"
+  ],
+  "profile": {
+    "max": 75,
+    "min": 54,
+    "sex": "不限",
+    "unit": "岁"
+  },
+  "publisher": "10000",
+  "receipt": "7269ca52f8455ab2d2980081f9c27a3e943815f458f2b5d441be283ab854094b"
+}

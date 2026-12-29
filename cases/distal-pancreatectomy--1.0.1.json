@@ -1,0 +1,344 @@
+{
+  "schema": "aisp-case/1",
+  "id": "distal-pancreatectomy",
+  "version": "1.0.1",
+  "kind": "custom",
+  "sort": 310,
+  "dept": "普通外科",
+  "dx": "胰体尾部导管腺癌（拟行胰体尾切除术联合脾切除术）",
+  "chiefs": [
+    "左上腹间歇性隐痛2个月，近1个月体重下降",
+    "反复上腹痛2个月，近1个月食量减少、消瘦"
+  ],
+  "openings": [
+    "我左边上腹这两个月时不时地疼，最近一个月人也瘦了。",
+    "上腹断断续续疼了两个月了，这个月吃得少，瘦了不少。"
+  ],
+  "items": [
+    [
+      "I03.01",
+      "腹痛部位及有无放射",
+      "症状",
+      "在左边肋骨下靠近胃的地方，有时连着后背也酸疼。",
+      "patient"
+    ],
+    [
+      "I03.02",
+      "腹痛起始、发作频率和持续时间",
+      "症状",
+      "两个月前开始的，原来隔几天疼一回，最近几乎每天都疼，每次半个钟头左右。",
+      "patient"
+    ],
+    [
+      "I03.03",
+      "疼痛性质和程度",
+      "症状",
+      "隐隐地疼，按十分算，最疼的时候大概四分。",
+      "patient"
+    ],
+    [
+      "I03.04",
+      "疼痛与进食的关系",
+      "症状",
+      "一顿吃得多就容易疼，少吃点能好些。",
+      "patient"
+    ],
+    [
+      "B04.04",
+      "近期皮肤或眼白有无黄染",
+      "症状",
+      "我没注意到皮肤变黄，家里人也说我眼白颜色没变。",
+      "patient"
+    ],
+    [
+      "F02.02",
+      "近一个月进食量与平时比较",
+      "病史",
+      "这个月一顿饭从一整碗减到半碗，菜也吃得少了。",
+      "patient"
+    ],
+    [
+      "F08.01",
+      "减重前后体重、时间和测量来源",
+      "病史",
+      "一个月前在家称是六十八公斤，昨天用同一台秤称是六十四公斤。",
+      "patient"
+    ],
+    [
+      "F08.03",
+      "是否主动减重",
+      "病史",
+      "我没想过要减肥，就是怕吃多了又疼。",
+      "patient"
+    ],
+    [
+      "C01.02",
+      "糖尿病史",
+      "病史",
+      "四年前就查出有二型糖尿病。",
+      "patient"
+    ],
+    [
+      "C01.04",
+      "近期居家血糖与以往比较",
+      "病史",
+      "以前早上空腹测多半是六点几，这两周好几回都到八九了，血糖仪上的单位是毫摩尔每升。",
+      "patient"
+    ],
+    [
+      "C04.01",
+      "目前使用的降糖药物",
+      "病史",
+      "我平时吃二甲双胍降血糖，药盒带来了。",
+      "patient"
+    ],
+    [
+      "C05.01",
+      "已知药物过敏史",
+      "病史",
+      "以前用药没发现过敏。",
+      "patient"
+    ],
+    [
+      "C06.01",
+      "拟切脾前的疫苗接种情况",
+      "病史",
+      "我记得打过流感疫苗，跟切脾有关的那些针打没打过，我说不准。",
+      "patient"
+    ],
+    [
+      "C06.04",
+      "接种记录的核实途径",
+      "病史",
+      "接种本在家里，能请家里人拍张照片给我。",
+      "patient"
+    ],
+    [
+      "E03.01",
+      "切脾相关的术前宣教需求",
+      "病史",
+      "医生说这回连脾也得切，我想知道以后怎么防感染，发烧了该怎么办。",
+      "patient"
+    ],
+    [
+      "P10.01",
+      "核对病灶部位及病理依据",
+      "资料",
+      "术前增强CT示胰体尾交界处约3.1 cm低强化肿块，未见远处转移征象。超声内镜引导下穿刺病理报告为胰腺导管腺癌。",
+      "document"
+    ],
+    [
+      "P10.02",
+      "核对入院空腹血糖",
+      "资料",
+      "入院次日清晨空腹静脉血浆葡萄糖为8.6 mmol/L。",
+      "document"
+    ],
+    [
+      "P09.01",
+      "核对计划术式及是否联合切脾",
+      "资料",
+      "术前讨论记录拟行胰体尾切除术联合脾切除术及区域淋巴结清扫，尚未手术。",
+      "document"
+    ]
+  ],
+  "basis": "本例为拟行胰体尾切除术联合脾切除术的术前入院问诊。先问清腹痛特点，再量化进食和体重变化，核对糖尿病用药及血糖监测情况。结合拟切脾的手术计划，了解接种记录能否查到、患者对感染预防有哪些疑问。接种史不详时记录待核实。术式以病历为准。病程和检查数据均为模拟教学设定。",
+  "refs": [
+    [
+      "国家卫生健康委 · 2022",
+      "胰腺癌诊疗指南（2022年版）",
+      "https://www.nhc.gov.cn/yzygj/c100068/202204/0c1f7d3aca0545abbeb02030ce255930/files/1732863054816_84219.pdf"
+    ],
+    [
+      "中华外科杂志 · 2026",
+      "中国抗癌协会胰腺癌整合诊治指南（2026版）（精简版）",
+      "https://cs.medjournals.cn/article/doi/full/10.3760/cma.j.cn112139-20261103-00436"
+    ],
+    [
+      "Gianotti 等 · Surgery · 2018",
+      "Nutritional support and therapy in pancreatic surgery: A position paper of the International Study Group on Pancreatic Surgery (ISGPS)",
+      "https://pubmed.ncbi.nlm.nih.gov/30029989/"
+    ],
+    [
+      "O’Connor 等 · Clinical Journal of Oncology Nursing · 2020",
+      "Preparedness for Surgery: Analyzing a Quality Improvement Project in a Population of Patients Undergoing Hepato-Pancreatico-Biliary Surgery",
+      "https://pubmed.ncbi.nlm.nih.gov/32945797/"
+    ],
+    [
+      "Memorial Sloan Kettering Cancer Center",
+      "Asplenia Vaccine Record",
+      "https://www.mskcc.org/cancer-care/patient-education/asplenia-vaccine-record"
+    ]
+  ],
+  "change": "",
+  "config": {
+    "title": "胰体尾部导管腺癌（拟行胰体尾切除术联合脾切除术） · 护理评估",
+    "audience": "本科护生",
+    "entries": {
+      "A01.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A04.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "B01.01": {
+        "exam": false,
+        "mode": "opening",
+        "row": 9
+      },
+      "B04.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.06": {
+        "exam": false,
+        "mode": "document",
+        "row": 8
+      },
+      "C01.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C01.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C04.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C05.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C06.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C06.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "E03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F02.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F08.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F08.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "P09.01": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.01": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.02": {
+        "exam": true,
+        "mode": "document"
+      }
+    },
+    "custom": {}
+  },
+  "aliases": [
+    "胰体癌",
+    "胰尾癌",
+    "胰体尾癌",
+    "胰腺癌",
+    "胰腺体尾部肿瘤",
+    "胰体尾联合脾切除术",
+    "胰体尾切除术",
+    "远端胰腺切除术",
+    "胰体尾加脾切除术",
+    "胰腺外科",
+    "胰腺手术",
+    "DP",
+    "distal pancreatectomy",
+    "ytwqcs",
+    "yitiweiqiechushu",
+    "yixianai"
+  ],
+  "profile": {
+    "max": 73,
+    "min": 52,
+    "sex": "不限",
+    "unit": "岁"
+  },
+  "publisher": "10000",
+  "receipt": "1418023f0c1107deb2ced694677802af55574f8fe64fee7c482683d54e57eb33"
+}

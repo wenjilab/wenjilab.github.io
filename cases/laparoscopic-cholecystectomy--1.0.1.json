@@ -1,0 +1,310 @@
+{
+  "schema": "aisp-case/1",
+  "id": "laparoscopic-cholecystectomy",
+  "version": "1.0.1",
+  "kind": "custom",
+  "sort": 309,
+  "dept": "肝胆胰外科",
+  "dx": "腹腔镜胆囊切除术（症状性胆囊结石，术前评估）",
+  "chiefs": [
+    "反复右上腹痛半年，最近一次发作在5天前",
+    "餐后右上腹痛反复半年，拟行胆囊手术入院"
+  ],
+  "openings": [
+    "我这半年右上腹疼了好几回，五天前又疼了一次。",
+    "饭后右边肚子疼了有半年，这次是来做胆囊手术的。"
+  ],
+  "items": [
+    [
+      "I03.01",
+      "疼痛部位及放射",
+      "症状",
+      "右边肋骨下头疼，有时连着右后背也疼。",
+      "patient"
+    ],
+    [
+      "I03.02",
+      "发作频率、持续时间和末次发作",
+      "症状",
+      "半年里疼了五次，每次大概一个小时，最后一次是五天前。",
+      "patient"
+    ],
+    [
+      "I03.03",
+      "末次疼痛的程度和当前疼痛",
+      "症状",
+      "上回一直绞着疼，十分里能有七分，现在一点也不疼。",
+      "patient"
+    ],
+    [
+      "I03.04",
+      "饮食诱因和缓解情况",
+      "症状",
+      "有几回是吃完油腻的菜后疼的，后来自己慢慢缓过来了。",
+      "patient"
+    ],
+    [
+      "F05.01",
+      "有无恶心、呕吐",
+      "症状",
+      "疼起来会犯恶心，没吐过。",
+      "patient"
+    ],
+    [
+      "B04.04",
+      "发热、寒战与黄疸线索",
+      "症状",
+      "没发过烧，也没打寒战，眼白没见发黄。",
+      "patient"
+    ],
+    [
+      "C02.02",
+      "既往手术与麻醉后不适",
+      "病史",
+      "十年前做过阑尾手术，全麻醒来吐了好几次。",
+      "patient"
+    ],
+    [
+      "C04.01",
+      "近期用药及用途",
+      "病史",
+      "这阵子没吃药，平时也没有固定要吃的药。",
+      "patient"
+    ],
+    [
+      "C05.01",
+      "药物过敏史",
+      "病史",
+      "我以前吃阿莫西林过敏。",
+      "patient"
+    ],
+    [
+      "C05.04",
+      "过敏时的具体表现",
+      "病史",
+      "那天吃完药身上起了一片片风团，特别痒，没有喘不过气。",
+      "patient"
+    ],
+    [
+      "K01.01",
+      "对本次手术或麻醉的担忧",
+      "病史",
+      "我最怕这次麻醉醒过来又吐个不停。",
+      "patient"
+    ],
+    [
+      "E03.01",
+      "希望了解的术后照护内容",
+      "病史",
+      "回家以后伤口怎么照顾，什么情况得再来医院，我想先弄明白。",
+      "patient"
+    ],
+    [
+      "L04.02",
+      "离院交通与陪护安排",
+      "病史",
+      "家里人会来接我，头一晚也有人在家陪我。",
+      "patient"
+    ],
+    [
+      "P10.01",
+      "术前超声报告",
+      "资料",
+      "门诊超声报告示胆囊内多发可移动强回声伴后方声影，胆囊壁不厚，胆总管未见扩张。",
+      "document"
+    ],
+    [
+      "P10.02",
+      "术前肝功能检查",
+      "资料",
+      "入院检验报告示总胆红素 12 μmol/L，丙氨酸氨基转移酶 24 U/L。",
+      "document"
+    ],
+    [
+      "P09.04",
+      "手术计划与过敏史核对",
+      "资料",
+      "手术通知单载明拟行腹腔镜胆囊切除术。入院过敏史栏尚未填写，须核对后记录并交接。",
+      "document"
+    ]
+  ],
+  "basis": "症状性胆囊结石已安排择期手术。先还原末次发作和目前状况，追问发热、寒战和黄疸，再核对既往麻醉经历、用药与过敏反应。术前访视还要了解患者担忧及回家后的照护安排。疼痛史和术前检查分别取证，不能用超声报告替代问诊。病程、回答及检查为模拟教学设定。",
+  "refs": [
+    [
+      "NICE · CG188，建议 1.1.1、1.2.2–1.2.3",
+      "Gallstone disease: diagnosis and management",
+      "https://www.nice.org.uk/guidance/cg188"
+    ],
+    [
+      "NHS",
+      "Gallstones",
+      "https://www.nhs.uk/conditions/gallstones/"
+    ],
+    [
+      "Sadati 等 · Scand J Caring Sci，2013",
+      "Effect of preoperative nursing visit on preoperative anxiety and postoperative complications in candidates for laparoscopic cholecystectomy: a randomized clinical trial",
+      "https://pubmed.ncbi.nlm.nih.gov/23350886/"
+    ],
+    [
+      "Blay 与 Donoghue · Aust J Adv Nurs，2005",
+      "The effect of pre-admission education on domiciliary recovery following laparoscopic cholecystectomy",
+      "https://pubmed.ncbi.nlm.nih.gov/16496831/"
+    ]
+  ],
+  "change": "",
+  "config": {
+    "title": "腹腔镜胆囊切除术（症状性胆囊结石，术前评估） · 护理评估",
+    "audience": "本科护生",
+    "entries": {
+      "A01.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A04.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "B01.01": {
+        "exam": false,
+        "mode": "opening",
+        "row": 9
+      },
+      "B04.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.06": {
+        "exam": false,
+        "mode": "document",
+        "row": 8
+      },
+      "C02.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C04.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C05.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C05.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "E03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F05.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "K01.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "L04.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "P09.04": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.01": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.02": {
+        "exam": true,
+        "mode": "document"
+      }
+    },
+    "custom": {}
+  },
+  "aliases": [
+    "胆囊切除术",
+    "腹腔镜胆囊切除术",
+    "胆囊切除",
+    "胆囊结石择期手术",
+    "LC",
+    "dannangqiechushu",
+    "dnqcs",
+    "fqjdnqcs",
+    "fuqiangjingdannangqiechushu"
+  ],
+  "profile": {
+    "max": 64,
+    "min": 42,
+    "sex": "不限",
+    "unit": "岁"
+  },
+  "publisher": "10000",
+  "receipt": "6feeab6c3050011971c2fde0df5d062dee8f89c28c90b0951b4bdd74d6de9c15"
+}

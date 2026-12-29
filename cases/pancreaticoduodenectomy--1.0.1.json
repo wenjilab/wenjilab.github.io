@@ -1,0 +1,366 @@
+{
+  "schema": "aisp-case/1",
+  "id": "pancreaticoduodenectomy",
+  "version": "1.0.1",
+  "kind": "custom",
+  "sort": 311,
+  "dept": "普通外科",
+  "dx": "胰头导管腺癌伴梗阻性黄疸（拟行胰十二指肠切除术）",
+  "chiefs": [
+    "尿色加深2周，皮肤及巩膜黄染10天",
+    "眼白和皮肤发黄10天，伴瘙痒1周"
+  ],
+  "openings": [
+    "小便颜色变深有两周了，大概十天前，眼白和身上也开始发黄。",
+    "眼白和皮肤黄了十天了，最近一个星期身上还特别痒。"
+  ],
+  "items": [
+    [
+      "B03.07",
+      "黄染出现的部位和发展过程",
+      "症状",
+      "十天前家里人先发现我眼白黄了，后来脸上、身上都黄了，一天比一天明显。",
+      "patient"
+    ],
+    [
+      "G04.03",
+      "尿液颜色及出现时间",
+      "症状",
+      "两周前开始小便像浓茶一样，喝了水颜色也没怎么变浅。",
+      "patient"
+    ],
+    [
+      "G01.02",
+      "近期排便频次、颜色和性状",
+      "症状",
+      "每天早上一次，最近这几天大便发灰发白，还是成形的。",
+      "patient"
+    ],
+    [
+      "B04.01",
+      "瘙痒出现时间、部位和规律",
+      "症状",
+      "大概一个星期了，胳膊上、背上都痒，一到晚上更厉害。",
+      "patient"
+    ],
+    [
+      "I01.02",
+      "瘙痒对夜间睡眠的影响",
+      "症状",
+      "这几天晚上总痒醒，一夜得醒两三回。",
+      "patient"
+    ],
+    [
+      "B04.04",
+      "近期有无发热或寒战",
+      "症状",
+      "没发过烧，也没冷得打过哆嗦。",
+      "patient"
+    ],
+    [
+      "I03.01",
+      "有无腹痛或背痛",
+      "症状",
+      "肚子不疼，后背也不疼。",
+      "patient"
+    ],
+    [
+      "B06.03",
+      "入院前是否接受胆道引流或置入支架",
+      "病史",
+      "在外面做过检查，没放过支架，也没插过引流管。",
+      "patient"
+    ],
+    [
+      "F02.02",
+      "目前每餐进食量与平时比较",
+      "病史",
+      "我以前一顿能吃一碗饭，这两周只能吃半碗左右。",
+      "patient"
+    ],
+    [
+      "F08.01",
+      "近期体重变化与称重时间",
+      "病史",
+      "上个月在家称是六十二公斤，昨天再称只有五十九公斤了。",
+      "patient"
+    ],
+    [
+      "C01.02",
+      "既往胆石症或胆道感染史",
+      "病史",
+      "以前没查出过胆结石，也没得过胆管炎。",
+      "patient"
+    ],
+    [
+      "B08.02",
+      "合并高血压病史及平时控制情况",
+      "病史",
+      "我有五年高血压了，平时在家量大概是一百三十多、八十左右。",
+      "patient"
+    ],
+    [
+      "C04.01",
+      "近期服药情况及用途",
+      "病史",
+      "平时只吃氨氯地平控制血压。",
+      "patient"
+    ],
+    [
+      "C05.01",
+      "已知药物过敏史",
+      "病史",
+      "我以前吃药、打针都没发现过敏。",
+      "patient"
+    ],
+    [
+      "E03.01",
+      "术后恢复和饮食方面的疑问",
+      "病史",
+      "听说要动到肠子，手术以后什么时候能开始吃东西，吃不下又该怎么办？",
+      "patient"
+    ],
+    [
+      "E03.04",
+      "饮食指导方式及家属参与意愿",
+      "病史",
+      "能不能给我一张写清楚怎么吃的单子，等家里人来了也一起听听？",
+      "patient"
+    ],
+    [
+      "P05.01",
+      "入院皮肤颜色及完整性",
+      "资料",
+      "入院护理查体见皮肤及巩膜黄染，双前臂散在浅表抓痕，未见渗液。",
+      "document"
+    ],
+    [
+      "P10.01",
+      "核对胰头病灶、胆道情况及病理报告",
+      "资料",
+      "胰腺增强CT示胰头约2.4 cm肿块，胆总管下段狭窄，近端胆管扩张，未见远处转移征象。超声内镜引导下穿刺病理报告为胰腺导管腺癌。",
+      "document"
+    ],
+    [
+      "P10.02",
+      "核对入院总胆红素及直接胆红素",
+      "资料",
+      "入院血生化报告示总胆红素126 μmol/L，直接胆红素101 μmol/L。",
+      "document"
+    ],
+    [
+      "P09.01",
+      "核对计划术式及手术阶段",
+      "资料",
+      "术前讨论记录拟行胰十二指肠切除术及区域淋巴结清扫，尚未手术。",
+      "document"
+    ]
+  ],
+  "basis": "本例为胰头导管腺癌患者拟行胰十二指肠切除术前的入院问诊。按时间追问尿色、黄染、粪色与瘙痒，关注睡眠和皮肤完整性，单独询问发热、寒战及腹痛。结合进食量、近期减重和术后饮食顾虑评估营养及宣教需求。患者口述与检验、影像及手术计划分别记录。病程和检查数据均为模拟教学设定。",
+  "refs": [
+    [
+      "国家卫生健康委 · 2022",
+      "胰腺癌诊疗指南（2022年版）",
+      "https://www.nhc.gov.cn/yzygj/c100068/202204/0c1f7d3aca0545abbeb02030ce255930/files/1732863054816_84219.pdf"
+    ],
+    [
+      "中华外科杂志 · 2026",
+      "中国抗癌协会胰腺癌整合诊治指南（2026版）（精简版）",
+      "https://cs.medjournals.cn/article/doi/full/10.3760/cma.j.cn112139-20261103-00436"
+    ],
+    [
+      "Melloul 等 · World Journal of Surgery · 2020",
+      "Guidelines for Perioperative Care for Pancreatoduodenectomy: Enhanced Recovery After Surgery (ERAS) Recommendations 2019",
+      "https://pubmed.ncbi.nlm.nih.gov/32161987/"
+    ],
+    [
+      "Gianotti 等 · Surgery · 2018",
+      "Nutritional support and therapy in pancreatic surgery: A position paper of the International Study Group on Pancreatic Surgery (ISGPS)",
+      "https://pubmed.ncbi.nlm.nih.gov/30029989/"
+    ],
+    [
+      "O’Connor 等 · Clinical Journal of Oncology Nursing · 2020",
+      "Preparedness for Surgery: Analyzing a Quality Improvement Project in a Population of Patients Undergoing Hepato-Pancreatico-Biliary Surgery",
+      "https://pubmed.ncbi.nlm.nih.gov/32945797/"
+    ]
+  ],
+  "change": "",
+  "config": {
+    "title": "胰头导管腺癌伴梗阻性黄疸（拟行胰十二指肠切除术） · 护理评估",
+    "audience": "本科护生",
+    "entries": {
+      "A01.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A04.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "B01.01": {
+        "exam": false,
+        "mode": "opening",
+        "row": 9
+      },
+      "B03.07": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B04.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B04.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.06": {
+        "exam": false,
+        "mode": "document",
+        "row": 8
+      },
+      "B08.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C01.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C04.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C05.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "E03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "E03.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F02.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F08.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "G01.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "G04.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I01.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "P05.01": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P09.01": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.01": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.02": {
+        "exam": true,
+        "mode": "document"
+      }
+    },
+    "custom": {}
+  },
+  "aliases": [
+    "胰头癌",
+    "胰腺癌",
+    "胰头占位",
+    "胰头肿瘤",
+    "胰十二指肠切除术",
+    "胰头十二指肠切除术",
+    "胰腺外科",
+    "胰腺手术",
+    "Whipple",
+    "Whipple术",
+    "惠普尔手术",
+    "PD",
+    "pancreaticoduodenectomy",
+    "ysezcqcs",
+    "yishierzhichangqiechushu",
+    "yitouai"
+  ],
+  "profile": {
+    "max": 74,
+    "min": 54,
+    "sex": "不限",
+    "unit": "岁"
+  },
+  "publisher": "10000",
+  "receipt": "04ce9048740d8d42a982efcc9736ad2a43ba93ae59bd71afb92f29b7e8f86f44"
+}
