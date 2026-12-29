@@ -117,3 +117,34 @@
  #pop.chart-import .ci-toolbar{position:static}
  #pop.chart-import :is(.modalhead,.modalfoot){padding-block:6px}
 }
+/* 病历文本导入：先选择处理方式，再核对原文与清单。 */
+#pop.chart-import .ci-methods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:2px 0 16px}
+#pop.chart-import .ci-methods label{display:flex;align-items:center;gap:11px;padding:12px 14px;border:1px solid var(--ci-line);border-radius:9px;cursor:pointer;min-width:0;color:var(--ci-navy)}
+#pop.chart-import .ci-methods input[type=radio]{margin:0;width:16px;height:16px;flex:none;accent-color:var(--ci-blue)}
+#pop.chart-import .ci-methods span{min-width:0}
+#pop.chart-import .ci-methods strong{display:block;font-size:15px;font-weight:600}
+#pop.chart-import .ci-methods small{display:block;line-height:1.55;color:var(--ci-muted);font-size:13px;font-weight:400;margin-top:2px}
+#pop.chart-import .ci-methods label:has(:checked){color:var(--ci-blue);border-color:var(--ci-blue);background:var(--ci-soft)}
+#pop.chart-import .ci-methods label:has(:disabled:not(:checked)){background:#f6f8fb;cursor:default;color:var(--ci-muted)}
+#pop.chart-import #chartRaw{height:clamp(140px,29dvh,310px)}
+#pop.chart-import #chartNotice,#pop.chart-import #chartSummary{margin-top:14px;padding:12px 14px;border-radius:8px;background:#f1f6fa}
+#pop.chart-import #chartNotice p,#pop.chart-import #chartSummary{font-size:13px;line-height:1.65;color:#37566f}
+#pop.chart-import #chartNotice label{display:flex;align-items:flex-start;gap:8px;font-size:14px;font-weight:550;margin-top:8px;cursor:pointer;line-height:1.5}
+#pop.chart-import #chartNotice input{margin-top:2px}
+#pop.chart-import .ci-toolbar .ci-line{flex-wrap:wrap}
+#pop.chart-import #chartError{margin-top:0;overflow-wrap:anywhere}
+#pop.chart-import .btn:disabled{opacity:.58;cursor:default}
+#pop.chart-import .ci-toggle{white-space:nowrap}
+#pop.chart-import .modalbody:has(#chartOriginal:not([hidden])) article{scroll-margin-top:calc(120px + min(18dvh,162px))}
+@media(max-width:575px){
+ #pop.chart-import .ci-methods{gap:8px;margin-bottom:12px}
+ #pop.chart-import .ci-methods label{padding:10px 8px;gap:7px;align-items:flex-start}
+ #pop.chart-import .ci-methods input[type=radio]{margin-top:3px;width:14px;height:14px}
+ #pop.chart-import .ci-methods small{font-size:12px}
+ #pop.chart-import #chartNotice,#pop.chart-import #chartSummary{padding:10px 11px}
+ #pop.chart-import #chartRaw{height:clamp(130px,24dvh,220px)}
+ #pop.chart-import .ci-toolbar .ci-line{gap:8px 12px}
+ #pop.chart-import .ci-toggle{order:2}
+ #pop.chart-import #chartCompare{order:1}
+ #pop.chart-import .ci-toolbar .ci-line:has(.ci-toggle:not([hidden])):after{content:"";order:1;flex-basis:100%;margin-top:-8px}
+}

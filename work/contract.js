@@ -1,5 +1,5 @@
 // Shared build-time and runtime case validation. A teaching template cannot contain sessions.
-const APP_VERSION='3.5.0',LIST_VERSION='20261226',RULES_VERSION='clinical-20261229-r5';
+const APP_VERSION='3.6.0',LIST_VERSION='20261226',RULES_VERSION='clinical-20261229-r5';
 const CASE_SPEC='aisp-case/1';
 const KEY_OK=/^[a-z][a-z0-9_-]{0,62}$/,VER_OK=/^(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/;
 const copyObj=x=>JSON.parse(JSON.stringify(x));
@@ -30,13 +30,27 @@ function stableText(obj){
  if(obj&&typeof obj==='object')return '{'+Object.keys(obj).sort().map(k=>JSON.stringify(k)+':'+stableText(obj[k])).join(',')+'}';
  return JSON.stringify(obj);
 }
+// Both exported private plans and signed templates use the same teaching settings.
+function teachingSettings(t){
+ if(t===undefined)return {mode:'exam',level:'custom'};
+ if(!t||typeof t!=='object'||Array.isArray(t)||Object.keys(t).sort().join(',')!=='level,mode'||
+    !['exam','practice'].includes(t.mode)||!['basic','standard','advanced','custom'].includes(t.level))
+  throw Error('问诊模式或病例难度无效。');
+ return {mode:t.mode,level:t.level}
+}
 function validateCase(x){
  const check=(a,msg)=>{if(!a)throw Error(msg)};
  const plain=z=>!!z&&typeof z==='object'&&!Array.isArray(z);
  const allow=(obj,keys)=>{check(plain(obj),'病例内容须为 JSON 对象。');for(const k of Object.keys(obj))check(keys.includes(k),'病例含非模板字段「'+k.slice(0,32)+'」，请重新导出标准病例。')};
  const txt=(s,len=2000,blank=false)=>typeof s==='string'&&(blank||s.trim())&&s.length<=len&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s);
  check(x?.schema===CASE_SPEC,'请选择“导出标准病例”生成的文件，个人方案或问诊记录不能进入共享病例库。');
- allow(x,['schema','id','version','kind','sort','dept','dx','chiefs','openings','reporter','items','refs','basis','config','change','profile','aliases','retired','publisher','receipt']);
+ allow(x,['schema','id','version','kind','sort','dept','dx','chiefs','openings','reporter','items','refs','basis','config','change','profile','aliases','retired','publisher','receipt','catalogGroup']);
+ if(x.catalogGroup!==undefined){
+  allow(x.catalogGroup,['category','section']);
+  for(const s of [x.catalogGroup.category,x.catalogGroup.section]){
+   check(txt(s,32)&&s===s.trim()&&!/[\r\n\t]/.test(s)&&!['全部','已收藏'].includes(s),'请核对分组名称。')
+  }
+ }
  if(x.publisher!==undefined||x.receipt!==undefined){
   check(typeof x.publisher==='string'&&Object.hasOwn(publisherLabels,x.publisher),'无法识别病例的发布者。');
   check(typeof x.receipt==='string'&&/^[a-f0-9]{64}$/.test(x.receipt),'病例署名凭据格式无效。')
@@ -70,7 +84,8 @@ function validateCase(x){
   check(Array.isArray(i)&&[4,5].includes(i.length)&&basics.has(i[0])&&!seen.has(i[0])&&txt(i[1],250)&&['症状','病史','资料'].includes(i[2])&&txt(i[3],2000,true)&&(i.length===4||['patient','family','document'].includes(i[4])),'清单项格式异常，或有重复编号。');seen.add(i[0])
  }
  if(x.config!==undefined){
-  const c=x.config;allow(c,['entries','audience','custom','title','lists']);
+  const c=x.config;allow(c,['entries','audience','custom','title','lists','teaching']);
+  teachingSettings(c.teaching);
   check(txt(c.title,100)&&['本科护生','规培护士'].includes(c.audience)&&plain(c.entries)&&plain(c.custom),'病例配置无效。');
   const known=new Set([...CATALOG.basics,...checklistExtensions(c.lists)].map(i=>i.id));
   if(x.kind==='copd'){known.delete('H03.05');for(const f of CATALOG.facets){known.delete(f.code);known.add(f.id)}}

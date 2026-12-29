@@ -111,6 +111,9 @@ document.addEventListener('click',async e=>{
  case 'addRows':{for(const inp of document.querySelectorAll('[data-exam]')){if(!inp.checked){let id=inp.dataset.exam;S.setExam(p(),id,true);if(S.state(p(),id).mode==='closed')S.setOpen(p(),id,true)}}draw();inform('已勾选本页项目');break}
  case 'preview':preview();break;
  case 'preset':preset();break;
+ case 'difficulty':scenario.open();break;
+ case 'lessonMode':scenario.setMode(v);break;
+ case 'scReset':case 'scLevel':case 'scMode':case 'scApply':scenario.change(a,v);break;
  case 'restore':{
  if(!confirm('确认更新此病例的考点配置并重置复核结果？'))return;
  let w=wk();if(v==='empty'){for(let c of S.active(p()))if(c.exam)S.setExam(p(),c.id,false)}
@@ -176,6 +179,7 @@ document.addEventListener('change',async e=>{
  try{
  if(t.dataset.editing){selectEditing(t.dataset.editing,t.checked);return}
  if(t.dataset.rating){selectRatings(t.dataset.rating,t.checked);return}
+ if(t.dataset.disclose){scenario.change('item',v,t.dataset.disclose);return}
  if(t.dataset.exam){let id=t.dataset.exam;S.setExam(p(),id,t.checked);if(t.checked&&S.state(p(),id).mode==='closed')S.setOpen(p(),id,true);draw();return}
  if(t.id.startsWith('mode_')){let id=t.id.slice(5);S.write(p(),id,{mode:v});wk().sessions.forEach(s=>delete s.manual[id]);draw();return}
  switch(t.id){
@@ -208,4 +212,5 @@ document.addEventListener('input',e=>{
 document.addEventListener('keydown',e=>{if(e.target.matches('svg g[data-a]')&&[' ','Enter'].includes(e.key)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('pop').addEventListener('click',e=>{if(e.target===$('pop')){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)shut()}});
 window.addEventListener('beforeunload',e=>{if(localArchive.needsWarning()){e.preventDefault();e.returnValue=''}});
+$('pop').addEventListener('close',()=>{if(!$('pop').open)scenario.clear()});
 localArchive.start()

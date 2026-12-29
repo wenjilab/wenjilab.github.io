@@ -103,6 +103,59 @@ def drafts(db,live):
             out.append(item)
     return out
 
+def group_pool(db,live):
+    """Use the newest editable draft per case, never a browser's local preview."""
+    pool={k:dict(item=d,seq=0,base=d['version']) for k,d in live.items()}
+    for row in drafts(db,live):
+        key=row['item']['id']
+        if row['item'].get('retired'):
+            pool.pop(key,None)
+        else:
+            pool[key]=row
+    # Include pending signatures as well. A rename must not race another
+    # maintainer's publication or leave a newly added member out of the batch.
+    revision=db.execute('SELECT COALESCE(MAX(seq),0) FROM changes').fetchone()[0]
+    return pool,checksum([revision,live])
+
+def regroup(db,live,uid,role,action,data):
+    check((uid,role) in (('10000','super'),('10001','editor')),403)
+    pool,snapshot=group_pool(db,live)
+    if action=='groups':
+        rows=[]
+        for r in pool.values():
+            d=r['item']
+            rows.append(dict(id=d['id'],version=d['version'],dx=d['dx'],dept=d['dept'],
+                             catalogGroup=d.get('catalogGroup'),draft=bool(r['seq'])))
+        return dict(snapshot=snapshot,rows=rows)
+    check(snapshot==data.get('snapshot'),409,'病例或草稿有更新，请刷新分组后重新核对。')
+    changes=data.get('changes')
+    check(set(data)=={'actor','snapshot','changes'} and isinstance(changes,list) and
+          0<len(changes)<=200,400,'每次可调整 1 至 200 份病例。')
+    batch=[]
+    seen=set()
+    for edit in changes:
+        check(isinstance(edit,dict) and set(edit)=={'id','catalogGroup'} and
+              isinstance(edit['id'],str) and edit['id'] in pool and edit['id'] not in seen and
+              isinstance(edit['catalogGroup'],dict),400,'病例编号重复、已下架或分组格式有误。')
+        key=edit['id']
+        seen.add(key)
+        record=pool[key]
+        src=record['item']
+        # Only change placement. In particular, never rewrite dept, clinical
+        # items, disclosure settings, or an unpublished checklist revision.
+        body={k:v for k,v in src.items() if k not in ('publisher','receipt')}
+        body['catalogGroup']=edit['catalogGroup']
+        check(src.get('catalogGroup')!=body['catalogGroup'],400,'病例已在该分组。')
+        issued=[version(v) for v, in db.execute(
+            "SELECT v FROM changes WHERE id=? AND action='issue'",(key,))]
+        if not record['seq'] or (issued and max(issued)>=version(src['version'])):
+            major,minor,patch=max([version(src['version']),*issued])
+            check(major==version(src['version'])[0] and patch<999999,
+                  409,'请先核对已署名版本，再手动修订该病例。')
+            body['version']=f'{major}.{minor}.{patch+1}'
+        batch.append(dict(item=body,base=record['base'],seq=record['seq']))
+    return batch
+
 def handle(db,uid,role,action,data):
     prepare(db)
     check(data.get('actor')==uid,409,'登录账号已变化，请刷新管理页。')
@@ -113,11 +166,19 @@ def handle(db,uid,role,action,data):
         for seq,key,v,op,author,at,b in db.execute('SELECT seq,id,v,action,by_uid,at,body FROM changes ORDER BY seq DESC LIMIT 500'):
             row=json.loads(b)
             out.append(dict(seq=seq,id=key,version=v,action=op,uid=author,at=at,dx=row['dx'],
+                dept=row['dept'],catalogGroup=row.get('catalogGroup'),
                 receipt=row.get('receipt'),retired=bool(row.get('retired')),
                 lists=[dict(id=l['id'],name=l['name'],version=l['version']) for l in row.get('config',{}).get('lists',[])]))
         return out
     live=public()
     if action=='drafts':return drafts(db,live)
+    if action in ('groups','regroup'):
+        result=regroup(db,live,uid,role,action,data)
+        if action=='groups':return result
+        # Save via the normal validation, conflict checks, append-only history
+        # and transaction. A group edit never signs or publishes any case.
+        action='save'
+        data={'batch':result}
     if action=='rollback':
         check(role=='super',403,'仅超级管理员可以还原病例。')
         old=view(db,data.get('from'))['item']
@@ -132,6 +193,8 @@ def handle(db,uid,role,action,data):
     check(isinstance(batch,list) and all(isinstance(v,dict) for v in batch),400,'需要标准病例。')
     rows=[v.get('item') for v in batch]
     validate(rows)
+    if any('catalogGroup' in row for row in rows):
+        check((uid,role) in (('10000','super'),('10001','editor')),403)
     out=[]
     for req,row in zip(batch,rows):
         key=row['id']

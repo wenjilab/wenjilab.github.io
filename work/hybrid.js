@@ -266,5 +266,5 @@ const WenjiAI=(()=>{
   if(!pilot()||wk().demo||!cur()||busy)return;
   dialog().catch(e=>inform('本次保留本机预览。'+e.message))
  }
- return {offer,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
+ return {api,offer,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
 })();

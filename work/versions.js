@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.6.0','2026-12-29','病例分组、病历识别与分层问诊',
+  '在问诊清单中设置难度和问诊练习或考试模式，预览患者开场与追问条件。主站管理员可在导入病历时用模型核对症状原文，也可修改分组名称、批量移动病例。'],
  ['3.5.0','2026-12-29','DeepSeek 主判与逐项原话核验',
   '主站管理员确认发送后，默认由 DeepSeek V4.1 Flash 对照当前清单逐项判读。网站核验来源、轮次和引文并计算资料充分率。未问、已问不详、主动披露和待复核分别展示，教师复核优先。'],
  ['3.4.0','2026-12-29','问答证据、混合判读与复核追踪',

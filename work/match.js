@@ -392,3 +392,58 @@ function matchChart(raw) {
     return {code,quote,source,reason,selected};
   });
 }
+
+// 云端只提议“清单项 ↔ 原文摘录”。写回前再核对证据、主体和限定词。
+// 同一项可有多段原文，合为一行，不能让后一条覆盖前一条。
+function chartModelMatches(raw,packet){
+ const labels={present:'原文明确',denied:'否认或阴性',past:'既往情况',family:'亲属病史',uncertain:'尚不明确'};
+ const blocked=new Set(['A01.01','A03.04','A03.05','A03.06','A04.01','A04.05']);
+ const list=new Map(),statusOK=s=>typeof s==='string'&&Object.hasOwn(labels,s);
+ const natural=number=>Number.isSafeInteger(number)&&number>=0;
+ const model=WenjiAI.models.find(m=>m.id===packet?.model);
+ if(!model||packet.version!=='wenji-chart-1'||!Array.isArray(packet.items)||packet.items.length>128||
+    ![packet.input,packet.output,packet.discarded].every(natural)||!Number.isFinite(packet.cost)||packet.cost<0)
+   throw Error('模型返回格式无效，请在模型管理核对本次用量。');
+ let discarded=packet.discarded;
+ for(const row of packet.items){
+  const base=S.basics.get(row?.code),text=row?.quote;
+  if(!base||blocked.has(row.code)||!statusOK(row.status)||(row.status==='family'&&!row.code.startsWith('D04.'))||!['patient','family','document'].includes(row.source)||
+     typeof text!=='string'||!text.trim()||text.length>480||!raw.includes(text)||text.includes('〔已遮挡〕')){
+   discarded++;continue
+  }
+  const code=row.code,quote=text.trim();
+  const group=list.get(code)||{code,quotes:new Set(),origins:new Set(),checks:new Set()};
+  group.origins.add(row.source);
+  if(row.status!=='present')group.checks.add(labels[row.status]);
+  if(row.source==='family')group.checks.add('家属代述');
+  if(row.source==='document'&&base.source!=='document')group.checks.add('需核实来源');
+  // 宁可请教师确认，也不要将“否认胸痛”中的“胸痛”单独作为当前阳性症状。
+  const at=raw.indexOf(quote),after=at+quote.length;
+  const prefix=raw.slice(0,at).split(/[。！？;；\n]/).pop();
+  const suffix=raw.slice(after).split(/[。！？，,;；\n]/)[0];
+  const context=prefix+quote+suffix;
+  const flagged=/否认|未见|未诉|没有|从未|不伴|无(?!力|法|创|规律|明显诱因|诱因)|阴性|既往|曾有|家族|父亲|母亲|其父|其母|父母|兄弟|姐妹|配偶|不清|不详|未知|未明确|待查|考虑|可能|疑似|[?？]/;
+  if(row.status==='present'&&(flagged.test(context)||/^D04\./.test(code)||code==='B04.04'))group.checks.add('核对原文语境');
+  // An excerpt can be literal yet omit a modifier. Keep its complete clause
+  // for manual review, never the bare symptom from a negated phrase.
+  if(flagged.test(prefix)||/^(?:不详|阴性|待查|可疑|未知|已排除|已否认|不明确|可能|已缓解)/.test(suffix)){
+   group.checks.add('核对原文语境');
+   if(context.length>480||context.includes('〔已遮挡〕')){discarded++;continue}
+   group.quotes.add(context.trim());
+  }else group.quotes.add(quote);
+  if(raw.indexOf(quote,after)!==-1)group.checks.add('原文多处出现');
+  list.set(code,group);
+ }
+ const matches=[];
+ for(const code of S.basics.keys()){
+  const group=list.get(code);if(!group)continue;
+  const {quotes,origins,checks}=group,pieces=[...quotes].sort((a,b)=>raw.indexOf(a)-raw.indexOf(b));
+  if(origins.size>1)checks.add('来源不一致');
+  if(pieces.length>1)checks.add('多处摘录');
+  const quote=pieces.join('；');
+  if(quote.length>2000)checks.add('需精简');
+  matches.push({code,quote,pieces,source:origins.size===1?[...origins][0]:'document',
+    selected:!checks.size,reason:checks.size?[...checks].join(' · '):'模型匹配原文'});
+ }
+ return {matches,model:model.label,discarded,cost:packet.cost}
+}
