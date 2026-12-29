@@ -1,0 +1,33 @@
+/* Placement controls use the existing case-library and management palette. */
+#wjAdmin .wg-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,32%);gap:20px;align-items:start}
+#wjAdmin .wg-fields{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:12px;align-items:end}
+#wjAdmin .wg-fields label{display:grid;gap:7px;color:#375975;font-size:14px;font-weight:550;min-width:0;overflow-wrap:anywhere}
+#wjAdmin .wg-fields :is(select,input){font-size:15px;font-weight:400;border:1px solid #c5d3df;background:#fff;padding:9px 11px;min-height:43px;line-height:1.5;color:#1f415e;border-radius:9px;width:100%;min-width:0}
+#wjAdmin .wg-fields select{appearance:auto;cursor:pointer}
+#wjAdmin .wg-list{min-width:0}
+#wjAdmin .wg-selection{display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 0;font-size:14px;color:#4c6983}
+#wjAdmin .wg-selection label{display:flex;gap:9px;align-items:center;cursor:pointer}
+#wjAdmin .wg-selection input{accent-color:#205781;width:17px;height:17px}
+#wjAdmin .wg-selection button{margin-left:auto;color:#235d88;border:0;background:none}
+#wjAdmin .wg-status{background:#edf3f8;color:#435e76;border-radius:6px;padding:4px 9px;font-size:13px}
+#wjAdmin .wg-draft{background:#fff0d9;color:#845000}
+#wjAdmin .wg-empty{padding:20px;text-align:center}
+#wjAdmin .wg-panel{position:sticky;top:92px;padding:19px;overflow-wrap:anywhere}
+#wjAdmin .wg-modes{display:flex;background:#edf3f8;padding:4px;gap:3px;border-radius:10px;margin-bottom:19px}
+#wjAdmin .wg-modes button{flex:1;color:#3e607b;border-color:transparent;background:none;padding:8px}
+#wjAdmin .wg-modes [aria-pressed=true]{background:white;color:#164f7e;box-shadow:0 1px 4px #143d641a}
+#wjAdmin .wg-panel .wg-fields,#wjAdmin #wgNew{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#wjAdmin .wg-panel hr{border:0;border-top:1px solid #dce5ec;margin:18px 0 12px}
+#wjAdmin .wg-panel #wgSave{width:100%;margin:10px 0}
+#wjAdmin .wg-panel #wgSave:disabled{cursor:default}
+#wjAdmin .wg-panel .wg-note{font-size:13px}
+@media(max-width:1040px){
+ #wjAdmin .wg-list .wg-fields{grid-template-columns:1fr 1fr}
+ #wjAdmin .wg-list .wg-fields label:last-child{grid-column:1/-1}
+}
+@media(max-width:740px){
+ #wjAdmin .wg-layout{display:flex;flex-direction:column;gap:16px}
+ #wjAdmin .wg-list,#wjAdmin .wg-panel{position:static;width:100%}
+ #wjAdmin #wgRows{max-height:34vh;overflow-y:auto}
+ #wjAdmin .wg-list .wa-choice{flex:1 1 190px}
+}

@@ -194,6 +194,7 @@ function caseExportDialog(revise=false){
  <div class="twocol"><label>专科<input id="releaseDept" class="wide" list="releaseDepartments" maxlength="80" value="${esc(draft?.dept||q.department)}"></label>
  <datalist id="releaseDepartments">${N.ordered.map(k=>'<option value="'+esc(k)+'"></option>').join('')}</datalist>
  <label>病例名称或教学诊断<input id="releaseDx" class="wide" maxlength="100" value="${esc(title)}"></label></div>
+ ${owner?CaseGroups.releaseOptions(draft||d):''}
  <label>主诉<input id="releaseChief" class="wide" maxlength="200" value="${esc(chief)}"></label>
  <p>常规修订请保留原编号和默认递增版本。变更主版本、专科或考点标准后，需重新核对自动判读和打印内容。</p><label>修订说明（选填）<input id="releaseChange" class="wide" maxlength="300" value="${esc(draft?.change||'')}" placeholder="例如，补充活动耐力的追问条件"></label>
  <div class="ready-path"><small>共享库文件路径</small><code id="releasePath"></code></div>
@@ -232,6 +233,9 @@ function makeTeachingCase(q,custom,form){
   refs:changedTitle?[]:copyObj(base.refs),change:form.change||'',
   config:{title:changedTitle?form.dx:q.title,audience:q.audience,entries,custom:copyObj(custom)}
  };
+ const group=Object.hasOwn(form,'catalogGroup')?form.catalogGroup:base?.catalogGroup;
+ if(group)x.catalogGroup=copyObj(group);
+ if(q.teaching)x.config.teaching=copyObj(q.teaching);
  if(q.lists?.length)x.config.lists=copyObj(q.lists);
  if(base?.reporter)x.reporter=base.reporter;
  if(!changedTitle&&base?.aliases)x.aliases=copyObj(base.aliases);
@@ -254,6 +258,7 @@ async function downloadCase(action='local'){
   if(!$('releaseConfirm').checked)throw Error('请先确认文件可以共享。');
   const get=id=>$(id).value.trim();
   const form={saved:context.draft,mode:context.draft?'draft':$('releaseMode')?.value||'new',id:get('releaseId'),version:get('releaseVersion'),dept:get('releaseDept'),dx:get('releaseDx'),chief:get('releaseChief'),change:get('releaseChange')};
+  if(context.owner)form.catalogGroup=CaseGroups.releaseChoice(context.draft||def(),form.dept);
   let item=makeTeachingCase(p(),wk().custom,form);
   if(new Blob([JSON.stringify(item,null,2)]).size>2000000)throw Error('标准病例文件不能超过 2 MB。');
   if(action!=='local'){

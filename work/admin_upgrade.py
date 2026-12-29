@@ -324,7 +324,7 @@ def upgrade(ref,expected):
 
 
 def deploy(live,files,original,updated,snapshot):
-    root=BACKUPS/time.strftime('%Y%m%dT%H%M%SZ-v34',time.gmtime())
+    root=BACKUPS/time.strftime('%Y%m%dT%H%M%SZ-v36',time.gmtime())
     info=DATABASE.stat()
     backed_up=False
     try:

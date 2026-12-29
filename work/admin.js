@@ -88,9 +88,9 @@ const adminUI=(()=>{
  const button=(id,label,style='',value='')=>'<button type="button" class="wa-btn '+style+'" data-wa="'+id+'" data-wval="'+esc(value)+'">'+esc(label)+'</button>';
  // Dashboard data lives only in the active view. Detached reports never update a new session.
  const reportTabs={overview:'数据总览',visits:'访问与登录',interviews:'问诊统计',usage:'模型用量'};
- const menu={...reportTabs,cases:'病例模板',drafts:'云端草稿',lists:'问诊清单库',history:'修订与发布',models:'模型管理',account:'登录与安全'};
- const menuGroups=[['使用分析',Object.keys(reportTabs)],['教学内容',['cases','drafts','lists','history']],['系统设置',['models','account']]];
- const symbols={overview:'grid',visits:'family',interviews:'speech',usage:'chart',cases:'book',drafts:'save',lists:'clipboard',history:'clock',models:'sliders',account:'user'};
+ const menu={...reportTabs,cases:'病例模板',groups:'病例分组',drafts:'云端草稿',lists:'问诊清单库',history:'修订与发布',models:'模型管理',account:'登录与安全'};
+ const menuGroups=[['使用分析',Object.keys(reportTabs)],['教学内容',['cases','groups','drafts','lists','history']],['系统设置',['models','account']]];
+ const symbols={overview:'grid',visits:'family',interviews:'speech',usage:'chart',cases:'book',groups:'folder',drafts:'save',lists:'clipboard',history:'clock',models:'sliders',account:'user'};
  let days=7,metricScope='all',metricPage=1;
  function filters(data){
   if(!data.scope)return '';
@@ -235,9 +235,9 @@ const adminUI=(()=>{
    metric('预估费用',cost(s.aiCost),'人民币','chart'))+
    table('各模型用量',['模型','调用次数','失败','处理中','输入 Token','输出 Token','预估费用'],
     data.models.map(r=>[r.model,amount(r.calls),amount(r.failed),amount(r.pending),amount(r.input),amount(r.output),cost(r.cost)]),modelNote,shortcut('models','模型管理'))+
-   table('调用记录',['调用时间','账号','模型','状态','输入 Token','输出 Token','预估费用','耗时（秒）','测试批次','样本编号'],
+   table('调用记录',['调用时间','账号','模型','状态','输入 Token','输出 Token','预估费用','耗时（秒）','测试批次','用途 / 样本'],
     data.calls.map(r=>[stamp(r.at),r.uid==='qa'?'专项测试':r.uid||'—',r.model,status(r.state),amount(r.input),amount(r.output),cost(r.cost),
-      Number.isFinite(r.elapsed)?(r.elapsed/1000).toFixed(3):'—',r.batch||'—',r.sample||'—']),
+      Number.isFinite(r.elapsed)?(r.elapsed/1000).toFixed(3):'—',r.batch||'—',!r.batch&&r.sample==='chart'?'病历导入':r.sample||'—']),
      '每次请求单独记录。耗时从服务端发出请求计至完成判读，不含浏览器等待。',pager(data,s.aiCalls+s.aiPending))
  }
  const canReveal=()=>account.role==='super'&&account.verified;
@@ -326,15 +326,15 @@ const adminUI=(()=>{
  }
  function casesView(){
   const depts=[...new Set(published.cases.map(x=>x.dept))];
-  $wa('#waView').innerHTML='<div class="wa-lead"><div><h1>共享病例库</h1><p>'+published.cases.length+' 个病例　·　'+depts.length+' 个专科</p></div><div class="wa-tools">'+button('import','导入标准病例')+button('new','＋ 新建病历','wa-primary')+'</div></div>'+
+  $wa('#waView').innerHTML='<div class="wa-lead"><div><h1>共享病例库</h1><p>'+published.cases.length+' 个病例　·　'+depts.length+' 个专科</p></div><div class="wa-tools">'+button('shortcut','病例分组','','groups')+button('import','导入标准病例')+button('chartPaste','文本导入')+button('new','＋ 新建病历','wa-primary')+'</div></div>'+
    '<div class="wa-focus"><div>'+icon('clipboard')+'<strong>'+esc(target?target.p.title:'选择下方病例，或新建病历')+'</strong></div><div class="wa-tools">'+(target?button('edit','编辑副本')+button('export','导出标准病例'):'')+button('tab','选用问诊清单','wa-primary','lists')+'</div></div>'+
    '<p class="wd-helper">编辑模板将打开病历编制台。请在「方案与文件」中保存云端草稿，核对后导出署名文件并提交至 GitHub。</p><div class="wa-filter"><input id="waFind" type="search" aria-label="检索病例" placeholder="检索病例名称、专科或编号" value="'+esc(search)+'"><select id="waDept" aria-label="按专科筛选"><option value="">全部专科</option>'+depts.map(d=>'<option '+(d===dept?'selected':'')+'>'+esc(d)+'</option>').join('')+'</select></div><div id="waCases"></div>';
   renderCases()
  }
  function renderCases(){
   const key=search.toLowerCase().trim();
-  const a=published.cases.filter(d=>(!dept||dept===d.dept)&&[d.id,d.dx,d.dept,...d.chiefs,...(d.aliases||[])].join(' ').toLowerCase().includes(key));
-  $wa('#waCases').innerHTML=a.map(d=>'<article><div><strong>'+esc(d.dx)+'</strong><small>'+esc(d.dept)+'　·　'+esc(d.id)+'　·　v'+esc(d.version)+'　·　发布者 '+esc(publisherName(d))+'</small></div><div class="wa-tools">'+button('use','套用清单','wa-plain',d.id)+button('revise','编辑模板','',d.id)+button('copyCase','复制','',d.id)+(account.role==='super'&&d.id!=='copd'?button('shelve','下架文件','wa-plain',d.id):'')+'</div></article>').join('')||'<div class="wa-box">没有符合条件的病例。</div>'
+  const a=published.cases.filter(d=>(!dept||dept===d.dept)&&[d.id,d.dx,d.dept,CaseGroups.label(CaseGroups.where(d)),...d.chiefs,...(d.aliases||[])].join(' ').toLowerCase().includes(key));
+  $wa('#waCases').innerHTML=a.map(d=>'<article><div><strong>'+esc(d.dx)+'</strong><small>'+esc(d.dept)+(d.catalogGroup?'　·　分组 '+esc(CaseGroups.label(d.catalogGroup)):'')+'　·　'+esc(d.id)+'　·　v'+esc(d.version)+'　·　发布者 '+esc(publisherName(d))+'</small></div><div class="wa-tools">'+button('use','套用清单','wa-plain',d.id)+button('revise','编辑模板','',d.id)+button('copyCase','复制','',d.id)+(account.role==='super'&&d.id!=='copd'?button('shelve','下架文件','wa-plain',d.id):'')+'</div></article>').join('')||'<div class="wa-box">没有符合条件的病例。</div>'
  }
  async function history(){
   const slot=$wa('#waView');
@@ -352,6 +352,15 @@ const adminUI=(()=>{
   WenjiLists.reset();tab=which;metricPage=1;shell('',true);
   if(Object.hasOwn(reportTabs,tab))return report();
   if(tab==='drafts')return showDrafts();
+  if(tab==='groups')return CaseGroups.mount($wa('#waView'),{cms,button,message,async done(saved){
+   await panel('drafts');
+   if(tab!=='drafts'||!$wa('#waDrafts'))return;
+   const savedSeq=new Set(saved.map(r=>r.seq));
+   const boxes=[...root.querySelectorAll('[data-draft]')].filter(el=>savedSeq.has(drafts[+el.dataset.draft].seq));
+   if(boxes.length!==saved.length){message('分组已保存，部分草稿有新版本。请重新核对。');return}
+   for(const el of boxes)el.checked=true;
+   message('已调整 '+saved.length+' 份草稿的分组，并勾选本批病例。请核对草稿的全部修订，再下载署名文件并统一提交。',true)
+  }});
   if(tab==='lists')return WenjiLists.mount($wa('#waView'),api);
   if(tab==='models')return mountAiAdmin($wa('#waView'),account,expire);
   if(tab==='account')return drawAccount();
@@ -398,6 +407,7 @@ const adminUI=(()=>{
    if(id==='reveal'&&tab==='visits'&&canReveal())return report(true)
   }
   if(id==='new'){start(makeWork(seedProfile(S.create('custom'))));scope='all';draw();configure();return}
+  if(id==='chartPaste'){leave(true);routes.sync(true);chartImport.open();return}
   if(id==='import'){leave(true);routes.sync(true);$('caseFile').click();return}
   if(id==='restore'&&account.role!=='super')throw Error('仅超级管理员可以还原清单。');
   if(id==='restore'||id==='oldX'){
@@ -514,14 +524,14 @@ const adminUI=(()=>{
   drafts=result;
   $wa('#waDrafts').innerHTML=drafts.map((r,i)=>{
    const d=r.item,old=sourceCase(d.id);
-   return '<article><label class="wa-choice"><input type="checkbox" data-draft="'+i+'"><span><strong>'+esc(d.dx)+(d.retired?' · 待下架':'')+'</strong>　v'+esc(d.version)+'<small>'+esc(d.dept)+' · '+esc(d.id)+' · '+(old?'线上发布者 '+esc(publisherName(old)):'新增病例')+'</small><small>'+esc(who(r.uid))+' 修订于 '+timeText(r)+(r.exported?' · 已导出，待核对上线':'')+'</small><small>'+listSummary(d.config?.lists)+'</small></span></label><div class="wa-tools">'+(d.retired?'':button('openDraft','继续编辑','',i))+button('issueDraft','下载署名版','wa-primary',i)+'</div></article>'
+   return '<article><label class="wa-choice"><input type="checkbox" data-draft="'+i+'"><span><strong>'+esc(d.dx)+(d.retired?' · 待下架':'')+'</strong>　v'+esc(d.version)+'<small>'+esc(CaseGroups.label(CaseGroups.where(d)))+' · '+esc(d.id)+' · '+(old?'线上发布者 '+esc(publisherName(old)):'新增病例')+'</small><small>'+esc(who(r.uid))+' 修订于 '+timeText(r)+(r.exported?' · 已导出，待核对上线':'')+'</small><small>'+listSummary(d.config?.lists)+'</small></span></label><div class="wa-tools">'+(d.retired?'':button('openDraft','继续编辑','',i))+button('issueDraft','下载署名版','wa-primary',i)+'</div></article>'
   }).join('')||'<p>暂无待发布的病例。可在病例管理中修订或新建，完成后通过“方案与文件”保存云端草稿。</p>'
  }
  function activity(){
   $wa('#waAudit').innerHTML=timeline.map((r,i)=>{
    const d=sourceCase(r.id),publishedNow=d&&r.receipt&&d.receipt===r.receipt;
    const state=r.action==='base'?'线上版本存档':r.action==='draft'?'草稿修订':publishedNow?'已上线':'已导出署名版';
-   return '<article><div><strong>'+esc(r.dx)+' · v'+esc(r.version)+'</strong><small>'+state+'　·　'+esc(who(r.uid))+'　·　'+timeText(r)+'</small><small>'+listSummary(r.lists)+'</small></div>'+
+   return '<article><div><strong>'+esc(r.dx)+' · v'+esc(r.version)+'</strong><small>'+state+'　·　'+esc(who(r.uid))+'　·　'+timeText(r)+'</small><small>'+esc(CaseGroups.label(CaseGroups.where(r)))+'　·　'+listSummary(r.lists)+'</small></div>'+
     (account.role==='super'&&!r.retired?button('roll','还原为草稿','',i):'')+'</article>'
   }).join('')||'<p>暂无病例修订记录。</p>'
  }

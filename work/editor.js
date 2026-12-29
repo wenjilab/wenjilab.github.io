@@ -12,9 +12,10 @@ function currentBanner(){
 }
 // Use the active catalog, including departments introduced by local templates.
 function departmentsInCategory(){
- if(typeCat==='全部')return N.ordered;
- if(typeCat==='已收藏')return N.ordered.filter(d=>N.byDept.get(d).some(v=>bookmarks.has(v.id)));
- return N.groups.find(([name])=>name===typeCat)?.[1]||[]
+ const tree=CaseGroups.catalog();
+ if(typeCat==='全部')return tree.ordered;
+ if(typeCat==='已收藏')return CaseGroups.directory([...S.templates.values()].filter(v=>bookmarks.has(v.id))).ordered;
+ return tree.sections(typeCat)
 }
 // Aliases are for display only. Imported templates and saved cases keep their canonical department IDs.
 function specialtyLabel(d){
@@ -66,10 +67,12 @@ function shiftSpecialties(direction){
  rail.scrollBy({left:direction*Math.max(70,rail.clientWidth-58),behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 }
 function chooseSpecialty(d,fromSelect=false){
- if(d&&!N.byDept.has(d))return;
+ const tree=CaseGroups.catalog();
+ if(d&&!tree.ordered.includes(d))return;
  // The existing cross-category selector can also jump directly into another group.
  if(d&&fromSelect&&(typeCat==='全部'||!departmentsInCategory().includes(d))){
-  typeCat=N.groups.find(([,ds])=>ds.includes(d))?.[0]||'全部'
+  const parents=tree.cats.filter(c=>tree.sections(c).includes(d));
+  typeCat=parents.length===1?parents[0]:'全部'
  }
  deptFilter=d;
  if(fromSelect){
@@ -82,19 +85,23 @@ function chooseSpecialty(d,fromSelect=false){
  $('caselist').innerHTML=caseCards()
 }
 function casesPage(){
+ const tree=CaseGroups.catalog();
  return head('准备病历',activeCatalogPlan()?caseLine():'',btn('create','自建病历','plus')+btn('chartPaste','导入病历','clipboard','primary'))+
  currentBanner()+`<section class="catalog" aria-label="病例库">
  <div class="catalog-tools"><div class="catalog-title between wrap"><div class="row">${scanIllustration()}<h2>病例库</h2><span class="lib-stat">${N.ordered.length} 个专科 <i></i> ${S.templates.size} 个病例</span>${ib('catalogTools','病例库管理','settings')}</div>
- <div class="row wrap find-row">${search('caseSearch',caseQuery,'搜索专科、诊断、简称或主诉')}${sel('dept',[['','全部专科'],...N.ordered.map(d=>[d,specialtyLabel(d)])],deptFilter,'专科筛选')}
+ <div class="row wrap find-row">${search('caseSearch',caseQuery,'搜索专科、诊断、简称或主诉')}${sel('dept',[['','全部专科'],...tree.ordered.map(d=>[d,specialtyLabel(d)])],deptFilter,'专科筛选')}
  <div class="view-control" role="group" aria-label="排列方式">${[['card','grid','卡片视图'],['list','lineList','列表视图']].map(([k,i,n])=>`<button class="iconbtn" aria-pressed="${caseDisplay===k}" title="${n}" aria-label="${n}" ${act('caseDisplay',k)}>${icon(i)}</button>`).join('')}</div></div></div>
- <div id="libraryNotice" role="status">${libraryNotice()}</div><div class="catalog-filter"><div class="tabs" role="group" aria-label="专科大类">${['全部',...N.groups.map(x=>x[0]),'已收藏'].map(k=>`<button class="btn ${typeCat===k?'active':''}" ${act('category',k)} aria-pressed="${typeCat===k}">${k==='已收藏'?icon('star'):''}${k}${k==='已收藏'?'<span id="bookmark-count">'+bookmarks.size+'</span>':''}</button>`).join('')}</div></div>
+ <div id="libraryNotice" role="status">${libraryNotice()}</div><div class="catalog-filter"><div class="tabs" role="group" aria-label="专科大类">${['全部',...tree.cats,'已收藏'].map(k=>`<button class="btn ${typeCat===k?'active':''}" ${act('category',k)} aria-pressed="${typeCat===k}">${k==='已收藏'?icon('star'):''}${esc(k)}${k==='已收藏'?'<span id="bookmark-count">'+bookmarks.size+'</span>':''}</button>`).join('')}</div></div>
  <div id="specialtyFilter">${specialtyRow()}</div></div>
  <div id="caselist" aria-label="病例列表">${caseCards()}</div></section>`
 }
 function visibleCases(){
- return N.ranked(N.ordered.flatMap(d=>N.byDept.get(d).filter(v=>
- (!deptFilter||d===deptFilter)&&(typeCat==='全部'||(typeCat==='已收藏'?bookmarks.has(v.id):N.groups.find(t=>t[0]===typeCat)?.[1].includes(d)))
- )),caseQuery)
+ return N.ranked(N.ordered.flatMap(d=>N.byDept.get(d).filter(v=>{
+  if(deptFilter&&(v.catalogGroup?.section||d)!==deptFilter)return false;
+  if(typeCat==='全部')return true;
+  if(typeCat==='已收藏')return bookmarks.has(v.id);
+  return v.catalogGroup?v.catalogGroup.category===typeCat:N.groups.find(t=>t[0]===typeCat)?.[1].includes(d)
+ })),caseQuery)
 }
 function caseCards(){
  const list=visibleCases(),hasPlan=activeCatalogPlan();
@@ -124,7 +131,7 @@ function caseCards(){
   const chief=v.chiefs.find(c=>terms.some(word=>c.toLowerCase().includes(word)))||current||v.chiefs[0];
   return `<article class="case-item${selected?' selected':''}">
   <button class="case-main" title="${esc(v.dx)} · 模板 v${esc(v.version)}" ${act('setup',v.id)}>
-   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span><span class="case-byline"><span class="dept-name" title="${esc(v.dept)}">${highlight(specialtyLabel(v.dept))}</span>${publisherCredit(v)}</span>${localCases.has(v.id)?'<span class="is-active">本地模板</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
+   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span><span class="case-byline"><span class="dept-name" title="${esc(v.dept)}">${highlight(specialtyLabel(v.catalogGroup?.section||v.dept))}</span>${publisherCredit(v)}</span>${localCases.has(v.id)?'<span class="is-active">本地模板</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
    <strong>${highlight(v.dx)}</strong>
    <span class="case-chief" title="${esc(chief)}">${icon('speech')}<span>${highlight(chief)}</span></span><span class="case-arrow">${icon('chevron')}</span>
   </button>
@@ -185,8 +192,9 @@ function formPage(){
  `<section class="panel case-summary q-context">
  <div class="q-overview">
  <div class="q-chief"><span>${chief?'主诉':'教学对象'}</span><strong>${esc(chief||p().audience)}</strong>${importedChief?ib('edit','编辑主诉','pen','B01.01'):ib('settings','编辑病例设置','pen')}</div>
- <div class="row wrap summary-measures"><span>已选考点 <b>${m.assessed}</b></span><span>开放问诊 <b>${oral}</b></span>${m.missing?'<span class="needs-data" title="包括背景资料">待补资料 <b>'+m.missing+'</b></span>':''}${btn('preset','预选与披露','settings','link')}</div>
+ <div class="row wrap summary-measures"><span>已选考点 <b>${m.assessed}</b></span><span>开放问诊 <b>${oral}</b></span>${m.missing?'<span class="needs-data" title="包括背景资料">待补资料 <b>'+m.missing+'</b></span>':''}${btn('preset','考点预选','settings','link')}</div>
  </div> ${p().lists?.length?'<div class="row wrap">'+p().lists.map(l=>'<span class="tag">'+esc(l.name)+' · v'+esc(l.version)+'</span>').join('')+'</div>':''}
+ ${scenario.strip()}
  ${profilePanel()}
  </section>
  <section class="panel formtable author-table q-checklist">
@@ -239,7 +247,7 @@ function saveField(id){
  wk().sessions.forEach(s=>delete s.manual[id]);shut();draw();inform('条目已保存，相关复核已重置，结果已重算')
 }
 function preset(){
- modal('预选考点与披露方式',`${publisherCredit(def())}<h3>考点配置</h3><p>恢复配置将重置本例的条目编辑与复核结果，保留已导入的问诊文本。可先在“方案与文件”中导出备份。</p><div class="row wrap">${p().kind==='copd'?btn('restore','17 项试审清单','','','trial'):''}${def()?btn('restore','病例原预选','','','template'):''}${btn('restore','取消全部考查','','','empty')}</div><hr><h3>批量设置披露方式</h3><p>只调整已开放、有事实的口述考点，资料来源与背景条目不变。</p>${['少量披露 · 以逐项询问为主','适中披露 · 开场 1 项、泛问最多 2 项','较多披露 · 开场最多 3 项、泛问最多 4 项'].map((n,i)=>btn('batch',n,'sliders','choice',['low','mid','high'][i])).join('')}`)
+ modal('预选考点与披露方式',`${publisherCredit(def())}<h3>考点配置</h3><p>恢复配置将重置本例的条目编辑与复核结果，保留已导入的问诊文本。可先在“方案与文件”中导出备份。</p><div class="row wrap">${p().kind==='copd'?btn('restore','17 项试审清单','','','trial'):''}${def()?btn('restore','病例原预选','','','template'):''}${btn('restore','取消全部考查','','','empty')}</div><hr><h3>病例难度与问诊模式</h3><p>预览开场白，逐项调整披露时机。练习与考试可以使用相同的难度。</p>${btn('difficulty','设置难度与模式','sliders','soft')}`)
 }
 function preview(){
  const items=S.active(p()).filter(c=>c.exam);
