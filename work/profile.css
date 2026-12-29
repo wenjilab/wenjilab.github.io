@@ -34,3 +34,14 @@
  .profile-head .row span{display:none}
 }
 @media(max-width:640px){.panel.patient-info{padding:12px 14px}}
+
+/* History and observations stay visually separate from scored questions. */
+.hx-head{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;border-top:1px solid #dde7ee;padding:12px 0 2px;font-size:13px;color:#456276}
+.hx-head b{margin-right:12px;color:#203e55}
+.hx-head button{margin-left:auto}
+.hx-stats{font-variant-numeric:tabular-nums;color:#244e67;line-height:1.8}
+.hx-editor textarea{margin:5px 0 12px;min-height:76px;line-height:1.6}
+.hx-editor label{display:block}
+.hx-editor p,.hx-private{font-size:13px;color:#526d7e;line-height:1.7}
+.hx-private{padding:8px 14px;background:#eef5fa;border-left:3px solid #7f9eb6;margin:8px 0 14px}
+.wp-guide{overflow-wrap:anywhere}

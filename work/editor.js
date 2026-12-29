@@ -164,7 +164,7 @@ function caseCards(){
   <button class="case-main" title="${esc(v.dx)} · 模板 v${esc(v.version)}" ${act('setup',v.id)}>
    <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span><span class="case-byline"><span class="dept-name" title="${esc(v.dept)}">${highlight(N.surgery.sectionName(v))}</span>${publisherCredit(v)}</span>${localCases.has(v.id)?'<span class="is-active">本地模板</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
    <strong>${highlight(v.dx)}</strong>
-   <span class="case-chief" title="${esc(chief)}">${icon('speech')}<span>${highlight(chief)}</span></span><span class="case-arrow">${icon('chevron')}</span>
+   <span class="case-chief" title="${esc(teachingChief(v,chief))}">${icon('speech')}<span>${highlight(teachingChief(v,chief))}</span></span><span class="case-arrow">${icon('chevron')}</span>
   </button>
   <button class="bookmark iconbtn" ${act('bookmark',v.id)} title="${name}" aria-label="${name} ${esc(v.dx)}" aria-pressed="${star}">${icon('star')}</button></article>`
  }).join('')+'</div>';
@@ -204,7 +204,7 @@ function setup(id){
  modal('选择主诉',`<div class="chief-heading"><span class="med-icon c${group}">${specialtyIcon(d.dept)}</span>
  <div><div class="dept-chip">${esc(N.surgery.sectionName(d))} <span class="case-version">v${esc(d.version)}</span>${publisherCredit(d)}</div><h3>${esc(d.dx)}</h3></div></div>
  <div class="chief-choices" role="radiogroup" aria-label="主诉及模拟开场白">
- ${d.chiefs.map((c,j)=>`<label class="option"><input type="radio" name="chief" value="${j}" ${c===is?'checked':''}><span>${esc(c)}<small>${d.reporter==='family'?'家属':'患者'}开场　“${esc(d.openings[j])}”</small></span></label>`).join('')}
+ ${d.chiefs.map((c,j)=>`<label class="option"><input type="radio" name="chief" value="${j}" ${c===is?'checked':''}><span>${esc(teachingChief(d,c))}<small>${d.reporter==='family'?'家属':'患者'}主诉示例　“${esc(teachingOpening(d,c))}”</small></span></label>`).join('')}
  <div class="chief-custom"><label class="option"><input type="radio" name="chief" value="other" ${!d.chiefs.includes(is)?'checked':''}>自拟主诉</label><input id="otherChief" aria-label="自拟主诉内容" maxlength="200" placeholder="主要症状与持续时间" value="${esc(!d.chiefs.includes(is)?is:'')}"></div>
  </div>
  ${old?'<p class="chief-tip">'+icon('info')+'保留当前主诉可继续编辑，更换主诉将新建独立方案。</p>':''}
@@ -219,7 +219,7 @@ function formPage(){
  const m=S.metrics(p()),oral=S.active(p()).filter(c=>c.exam&&c.source!=='document'&&c.mode!=='closed').length;
  const filters=[['exam','已选考点','已选'],['rec','病例推荐','推荐'],['all','全部条目','全部'],['active','含背景资料','含背景'],['missing','待补资料','待补']];
  const importedChief=!p().chief&&p().entries['B01.01']?.value;
- const chief=p().chief||importedChief;
+ const chief=teachingChief(def(),p().chief)||importedChief;
  return head('问诊清单',caseLine(),btn('preview','预览与导出','file')+btn('nav','生成提示词','pages','primary','docs'))+
  `<section class="panel case-summary q-context">
  <div class="q-overview">
@@ -228,6 +228,7 @@ function formPage(){
  </div> ${p().lists?.length?'<div class="row wrap">'+p().lists.map(l=>'<span class="tag">'+esc(l.name)+' · v'+esc(l.version)+'</span>').join('')+'</div>':''}
  ${scenario.strip()}
  ${profilePanel()}
+ ${encounterPanel()}
  </section>
  <section class="panel formtable author-table q-checklist">
  <div class="between wrap toolbar q-filters">
@@ -246,8 +247,8 @@ function questionTable(){
  <td><input type="checkbox" aria-label="考查${esc(c.name)}" data-exam="${esc(c.id)}" ${c.exam?'checked':''}></td>
  <td><button class="namebtn"${act('edit',c.id)}>${esc(rowName(c))}<small>${esc(c.code)} · ${esc(CATALOG.parents[c.code.slice(0,3)]?.name)}</small></button></td>
  <td class="long"><button class="cell" title="${esc(c.value||'待填写')}"${act('edit',c.id)}>${c.value?esc(c.value):'<span class="gold">待填写</span>'}</button></td>
- <td><span class="q-source src-${c.source}">${esc(S.sources[c.source])}</span></td>
- <td>${sel('mode_'+c.id,modesFor(c),c.mode,'披露时机 · '+c.name,'smallsel')}</td>
+ <td><span class="q-source src-${c.source}">${esc(isGiven(p(),c)?'登记资料':S.sources[c.source])}</span></td>
+ <td>${sel('mode_'+c.id,modesFor(c).map(([k,s])=>[k,isGiven(p(),c)&&k===c.mode?'直接给出':s]),c.mode,'披露时机 · '+c.name,'smallsel')}</td>
  <td class="q-section">${esc(S.rowText(c))}</td><td>${ib('edit','编辑'+rowName(c),'pen',c.id)}</td></tr>`).join('')}</tbody></table></div>
  <div class="between toolbar wrap q-pages"><span class="muted">共 ${list.length} 项 · 第 ${pageRows+1} / ${max} 页</span><div class="row">${btn('addRows','勾选本页','','soft')}${pageRows>0?btn('prevRows','上一页'):''}${pageRows<max-1?btn('nextRows','下一页'):''}</div></div>`
 }

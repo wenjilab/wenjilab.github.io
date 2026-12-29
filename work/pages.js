@@ -1,5 +1,5 @@
 // Shared by the site builder and the browser. Only these fixed slugs can be published.
-const docs=[['patient','AISP 患者提示词'],['collection','资料采集提纲'],['author','病例编制指令'],['reference','参考病历'],['scribe','病历生成指令'],['actual','实际采集草稿']];
+const docs=[['patient','AISP 患者提示词'],['summary','考生摘要'],['collection','资料采集提纲'],['author','病例编制指令'],['reference','参考病历'],['scribe','病历生成指令'],['actual','实际采集草稿']];
 function pageViews(){
  const results={charts:'图表总览',detail:'考点明细',compare:'记录对比',review:'病历对照',draft:'采集病历',paper:'病历打印'};
  const views=new Map([

@@ -72,7 +72,7 @@ function interviewFacts(turns,cfg={}){
 // 使用现有清单及话轮分析器。模拟病例事实只参与可评性检查，不作为护生取得的回答。
 function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom) {
   const selected=Studio.active(plan).filter(c=>c.exam),raw=String(session.raw??'').trim();
-  const {turns,ambiguous}=raw?Transcript.parseText(raw):{turns:[],ambiguous:false};
+  const {turns,ambiguous,objective}=raw?Transcript.parseText(raw):{turns:[],ambiguous:false};
   const warnings=[],complete=session.complete===true&&turns.length>0;
   const primary=!!session.hybrid;
   const copd=!primary&&copdRulesApply(plan), enabled=selected.map(c=>c.id);
@@ -204,13 +204,19 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
   });
   const rank=r=>keyOrder.includes(r.id)?keyOrder.indexOf(r.id):r.status==='document'?200:100;
   rows.sort((a,b)=>rank(a)-rank(b));
-  const out={turns,rows,warnings:uniq(warnings)};
+  const out={turns,rows,warnings:uniq(warnings),...(objective?{objective}:{})};
   const blocked=new Set(Object.entries(plan.entries).filter(([,e])=>e.mode==='closed'||(e.source&&e.source!=='patient')).map(([id])=>id));
   // A copied or unrelated template must not fall through to the COPD
   // supplementary-record path just because it has no matching rules.
   const manualOnly=primary||(!copd&&!d&&!!(template?.profile||template?.config));
-  assessmentSources.set(out,{copd,result,blocked,clinical,manualOnly,complete:complete&&!badTranscript});
+  assessmentSources.set(out,{registration:givenFields(plan),copd,result,blocked,clinical,manualOnly,complete:complete&&!badTranscript});
   if(session.hybrid)WenjiAI.merge(out,session,plan,custom);
+  // A registration field has no interview credit by default. A separate
+  // verification explicitly supported by dialogue is still reviewable.
+  const given=assessmentSources.get(out).registration;
+  for(const r of rows)if(given[r.code]&&!r.reviewed&&!r.evidence.length){
+    Object.assign(r,{status:'document',information:'document',reason:'登记资料直接提供，无须为此补问，不计入问诊分母。',value:'',ask:'na',context:[]})
+  }
   // Only rows that the actual report generator can substantiate count as
   // printable. Unscored supplements are never counted as oral achievements.
   const recorded=new Set(assessmentRows(out).filter(r=>!r.supplement).map(r=>r.id));

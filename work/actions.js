@@ -106,6 +106,9 @@ document.addEventListener('click',async e=>{
  p().title=$('planTitle').value.trim();p().audience=$('audience').value;if($('planDept'))p().department=$('planDept').value.trim();if($('planChief'))S.setChief(p(),$('planChief').value.trim());shut();draw();break}
  case 'scope':scope=v;pageRows=0;draw();break;
  case 'prevRows':case 'nextRows':pageRows+=a==='prevRows'?-1:1;draw();break;
+ case 'hxOpen':openEncounter();break;
+ case 'hxSave':applyEncounter();break;
+ case 'hxUpgrade':upgradeEncounter();break;
  case 'edit':editField(v);break;
  case 'saveField':saveField(v);break;
  case 'resetQ':scope='all';section=formQuery='';pageRows=0;draw();break;
