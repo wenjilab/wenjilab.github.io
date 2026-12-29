@@ -3,10 +3,10 @@
 // in selectors, property names on objects, or unescaped HTML.
 const CaseGroups=(()=>{
  function where(d){
-  return d.catalogGroup||{category:N.groups.find(([,ds])=>ds.includes(d.dept))?.[0]||'其他专科',section:d.dept}
+  return N.surgery.placement(d)
  }
  const same=(a,b)=>a.category===b.category&&a.section===b.section;
- const label=g=>g.category+' / '+specialtyLabel(g.section);
+ const label=g=>g.category+' / '+(g.category==='外科'&&N.surgery.branches.includes(g.section)?'基本外科 / ':'')+specialtyLabel(g.section);
  function directory(rows){
   const groups=new Map();
   for(const d of rows){
@@ -75,7 +75,7 @@ const CaseGroups=(()=>{
    return rows.filter(r=>{
     const g=where(r);
     return (!cat||cat===g.category)&&(!section||section===g.section)&&
-     [r.id,r.dx,r.dept,g.category,specialtyLabel(g.section)].join(' ').toLowerCase().includes(term)
+     [r.id,r.dx,r.dept,g.category,specialtyLabel(g.section),N.surgery.sectionName(r)].join(' ').toLowerCase().includes(term)
    })
   };
   const affected=()=>{
@@ -98,7 +98,7 @@ const CaseGroups=(()=>{
    shown=filtered();
    choose('Rows').innerHTML=shown.map(r=>'<article><label class="wa-choice">'+
     (op==='move'?'<input type="checkbox" data-wg-case="'+esc(r.id)+'" '+(chosen.has(r.id)?'checked':'')+'>':'')+
-    '<span><strong>'+esc(r.dx)+'</strong><small>'+esc(label(where(r)))+'　·　'+esc(r.id)+'　·　v'+esc(r.version)+'</small></span></label>'+
+    '<span><strong>'+esc(r.dx)+'</strong><small>'+esc(label(where(r)))+(N.surgery.sharedGallbladder(r)?'（基本外科共用）':'')+'　·　'+esc(r.id)+'　·　v'+esc(r.version)+'</small></span></label>'+
     '<span class="wg-status'+(r.draft?' wg-draft':'')+'">'+(r.draft?'云端草稿':'已发布')+'</span></article>').join('')||
     '<p class="wg-empty">没有匹配的病例。</p>';
    counts()

@@ -754,10 +754,36 @@ const CaseNavigation = (() => {
   refresh();
   const shortDx = def => def.id==='copd'&&def.dx===DEMO_TEMPLATE.dx?'慢阻肺急性加重（COPD）':def.dx.split(/[（(]/)[0]||def.dx;
   const aliases={'呼吸与危重症医学科':'呼吸科','消化内科':'胃肠 内镜','心血管内科':'心内','心脏外科':'心外 心胸','肝胆胰外科':'肝胆外科 肝外科 胆道 胰腺','神经内科':'神内','重症医学科':'ICU','妇科':'妇产科','产科':'妇产科','麻醉与围术期医学科':'手术室 麻醉科 围手术期','变态反应科':'过敏科','肿瘤科':'肿瘤内科','耳鼻咽喉科':'耳鼻喉科','胃肠外科':'普外','普通外科':'普外 基本外科','风湿免疫科':'风湿科'};
+  // Display hierarchy only. A case still has exactly one clinical department,
+  // one checklist, one ID and one saved plan, including the shared procedure.
+  const general='普通外科',liver='肝胆胰外科',branches=['胃肠外科','结直肠外科','甲状腺外科'];
+  const isGeneral=s=>s===general||branches.includes(s);
+  function placement(c){
+    return c.catalogGroup||{category:groups.find(g=>g[1].includes(c.dept))?.[0]||'其他专科',section:c.dept}
+  }
+  function sharedGallbladder(c){
+    const g=placement(c);
+    return c.id==='laparoscopic-cholecystectomy'&&g.category==='外科'&&g.section===liver
+  }
+  function inGeneral(c){
+    const g=placement(c);
+    return g.category==='外科'&&(isGeneral(g.section)||sharedGallbladder(c))
+  }
+  function label(s){
+    if(s===general&&!byDept.has('基本外科'))return '基本外科';
+    if(s===liver&&!byDept.has('肝外科'))return '肝外科';
+    return s
+  }
+  function sectionName(c){
+    const g=placement(c);
+    if(sharedGallbladder(c))return label(general)+' / '+label(liver);
+    return g.category==='外科'&&branches.includes(g.section)?label(general)+' · '+g.section:label(g.section)
+  }
+  const surgery={general,liver,branches,isGeneral,inGeneral,sharedGallbladder,placement,label,sectionName};
   function rank(c,q){
     const names=[c.dx,shortDx(c),...(c.aliases||[]),c.id,...(c.catalogGroup?[c.catalogGroup.category,c.catalogGroup.section]:[])];
     if(c.id==='copd'&&c.dx===DEMO_TEMPLATE.dx)names.push('COPD','慢阻肺','mzf');
-    return CaseSearch.rank(q,names,[c.dept,...(aliases[c.dept]||'').split(' '),...c.chiefs],true)
+    return CaseSearch.rank(q,names,[c.dept,...(aliases[c.dept]||'').split(' '),...(inGeneral(c)?['基本外科','普外']:[]),...c.chiefs],true)
   }
   function match(dept,q,which=null){
     return which?rank(which,q)>0:(byDept.get(dept)||[]).some(c=>rank(c,q)>0)
@@ -768,7 +794,7 @@ const CaseNavigation = (() => {
   function evidence(def,esc,open=false){
     return '<details class="evidence" '+(open?'open':'')+'><summary>指南与预选依据 <span>'+def.refs.length+' 项来源</span></summary><p>'+esc(def.basis)+'</p><ol>'+def.refs.map(ref=>'<li><a href="'+esc(ref[2])+'" target="_blank" rel="noopener noreferrer">'+esc(ref[1])+'</a><small>'+esc(ref[0])+'</small></li>').join('')+'</ol><div class="basis-note">问诊条目由指南评估要点映射至护理清单。主诉中的时长及示例回答属于模拟病例设定。</div></details>';
   }
-  return {match,rank,ranked,groups,ordered,byDept,shortDx,evidence,refresh};
+  return {match,rank,ranked,groups,ordered,byDept,shortDx,evidence,refresh,surgery};
 })();
 const glyphs={
     pulse:'<path d="M2 12h5l3-7 4 14 3-7h5"/>',

@@ -64,6 +64,7 @@ document.addEventListener('click',async e=>{
   typeCat=v;deptFilter='';draw();
   document.querySelector('[data-a="category"][aria-pressed="true"]')?.focus?.({preventScroll:true});break;
  case 'specialty':chooseSpecialty(v);break;
+ case 'surgicalLeaf':chooseSurgicalLeaf(v);break;
  case 'shiftDepts':shiftSpecialties(Number(v));break;
  case 'resetCases':typeCat='全部';caseQuery=deptFilter='';draw();break;
  case 'setup':setup(v);break;

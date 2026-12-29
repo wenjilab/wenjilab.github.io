@@ -1,5 +1,5 @@
 // A case revision may change patient facts without changing a question.
-// Match the 2026-12-26 catalog and its reviewed 1.1.0 specialty items; never use a
+// Only entries with reviewed fields can use 1.1.0 specialty rules. Never use a
 // user-supplied assertion that a rubric is compatible. No answers are stored.
 // Each oral specialty field is [question label, stage, expected speaker].
 const clinicalScope=new Map([
@@ -49,12 +49,14 @@ const clinicalScope=new Map([
  ["cirrhosis_ascites",{"dept":"肝病科","reporter":"patient","fields":{"G02.01":["腹胀及腹部膨隆出现的时间与进展","症状","patient"],"F02.02":["腹胀对每餐实际进食量的影响","症状","patient"],"G04.02":["尿量是否变化及估计依据","症状","patient"],"B04.01":["近期发热、腹痛等新发不适","症状","patient"],"C01.02":["肝硬化诊断史及既往腹水","病史","patient"],"C04.01":["近期实际用药和利尿剂使用史","病史","patient"]}}],
  ["co-poisoning",{"dept":"急诊科","reporter":"patient"}],
  ["coeliac-disease",{"dept":"临床营养科","reporter":"patient"}],
+ ["combined-hepatic-segmentectomy",{"dept":"肝胆胰外科","reporter":"patient"}],
  ["common-bile-duct-stone",{"dept":"肝胆胰外科","reporter":"patient"}],
  ["contact-dermatitis",{"dept":"皮肤科","reporter":"patient"}],
  ["copd",{"dept":"呼吸与危重症医学科","reporter":"patient"}],
  ["dengue-fever",{"dept":"感染科","reporter":"patient"}],
  ["dental-abscess",{"dept":"口腔科","reporter":"patient"}],
  ["depression",{"dept":"精神科","reporter":"patient","fields":{"K01.01":["低落感与对既往喜爱活动的兴趣变化","症状","patient"],"K01.02":["低落持续多久、每周出现几天","症状","patient"],"I01.02":["入睡、夜醒和早醒情况","症状","patient"],"K01.03":["情绪对学习、工作和日常照护的影响","症状","patient"],"K01.04":["直接询问有无自伤或自杀想法、意图及当前安全需要","症状","patient"],"C01.02":["既往抑郁发作和曾否出现情绪高涨、活动异常增多","病史","patient"],"K04.03":["困难时可以联系的家人或其他支持者","病史","patient"]}}],
+ ["distal-pancreatectomy",{"dept":"普通外科","reporter":"patient"}],
  ["distal-radius-fracture",{"dept":"骨科","reporter":"patient"}],
  ["dka-recovery",{"dept":"重症医学科","reporter":"patient"}],
  ["dry-eye",{"dept":"眼科","reporter":"patient"}],
@@ -88,11 +90,13 @@ const clinicalScope=new Map([
  ["infrarenal-aortic-aneurysm",{"dept":"血管外科","reporter":"patient"}],
  ["inguinal_hernia",{"dept":"普通外科","reporter":"patient","fields":{"B03.01":["鼓包的位置和侧别","症状","patient"],"B03.06":["久站、咳嗽或用力时肿块的变化","症状","patient"],"B03.05":["平卧休息后肿块是否自行缩小","症状","patient"],"I03.02":["疼痛有无突然出现、加重或转为持续","症状","patient"],"B04.01":["新发呕吐、腹胀或停止排气排便","症状","patient"],"C02.02":["既往腹股沟疝修补等手术的部位与时间","病史","patient"],"C05.01":["既往药物过敏反应","病史","patient"]}}],
  ["intracranial-meningioma",{"dept":"神经外科","reporter":"patient"}],
+ ["intrahepatic-cholangiocarcinoma",{"dept":"肝胆胰外科","reporter":"patient"}],
  ["invasive-breast-cancer",{"dept":"乳腺外科","reporter":"patient"}],
  ["iron-deficiency",{"dept":"血液内科","reporter":"patient","fields":{"B03.07":["乏力的起始及变化经过","症状","patient"],"H03.05":["活动后气短、心悸及对活动的影响","症状","patient"],"G02.01":["有无便血、黑便等失血线索","症状","patient"],"D05.05":["有月经史时，了解经量和近期变化","病史","patient"],"F01.01":["日常膳食和主要食物种类","病史","patient"],"C04.01":["近期或长期服用的药物，包括止痛药和铁剂","病史","patient"]}}],
  ["ischemic-stroke",{"dept":"神经内科","reporter":"patient","fields":{"B02.01":["分别记录最后正常时间与首次发现异常时间","病史","family"],"B02.03":["神经症状的起病方式、是否突发","症状","patient"],"B03.01":["受累肢体的侧别及部位","症状","patient"],"J04.02":["有无言语含糊、理解或表达困难","症状","patient"],"C04.04":["若服用抗凝药，末次用药时间","病史","patient"],"C04.01":["核实近期是否使用抗凝药及药名","病史","patient"]}}],
  ["knee-osteoarthritis",{"dept":"骨科","reporter":"patient"}],
  ["lactational-mastitis",{"dept":"乳腺外科","reporter":"patient"}],
+ ["laparoscopic-cholecystectomy",{"dept":"肝胆胰外科","reporter":"patient"}],
  ["late-onset-neonatal-infection",{"dept":"新生儿科","reporter":"family"}],
  ["lead-exposure",{"dept":"职业病科","reporter":"patient"}],
  ["lgib",{"dept":"消化内科","reporter":"patient","fields":{"G01.02":["血色、与粪便是否混合及最后一次血便时间","症状","patient"],"G02.03":["便血次数、出血量线索及是否持续","症状","patient"],"G01.04":["便血前后有无腹痛或腹泻","症状","patient"],"H08.02":["起身时有无头晕、站立不稳","症状","patient"],"C04.01":["抗凝、抗血小板药及非甾体抗炎药使用史","病史","patient"],"C01.05":["既往因消化道出血住院的经历","病史","patient"]}}],
@@ -118,12 +122,14 @@ const clinicalScope=new Map([
  ["ovarian-cyst",{"dept":"妇科","reporter":"patient"}],
  ["ovarian-hyperstimulation",{"dept":"生殖医学科","reporter":"patient"}],
  ["ovulatory-pcos",{"dept":"生殖医学科","reporter":"patient"}],
+ ["pancreaticoduodenectomy",{"dept":"普通外科","reporter":"patient"}],
  ["papillary-thyroid-cancer",{"dept":"甲状腺外科","reporter":"patient"}],
  ["parkinson",{"dept":"神经内科","reporter":"patient"}],
  ["pediatric-gastroenteritis",{"dept":"儿科","reporter":"family","fields":{"G01.02":["询问照护者患儿排便次数、颜色、有无血或黏液","症状","family"],"F05.02":["呕吐开始时间、次数及与进食饮水的关系","症状","family"],"F07.03":["较平时饮水或吃奶的变化","症状","family"],"G04.02":["尿量或湿尿布较平时的变化","症状","family"],"B02.02":["发病前的就餐、旅行或腹泻患者接触情况","病史","family"],"B06.03":["就诊前补液方式或已用药物及时间","病史","family"]}}],
  ["pelvic-endometriosis",{"dept":"妇科","reporter":"patient"}],
  ["penicillin-reaction",{"dept":"变态反应科","reporter":"patient"}],
  ["perforated-duodenal-ulcer",{"dept":"胃肠外科","reporter":"patient"}],
+ ["perihilar-cholangiocarcinoma",{"dept":"肝胆胰外科","reporter":"patient"}],
  ["periodontitis",{"dept":"口腔科","reporter":"patient","fields":{"B03.04":["牙龈出血的频次及每次持续情况","症状","patient"],"B04.01":["有无牙龈肿胀、口气变化或牙齿松动","症状","patient"],"F03.01":["咀嚼困难或咬物时的疼痛","症状","patient"],"F06.02":["日常刷牙和邻面清洁方式、频率","病史","patient"],"D01.01":["吸烟状态","病史","patient"],"C01.02":["糖尿病等与牙周状况相关的既往病史","病史","patient"]}}],
  ["perioperative-hypothermia",{"dept":"麻醉与围术期医学科","reporter":"patient"}],
  ["pilonidal-sinus",{"dept":"普通外科","reporter":"patient"}],

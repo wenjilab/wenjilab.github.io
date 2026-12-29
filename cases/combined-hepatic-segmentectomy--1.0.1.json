@@ -1,0 +1,317 @@
+{
+  "schema": "aisp-case/1",
+  "id": "combined-hepatic-segmentectomy",
+  "version": "1.0.1",
+  "kind": "custom",
+  "sort": 314,
+  "dept": "肝胆胰外科",
+  "dx": "肝细胞癌（拟行S6、S7联合肝段切除术）",
+  "chiefs": [
+    "乙肝随访发现肝右叶占位2周",
+    "复查超声发现肝占位2周，无明显腹痛"
+  ],
+  "openings": [
+    "两星期前去复查乙肝，医生说我肝右边长了个东西。",
+    "两周前做B超发现肝上有个包块，我自己肚子倒是不疼。"
+  ],
+  "items": [
+    [
+      "B02.02",
+      "发现病灶的经过",
+      "病史",
+      "两周前按时去医院复查乙肝，做B超时发现的，之前没觉得哪里不舒服。",
+      "patient"
+    ],
+    [
+      "B06.02",
+      "患者对后续检查结果的了解",
+      "病史",
+      "后来做了增强磁共振，医生说肝右边这个包块是肝癌。",
+      "patient"
+    ],
+    [
+      "B04.04",
+      "有无腹痛、腹胀或黄疸",
+      "症状",
+      "肚子没疼也没胀，眼白也没变黄。",
+      "patient"
+    ],
+    [
+      "C03.01",
+      "基础肝病及病程",
+      "病史",
+      "我有慢性乙肝，十多年前就查出来了。",
+      "patient"
+    ],
+    [
+      "C01.04",
+      "既往有无腹水或消化道出血表现",
+      "病史",
+      "以前没闹过腹水，也没吐过血、解过柏油样的黑便。",
+      "patient"
+    ],
+    [
+      "C04.01",
+      "当前抗病毒药物名称和用途",
+      "病史",
+      "我吃的是恩替卡韦，医生说是控制乙肝病毒的。",
+      "patient"
+    ],
+    [
+      "C04.06",
+      "用药规律及有无自行停药",
+      "病史",
+      "这五年我一直按时吃，没自己停过，住院时也把药带来了。",
+      "patient"
+    ],
+    [
+      "C04.05",
+      "有无另服中草药或保健品",
+      "病史",
+      "没吃保健品，也没喝过什么护肝的草药。",
+      "patient"
+    ],
+    [
+      "D02.04",
+      "停酒时间",
+      "病史",
+      "以前应酬时喝点酒，查出乙肝以后就不喝了，有十多年了。",
+      "patient"
+    ],
+    [
+      "F02.02",
+      "近期进食量与平时比较",
+      "病史",
+      "照常一天吃三顿，一顿一碗饭，跟以前差不多。",
+      "patient"
+    ],
+    [
+      "H03.04",
+      "上下楼梯的能力与症状",
+      "病史",
+      "我能自己一口气上三层楼，不用停下来歇，也不觉得胸闷。",
+      "patient"
+    ],
+    [
+      "E01.02",
+      "患者对拟行切除范围的理解",
+      "病史",
+      "医生给我画了个图，说准备切掉肝右边靠后的两段。",
+      "patient"
+    ],
+    [
+      "K01.01",
+      "对术后恢复的担忧",
+      "病史",
+      "我最怕切掉这两段，剩下的肝就不够用了。",
+      "patient"
+    ],
+    [
+      "E03.01",
+      "围手术期学习需求",
+      "病史",
+      "我想提前学学开完刀怎么咳痰、怎么下床。",
+      "patient"
+    ],
+    [
+      "P10.01",
+      "病灶分布、临床诊断及术前拟定方案",
+      "资料",
+      "增强磁共振示肝S6、S7交界处单发4.2厘米病灶，累及两段，动脉期明显强化，门静脉期洗脱。分期检查未见大血管侵犯及远处转移。多学科讨论诊断肝细胞癌，拟行右后区切除术。",
+      "document"
+    ],
+    [
+      "P10.02",
+      "术前肝功能及余肝评估记录",
+      "资料",
+      "术前评估记录为Child-Pugh A级，白蛋白41 g/L，总胆红素15 μmol/L，国际标准化比值1.03。术前三维重建估算余肝体积占标准肝体积的65%。",
+      "document"
+    ]
+  ],
+  "basis": "本例为慢性乙型肝炎随访时发现的肝细胞癌，单个病灶跨肝第Ⅵ、Ⅶ段。术前讨论拟切除右后区，包含S6和S7。护理问诊关注既往肝病、抗病毒用药、出血线索、营养与活动能力、患者对术式的理解和顾虑。术式仅用于本例模拟，切除范围需由外科团队结合病灶位置、肝功能储备和预计余肝体积决定。",
+  "refs": [
+    [
+      "国家卫生健康委 · 2026",
+      "原发性肝癌诊疗指南（2026年版）",
+      "https://www.nhc.gov.cn/yzygj/c100067/202604/3371c9cb2f7f4f55b18c709ff2c53ab8/files/%E5%8E%9F%E5%8F%91%E6%80%A7%E8%82%9D%E7%99%8C%E8%AF%8A%E7%96%97%E6%8C%87%E5%8D%97%EF%BC%882026%E7%89%88%EF%BC%89.pdf"
+    ],
+    [
+      "Surgical Clinics of North America",
+      "Anatomy of Hepatic Resectional Surgery",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC4994882/"
+    ],
+    [
+      "中国普通外科杂志 · 2025",
+      "肝脏切除术围手术期多学科临床管理指南（2025版）",
+      "https://cjournal.hep.com.cn/1005-6947/CN/1210580391510896765"
+    ],
+    [
+      "中华护理杂志 · 2025",
+      "预康复在肝癌手术患者中应用的范围综述",
+      "https://zh.zhhlzzs.com/CN/10.3761/j.issn.0254-1769.2025.15.018"
+    ]
+  ],
+  "change": "",
+  "config": {
+    "title": "肝细胞癌（拟行S6、S7联合肝段切除术） · 护理评估",
+    "audience": "本科护生",
+    "entries": {
+      "A01.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A04.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "B01.01": {
+        "exam": false,
+        "mode": "opening",
+        "row": 9
+      },
+      "B02.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B04.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.06": {
+        "exam": false,
+        "mode": "document",
+        "row": 8
+      },
+      "C01.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C04.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C04.05": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C04.06": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "D02.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "E01.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "E03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F02.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "H03.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "K01.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "P10.01": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.02": {
+        "exam": true,
+        "mode": "document"
+      }
+    },
+    "custom": {}
+  },
+  "aliases": [
+    "肝外科",
+    "肝癌",
+    "HCC",
+    "肝右后区切除术",
+    "右后叶切除术",
+    "右后区切除术",
+    "肝段联合切除术",
+    "联合肝段切除术",
+    "肝第六、七段切除术",
+    "S6+S7",
+    "肝Ⅵ、Ⅶ段切除术",
+    "解剖性肝切除术",
+    "ganai",
+    "lhgdqcs",
+    "lianheganduanqiechushu",
+    "gxba"
+  ],
+  "profile": {
+    "max": 69,
+    "min": 45,
+    "sex": "不限",
+    "unit": "岁"
+  },
+  "publisher": "10000",
+  "receipt": "19bcfcec32f88f8f2c991386241787461ffabaaba7df789229dcb9a0cb3e9add"
+}

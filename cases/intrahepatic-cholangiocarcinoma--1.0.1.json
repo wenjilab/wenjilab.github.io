@@ -1,0 +1,315 @@
+{
+  "schema": "aisp-case/1",
+  "id": "intrahepatic-cholangiocarcinoma",
+  "version": "1.0.1",
+  "kind": "custom",
+  "sort": 312,
+  "dept": "肝胆胰外科",
+  "dx": "肝内胆管癌（拟行肝切除术）",
+  "chiefs": [
+    "右上腹隐痛1个月，近2周食欲减退",
+    "右上腹时有隐痛1个月，体重下降4公斤"
+  ],
+  "openings": [
+    "我右边肋骨底下隐隐疼了一个月，这两周吃饭也不香了。",
+    "右上边肚子断断续续疼了一个月，人也瘦了四公斤。"
+  ],
+  "items": [
+    [
+      "I03.01",
+      "腹痛部位及有无放射",
+      "症状",
+      "就在右边肋骨底下疼，没往肩膀或背上串。",
+      "patient"
+    ],
+    [
+      "I03.02",
+      "疼痛出现时间、频次与持续时间",
+      "症状",
+      "一个月前开始的，近来每天两三回，一回差不多半个钟头。",
+      "patient"
+    ],
+    [
+      "I03.03",
+      "疼痛性质与程度",
+      "症状",
+      "钝钝地疼，最疼的时候按十分算能有三分。",
+      "patient"
+    ],
+    [
+      "I03.04",
+      "与进食或体位的关系",
+      "症状",
+      "空着肚子也疼，跟吃饭没什么关系，换个姿势也差不多。",
+      "patient"
+    ],
+    [
+      "B04.04",
+      "有无眼黄、皮肤黄染或尿色加深",
+      "症状",
+      "眼白和皮肤没变黄，小便颜色跟平时一样。",
+      "patient"
+    ],
+    [
+      "B04.01",
+      "有无发热、寒战",
+      "症状",
+      "没发过烧，也没冷得打过哆嗦。",
+      "patient"
+    ],
+    [
+      "F02.03",
+      "进食减少的时间及原因",
+      "病史",
+      "这两周看见饭就没胃口，吃上几口就觉得饱了。",
+      "patient"
+    ],
+    [
+      "F02.02",
+      "当前实际进食量与原来的差异",
+      "病史",
+      "从前一顿能吃一碗饭，现在顶多半碗，菜也吃得少了。",
+      "patient"
+    ],
+    [
+      "F08.02",
+      "体重下降的幅度及时间",
+      "病史",
+      "一个月前在家称是六十四公斤，昨天在同一台秤上称是六十公斤。",
+      "patient"
+    ],
+    [
+      "F08.03",
+      "是否主动减重",
+      "病史",
+      "没打算减肥，也没特意少吃。",
+      "patient"
+    ],
+    [
+      "H03.05",
+      "乏力对日常活动的影响",
+      "病史",
+      "过去能一口气走到菜市场，现在走到半路就累，得坐一会儿。",
+      "patient"
+    ],
+    [
+      "C01.02",
+      "既往肝胆疾病史",
+      "病史",
+      "以前查出过肝里胆管有结石，后来没再复查。",
+      "patient"
+    ],
+    [
+      "C02.01",
+      "既往肝胆手术史",
+      "病史",
+      "以前没做过肝胆方面的手术。",
+      "patient"
+    ],
+    [
+      "K01.01",
+      "术前主要顾虑",
+      "病史",
+      "最近吃不下饭，我最担心身体撑不住这次手术。",
+      "patient"
+    ],
+    [
+      "P10.01",
+      "肝脏影像及分期检查",
+      "资料",
+      "入院前增强磁共振示肝右叶外周单发肿块，最大径4.6厘米，未见肝门部胆管受累。分期检查未见明确远处转移。",
+      "document"
+    ],
+    [
+      "P10.02",
+      "病理依据与术前讨论记录",
+      "资料",
+      "肝占位穿刺病理示腺癌。多学科团队结合免疫组化、影像及其他原发部位排查结果，诊断肝内胆管癌，拟行肝切除及区域淋巴结清扫。",
+      "document"
+    ]
+  ],
+  "basis": "肝内胆管癌可表现为腹部不适、食欲减退和消瘦，未累及肝门时可无黄疸。本例在肝切除术前入院，重点追问进食量、非主动减重、活动耐力及患者对手术的顾虑。核对影像与病理来源，不能仅凭症状定性。病程、检查和拟行手术均为模拟教学设定。",
+  "refs": [
+    [
+      "EASL–ILCA · 2023",
+      "EASL-ILCA Clinical Practice Guidelines on the management of intrahepatic cholangiocarcinoma",
+      "https://pubmed.ncbi.nlm.nih.gov/37084797/"
+    ],
+    [
+      "BSG · Gut",
+      "British Society of Gastroenterology guidelines for the diagnosis and management of cholangiocarcinoma",
+      "https://www.bsg.org.uk/getmedia/eeb6686a-02b1-4e7d-9298-3547c9fcb972/British-Society-of-Gastroenterology-guidelines-for-the-diagnosis-and-management-of-cholangiocarcinoma.pdf"
+    ],
+    [
+      "ERAS Society · 2022",
+      "Guidelines for Perioperative Care for Liver Surgery: Enhanced Recovery After Surgery (ERAS) Society Recommendations 2022",
+      "https://pmc.ncbi.nlm.nih.gov/articles/PMC9726826/"
+    ],
+    [
+      "中华护理杂志 · 2025",
+      "预康复在肝癌手术患者中应用的范围综述",
+      "https://zh.zhhlzzs.com/CN/10.3761/j.issn.0254-1769.2025.15.018"
+    ]
+  ],
+  "change": "",
+  "config": {
+    "title": "肝内胆管癌（拟行肝切除术） · 护理评估",
+    "audience": "本科护生",
+    "entries": {
+      "A01.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A01.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.02": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.03": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.04": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A03.05": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "A04.01": {
+        "exam": true,
+        "mode": "direct",
+        "source": "patient"
+      },
+      "B01.01": {
+        "exam": false,
+        "mode": "opening",
+        "row": 9
+      },
+      "B04.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B04.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "B06.06": {
+        "exam": false,
+        "mode": "document",
+        "row": 8
+      },
+      "C01.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "C02.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F02.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F02.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F08.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "F08.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "H03.05": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.02": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.03": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "I03.04": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "K01.01": {
+        "exam": true,
+        "mode": "direct"
+      },
+      "P10.01": {
+        "exam": true,
+        "mode": "document"
+      },
+      "P10.02": {
+        "exam": true,
+        "mode": "document"
+      }
+    },
+    "custom": {}
+  },
+  "aliases": [
+    "肝外科",
+    "肝内胆管细胞癌",
+    "肝内胆管腺癌",
+    "胆管癌",
+    "iCCA",
+    "ICC",
+    "肝占位",
+    "肝内占位",
+    "肝切除术",
+    "营养风险",
+    "ganneidanguanai",
+    "gndga",
+    "danguanai",
+    "dga"
+  ],
+  "profile": {
+    "max": 72,
+    "min": 52,
+    "sex": "不限",
+    "unit": "岁"
+  },
+  "publisher": "10000",
+  "receipt": "f6ce5ad1a5b6e4034c7075181f6a4a42727b0f01c954355620f4b10c219c3142"
+}

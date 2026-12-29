@@ -51,7 +51,14 @@ for(const search of [home,list]){
   ['ganwaike','肝胆胰外科'],['gandanyiwaike','肝胆胰外科'],['erke','儿科'],['fuke','妇科'],
   ['huxiyuweizhongzhengyixueke','呼吸与危重症医学科'],['mazuiyuweishuqiyixueke','麻醉与围术期医学科']
  ]){
-  const expected=cases.filter(c=>c.dept===dept).map(c=>c.id);
+  const expected=cases.filter(c=>query==='jibenwaike'?
+   ((!c.catalogGroup||c.catalogGroup.category==='外科')&&(['普通外科','胃肠外科','结直肠外科','甲状腺外科'].includes(c.catalogGroup?.section||c.dept)||
+     (c.id==='laparoscopic-cholecystectomy'&&(c.catalogGroup?.section||c.dept)==='肝胆胰外科'))):c.dept===dept).map(c=>c.id);
+  if(query==='jibenwaike'){
+   assert.deepEqual([...search(query)].sort(),[...expected].sort());
+   assert.deepEqual([...search('基本外科')].sort(),[...expected].sort());
+   continue
+  }
   assert.deepEqual([...search(query)],expected,query+' must return exactly that specialty in catalog order');
  }
  assert.ok(search('guke 骨折').includes('hip-fracture'));
