@@ -8,7 +8,7 @@ function readInterview(raw){
   const role=/^(?:【([^】]{1,12})】|\[([^\]]{1,12})\]|([A-Za-z\u4e00-\u9fff]{1,12}))\s*/;
   const missing=/录音缺失|转写缺失|无法辨认|转写中断|录音中断|未转写|^[（(【\[]?(?:听不清|无应答|无回答|缺失)[）)】\]]?[。.]?$|^[….]+$/;
   const mixed=/(?:^|[\s，,。；;！？!?])(?:护生|学生|护士|医护|护理学生|医学生|患者|病人|病患|虚拟患者|虚拟病人|模拟患者|AISP|家属|陪护|照护者|家属代述|问|答|Q|A|系统|老师|医生|助手|user|assistant)\s*[:：]/i;
-  const turns=[],pending=[],errors=[];
+  const turns=[],pending=[],errors=[],objective=[];let lastRequest="";
   let ambiguous=false,paired=false;
   function push(role,a){
     const q=pending.join(' ');
@@ -18,12 +18,52 @@ function readInterview(raw){
     if(turns.length>500)throw Error('单份问诊超过 500 轮，请分段导入并标为片段。');
   }
   function issue(n,why){errors.push('第 '+n+' 行'+why)}
+  function requested(q,tag){
+    const parts=tag.split(/[｜|]/),label=parts.at(-1).trim();
+    if(!label||!/查|诊|观察|看|测|量|评估|监测|读|调阅|阅|核对|示范|演示|血压|血氧|体温|脉搏|心率|生命体征|化验|报告|检查|SpO/i.test(q))return false;
+    if(parts.length>1){
+      const past=/入院时|入院前|刚入院|来院时|既往|过去|当时|之前|初诊|一周前|上次/;
+      if(past.test(parts[0])&&!past.test(q)&&!/入院|来院|历史|以前|原来/.test(q))return false;
+      if(/当前|现在|本次复查/.test(parts[0])&&past.test(q)&&!/当前|现在|此刻|今天|目前/.test(q))return false
+    }
+    const resp=/完整呼吸系统|呼吸系统(?:查体|评估|体检)|全面评估呼吸/;
+    if(/血氧|SpO/i.test(label))return /血氧|氧合|SpO|整体呼吸评估/i.test(q);
+    if(/生命体征/.test(label))return /生命体征|体温.*脉搏.*呼吸.*血压/.test(q);
+    if(/听诊|触诊|叩诊|视诊/.test(label)){
+      const method=label.match(/听诊|触诊|叩诊|视诊/)[0];
+      if(/肺|呼吸|胸/.test(label))return resp.test(q)||/肺|胸|呼吸音/.test(q)&&(q.includes(method)||/肺部查体|胸部查体|听.*肺|呼吸音/.test(q)&&method==='听诊');
+      if(/心/.test(label))return /心脏查体|心血管查体/.test(q)||/心/.test(q)&&(q.includes(method)||method==='听诊'&&/听.*心/.test(q))
+    }
+    if(/血压|体温|脉搏|呼吸频率/.test(label)&&/生命体征/.test(q))return true;
+    if(/肺部|呼吸系统|胸廓|呼吸运动|语颤/.test(label)&&resp.test(q))return true;
+    const groups=[/血压|BP/i,/体温|温度/,/脉搏|脉率/,/呼吸频率|呼吸次数|呼吸速率/,/血气/,/血常规|血细胞分析/,/心电图/,/口腔|颊黏膜/,/腹部|肚子/,/一般观察|一般情况|一般状态/,/吸入操作|吸药操作|吸入方法|使用吸入器/,/医嘱/,/用药|药盒|药物/];
+    const match=groups.find(re=>re.test(label));
+    if(match)return match.test(q);
+    const stem=label.replace(/检查|结果|查体|报告|测量/g,'').trim();
+    return stem.length>=2&&q.includes(stem)
+  }
   const lines=raw.replace(/^\uFEFF/,'').split(/\r\n?|\n|\u2028|\u2029/);
   for(let i=0;i<lines.length;i++){
     const line=lines[i].trim(),n=i+1;
     if(!line||/^(?:第\s*\d+\s*轮|[Tt]\s*\d+)\s*[:：]?$/.test(line))continue;
     if(/[\u0000-\u0008\u000b-\u001f\u007f\ufffd]/.test(line)){issue(n,'含异常字符，请检查 UTF-8 编码');continue}
     const text=line.replace(time,'').replace(round,'').replace(time,'');
+    // Extract only explicit, tagged system observations. Never merge into
+    // patient replies, or let a standalone answer key populate the record.
+    const result=text.match(/^(?:(?:系统|AISP|患者|虚拟患者|家属|模拟患者)\s*[:：]\s*)?【(体格检查结果|辅助检查结果|操作资料|资料提示|检查请求)(?:[｜|]([^】]{1,96}))?】\s*(.*)$/i);
+    if(result){
+      if(pending.length){lastRequest=pending.join(' ');pending.length=0}
+      if(lastRequest&&result[2]&&result[3]&&/^(体格检查结果|辅助检查结果|操作资料)$/.test(result[1])&&
+         requested(lastRequest,result[2])&&
+         !/未配置|未提供|未设置|暂无结果|结果待|请说明|未测量|没有记录/.test(result[3])){
+       const row=result[1]==='辅助检查结果'?48:result[1]==='操作资料'?47:
+         /血压|血氧|体温|脉搏|呼吸频率|生命体征|SpO/i.test(result[2])?41:/身高|体重|BMI/i.test(result[2])?42:43;
+       objective.push({row,text:'【'+result[2]+'】'+result[3],line:n,request:lastRequest})
+      }
+      continue
+    }
+    lastRequest='';
+    if(/^(?:(?:学生|护生|护士|考生)\s*[:：]\s*)?【护理评估结论】/.test(text))break;
     const tag=text.match(role);
     const speaker=tag&&(tag[1]||tag[2]||tag[3]).trim().match(who);
     if(!speaker){issue(n,'未识别说话人或时间标记');continue}
@@ -44,5 +84,5 @@ function readInterview(raw){
   if(errors.length)throw Error(errors.slice(0,4).join('。')+(errors.length>4?'。另有 '+(errors.length-4)+' 处待核对':'')+'。请逐行标明“护生：”“患者：”或“家属：”。');
   if(pending.length){ambiguous=true;push('患者','')}
   if(!paired)throw Error('请至少导入一组有护生提问和患者或家属回答的问答。');
-  return {turns,ambiguous};
+  return {turns,ambiguous,...(objective.length?{objective}:{})};
 }

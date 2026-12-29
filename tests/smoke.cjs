@@ -82,7 +82,7 @@ async function checkRealCatalog(scripts){
     assert.equal(run('wk().sessions.length'),0);
     if(entry.profile&&!entry.config){
       const ids=run('presetProfileIds(p())');
-      assert.equal(ids.length,entry.reporter==='family'?12:11,entry.id);
+      assert.equal(ids.length,entry.reporter==='family'?15:14,entry.id);
       for(const id of ids)assert.ok(get('app').innerHTML.includes('data-exam="'+id+'" checked'),entry.id+' unchecked '+id);
     }
     await click('phase','docs');await click('copy');
@@ -310,5 +310,5 @@ for name,x in pages.items():
  if name in ['demo','demoD','uploaded']:
   assert set(page.xpath('//svg[@class="plot"]/@id'))=={'radar','timeline','network'},name
 print('Checked',len(pages),'rendered states, two main sections and all three chart types.')`],{input:JSON.stringify(snapshots),stdio:['pipe','inherit','inherit']})
-console.log('Passed clipboard, forms, file upload, demos, manual review, JSON, CSV, feedback, 45 cases and 6 document types.');
+console.log('Passed clipboard, forms, file upload, demos, manual review, JSON, CSV, feedback, 45 fixture cases and 7 document types.');
 })().catch(e=>{console.error(e.message,e.stack.split('\n').slice(-9));process.exitCode=1})

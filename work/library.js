@@ -244,6 +244,7 @@ function makeTeachingCase(q,custom,form){
   x.profile=copyObj(base?.profile||defaultProfile);
   for(const {id} of profileItems(q))if(entries[id]){delete entries[id].value;delete entries[id].note}
  }
+ delete entries['A02.05'];delete x.config.custom['A02.05'];
  validateCase(x);
  const candidate=S.createFromTemplate(x.id,chosen,x);
  S.patient(candidate);S.reference(candidate);

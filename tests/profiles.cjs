@@ -38,14 +38,32 @@ function checkProfile(d, q, index) {
   if (spec.job) assert.equal(value('A03.01'), spec.job, d.id);
 
   const opening = S.opening(q), prompt = S.patient(q);
-  assert.equal(opening.replace(/。$/, ''), d.openings[index].trim().replace(/。$/, ''), d.id+' unexpected opening');
+  const speech=prompt.split('六、体格检查与客观资料')[0],objective=prompt.split('六、体格检查与客观资料')[1]?.split('七、情绪')[0];
+  const summary=run('candidateSummary')(q),h=run('currentHx')(q);
+  const reg=run('givenFields')(q);
+  assert(h?.vitals&&h.exam.split('；').length>=3,d.id+' missing clinical details');
+  for(const code of ['A02.02','A02.03','A02.05','A01.01']){
+    const field=general.get(code);assert(field?.exam&&field.value&&reg[code]===field.value&&summary.includes(field.value),d.id+' registration '+code)
+  }
+  assert(objective.includes(run('hxString')(h.vitals))&&objective.includes(run('oxygenString')(h.vitals)));
+  for(const key of ['onset','impact','history','concern','observe','priority','check']){
+    assert(prompt.includes(h[key].replace(/；\s*2[.、]/g,'\n2.')),d.id+' '+key);
+    assert(!summary.includes(h[key]),d.id+' summary exposes '+key)
+  }
+  for(const part of h.exam.split('；'))assert(objective.includes(part)&&!summary.includes(part),d.id+' examination');
+  const out=run('analyze')(q,{raw:'护生：您来这里是因为什么？\n'+(family?'家属':'患者')+'：今天不太舒服。',complete:true});
+  const paper=run('paperSheets')(out);
+  for(const value of Object.values(reg))assert(paper.includes(value),d.id+' header '+value);
+  for(const line of [h.onset,h.observe,h.priority,...h.exam.split('；')])assert(!paper.includes(line),d.id+' hidden data in report');
+  const titles=run('hxSections');for(const title of titles)assert(prompt.includes('、'+title),d.id+' missing section '+title);
+  assert.equal(opening.replace(/。$/, ''), run('teachingOpening')(d,d.chiefs[index]).trim().replace(/。$/, ''), d.id+' unexpected opening');
   assert.ok(!opening.includes(name) && !opening.includes(value('A03.04')), d.id+' personal information in opening');
   assert.ok(prompt.includes('「'+opening+'」'), d.id+' incorrect prompt opening');
   assert.equal(S.speaker(q), family ? 'family' : 'patient', d.id);
   if (family) assert.match(prompt, /家长|照护者|家属/, d.id);
   for (const [code,,stage,fact,source] of d.items) {
     if (stage==='资料' || source==='document') {
-      assert.ok(!prompt.includes(fact.trim()), d.id+' clinical record in speech '+code);
+      assert.ok(!speech.includes(fact.trim())&&!summary.includes(fact.trim()), d.id+' clinical record in speech '+code);
       if (d.kind==='custom') assert.equal(S.state(q, code).source, 'document', d.id+' '+code);
     }
   }
@@ -53,7 +71,7 @@ function checkProfile(d, q, index) {
     if (c.source==='document') {
       assert.equal(c.mode, 'document', d.id+' '+c.code);
       assert.ok(!prompt.includes(S.keyText(c)+'｜'), d.id+' document in disclosure rules '+c.code);
-      if (c.value && c.item.stage==='资料') assert.ok(!prompt.includes(c.value), d.id+' document in speech '+c.code);
+      if (c.value && c.item.stage==='资料') assert.ok(objective.includes(c.value)&&!speech.includes(c.value)&&!summary.includes(c.value), d.id+' document in speech '+c.code);
     } else if (family) {
       assert.equal(c.source, 'family', d.id+' child speaks for '+c.code);
       if (S.ready(c)) assert.ok(prompt.includes(c.value), d.id+' missing family response '+c.code);

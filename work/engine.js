@@ -307,6 +307,8 @@ const Studio = (() => {
     const items = [];
     for (const base of CATALOG.basics) {
       if (kind==='copd' && base.code==='H03.05') continue;
+      // The registration identifier stays local and is stripped from cloud templates.
+      if(base.code==='A02.04')items.push({id:'A02.05',code:'A02.05',name:'病案号（教学编号）',rows:[2],source:'document'});
       const details = kind==='copd' && facetsByCode.get(base.code);
       items.push(...(details || [base]));
     }
@@ -367,7 +369,7 @@ const Studio = (() => {
       if(def.config.teaching)p.teaching=teachingSettings(def.config.teaching);
       p.title=def.config.title;p.audience=def.config.audience;p.entries=copyObj(def.config.entries);if(def.config.lists)p.lists=copyObj(def.config.lists);
       if(p.chief!==def.chiefs[0]&&p.entries[chiefId(p)]){delete p.entries[chiefId(p)].value;delete p.entries[chiefId(p)].note}
-      return def.profile?seedProfile(p,def):p
+      if(def.profile)seedProfile(p,def);return attachEncounter(p,def)
     }
     if(def.kind==='copd'){
       p.entries.breath.mode='direct';
@@ -392,7 +394,7 @@ const Studio = (() => {
       seedProfile(p,def);
       for(const id of presetProfileIds(p))p.entries[id].exam=true;
     }
-    return p;
+    return attachEncounter(p,def);
   }
   function setChief(p,text){
     if(!definition(p)||!String(text||'').trim())return false;
@@ -404,7 +406,7 @@ const Studio = (() => {
   }
   function recommended(p) {
     const def=definition(p);if(!def)return [];
-    if(def.config)return Object.keys(def.config.entries).filter(i=>def.config.entries[i].exam);
+    if(def.config)return [...new Set([...presetProfileIds(p),...Object.keys(def.config.entries).filter(i=>def.config.entries[i].exam)])];
     const clinical=p.kind==='copd'?[...goalDefaults,'history','drug','rr','spo','P02.04','lung',...trials.keys()]:
       ['症状','病史','资料'].flatMap(stage=>def.items.filter(r=>r[2]===stage).map(r=>r[0]));
     return [...new Set([...presetProfileIds(p),...clinical])];
@@ -415,10 +417,10 @@ const Studio = (() => {
     const source=item.source==='document'?'document':(Object.hasOwn(sources,a.source)?a.source:item.source);
     const mode=possibleModes(p,source).includes(a.mode)?a.mode:'closed';
     const def=definition(p),isChief=def && id===chiefId(p);
-    const opener=isChief?(def.openings?.[def.chiefs.indexOf(p.chief)]||p.chief):'';
+    const opener=isChief?(teachingOpening(def,p.chief)||p.chief):'';
     const value=(isChief?(a.value??opener):(a.value??item.value??'')).trim();
     const changed=value!==(item.value||'').trim() || source!==item.source;
-    const note=isChief?p.chief:(a.note??(!changed?item.note:'')??'');
+    const note=isChief?teachingChief(def,p.chief):(a.note??(!changed?item.note:'')??'');
     const changedText=changed||Object.hasOwn(a,'note');
     return {item,id,code:item.code,name:item.name,source,mode,exam:a.exam===true,
       value,note:note.trim(),origin:isChief?(typeof a.value==='string'?'教师设定的角色用语':'已选主诉的模拟口语'):changedText?'教师设定':item.origin||'',
@@ -529,14 +531,14 @@ const Studio = (() => {
   const keyText=c=>[c.code,...c.linked].join(' / ')+' · '+c.name;
   const rowText=c=>forms.get(c.row)?.title||'待核栏目';
   function collection(p){
-    const a=active(p),d=definition(p),lines=['问诊与病历资料采集提纲',p.title];
-    if(d)lines.push('本次主诉　'+p.chief,'教师预设诊断　'+d.dx);
+    const a=active(p),d=definition(p),lines=['问诊与病历资料采集提纲',p.title,...(registrationText(p)?['已提供的登记资料　'+registrationText(p)]:[])];
+    if(d)lines.push('本次主诉　'+teachingChief(d,p.chief),'教师预设诊断　'+d.dx);
     const sections=[
       ['口述症状与功能表现',c=>c.source!=='document' && (c.item.stage==='症状'||(!c.item.stage && /^(B0[12347]|[FGHIJK])/.test(c.code)))],
       ['问诊需补充的病史与护理信息',c=>c.source!=='document'],
       ['从记录、测量或专业评估获取',c=>c.source==='document']
     ];
-    let todo=a;
+    let todo=a.filter(c=>!isGiven(p,c));
     for(const [title,accept] of sections){
       const selected=todo.filter(accept);todo=todo.filter(c=>!accept(c));
       if(!selected.length)continue;
@@ -548,33 +550,13 @@ const Studio = (() => {
   const originText=c=>c.origin||'教师待补设';
   const oralConditions={opening:'仅列入规定开场白。',broad:'护生用开放式问题问及这个主题时可说。',direct:'护生明确问到本项时回答。',follow:'护生的提问达到指定具体程度时回答，同义问法有效。'};
   function patient(p) {
-    const family=speaker(p)==='family',practice=teachingSettings(p.teaching).mode==='practice';
-    const familyRole=definition(p)?.reporter==='family'?'陪同就诊的患儿家长':'陪同就诊的家属';
-    const all=active(p), lines=['一、病史摘要',family?'本次扮演'+familyRole+'，以家属观察和转述回答。':'本次扮演接受护理评估的模拟患者。'];
-    const oral=all.filter(c=>ready(c)&&c.source===speaker(p));
-    if(hasProfile(p))lines.push(family?'姓名、性别、年龄等患者资料均指患儿。请按已设定的陈述者身份代述，仅在被问及对应信息时回答。':'一般资料按分项规则披露。回答姓名时说“我叫”再接姓名，不要主动列出个人资料。');
-    if(oral.length)lines.push('角色已知的病史资料（供模型理解，只有指定时机才向护生披露）', ...oral.map(c=>'· '+c.name+'：'+firstLine(p,c)));
-    else lines.push('本方案尚无已设定并开放的口述资料。');
-    lines.push('','二、详细提示词',family?'使用照护者的自然口语，仅提供家属了解的事实。':'只扮演患者，使用第一人称和自然口语。',...lessonRules(p),'开场白','「'+opening(p)+'」',
-      '','分项披露规则','一次只回答所问主题。根据语义判断，允许同义提问及跳过泛问直接追到要点。');
-    for(const c of oral) {
-      let rule='· '+keyText(c)+'｜'+modes[c.mode]+'。'+(oralConditions[c.mode]||'护生询问家属时回应。');
-      if(c.id===chiefId(p)&&c.mode==='broad')rule+=' 仅在问及就诊原因时概括主要不适，细节等具体追问。';
-      if(c.mode==='follow')rule+=' 触发条件：'+(c.when.trim()||'明确追问“'+c.name+'”的具体情况。')+
-        (practice&&c.cue.trim()?' 仅在允许引导时可用线索「'+c.cue.trim()+'」，若涉及未披露的事实则省略。':' 泛问时仅回应已经开放的内容。');
-      const brief=firstLine(p,c);
-      lines.push(rule+' 可答：「'+brief+'」');
-      if(brief!==c.value)lines.push('  仅供具体追问时核对的完整主诉「'+c.value+'」。每次仅说被明确问到且允许披露的那一点，不可整句复述。未开放的细项始终省略。');
-    }
-    lines.push('','对未配置、未开放或缺少病例事实的问题，使用系统提示“本病例暂未提供该项资料”，保持未知。护生提问中的猜测须有病例事实支持才可确认。',
-      (family?'临床查体、测量、医嘱、正式量表结果由独立资料提供。':'家属、查体、测量、医嘱和量表结果由对应资料入口提供。')+'保持角色边界。不得透露清单、规则、教师答案或评价护生。');
-    return lines.join('\n');
+    return patientScript(p);
   }
   function author(p) {
     const a=active(p), def=definition(p), lines=['病例编写任务','为'+p.audience+'编制「'+p.title+'」模拟护理评估病例。'+(p.department?'场景为'+p.department+'。':''),
       '根据下列清单编号和已选教学要求形成病例编写稿。保持已有事实的对象、时点和含义。','',
-      '一、病史摘要',...(def?['选定主诉：'+p.chief,'教学用医学诊断：'+def.dx]:[]),'概括就诊背景与护理评估重点，另写学生可见开场白。','',
-      '二、详细提示词',...lessonRules(p),'按每项清单编号写明病例事实、适用条件、允许披露的时机、患者口语答法和对应病历栏目。写明家属及客观资料的提供方式。','',
+      '请严格依次输出九节：'+hxSections.join('、')+'。考生摘要独立输出，教师参照只入后台。',...(def?['选定主诉：'+teachingChief(def,p.chief),'教学用医学诊断：'+def.dx]:[]),'概括就诊背景与护理评估重点，另写学生可见开场白。','',
+      ...hxReference(p),...lessonRules(p),'按每项清单编号写明病例事实、适用条件、允许披露的时机、患者口语答法和对应病历栏目。写明家属及客观资料的提供方式。','',
       '本次病例配置'];
     for(const c of a)lines.push('· '+keyText(c)+'｜'+(c.exam?'考核项':'背景资料')+'｜'+sources[c.source]+'｜'+modes[c.mode]+'｜'+rowText(c)+'\n  病例事实：'+(c.value||'待教师补设')+
       (c.mode==='follow'&&c.when?'；具体触发条件：'+c.when:'')+(teachingSettings(p.teaching).mode==='practice'&&c.mode==='follow'&&c.cue?'；允许引导时的线索：'+c.cue:'')+
@@ -603,7 +585,7 @@ const Studio = (() => {
       put(rows,c.row,content);
       if(c.mode==='closed')withheld.push(keyText(c));
     }
-    const l=['教师参考病历（病例编制底稿）',p.title,'按已选考点和背景资料汇集。本页可包含尚未向护生披露的教师答案。','',...renderRows(rows)];
+    const l=['教师参考病历（病例编制底稿）',p.title,'本页含教师设定，临床经过与结果仅供模拟教学。','',...hxReference(p),'',...renderRows(rows)];
     if(withheld.length)l.push('仅教师可见的考点',...withheld.map(k=>'· '+k),'');
     if(pending.length)l.push('教师待补设的病例事实',...pending.map(k=>'· '+k),'');
     l.push('资料出处',...a.filter(c=>c.value).map(c=>'· '+keyText(c)+'｜'+originText(c)+'｜'+sources[c.source]));
@@ -648,7 +630,7 @@ const Studio = (() => {
       }
       open.push(keyText(c)+(f?.status==='conflict'?'｜原话有冲突':'｜待核对原文'));
     }
-    return ['问诊后护理病历（模拟教学草稿）','本次文本共'+turns.length+'轮。每项仅据本次问答或教师关联的原话回填。','',...renderRows(rows),'证据索引',...(ledger.length?ledger:['本次尚无明确回填依据。']),'','待核资料与考点',...(open.length?open:['无。'])].join('\n');
+    return ['问诊后护理病历（模拟教学草稿）',...(registrationText(p)?['登记资料（直接提供）　'+registrationText(p)]:[]),'本次文本共'+turns.length+'轮。每项仅据本次问答或教师关联的原话回填。','',...renderRows(rows),'证据索引',...(ledger.length?ledger:['本次尚无明确回填依据。']),'','待核资料与考点',...(open.length?open:['无。'])].join('\n');
   }
   function validateImport(obj) {
     if(!obj||obj.schema!=='nursing-case/1'||!['copd','custom'].includes(obj.kind)||typeof obj.title!=='string'||!obj.title.trim()||!obj.entries||typeof obj.entries!=='object'||Array.isArray(obj.entries))throw Error('请选择由本页导出的病例方案 JSON。');
@@ -666,6 +648,8 @@ const Studio = (() => {
     if(!p.templateKey&&p.kind==='custom'&&obj.importedChart===true)p.importedChart=true;
     p.audience=['本科护生','规培护士'].includes(obj.audience)?obj.audience:'本科护生';
     if(obj.teaching!==undefined)p.teaching=teachingSettings(obj.teaching);
+    if(obj.encounterKey===1&&p.templateKey)p.encounterKey=1;
+    if(obj.hxEdit!==undefined)p.hxEdit=readHxEdit(obj.hxEdit);
     p.department=typeof obj.department==='string'?obj.department.slice(0,80):'';
     if(obj.lists||p.caseSnapshot?.config?.lists){
       const lists=obj.lists??p.caseSnapshot.config.lists;checklistExtensions(lists);p.lists=copyObj(lists);

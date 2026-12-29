@@ -163,8 +163,11 @@ function showText(s){
 
 function draft(){
  if(!cur())return '请在问诊记录页纳入记录后生成。';
- const list=assessmentRows(analysis());
- let lines=['护理入院评估 · 模拟教学草稿','仅列本次问答有原话支持的资料，含未计分的回答，需人工复核。',''];
+ const current=analysis(),list=assessmentRows(current);
+ const reg=paperEntries(current).registered?registrationText(p()):'';
+ let lines=['护理入院评估 · 模拟教学草稿',...(reg?['登记资料（直接提供）',reg,'']:[]),
+ ...(current.objective?.length?['本次请求取得的客观资料',...current.objective.map(o=>o.text),'']:[]),
+ '以下仅列本次问答有原话支持的资料，含未计分的回答，需人工复核。',''];
  for(let sec of uniq(CATALOG.forms.map(x=>x.section))){
  const fields=CATALOG.forms.filter(x=>x.section===sec&&list.some(r=>r.row===x.id));if(!fields.length)continue;
  lines.push(sec);
@@ -176,6 +179,7 @@ function draft(){
 }
 function documentText(){
  if(docTab==='actual')return draft();
+ if(docTab==='summary')return candidateSummary(p());
  const text=docTab==='scribe'?S.scribe(p(),cur()?.raw||''):S[docTab](p());
  if(!['collection','author'].includes(docTab))return text;
  const custom=S.active(p()).filter(c=>c.exam&&wk().custom[c.id]);
@@ -183,13 +187,13 @@ function documentText(){
 }
 function docsPage(){
  const label=docs.find(i=>i[0]===docTab)[1],post=docTab==='actual'||docTab==='scribe';
- const directory=docs.map(([id,name],i)=>(i===0?'<h3>病历编制</h3>':i===4?'<h3>问诊后整理</h3>':'')+
-  '<button '+act('doc',id)+' class="btn '+(docTab===id?'active':'')+'" aria-pressed="'+(docTab===id)+'">'+icon(['speech','list','pen','clipboard','file','pages'][i])+esc(name)+'</button>').join('');
- const hint={actual:'只列出实际问答中采集到的资料，保留患者主动披露的信息。',scribe:'如有问诊原文，请在复制前核对脱敏情况。',reference:'按病例设置生成，供教师核对。请勿用作学生实际采集的病历。',author:'按当前设置生成，使用前请复核病例事实和披露方式。',collection:'按当前问诊清单生成，使用前请核对考点。'};
- return head('病历与提示词',caseLine(),(post?picker():'')+btn('copy',docTab==='patient'?'复制 AISP 提示词':'复制内容','copy','primary')+btn('txt','下载 TXT','download'))+
+ const directory=docs.map(([id,name],i)=>(i===0?'<h3>病历编制</h3>':i===5?'<h3>问诊后整理</h3>':'')+
+  '<button '+act('doc',id)+' class="btn '+(docTab===id?'active':'')+'" aria-pressed="'+(docTab===id)+'">'+icon(['speech','user','list','pen','clipboard','file','pages'][i])+esc(name)+'</button>').join('');
+ const hint={summary:'只将本页发给考生。教学用病史、查体结果和教师判断依据保留在后台。',actual:'只列出实际问答中采集到的资料，保留患者主动披露的信息。',scribe:'如有问诊原文，请在复制前核对脱敏情况。',reference:'按病例设置生成，供教师核对。请勿用作学生实际采集的病历。',author:'按当前设置生成，使用前请复核病例事实和披露方式。',collection:'按当前问诊清单生成，使用前请核对考点。'};
+ return head('病历与提示词',caseLine(),(post?picker():'')+btn('copy',docTab==='patient'?'复制后台指令':docTab==='summary'?'复制考生摘要':'复制内容','copy','primary')+btn('txt','下载 TXT','download'))+
  `<div class="panel docwrap"><div class="doctabs" role="group" aria-label="文档类型">${directory}</div>
  <article><div class="between wrap doc-heading"><h2>${label}</h2>${sel('documentKind',docs,docTab,'文档类型','doc-picker')}${btn('nav','导入问诊文本','upload','soft','data')}</div>
- ${docTab==='patient'?scenario.strip()+authorChecks():'<p class="doc-caption">'+hint[docTab]+'</p>'}<pre id="documentText">${documentText().split('\n').map(line=>/^[一二三四五六七八九十]+、|^(开场白|分项披露规则|记录范围|填写规则|本次病例配置|本次问诊原文|病历结构)$/.test(line)?'<strong>'+esc(line)+'</strong>':esc(line)).join('\n')}</pre></article></div>`
+ ${docTab==='patient'?scenario.strip()+authorChecks()+'<p class="hx-private">仅粘贴到 AISP 的隐藏角色指令栏。给考生请单独复制“考生摘要”。</p>':'<p class="doc-caption">'+hint[docTab]+'</p>'}<pre id="documentText">${documentText().split('\n').map(line=>/^[一二三四五六七八九十]+、|^(开场白|分项披露规则|记录范围|填写规则|本次病例配置|本次问诊原文|病历结构)$/.test(line)?'<strong>'+esc(line)+'</strong>':esc(line)).join('\n')}</pre></article></div>`
 }
 function referencePage(){
  const refs=[['护理临床判断','Tanner，2006','结合患者线索、护生回应和后续追问开展反思。','10.3928/01484834-20060601-04'],['形成性反馈','Hattie 与 Timperley，2007','对照目标、现有资料和下一步可以怎样问。','10.3102/003465430298487'],['信息可视化任务分类','Shneiderman，1996','从全局分布进入主题，筛选考点，再按需回查原话。','10.1109/VL.1996.545307'],['虚拟患者学习分析','Furlan 等，2022，图 3','借鉴多轴展示方式。这里按主题计算充分率，不计算雷达面积。','10.2196/24372'],['门诊活动网络','Kocaballi 等，2019，图 4','借鉴网络表示方法。此处连线表示问诊、主题与考点的归属关系。','10.1093/jamia/ocz046'],['问诊反馈与原文核对','Liu 等，2025','用逐条反馈支持证据复核。','10.2196/73419']];

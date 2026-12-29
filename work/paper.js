@@ -121,7 +121,18 @@ function paperEntries(out,selected){
    case 'worry':if(/^担心/.test(v))mark(36,1);break;
   }
  }
- return {fields,sources,identity,marks}
+ const registration=assessmentSources.get(out)?.registration||{};
+ // Keep template metadata separate from evidence-backed statements.
+ // Divergent identities must be verified before using the generated header.
+ const conflicts=[];
+ for(const [code,v] of Object.entries(registration)){
+  const key=alias[code]||code;
+  if(identity.has(key)&&identity.get(key)!==v)conflicts.push(profileFields[code])
+ }
+ if(conflicts.length) add(2,'登记与问答的'+conflicts.join('、')+'不一致，请核对身份后填写登记资料。');
+ else for(const [code,v] of Object.entries(registration))identity.set(alias[code]||code,v);
+ for(const o of out.objective||[])add(o.row,o.text);
+ return {fields,sources,identity,marks,registered:!conflicts.length&&!!Object.keys(registration).length}
 }
 function paperView(out){
  const extra=paperCandidates(out);
@@ -131,7 +142,7 @@ function paperView(out){
   ' 资料有疑问时，请在考点明细中复核原话。':'';
  return '<section class="panel block wp-tools"><div class="between wrap"><h2>护理入院评估单</h2><div class="row wrap">'+
   btn('phase','考点明细','','link','detail')+btn('phase','采集草稿','','link','draft')+btn('paperPrint','打印 / 另存 PDF','print','primary')+'</div></div>'+
-  '<p>按本次问答自动填写，包含未列入评分的明确回答。明确但不完整的专科回答标记为“待补问”。未采集、无法核实或相互矛盾的资料留空。'+help+'</p>'+
+  '<p>已选登记资料直接填入表头，问答与已调阅的检查结果分开记录。明确但不完整的专科回答标记为“待补问”。未采集、无法核实或相互矛盾的资料留空。'+help+'</p>'+
   '<details class="wp-guide-tools"><summary>打印设置与填写说明</summary><p>请选择 A4 纵向并关闭浏览器页眉和页脚。请逐项核对正文及勾选项。表中未勾选的选项不表示患者否认。问诊自述不能代替入院测量及查体资料。</p></details>'+
   (options?'<details class="wp-supplement"><summary id="wpExtra">核对自动补入的回答　<span id="wpCount">已补入 '+extra.length+' / '+extra.length+' 项</span></summary>'+
    '<p>以下资料来自本次问答原文，不额外计分。取消勾选可从本次打印中移除，切换页面或刷新后恢复。</p><div id="wpExtras">'+options+'</div></details>':'')+
@@ -145,10 +156,10 @@ document.addEventListener('change',e=>{
 });
 
 function paperSheets(out,selected){
- const {fields,sources,identity,marks}=paperEntries(out,selected);
+ const {fields,sources,identity,marks,registered}=paperEntries(out,selected);
  const guides={
-  2:'姓名 '+(identity.get('name')||'________')+'　性别 '+(identity.get('sex')||'____')+'　年龄 '+(identity.get('age')||'____')+'　民族 '+(identity.get('A01.04')||'________')+'　出生地 '+(identity.get('A01.05')||'________')+'　住院号 __________',
-  3:'科室 ________　病区／床号 ________　入院时间 ______________　方式 ______',
+  2:'姓名 '+(identity.get('name')||'________')+'　性别 '+(identity.get('sex')||'____')+'　年龄 '+(identity.get('age')||'____')+'　民族 '+(identity.get('A01.04')||'________')+'　出生地 '+(identity.get('A01.05')||'________')+'　病案号 '+(identity.get('A02.05')||'__________'),
+  3:'科室 '+(identity.get('A02.02')||'________')+'　病区／床号 '+(identity.get('A02.03')||'________')+'　入院时间 ______________　方式 ______',
   4:'职业 ________　文化程度 ________　婚姻状况 ________　住址 ______________',
   5:'姓名／关系 ________________　联系电话 __________________',
   41:'T ____ ℃　P ____ 次/分　R ____ 次/分　BP ____/____ mmHg　SpO₂ ____ %',
@@ -184,7 +195,7 @@ function paperSheets(out,selected){
    '<thead><tr><th colspan="2"><div class="wp-heading"><span>问迹　WENJI</span><strong>护理入院评估单</strong><span>模拟教学　需复核</span></div>'+
    '<div class="wp-info"><span>院系／班级 ________________</span><span>学号 ________________</span><span>学生姓名 ______________</span><span>表 '+index+' / 3</span></div></th></tr></thead>'+
    '<tbody>'+content+'</tbody></table>'+
-   '<div class="wp-end">空白及未勾选项不代表患者否认。请对照原始问答复核并补充。<span>仅供教学使用</span></div></section>';
+   '<div class="wp-end">'+(registered?'表头含模拟登记资料。':'')+'空白及未勾选项不代表患者否认。请对照原始问答复核。<span>仅供教学使用</span></div></section>';
  };
  const forms=CATALOG.forms;
  return sheet(forms.filter(f=>f.id<19),1)+sheet(forms.filter(f=>f.id>=19&&f.id<41),2)+sheet(forms.filter(f=>f.id>=41),3);
