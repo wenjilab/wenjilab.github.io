@@ -76,7 +76,7 @@ async function checkBrand(page, area) {
   assert.match(text, /问迹/);
   assert.match(text, /WENJI/i);
   assert(await page.locator('#app .wordmark svg').isVisible());
-  assert.equal(await page.locator('#app .welcome-step').count(), 3);
+  assert.equal(await page.locator('#app .welcome-step').count(), area==='build'?0:3);
   assert.equal(await page.locator('#nav nav [aria-current="page"]').getAttribute('data-v'), area);
   assert.equal(await page.locator('#nav .sidecase').count(), 0);
 }
@@ -99,7 +99,8 @@ async function openCOPD(page) {
 }
 async function continueRecent(page) {
   await welcome(page);
-  await action(page, 'continueRecent', undefined, '#app');
+  await action(page,'localData');
+  await page.locator('[data-a=resumeLocal]').first().click();
 }
 async function bundle(page) {
   await action(page, 'files', undefined, '#nav');
@@ -212,8 +213,9 @@ async function readArchive(page, key) {
 async function checkRatings(browser, url) {
   const ctx = await profile(browser, url);
   const page = await open(ctx, url, 'ready');
-  // Seven clinical items are triggered (2 sufficient, 3 after review). The 11
-  // unasked profile items are also pending review, giving 2/18 and 3/18.
+  // Seven triggered items and six remaining interview profile items.
+  // Eight provided registration fields stay out of this denominator.
+  // Original and reviewed shares are 2/13 and 3/13 respectively.
   const keys = () => page.locator('#nav [data-a="resumeRating"]').evaluateAll(rows => rows.map(row => row.dataset.v));
   const clear = async (accept=true) => {
     page.once('dialog', dialog => accept ? dialog.accept() : dialog.dismiss());
@@ -252,13 +254,13 @@ async function checkRatings(browser, url) {
   await saved(page);
   const second = (await keys()).find(k=>k!==first);
   assert(second);
-  await show(first, title, '11%');
+  await show(first, title, '15%');
   await action(page, 'phase', 'detail');
-  await show(second, copy.p.title, '17%');
+  await show(second, copy.p.title, '23%');
   assert.equal(await page.inputValue('#session'), copy.sid);
   await evaluationHome(page);
   await action(page, 'continueRating', undefined, '#app');
-  assert.match(await page.innerText('#app .stat.ok .snum'), /17%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /23%\s*3 \/ 13 项/);
   assert.equal((await keys()).length, 2, 'Returning to a record must not create another shortcut');
 
   await action(page, 'phase', 'data');
@@ -273,7 +275,7 @@ async function checkRatings(browser, url) {
   const batch = page.locator('#nav [data-a="resumeRating"]').filter({hasText:'批量练习一'});
   await batch.click();
   assert.match(await page.innerText('#session option:checked'), /批量练习一/);
-  assert.match(await page.innerText('#app .stat.ok .snum'), /11%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /15%\s*2 \/ 13 项/);
   assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(sessionStorage)), /模拟记录|纸巾|复核副本|批量练习/);
   await evaluationHome(page);
   await action(page, 'demo', undefined, '#app');
@@ -314,7 +316,7 @@ async function checkRatings(browser, url) {
   assert.equal(await page.locator('#nav input[data-rating]:checked').count(), 0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.setViewportSize({width:1440,height:960});
-  await show(first, title, '11%');
+  await show(first, title, '15%');
   await page.locator('#nav input[data-rating="'+first+'"]').check();
   await page.locator('#nav input[data-rating="'+second+'"]').check();
   await clear(false);
@@ -332,7 +334,7 @@ async function checkRatings(browser, url) {
   await action(page, 'phase', 'data');
   assert.equal(await page.locator('#dataList input[data-incl]:checked').count(), 3);
   await action(page, 'viewResult', copy.sid);
-  assert.match(await page.innerText('#app .stat.ok .snum'), /17%/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /23%\s*3 \/ 13 项/);
   assert.equal((await bundle(page)).sessions[0].manual.amount.note, note);
   await action(page, 'phase', 'data');
   const include = page.locator('#dataList input[data-incl="'+copy.sid+'"]');
@@ -439,6 +441,7 @@ async function checkStartup(browser,url) {
     assert(await page.isVisible('.case-item'));
     release();
     await action(page,'area','build','#nav');
+    await action(page,'area','evaluate','#nav');
     await action(page,'demo',undefined,'#app');
     await page.locator('#radar').waitFor();
     await action(page,'area','build','#nav');
@@ -496,7 +499,7 @@ async function checkNavigation(browser,url){
     await page.goto(url.href+slug);
     await at(slug,'#welcomeSearch');
     const cards=page.locator('.welcome-step');
-    assert.equal(await cards.count(),3);
+    assert.equal(await cards.count(),slug?3:0);
     for(const card of await cards.all()){
       await card.hover();
       assert(await card.evaluate(el=>[el,...el.querySelectorAll('*')].every(x=>!getComputedStyle(x).textDecorationLine.includes('underline'))));
@@ -683,7 +686,7 @@ async function check(browser, url) {
   let page = await open(ctx, url, 'ready');
   await openCOPD(page);
   // Explicitly switching to the historic trial should keep its scoring scope.
-  assert.equal(await page.locator('.summary-measures b').first().innerText(),'28');
+  assert.equal(await page.locator('.summary-measures b').first().innerText(),'31');
   await action(page,'preset');
   page.once('dialog',dialog=>dialog.accept());
   await action(page,'restore','trial','#pop');

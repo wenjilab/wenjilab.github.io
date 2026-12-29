@@ -13,17 +13,20 @@ const packet={version:'wenji-chart-1',model:'deepseek-v4.1-flash-1214',input:100
  line('B04.01','胸痛'),line('D04.01','父亲有高血压','family'),line('C01.02','曾患肺炎','past'),
  line('P02.01','体温37℃'),line('H01.01','胸闷'),line('H01.01','活动后气短3天'),
  line('A01.01','主诉'),line('H01.03','未出现的病历内容'),line('bad','胸闷')]};
-let blocked=false,polls=0;
+let blocked=false,polls=0,signedIn=false;
 async function route(r){
  const req=r.request(),url=new URL(req.url()),p=url.pathname;
  const reply=(json,status=200)=>r.fulfill({status,json});
  assert([site,mirror].includes(url.origin));
+ if(req.method()==='GET'&&url.origin===site&&p==='/admin')signedIn=true;
  if(req.method()==='GET'&&['/admin','/cases'].includes(p))return r.fulfill({path:path.join(dist,p,'index.html'),contentType:'text/html;charset=utf-8'});
  if(req.method()==='GET'&&/^\/data\/(?:index|catalog\.[0-9a-f]{16})\.json$/.test(p))return r.fulfill({path:path.join(dist,p),contentType:'application/json'});
  assert.equal(url.origin,site);
  assert.equal(req.method(),'POST');assert.equal(req.headers()['x-wenji'],'admin-v1');assert.equal(url.search,'');
  const data=req.postDataJSON();
  switch(p){
+  case '/_wenji/admin/metrics/ingest':return reply({ok:true});
+  case '/_wenji/admin/members/status':return reply(signedIn?account:{active:false});
   case '/_wenji/admin/status':return reply(account);
   case '/_wenji/admin/metrics/report':return reply({error:'模型测试'},404);
   case '/_wenji/admin/ai/status':assert.deepEqual(data,{});return reply(cfg);

@@ -103,7 +103,8 @@ if(process.argv.includes('--browser'))(async()=>{
    const data=req.postDataJSON();
    requests.push([p,data]);
    if(p.endsWith('/ai/status'))return r.fulfill({json:{enabled:true,configured:true,primary:models[2].id,secondary:models[1].id,review:true}});
-   if(p.endsWith('/admin/status'))return r.fulfill({json:{active:true,uid:'10001',role:'editor',name:'沙盒'}});
+   if(p.endsWith('/metrics/ingest'))return r.fulfill({json:{ok:true}});
+   if(p.endsWith('/admin/status')||p.endsWith('/members/status'))return r.fulfill({json:{active:true,uid:'10001',role:'editor',name:'沙盒'}});
    if(p.endsWith('/ai/run')){
     sent.push(data);
     return r.fulfill({json:sent.length===1?misattributed(data):reply(data)})

@@ -16,8 +16,11 @@ async function runTest(){
  for(const hostname of ['','home.wenjilab.com','wenjilab.com']){
   const {run,get,click}=boot(hostname);
   const home=get('app').innerHTML;
-  if(hostname==='wenjilab.com')assert(home.includes(link+' href="/admin">管理员维护</a>'));
-  else assert(!home.includes(link));
+  assert(!home.includes(link));
+  assert.match(home,/用户登录/);
+  assert(!home.includes('class="welcome-step"')&&!home.includes('data-a="continueRecent"'));
+  if(hostname==='wenjilab.com')assert(home.includes('data-a="userAccess"'));
+  else assert(home.includes('https://wenjilab.com/?signin=1'));
   await click('files');
   assert.doesNotMatch(get('pop').innerHTML,/data-a="adminPanel"|管理员维护/);
   await click('close');await click('nav','cases');
@@ -31,7 +34,7 @@ async function runTest(){
   await click('area','evaluate');
   assert(!get('app').innerHTML.includes(link));
   await click('area','build');
-  assert.equal(get('app').innerHTML.includes(link),hostname==='wenjilab.com')
+  assert(!get('app').innerHTML.includes(link));assert.match(get('app').innerHTML,/用户登录/)
  }
  const {run,get,click}=boot('wenjilab.com');
  run(`const origin=def(),oldName=publisherName(origin),forged={...copyObj(origin),version:nextCaseVersion(origin),publisher:'10001',receipt:'a'.repeat(64)};

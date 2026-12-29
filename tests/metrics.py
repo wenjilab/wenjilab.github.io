@@ -92,6 +92,77 @@ class Metrics(unittest.TestCase):
         self.send('end', 2, session='1'*32, seconds=0)
         self.assertEqual(self.read()['summary']['avgSeconds'], summ['seconds']/2)
 
+    def test_automatic_start_exit_and_identity(self):
+        def send(kind, seq, seconds, uid='', **kw):
+            data = event(kind, seq, automatic=True, seconds=seconds, **kw)
+            del data['consent']
+            with self.db:
+                return metrics.ingest(self.db, HEAD, data, uid)
+        send('start', 1, 0)
+        send('start', 1, 0)
+        r = self.read(verified=True, fullIp=True)
+        self.assertEqual((r['summary']['visits'], r['summary']['views'], r['summary']['seconds']), (1,1,0))
+        self.assertEqual(r['visits'][0]['ip'], HEAD['X-Real-IP'])
+        self.assertEqual(r['visits'][0]['method'], 'guest')
+        with self.assertRaises(app.Reject):
+            send('interview', 2, 1)
+        with self.assertRaises(app.Reject):
+            self.send('start', 1, automatic=True)
+        with self.assertRaises(app.Reject):
+            send('beat', 2, 1, username='PRIVATE')
+        self.now+=3
+        send('beat', 2, 2)
+        self.now+=12
+        send('beat', 3, 15, '10200')
+        send('beat', 2, 2)
+        r = self.read()
+        self.assertEqual((r['summary']['visitors'],r['summary']['seconds']), (1,15))
+        self.assertEqual((r['visits'][0]['uid'],r['visits'][0]['method']), ('10200','password'))
+        self.now+=5
+        send('end', 4, 20, '10200')
+        send('end', 4, 20, '10200')
+        r = self.read()
+        self.assertEqual((r['summary']['visits'],r['summary']['seconds']), (1,20))
+        # Background time is not included on resume.
+        self.now+=500
+        send('beat', 5, 30)
+        self.assertEqual(self.read()['summary']['seconds'],30)
+        # Immediate navigation can deliver an end before the start.
+        send('end', 2, 0, session='d'*32)
+        send('start', 1, 0, session='d'*32)
+        self.assertEqual(self.read()['summary']['views'],2)
+        self.assertEqual(self.read()['summary']['visits'],2)
+        self.assertEqual(self.read()['summary']['seconds'],30)
+        self.assertEqual(self.read()['summary']['interviews'],0)
+        self.assertNotIn('PRIVATE',''.join(self.db.iterdump()))
+
+    def test_member_login_limits_and_pages(self):
+        for i in range(114):
+            self.now+=1
+            uid = str(10200+i)
+            self.send(uid=uid, visitor=f'{i:032x}',session=f'{i:032x}')
+            with self.db:
+                metrics.login(self.db, HEAD, uid, 'password')
+        with self.assertRaises(app.Reject):
+            metrics.login(self.db, HEAD, '10199', 'password')
+        with self.assertRaises(app.Reject):
+            metrics.login(self.db, HEAD, '10200', 'github')
+        with self.assertRaises(app.Reject):
+            metrics.report(self.db, '10200','member',False,{})
+        a = self.read(verified=True,fullIp=True)
+        b = metrics.report(self.db,'10000','super',False,dict(page=2))
+        self.assertEqual(a['summary'],b['summary'])
+        for k in ['visits','logins']:
+            self.assertEqual(len(a[k]),100)
+            self.assertEqual(len(b[k]),14)
+            self.assertEqual([row['uid'] for row in a[k]+b[k]],list(map(str, range(10313,10199,-1))))
+            self.assertEqual(a[k][0]['ip'],HEAD['X-Real-IP'])
+            self.assertEqual(b[k][0]['ip'],'192.0.2.*')
+        self.now+=metrics.IP_LIFETIME
+        c = self.read(verified=True,fullIp=True)
+        for k in ['visits','logins']:
+            self.assertFalse(any(r['ip'] for r in c[k]))
+
     def test_calendar_boundary(self):
         self.now = metrics.midnight(NOW) - 8
         self.send()

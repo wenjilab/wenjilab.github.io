@@ -147,9 +147,9 @@ async function test(){
   await page.goto(mirror+'/');await show('.welcome');
   assert.equal(await page.locator('.maintenance-link').count(),0);
   assert.equal(history.length,prior);
-  await page.goto(origin+'/');await show('.maintenance-link');
-  assert.equal(await page.locator('.maintenance-link').count(),1);
-  await one('.maintenance-link').click();await show('#waUid');
+  await page.goto(origin+'/');await show('#wjUser');
+  assert.equal(await page.locator('.maintenance-link,.welcome-step').count(),0);
+  await ui('userAccess');await ui('memberAdmin');await show('#waUid');
   assert.equal(new URL(page.url()).pathname,'/admin');
   phase='editor login';
   const editor=await login('10001');
@@ -164,7 +164,7 @@ async function test(){
   await one('#recordName').fill(title);
   await one('#rawText').fill('护生：您今天哪里不舒服？\n患者：'+prompt+'。');
   await ui('addRecord');await show('#app .review-steps');
-  await ui('area','build');await ui('continueRecent');await show('#questions');
+  await ui('area','build');await ui('resumeEditing');await show('#questions');
   phase='editor round trip through dashboard';
   await ui('files');await ui('manageDashboard');await show('#wdReport .wd-stat');
   await admin('back');await show('#questions');
