@@ -11,7 +11,7 @@ BASE = Path(__file__).resolve().parent
 WORK = BASE / 'work'
 OUT = BASE / 'dist'
 MODULES = ('model', 'list_contract', 'contract', 'ingest', 'search', 'engine', 'profile', 'encounter', 'clinical_rules', 'clinical_general', 'clinical_med', 'clinical_surg', 'analysis', 'core', 'scan', 'specialties',
-           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'routes', 'versions', 'match', 'chart_import', 'paper', 'lists', 'ai_evidence', 'hybrid', 'ai_admin', 'groups', 'admin', 'metrics', 'scenario', 'actions')
+           'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'routes', 'versions', 'match', 'chart_import', 'paper', 'lists', 'ai_evidence', 'hybrid', 'ai_admin', 'groups', 'admin', 'metrics', 'scenario', 'members', 'actions')
 def read(name):
     return (WORK / name).read_text(encoding='utf-8')
 
@@ -109,7 +109,7 @@ def build():
     mark=read('mark.svg').strip()
     script=script.replace('/*WELCOME_ART*/',encode(read('welcome.svg'))).replace('/*BRAND_MARK*/',encode(mark))
     script=script.replace('/*BRAND_IMAGE*/',brand_image(mark)).replace('/*BRAND_COMPACT*/',brand_image(mark,True))
-    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile','academy','reading','authoring','outcomes','classroom','clinical','versions','workspace','chart_import','paper','eval_polish','checklist_polish','admin','lists','hybrid','metrics','groups','scenario'))
+    styles='\n'.join(read(n+'.css') for n in ('style','unified','medical','library','local','welcome','profile','academy','reading','authoring','outcomes','classroom','clinical','versions','workspace','chart_import','paper','eval_polish','checklist_polish','admin','lists','hybrid','metrics','groups','scenario','members'))
     # Inline the site illustration for both offline use and the no-external-requests policy.
     campus=base64.b64encode((WORK/'campus.webp').read_bytes()).decode('ascii')
     styles=':root{--campus:url("data:image/webp;base64,'+campus+'")}\n'+styles
