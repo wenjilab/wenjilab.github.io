@@ -61,7 +61,7 @@ class Accounts(unittest.TestCase):
         self.assertEqual(code,200,path)
         return out
 
-    def register(self,name='',cookie='',phone=PHONE,password=PASSWORD,code=200):
+    def register(self,name='学生甲',cookie='',phone=PHONE,password=PASSWORD,code=200):
         return self.call('members/register',dict(name=name,phone=phone,password=password),cookie,code)
 
     def status(self,cookie=''):
@@ -104,7 +104,9 @@ class Accounts(unittest.TestCase):
     def test_roles_sessions_days(self):
         self.assertEqual(self.status(),{'active':False})
         info,cookies = self.register('沈林')
-        self.assertEqual(info,dict(active=True,uid='10200',name='沈林',role='member',
+        uid = info['uid']
+        self.assertEqual(uid,'10200')
+        self.assertEqual(info,dict(active=True,uid=uid,name='沈林',role='member',
                                     verified=False,todayLogins=1))
         c = jar(cookies)
         self.assertEqual(self.status(c),info)
@@ -112,13 +114,15 @@ class Accounts(unittest.TestCase):
         for path in ['cms/draft','ai/status','metrics/report','password','read','save','history']:
             self.call(path,dict(uid='10000',role='super'),c,401)
         info,cookies = self.login('沈林',c)
+        self.assertEqual(info['uid'],uid)
         self.assertFalse(self.status(c)['active'])
         c = jar(cookies)
         self.assertEqual(info['todayLogins'],2)
         self.assertEqual(self.status(c),info)
         self.now+=10
         self.assertEqual(self.status(c)['todayLogins'],0)
-        info,cookies = self.login('10200',c)
+        info,cookies = self.login(uid,c)
+        self.assertEqual(info['uid'],uid)
         self.assertEqual(info['todayLogins'],1)
         self.assertEqual(info['name'],'沈林')
         self.now+=app.TTL
@@ -140,29 +144,54 @@ class Accounts(unittest.TestCase):
         self.assertTrue(self.status(jar((cookie,)))['active'])
 
     def test_credentials(self):
-        for name in ['HF','ｈＦ','管理员','root','ＡＤＭＩＮ','超级管理员']:
+        self.call('members/register',dict(phone=PHONE,password=PASSWORD),code=400)
+        for name in ['HF','ｈＦ',' 管理员 ','root','ＡＤＭＩＮ','超级管理员']:
             self.register(name=name,code=409)
-        for name in ['123456','汉'*25,'<script>','a/b','Ａ 你好','🇨🇳']:
+        for name in ['',None,' \t\u3000\n','10000','123456','汉'*25,'<script>','a/b','Ａ 你好','🇨🇳']:
             self.register(name=name,code=400)
         for password in ['a1234567','123456789','abcdefghi','汉字123456789','x1'+'z'*127]:
             self.register(password=password,code=400)
         for phone in ['12345678901','+86'+PHONE,'1390000000','',None]:
             self.register(phone=phone,code=400)
         first,_ = self.register('护士Amy')
-        self.register('护士ａｍｙ',code=409)
+        self.assertEqual(first['uid'],'10200')
+        for spelling in ['护士Amy','护士AMY','护士ａｍｙ',' 护士Amy\u3000']:
+            self.register(spelling,phone='13900000001',password=NEW,code=409)
         self.assertEqual(self.login('护士amy')[0]['uid'],first['uid'])
-        self.assertEqual(self.register('')[0]['uid'],'10201')
-        self.assertEqual(self.register('')[0]['uid'],'10202')
-        self.call('members/register',{'uid':'10000','role':'super','phone':PHONE,
+        self.assertEqual(self.login(first['uid'])[0]['name'],'护士Amy')
+        user,_ = self.call('members/register',{'uid':'10000','role':'super','phone':PHONE,
                   'password':PASSWORD,'active':True,'name':'自定义'})
+        self.assertEqual(user['uid'],'10201')
         self.assertEqual(self.login('自定义')[0]['role'],'member')
         self.call('members/login',headers={'Origin':'https://home.wenjilab.com'},code=403)
         self.call('members/register',headers={'X-Wenji':'missing'},code=403)
         self.call('members/register',dict(name='x'*2048),code=413)
 
+    def test_legacy_users_continue_sequence(self):
+        # 3.8.0 accepted both unnamed and named accounts. Use real verifier
+        # rows to check that registration cannot displace either account.
+        with closing(app.store()) as db, db:
+            members.prepare(db)
+            phone_key = members.tag(members.key(create=True),'mobile',PHONE)
+            for uid,name,alias in [(10200,'',None),(10201,'老用户Li','老用户li')]:
+                salt = secrets.token_bytes(24)
+                db.execute('INSERT INTO members VALUES(?,?,?,?,?,?,?)',
+                           (uid,name,alias,phone_key,salt,app.derive(PASSWORD,salt),self.now))
+        self.register(' 老用户ＬＩ ',code=409)
+        self.register(' ',code=400)
+        first,_ = self.register('新用户甲',password=NEW)
+        self.register('新用户甲',code=409)
+        second,_ = self.register('新用户乙',password=NEW)
+        self.assertEqual((first['uid'],second['uid']),('10202','10203'))
+        self.assertEqual(self.login('10200')[0]['name'],'')
+        self.assertEqual(self.login('10201')[0]['name'],'老用户Li')
+        self.assertEqual(self.login('老用户li')[0]['uid'],'10201')
+        self.assertEqual(self.login('新用户甲',password=NEW)[0]['uid'],'10202')
+        self.assertEqual(self.login('10202',password=NEW)[0]['name'],'新用户甲')
+
     def test_recovery(self):
         info,a = self.register('教研1')
-        _,b = self.login('10200')
+        _,b = self.login(info['uid'])
         self.assertNotEqual(a[1],b[1])
         self.assertEqual(self.reset('',code=400),self.reset(jar(a),phone='13900000001',code=400))
         self.reset(jar(a[:1]),code=400)   # session without the device
@@ -182,32 +211,32 @@ class Accounts(unittest.TestCase):
         self.reset(jar(c),code=400)
 
     def test_shared_number(self):
-        _,a = self.register('第一人')
-        _,b = self.register('第二人',cookie=jar(a))
+        first,a = self.register('第一人')
+        second,b = self.register('第二人',cookie=jar(a))
         self.reset(jar(a),code=400)
         self.reset(jar(b),code=409)
         self.reset(jar(b),uid='第一人')
         self.login('第一人',code=401)
         self.login('第二人')
         self.login('第一人',password=NEW)
-        self.assertEqual(self.status(jar(b))['uid'],'10201')
+        self.assertEqual(self.status(jar(b))['uid'],second['uid'])
         self.reset(jar(b))
         self.login('第二人',password=NEW)
         _,other = self.register('第三人')
-        self.reset(jar(other),uid='10200',code=400)
+        self.reset(jar(other),uid=first['uid'],code=400)
         self.assertTrue(self.status(jar(other))['active'])
 
     def test_limits(self):
-        _,cookies = self.register('教学班')
+        info,cookies = self.register('教学班')
         for n in range(6):
-            self.login('10200' if n%2 else '教学班',password='wrong',code=401)
+            self.login(info['uid'] if n%2 else '教学班',password='wrong',code=401)
         self.login('教学班',code=429)
         for _ in range(5):
             self.reset(jar(cookies),phone='13800000000',code=400)
         self.reset(jar(cookies),code=429)
         self.now+=900
         self.reset(jar(cookies))
-        self.login('10200',password=NEW)
+        self.login(info['uid'],password=NEW)
 
     def test_parallel(self):
         with ThreadPoolExecutor(max_workers=6) as pool:
@@ -219,6 +248,23 @@ class Accounts(unittest.TestCase):
             self.assertEqual(db.execute("SELECT COUNT(*) FROM member_devices").fetchone(),(15,))
             db.execute("DELETE FROM members WHERE uid=10214")
         self.assertEqual(self.register('新生末号')[0]['uid'],'10215')
+
+    def test_parallel_same_username(self):
+        def claim(name):
+            payload = json.dumps(dict(name=name,phone=PHONE,password=PASSWORD)).encode()
+            try:
+                info,_ = app.admin('members/register',HEADERS,payload)
+            except app.Reject as exc:
+                self.assertEqual(exc.code,409)
+                return None
+            return info['uid']
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            winners = list(filter(None,pool.map(claim,['小刘AB','小刘ａｂ',' 小刘Ab ']*4)))
+        self.assertEqual(winners,['10200'])
+        self.assertEqual(self.login('小刘ab')[0]['uid'],winners[0])
+        with closing(app.store()) as db:
+            self.assertEqual(db.execute('SELECT count(*) FROM members').fetchone(),(1,))
+        self.assertEqual(self.register('下一人')[0]['uid'],'10201')
 
     def test_no_secret_rotation_if_lost(self):
         self.register('新生')

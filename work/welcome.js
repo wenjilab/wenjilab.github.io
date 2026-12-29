@@ -198,8 +198,7 @@ function landing(rating,tools,actions){
  <div class="welcome-grid">${steps.map(([ic,label,detail],i)=>`<button class="welcome-step" ${act(rating?'ratingGuide':'guide',i)}>
  <span class="welcome-step-icon">${icon(ic)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
  </section>`:''}
- <div class="welcome-info">${icon('shield')}<span>${info}</span>${memberUI.primary?'<span class="wj-privacy">主站记录访问 IP、登录方式和前台停留时长，详见本地数据。</span>':''}
- </div>
+ <div class="welcome-info">${icon('shield')}<span>${info}</span></div>
  ${rating?'':homeClock.view()}
  </section>`
 }

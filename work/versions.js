@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.8.1','2026-12-29','注册用户名与账号登录',
+  '注册时须填写未被使用的用户名。账号从 10200 开始依次分配，登录时可使用用户名或账号。已有账号保持不变。精简首页底部文字。'],
  ['3.8.0','2026-12-29','个人账号与访问记录',
   '首页保留导入方案、课堂演示和用户登录。主站开放注册，可用账号或用户名登录，显示北京时间当日登录次数。在注册或登录过的浏览器可用注册手机号重置密码。主站访问时记录 IP 和页面可见时长，问诊原文仍在本机。'],
  ['3.7.0','2026-12-29','完整病史、分项查体与病历表头',

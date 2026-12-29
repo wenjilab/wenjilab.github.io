@@ -28,8 +28,7 @@ LOGIN_ERROR = '登录失败，请核对账号、用户名和密码。'
 RECOVERY_ERROR = '无法核验，请核对注册手机号并使用近 90 天内注册或登录过该账号的原浏览器。'
 TEMP_ERROR = '账号服务暂时不可用，请稍后再试。'
 LIMIT_ERROR = '操作过于频繁，请稍后再试。'
-# Split display spelling from the NFKC/case-folded lookup. Missing names
-# have a NULL alias, so multiple accounts can choose account-only login.
+# The nullable alias preserves accounts created without a name before 3.8.1.
 SCHEMA = (
     """CREATE TABLE IF NOT EXISTS members(
          uid INTEGER PRIMARY KEY AUTOINCREMENT CHECK(uid>=10200),
@@ -99,8 +98,9 @@ def administrator(value):
 
 def new_name(value):
     name = normalized(value)
-    check(not name or (re.fullmatch(r'[\u3400-\u9fffA-Za-z0-9_.-]{1,24}', name) and
-                       re.search(r'[\u3400-\u9fffA-Za-z]', name)), 400,
+    check(name, 400, '请填写用户名。')
+    check(re.fullmatch(r'[\u3400-\u9fffA-Za-z0-9_.-]{1,24}', name) and
+          re.search(r'[\u3400-\u9fffA-Za-z]', name), 400,
           '用户名最多 24 个字符，限中英文、数字、点、下划线和短横线，至少包含一个汉字或字母。')
     check(not administrator(name) and name.casefold() not in ('admin','administrator','root','超级管理员'),
           409, '此用户名不可用，请换一个。')
@@ -215,9 +215,9 @@ def dispatch(db, h, now, begin, path, data, uid, state):
     value = password(data.get('password'))
     if path == 'register':
         name = new_name(data.get('name', ''))
-        if name and lookup(db, name):
+        if lookup(db, name):
             db.commit()
-            raise Reject(409, '此用户名不可用，请换一个。')
+            raise Reject(409, '该用户名已被使用，请换一个。')
         mobile_digest = tag(key(create=True), 'mobile', number)
         salt = secrets.token_bytes(24)
         verifier = app.derive(value, salt)
@@ -227,7 +227,7 @@ def dispatch(db, h, now, begin, path, data, uid, state):
                             VALUES(CASE WHEN NOT EXISTS(
                                  SELECT 1 FROM sqlite_sequence WHERE name='members') THEN 10200 END,
                                  ?,?,?,?,?,?)''',
-                         (name,name.casefold() or None,mobile_digest,salt,verifier,now)).lastrowid
+                         (name,name.casefold(),mobile_digest,salt,verifier,now)).lastrowid
         return success(assigned)
 
     # A number is only a matching value, never proof of possession. Restrict

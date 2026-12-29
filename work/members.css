@@ -11,7 +11,6 @@
  .wj-user small{font-size:12px;color:#4a6781;font-variant-numeric:tabular-nums}
  #app .welcome-author .welcome-hero{min-height:clamp(423px,calc(100svh - 222px),930px)}
  #app .welcome-author .welcome-info{flex-wrap:wrap;margin:16px 0 7px;gap:4px 7px;font-size:12px;color:#536b7d}
- .wj-privacy{font-size:12px;color:#536b7d}
  #app .welcome-author .wj-greeting{z-index:1;max-width:min(100%,740px);text-align:center;font-size:14px;line-height:1.7;overflow-wrap:anywhere;color:#3c5e78;letter-spacing:.02em;margin:22px 0 0}
  #app .welcome-author .wj-greeting:empty{display:none}
  .wj-greeting strong{color:#16496c;font-weight:600;margin-right:.35em}
@@ -47,7 +46,6 @@
  #app .welcome-author .site-head .controls .enter-lecture span{display:inline}
  #app .welcome-author .site-head .controls .enter-lecture{width:auto}
  #app .welcome-author .welcome-info{font-size:11.5px;text-align:center;line-height:1.5}
- .wj-privacy{font-size:11.5px}
 }
 @media screen and (max-width:610px){
  #app .welcome-author .site-head .controls{gap:3px;flex-wrap:wrap;max-width:100%;margin-left:auto}

@@ -81,12 +81,12 @@ const memberUI=(()=>{
   const title=login?'用户登录':register?'注册账号':'找回密码';
   const content='<div id="wmForm" data-mode="'+mode+'">'+
    (login?field('Uid','账号或用户名','text','username','请输入账号或用户名',48,'autocapitalize="off" spellcheck="false"'):'')+
-   (register?field('Name','用户名 <small>选填</small>','text','username','留空时使用系统分配的账号',24,'spellcheck="false"'):'')+
+   (register?field('Name','用户名','text','username','请输入用户名',24,'required autocapitalize="off" spellcheck="false"'):'')+
    (phone?field('Phone',reset?'注册手机号':'手机号','tel','tel-national','请输入 11 位手机号',11,'inputmode="numeric"'):'')+
    (reset?'<div id="wmWhich" hidden>'+field('Uid','该手机号关联多个账号，请指定其中一个','text','username','账号或用户名',48)+'</div>':'')+
    field('Password',reset?'新密码':'密码','password',login?'current-password':'new-password',login?'请输入密码':'至少 9 位，含英文字母和数字')+
    (!login?field('Again',reset?'确认新密码':'确认密码','password','new-password','请再次输入密码'):'')+
-   (register?'<p class="wj-help">注册后自动分配账号。用户名可含中文、字母、数字、点、短横线和下划线，至少含一个汉字或字母。手机号用于找回密码。</p>':'')+
+   (register?'<p class="wj-help">用户名必填，不能与已有用户重名。注册成功后，系统从 10200 开始依次分配账号。用户名和账号都可用于登录。手机号用于找回密码。</p>':'')+
    (reset?'<p class="wj-help">请使用近 90 天内注册或登录过的浏览器。清除 Cookie、使用无痕模式或换设备后，无法仅凭手机号重置。管理员请通过 GitHub 验证。</p>':'')+
    (login?'<div class="wj-pair">'+small('注册账号','register')+small('忘记密码？','reset')+'</div>':'')+
    (register?'<label class="wj-consent"><input id="wmAgree" type="checkbox"><span>同意问迹（HF FENG）在腾讯云韩国首尔服务器处理账号、用户名、密码验证信息和手机号校验值，用于登录和找回密码。可联系 24984@qq.com 申请查询、更正或删除。</span></label>':'')+
@@ -107,10 +107,15 @@ const memberUI=(()=>{
  async function submit(){
   const form=$('wmForm');if(!form||sending)return;
   const mode=form.dataset.mode,login=mode==='login',register=mode==='register';
-  const uid=$('wmUid')?.value.trim()||'',name=$('wmName')?.value.trim()||'',phone=$('wmPhone')?.value.trim(),password=$('wmPassword').value;
+  const uid=$('wmUid')?.value.trim()||'',name=$('wmName')?.value.normalize('NFKC').trim()||'',phone=$('wmPhone')?.value.trim(),password=$('wmPassword').value;
   const submitButton=form.querySelector('.wj-submit');
   try{
    if(login&&(!uid||!password))throw Error('请填写账号或用户名和密码。');
+   if(register){
+    if(!name)throw Error('请填写用户名。');
+    if(!/^[\u3400-\u9fffA-Za-z0-9_.-]{1,24}$/.test(name)||!/[\u3400-\u9fffA-Za-z]/.test(name))
+     throw Error('用户名最多 24 个字符，限中英文、数字、点、下划线和短横线，至少包含一个汉字或字母。')
+   }
    if(!login){
     if(!/^1[3-9]\d{9}$/.test(phone))throw Error('请输入 11 位大陆手机号。');
     if([...password].length<9||!/[0-9]/.test(password)||!/[a-z]/i.test(password))throw Error('密码至少 9 位，需同时包含英文字母和数字。');
@@ -126,10 +131,11 @@ const memberUI=(()=>{
    }
    if(!res.active||!res.uid)throw Error('未能建立会话，请重试。');
    update(res,true);if($('wmForm')===form)shut();
-   if(register)modal('注册成功','<section id="wjMyAccount"><p>您的问迹账号</p><strong class="wj-uid">'+esc(res.uid)+'</strong><p class="wj-help">'+(res.name?'下次可用此账号或用户名登录。':'请保存账号，下次用此账号登录。')+'浏览器保留 90 天的找回凭证，共用设备退出后请清除本站 Cookie。</p></section>',btn('close','开始编制','check','primary'),'wj-auth');
+   if(register)modal('注册成功','<section id="wjMyAccount"><p>您的问迹账号</p><strong class="wj-uid">'+esc(res.uid)+'</strong><p class="wj-help">下次可用此账号或用户名「'+esc(res.name)+'」登录。浏览器保留 90 天的找回凭证，共用设备退出后请清除本站 Cookie。</p></section>',btn('close','开始编制','check','primary'),'wj-auth');
    else if(isAdmin(res))await adminUI.open(true,'overview')
   }catch(e){
    if($('wmForm')!==form)return;
+   if(register&&(!name||e.code===409||e.message?.includes('用户名')))$('wmName').focus();
    if(mode==='reset'&&e.code===409)$('wmWhich').hidden=false;
    message(e)
   }finally{sending=false;submitButton.disabled=false}
