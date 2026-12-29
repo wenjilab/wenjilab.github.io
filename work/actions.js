@@ -4,6 +4,11 @@ document.addEventListener('click',async e=>{
  try{
  switch(a){
  case 'nav':if(v==='docs')docTab='patient';if(v==='results'&&page!=='results'){analysisTab='charts';clearFilters()}goto(v);break;
+ case 'userAccess':memberUI.open();break;
+ case 'memberMode':memberUI.open(v);break;
+ case 'memberAdmin':shut();await adminUI.open(true,'overview');break;
+ case 'memberExit':await memberUI.logout();break;
+ case 'memberSubmit':await memberUI.submit();break;
  case 'present':classroom.toggle();break;
  case 'foldSide':classroom.fold();break;
  case 'scale':classroom.rescale(Number(v));break;

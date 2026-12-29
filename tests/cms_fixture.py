@@ -78,7 +78,7 @@ def handle(req):
     fields = BytesParser().parsebytes(header_blob)
     assert len(data) == int(fields['Content-Length']) and 'no-store' in fields['Cache-Control']
     return {'status': int(status.split()[1]), 'body': base64.b64encode(data).decode('ascii'),
-            'headers': {name: fields[name] for name in
+            'headers':  {name: '\n'.join(fields.get_all(name)) for name in
                         ('Content-Type', 'Set-Cookie', 'Cache-Control', 'X-Content-Type-Options') if name in fields}}
 
 

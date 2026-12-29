@@ -25,7 +25,7 @@ const fixture=({days,fullIp},blank)=>{
  return {days,fullIp,generatedAt:at,daily,summary,
   visits:blank?[]:[{at,last:at+44,route:'evaluate',views:1,seconds:44,ip,method:'guest',uid:''},
    {at,last:at,route:'cases',views:2,seconds:null,ip:null,method:'password',uid:'10001'}],
-  logins:blank?[]:[{at,uid:'10000',method:'github',ip}],
+  logins:blank?[]:[{at,uid:'10000',method:'github',ip},{at,uid:'10200',method:'password',ip}],
   interviews:blank?[]:[{at,turns:25,total:21,ok:12,partial:4,review:3,miss:2}],
   models:blank?[]:[{model,calls:summary.aiCalls,failed:summary.aiFailed,pending:summary.aiPending,cost:summary.aiCost,input:summary.aiInput,output:summary.aiOutput}],
   calls:blank?[]:[{at,model,uid:'10000',state:'done',input:2500,output:300,cost:0.001235},
@@ -46,7 +46,8 @@ const fixture=({days,fullIp},blank)=>{
      if(/^\/data\/(?:index|catalog\.[a-f0-9]{16})\.json$/.test(p))return route.fulfill({path:path.join(dist,p),contentType:'application/json'})
     }
     if(req.method()==='POST'&&req.headers()['x-wenji']==='admin-v1'){
-     if(p==='/_wenji/admin/status')return route.fulfill({json:user});
+     if(p==='/_wenji/admin/status'||p==='/_wenji/admin/members/status')return route.fulfill({json:user});
+     if(p==='/_wenji/admin/metrics/ingest')return route.fulfill({json:{ok:true}});
      if(p==='/_wenji/admin/metrics/report'){
       const data=req.postDataJSON();
       assert.deepEqual(Object.keys(data).sort(),['days','fullIp']);
@@ -81,7 +82,7 @@ const fixture=({days,fullIp},blank)=>{
   await el('.wd-column').hover();assert.equal(await el('.wd-tip').evaluate(e=>getComputedStyle(e).opacity),'1');
   await click('range','1');await ready();
   await go('visits');assert.deepEqual(reports.at(-1),{days:1,fullIp:false});
-  for(const field of ['问诊评价','访客','账号密码','GitHub 验证','192.0.2.*','44秒'])assert((await seen()).includes(field),field);
+  for(const field of ['问诊评价','访客','账号密码','GitHub 验证','192.0.2.*','44秒','前台停留','10200','成功登录','无需点击'])assert((await seen()).includes(field),field);
   await click('reveal');await ready();assert((await seen()).includes('192.0.2.58'));
   await click('mask');await ready();assert(!(await seen()).includes('192.0.2.58'));
   await click('reveal');await ready();

@@ -4,7 +4,10 @@ Offline: build with "python3 work/admin_upgrade.py pack /tmp/wenji.pyz" in the
 reviewed source tree. Transfer only that file. Verify its full SHA-256 before
 running "sudo /usr/bin/python3 -I -B /root/wenji.pyz upgrade-bundle SERVICE_DIGEST".
 Never execute an unverified helper or archive. The reviewed-commit upgrade path
-also remains available. Neither path provisions users or enables paid models.
+also remains available. Use 'upgrade-current COMMIT_SHA SERVICE_DIGEST' on the
+existing production host. It requires the previously approved proxy and cleanup
+configuration and does not modify either. No path provisions users or enables
+paid models. Keep the existing state directory, including member.key, in place.
 """
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
@@ -25,7 +28,7 @@ import time
 from urllib.request import HTTPRedirectHandler, build_opener
 import zipfile
 
-FILES = ('admin_service.py', 'admin_ai.py', 'admin_metrics.py', 'admin_excel.py', 'admin_cms.py', 'admin_master.json',
+FILES = ('admin_service.py', 'admin_members.py', 'admin_ai.py', 'admin_metrics.py', 'admin_excel.py', 'admin_cms.py', 'admin_master.json',
          'admin_check.js', 'contract.js', 'model.js', 'list_contract.js')
 APP = Path('/opt/wenjiadmin')
 STATE = Path('/var/lib/wenjiadmin')
@@ -203,7 +206,7 @@ def backup(root,live,snapshot):
         for (name,) in tables:
             need(re.fullmatch('metric_[a-z_]+',name),'Unexpected metrics table')
             clean.execute('DROP TABLE '+name)
-        for name in ('ai_test_grants','ai_test_inputs'):
+        for name in ('ai_test_grants','ai_test_inputs','member_devices','member_rate','sessions'):
             clean.execute('DROP TABLE IF EXISTS '+name)
         clean.commit()
         clean.execute('VACUUM')
@@ -213,14 +216,14 @@ def backup(root,live,snapshot):
     print('Verified backup without visitor metrics',root,flush=True)
 
 
-def restore(root,info,snapshot):
+def restore(root,info,snapshot,*,current=False):
     for name in FILES:
         source=root/'code'/name
         if source.is_file():
             replace(APP/name,source.read_bytes(),stat.S_IMODE(source.stat().st_mode))
         else:
             (APP/name).unlink(missing_ok=True)
-    for path in (INCLUDE,CRON):
+    for path in (() if current else (INCLUDE,CRON)):
         source=root/path.name
         if source.is_file():
             replace(path,source.read_bytes(),stat.S_IMODE(source.stat().st_mode))
@@ -239,7 +242,7 @@ PREPARE = """
 from contextlib import closing
 import os
 os.umask(0o077)
-import admin_service as svc, admin_excel, admin_cms, admin_ai, admin_metrics, defusedxml
+import admin_service as svc, admin_excel, admin_cms, admin_ai, admin_metrics, admin_members, defusedxml
 if len(admin_excel.CODES)!=395 or not callable(admin_cms.handle):
     raise RuntimeError('Content service contract mismatch')
 catalog=admin_cms.public()
@@ -250,6 +253,7 @@ with closing(svc.store()) as db, db:
     ready={row[0] for row in db.execute('SELECT uid FROM accounts WHERE length(salt)=24 AND length(verifier)=64')}
     if not set(svc.ACCOUNTS).issubset(ready):
         raise RuntimeError('Missing existing account')
+    admin_members.prepare(db)
     admin_cms.prepare(db)
     admin_ai.tables(db)
     admin_metrics.prune(db)
@@ -267,17 +271,33 @@ def protected(db):
     return accounts,settings
 
 
+def verify_members(snapshot,db):
+    # Check all pre-existing profiles in bounded memory, never log personal data.
+    if not snapshot.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='members'").fetchone():
+        return
+    sql='SELECT uid,name,alias,phone_key,salt,verifier,created_at FROM members ORDER BY uid'
+    before,after=snapshot.execute(sql),db.execute(sql)
+    while True:
+        rows=before.fetchmany(100)
+        need(rows==after.fetchmany(100),'Membership records changed during migration')
+        if not rows:
+            break
+    seq="SELECT seq FROM sqlite_sequence WHERE name='members'"
+    need(snapshot.execute(seq).fetchone()==db.execute(seq).fetchone(),'Account sequence changed')
+
+
 def verify_preserved(snapshot):
     accounts,settings=protected(snapshot)
     with closing(sqlite3.connect("file:"+str(DATABASE)+"?mode=ro",uri=True)) as db:
         live,current=protected(db)
+        verify_members(snapshot,db)
         need(accounts==live and current is not None and
              (settings==current if settings else current[1]==0),
              'Account or AI configuration mismatch')
 
 
 def probe():
-    for path,status in (('status','200'),('metrics/report','401'),('ai/status','401')):
+    for path,status in (('status','200'),('members/status','200'),('metrics/report','401'),('ai/status','401')):
         raw=capture('curl','-q','--silent','--show-error','--max-time','20',
                     '--noproxy','*','--resolve','wenjilab.com:443:127.0.0.1',
                     '-H','Origin: https://wenjilab.com','-H','X-Wenji: admin-v1',
@@ -289,6 +309,8 @@ def probe():
         if path=='status':
             need(result.get('active') is False and result.get('initial') is False
                  and result.get('password') is True and 'uid' not in result,'Unexpected anonymous status')
+        elif path=='members/status':
+            need(result=={'active':False},'Unexpected anonymous membership status')
         else:
             need(set(result)=={'error'},'Unexpected anonymous response body for '+path)
         print('Anonymous HTTPS',path,status,flush=True)
@@ -300,7 +322,7 @@ def reload_nginx():
     time.sleep(1)
 
 
-def upgrade(ref,expected):
+def upgrade(ref,expected,*,current=False):
     files=source_files(ref,expected) if ref else bundle_files(sys.argv[0],expected)
     print('Reviewed files verified',ref or 'offline',flush=True)
     live=preflight()
@@ -318,13 +340,16 @@ def upgrade(ref,expected):
     try:
         fcntl.flock(fd,fcntl.LOCK_EX | fcntl.LOCK_NB)
         with closing(sqlite3.connect(':memory:')) as snapshot:
-            deploy(live,files,original,updated,snapshot)
+            deploy(live,files,original,updated,snapshot,current=current)
     finally:
         os.close(fd)
 
 
-def deploy(live,files,original,updated,snapshot):
-    root=BACKUPS/time.strftime('%Y%m%dT%H%M%SZ-v36',time.gmtime())
+def deploy(live,files,original,updated,snapshot,*,current=False):
+    if current:
+        need(original==updated and CRON.is_file() and CRON.read_bytes()==SCHEDULE,
+             'Existing proxy and cleanup schedule required. No changes made.')
+    root=BACKUPS/time.strftime('%Y%m%dT%H%M%SZ-v38',time.gmtime())
     info=DATABASE.stat()
     backed_up=False
     try:
@@ -345,14 +370,14 @@ def deploy(live,files,original,updated,snapshot):
             reload_nginx()
         run('systemctl','start',SOCKET)
         probe()
-        if not CRON.exists() or CRON.read_bytes()!=SCHEDULE:
+        if not current and (not CRON.exists() or CRON.read_bytes()!=SCHEDULE):
             replace(CRON,SCHEDULE)
     except BaseException:
         print('Upgrade failed. Restoring previous service.',flush=True)
         try:
             if backed_up:
                 run('systemctl','stop',SOCKET,SERVICE)
-                restore(root,info,snapshot)
+                restore(root,info,snapshot,current=current)
         finally:
             run('systemctl','start',SOCKET)
         if backed_up and updated!=original:
@@ -368,9 +393,9 @@ if __name__=='__main__':
         print('Service',digest({name:(path.parent/name).read_bytes() for name in FILES}))
     elif len(sys.argv)==3 and sys.argv[1]=='pack':
         pack(Path(sys.argv[2]))
-    elif len(sys.argv)==4 and sys.argv[1]=='upgrade':
-        upgrade(sys.argv[2],sys.argv[3])
+    elif len(sys.argv)==4 and sys.argv[1] in ('upgrade','upgrade-current'):
+        upgrade(sys.argv[2],sys.argv[3],current=sys.argv[1]=='upgrade-current')
     elif len(sys.argv)==3 and sys.argv[1]=='upgrade-bundle':
         upgrade(None,sys.argv[2])
     else:
-        raise SystemExit('Usage: admin_upgrade.py digests | pack FILE.pyz | upgrade COMMIT_SHA SERVICE_DIGEST | upgrade-bundle SERVICE_DIGEST')
+        raise SystemExit('Usage: admin_upgrade.py digests | pack FILE.pyz | upgrade-current COMMIT_SHA SERVICE_DIGEST | upgrade COMMIT_SHA SERVICE_DIGEST | upgrade-bundle SERVICE_DIGEST')

@@ -1,16 +1,12 @@
-.welcome-info .visit-link{background:transparent;border:0;font:inherit;cursor:pointer;color:#285d7e}
+#pop .visit-link{background:transparent;border:0;font:inherit;cursor:pointer;color:#285d7e}
 #pop .visit-opt{display:flex;gap:12px;align-items:flex-start;margin:14px 0;padding:14px;border:1px solid #d2e1ed;border-radius:12px;background:#f6f9fc;font-weight:400;line-height:1.75}
 #pop .visit-opt input{margin-top:5px;flex:none;accent-color:#275c85}
 #pop .visit-opt b{display:block;color:#193e60}
 #pop .visit-opt:has(input:disabled){color:#596c7f;background:#f8f9fb}
 #pop .visit-note{font-size:.93em;line-height:1.7;color:#445c71}
 @media print{#visitChoice{display:none}}
-.welcome-info .visit-link{display:inline-flex;flex:none;align-items:center;min-height:32px;padding:4px 8px;border-radius:6px}
-.welcome-info .visit-link:is(:hover,:focus-visible){background:#e6eef5;color:#153d65}
-@media(max-width:840px){
- .welcome-info:has(.visit-link){display:grid;grid-template-columns:16px minmax(0,auto);row-gap:4px}
- .welcome-info .visit-link{grid-column:1/-1;justify-self:center}
-}
+#pop .visit-link{display:inline-flex;flex:none;align-items:center;min-height:38px;padding:6px 12px;border-radius:8px;border:1px solid #c9dce9}
+#pop .visit-link:is(:hover,:focus-visible){background:#e6eef5;color:#153d65}
 #visitQueue{position:fixed;z-index:140;right:18px;bottom:18px;max-width:calc(100vw - 36px);border-radius:12px;border:1px solid #c8dce9;background:#ecf5fb;color:#164d76;padding:10px 16px;font:inherit;font-size:14px;box-shadow:0 3px 12px #163e6412;cursor:pointer}
 #visitQueue[hidden],body.wa-open #visitQueue{display:none}
 @media print{#visitQueue{display:none}}

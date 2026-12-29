@@ -1,7 +1,7 @@
 """Offline upgrade simulations. No root, network, installed services or live data."""
 from contextlib import closing, redirect_stdout
 from importlib.util import find_spec
-from io import StringIO
+from io import BytesIO, StringIO
 from pathlib import Path
 from unittest.mock import patch
 import sqlite3
@@ -48,6 +48,7 @@ class UpgradeTest(unittest.TestCase):
 
     def test_bundle(self):
         self.assertEqual(u.FILES,installer.SERVICE_FILES)
+        self.assertIn('admin_members.py',u.FILES)
         self.assertEqual(u.SCHEDULE,installer.SCHEDULE)
         self.assertIn(b' wenjiadmin /usr/bin/python3 -E -s -B /opt/wenjiadmin/admin_metrics.py prune\n',u.SCHEDULE)
         target=self.root/'test.pyz'
@@ -63,6 +64,21 @@ class UpgradeTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             u.bundle_files(target,expected)
 
+    def test_pinned_commit(self):
+        ref='1'*40
+        prefix='https://raw.githubusercontent.com/wenjilab/wenjilab.github.io/'+ref+'/work/'
+        def source(url,timeout):
+            self.assertTrue(url.startswith(prefix))
+            return BytesIO(self.files[url[len(prefix):]])
+        with patch.object(u,'build_opener') as opener:
+            opener.return_value.open.side_effect=source
+            expected=u.digest(self.files)
+            self.assertEqual(u.source_files(ref,expected),self.files)
+            with self.assertRaises(RuntimeError):
+                u.source_files(ref,'0'*64)
+            with self.assertRaises(RuntimeError):
+                u.source_files('main',expected)
+
     def test_proxy(self):
         self.assertEqual(u.with_client_ip(self.old),self.config)
         self.assertEqual(u.with_client_ip(self.config),self.config)
@@ -74,12 +90,13 @@ class UpgradeTest(unittest.TestCase):
 
     def test_anonymous(self):
         replies=['{"active":false,"password":true,"initial":false}\n200',
+                 '{"active":false}\n200',
                  '{"error":"denied"}\n401','{"error":"denied"}\n401']
         with patch.object(u,'capture',side_effect=replies) as requests:
             u.probe()
             self.assertEqual([a.args[-1].split('/admin/')[1] for a in requests.call_args_list],
-                             ['status','metrics/report','ai/status'])
-        for i in range(3):
+                             ['status','members/status','metrics/report','ai/status'])
+        for i in range(len(replies)):
             bad=replies.copy()
             bad[i]='{"active":true}\n200'
             with patch.object(u,'capture',side_effect=bad),self.assertRaises(RuntimeError):
@@ -122,6 +139,60 @@ class UpgradeTest(unittest.TestCase):
             self.assertEqual(u.protected(db)[1][1],0)
         self.check_backup()
 
+    def test_existing_no_proxy_or_schedule_changes(self):
+        u.INCLUDE.write_bytes(self.config)
+        u.CRON.write_bytes(u.SCHEDULE)
+        watched=[u.INCLUDE,u.CRON]
+        before=[p.stat().st_ino for p in watched]
+        with patch.object(u,'run',side_effect=self.fake_prepare) as calls, \
+                patch.object(u,'probe'),closing(sqlite3.connect(':memory:')) as snapshot:
+            u.deploy(str(self.live),self.files,self.config,self.config,snapshot,current=True)
+            self.assertFalse(any('nginx' in c.args for c in calls.call_args_list))
+        self.assertEqual(before,[p.stat().st_ino for p in watched])
+        self.assertTrue((u.APP/'admin_members.py').exists())
+        with closing(sqlite3.connect(u.DATABASE)) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM members').fetchone(),(0,))
+
+    def test_existing_rejects_proxy_or_schedule_change(self):
+        with patch.object(u,'run') as run,closing(sqlite3.connect(':memory:')) as snapshot:
+            with self.assertRaises(RuntimeError):
+                u.deploy(str(self.live),self.files,self.old,self.config,snapshot,current=True)
+            with self.assertRaises(RuntimeError):
+                u.deploy(str(self.live),self.files,self.old,self.old,snapshot,current=True)
+            run.assert_not_called()
+
+    def test_backup_confidentiality_and_members(self):
+        with closing(sqlite3.connect(u.DATABASE)) as db,db:
+            db.executescript("""
+                CREATE TABLE members(uid INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, alias TEXT,
+                    phone_key BLOB, salt BLOB, verifier BLOB, created_at INTEGER);
+                INSERT INTO members VALUES(10200,'示例','sample',zeroblob(32),zeroblob(24),
+                    zeroblob(64),1);
+                CREATE TABLE member_devices(uid INTEGER,device TEXT,expires INTEGER,PRIMARY KEY(uid,device));
+                INSERT INTO member_devices VALUES(10200,'tempDevice',9999999);
+                CREATE TABLE member_rate(source TEXT);
+                INSERT INTO member_rate VALUES('tempRate');
+                CREATE TABLE sessions(code TEXT);
+                INSERT INTO sessions VALUES('temporarySession');
+            """)
+        saved=u.BACKUPS/'privacy-test'
+        with closing(sqlite3.connect(':memory:')) as snapshot:
+            u.backup(saved,self.live,snapshot)
+            target=saved/u.DATABASE.name
+            raw=target.read_bytes()
+            for value in (b'tempDevice',b'tempRate',b'temporarySession',b'192.0.2.88'):
+                self.assertNotIn(value,raw)
+            with closing(sqlite3.connect(target)) as db:
+                u.verify_members(snapshot,db)
+                db.execute('UPDATE members SET created_at=2')
+                with self.assertRaises(RuntimeError):
+                    u.verify_members(snapshot,db)
+                db.rollback()
+                db.execute("UPDATE sqlite_sequence SET seq=seq+1 WHERE name='members'")
+                with self.assertRaises(RuntimeError):
+                    u.verify_members(snapshot,db)
+            self.assertEqual(snapshot.execute('SELECT code FROM sessions').fetchone(),('temporarySession',))
+
     def test_failure_rollback(self):
         u.CRON.write_bytes(u.SCHEDULE)
         with closing(sqlite3.connect(u.DATABASE)) as db,db:
@@ -135,6 +206,7 @@ class UpgradeTest(unittest.TestCase):
         self.assertEqual(u.CRON.read_bytes(),u.SCHEDULE)
         self.assertEqual((u.APP/'admin_service.py').read_text(),'# prior service')
         self.assertFalse((u.APP/'admin_metrics.py').exists())
+        self.assertFalse((u.APP/'admin_members.py').exists())
         with closing(sqlite3.connect(u.DATABASE)) as db:
             self.assertEqual(u.protected(db),before)
             self.assertEqual(db.execute('SELECT ip FROM metric_logins').fetchone(),('192.0.2.88',))

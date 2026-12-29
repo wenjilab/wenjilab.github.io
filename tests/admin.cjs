@@ -28,9 +28,11 @@ async function test(){
    if(req.method()==='GET'&&/^\/data\/(?:index|catalog\.[a-f0-9]{16})\.json$/.test(p))return route.fulfill({path:path.join(root,p),contentType:'application/json'});
    if(url.origin!==source||!p.startsWith('/_wenji/admin/')){failures.push('Unexpected '+p);return route.abort()}
    const endpoint=p.split('/').at(-1),body=req.postData()||'{}',data=JSON.parse(body);
-   paths.push(endpoint);
    check(req.method()==='POST'&&req.headers()['x-wenji']==='admin-v1','admin request header');
    check(!url.search&&!url.hash&&!body.includes(answer)&&!body.includes(transcript)&&!/(?:sessions|caseSnapshot|rawText|judgeNote)/.test(body),'private material in API request to '+endpoint);
+   if(p==='/_wenji/admin/metrics/ingest')return reply({ok:true});
+   paths.push(endpoint);
+   if(p==='/_wenji/admin/members/status')return reply(active?{active,verified,uid:'10000',name:'管理员',role:'super',todayLogins:1}:{active:false});
    if(endpoint==='status'){
     if(approved){approved=false;verified=active=true}
     return reply({active,password,verified,...(active?{uid:'10000',name:'管理员',role:'super'}:{})})

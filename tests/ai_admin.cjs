@@ -22,6 +22,8 @@ async function mock(route){
  assert.equal(req.headers()['x-wenji'],'admin-v1');
  assert.equal(url.search,'');
  const data=req.postDataJSON();
+ if(p==='/_wenji/admin/metrics/ingest')return reply({ok:true});
+ if(p==='/_wenji/admin/members/status'){if(sessionWait)await sessionWait;return reply(account)}
  if(p==='/_wenji/admin/status'){sessionRequests++;if(sessionWait)await sessionWait;return reply(account)}
  if(p==='/_wenji/admin/metrics/report')return reply({error:'报表服务暂未上线'},404);
  assert(p.startsWith('/_wenji/admin/ai/'),p);

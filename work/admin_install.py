@@ -16,7 +16,7 @@ import tempfile
 import time
 from urllib.request import urlopen
 
-SERVICE_FILES = ('admin_service.py', 'admin_ai.py', 'admin_metrics.py', 'admin_excel.py', 'admin_cms.py', 'admin_master.json',
+SERVICE_FILES = ('admin_service.py', 'admin_members.py', 'admin_ai.py', 'admin_metrics.py', 'admin_excel.py', 'admin_cms.py', 'admin_master.json',
                  'admin_check.js', 'contract.js', 'model.js', 'list_contract.js')
 CRON = Path('/etc/cron.d/wenji-metrics')
 PRUNE = ['/usr/bin/python3','-E','-s','-B','/opt/wenjiadmin/admin_metrics.py','prune']
@@ -218,9 +218,10 @@ def install(ref,digests,live):
              '''import os
 os.umask(0o077)
 from contextlib import closing
-import admin_excel, admin_service, admin_ai, admin_metrics, admin_cms, defusedxml
+import admin_excel, admin_service, admin_ai, admin_metrics, admin_cms, admin_members, defusedxml
 assert len(admin_excel.CODES)==395
 with closing(admin_service.store()) as db, db:
+    admin_members.prepare(db)
     admin_cms.prepare(db)
     admin_ai.tables(db)
     admin_metrics.prune(db)
@@ -232,6 +233,7 @@ with closing(admin_service.store()) as db, db:
         call('systemctl','reload','nginx')
         time.sleep(1)
         probe('admin/status','{}',200)
+        probe('admin/members/status','{}',200)
         probe('admin/read','{}',401)
         probe('admin/metrics/report','{}',401)
         probe('admin/ai/status','{}',401)

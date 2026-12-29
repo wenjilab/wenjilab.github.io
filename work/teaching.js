@@ -11,8 +11,8 @@ const classroom=(()=>{
  let active=false,collapsed=false,scale=1,hadFull=false;
  const levels=[1,1.13,1.25,1.4];
  const sideButton=()=>'<button class="iconbtn fold-side" '+act('foldSide')+' aria-controls="nav" aria-expanded="'+(!collapsed)+'" title="'+(collapsed?'展开侧栏':'收起侧栏')+'" aria-label="'+(collapsed?'展开侧栏':'收起侧栏')+'">'+icon('panelToggle')+'</button>';
- const buttons=()=>'<span class="display-tools">'+
-  '<button class="btn enter-lecture" '+act('present')+' aria-label="课堂演示" title="进入课堂演示，收起侧栏并放大内容">'+icon('lecture')+'<span>课堂演示</span></button>'+ib('full','切换全屏','expand')+'</span>';
+ const buttons=(compact=false)=>'<span class="display-tools">'+
+  '<button class="btn enter-lecture" '+act('present')+' aria-label="课堂演示" title="进入课堂演示，收起侧栏并放大内容">'+icon('lecture')+'<span>课堂演示</span></button>'+(compact?'':ib('full','切换全屏','expand'))+'</span>';
  function fontScale(){
   const v=levels[scale];
   document.body.style.setProperty('--read-scale',String(v));

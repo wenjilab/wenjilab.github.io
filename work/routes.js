@@ -139,7 +139,7 @@ const routes=(()=>{
   window.addEventListener('pagehide',leave);
   window.addEventListener('popstate',()=>visit());
   window.addEventListener('hashchange',()=>visit());
-  visit(true,item);
+  visit(true,item);memberUI.start();
   welcomeIntro.ready()
  }
  return {start,sync}

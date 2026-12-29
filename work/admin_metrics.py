@@ -1,9 +1,9 @@
-"""Opt-in counters, minimal login audit and teaching-service usage for Wenji.
+"""Page timing, login audit and opt-in assessment counts for Wenji.
 
 The HTTP handler enforces TLS origin, JSON format and the custom header. The
 reverse proxy MUST replace X-Real-IP with $remote_addr, never forward an
-incoming address. Visitor identifiers are random client secrets. No URL, case,
-student identifier, text, diagnosis, cookie or question content is recorded.
+incoming address. Authenticated access can reference an internal account ID.
+No names, URLs, phone numbers, cases, cookie values or transcripts are stored.
 All timestamps come from the server. Functions run in the caller's transaction.
 """
 import datetime as dt
@@ -28,7 +28,7 @@ ROUTES = ('home', 'cases', 'evaluate', 'admin', 'other')
 CATEGORIES = ('ok', 'partial', 'review', 'miss')
 COUNTS = ('turns', 'total', *CATEGORIES)
 EVENTS = ('start', 'view', 'beat', 'end', 'interview')
-EVENT_FIELDS = {'event', 'visitor', 'session', 'route', 'consent', 'seq'}
+EVENT_FIELDS = {'event', 'visitor', 'session', 'route', 'seq'}
 SUMMARY_FIELDS = {'id', *COUNTS}
 MORE_FIELDS = {'revision', 'stage', 'test', 'general', 'unknown', 'absent'}
 PAGE_SIZE = 100
@@ -46,6 +46,7 @@ SQL = (
     'CREATE INDEX IF NOT EXISTS mv_owner ON metric_visits(visitor)',
     'CREATE TABLE IF NOT EXISTS metric_logins(at INTEGER,uid TEXT,method TEXT,ip TEXT)',
     'CREATE INDEX IF NOT EXISTS ml_at ON metric_logins(at)',
+    'CREATE INDEX IF NOT EXISTS ml_uid_at ON metric_logins(uid,at)',
     'CREATE INDEX IF NOT EXISTS ml_ip ON metric_logins(at) WHERE ip IS NOT NULL',
     # No foreign key, token or IP in common with visit rows. The deletion
     # token here is derived separately and is never sent to the dashboard.
@@ -127,9 +128,14 @@ def prune(db, now=None):
     db.execute('DELETE FROM metric_revoked WHERE expires<=?', (now,))
 
 
+def member(uid):
+    return isinstance(uid, str) and re.fullmatch('[1-9][0-9]{4,18}', uid) and int(uid) >= 10200
+
+
 def login(db, h, uid, method):
-    """Successful administrator login audit only, not a volunteer visit."""
-    check(uid in app.ACCOUNTS and method in ('password', 'github'))
+    """Successful sign-ins are counted independently of anonymous page activity."""
+    check((uid in app.ACCOUNTS and method in ('password', 'github')) or
+          (member(uid) and method == 'password'))
     now = int(time.time())
     prune(db, now)
     db.execute('INSERT INTO metric_logins VALUES(?,?,?,?)', (now, uid, method, address(h)))
@@ -154,16 +160,19 @@ def number(value, minimum, maximum):
 
 
 def validate(data):
-    message = '仅接受已同意的匿名统计字段。'
+    message = '访问或问诊统计字段不合法。'
     check(isinstance(data, dict) and identifier(data.get('visitor')), 400, message)
     kind = data.get('event')
     if kind == 'forget':
         check(set(data) == {'event', 'visitor'}, 400, message)
         return
-    check(kind in EVENTS and data.get('consent') is True and identifier(data.get('session'))
+    # Automatic page timing never implies consent to share an assessment.
+    basis = 'automatic' if 'automatic' in data else 'consent'
+    check(kind in EVENTS and data.get(basis) is True and identifier(data.get('session'))
+          and (kind != 'interview' or basis == 'consent')
           and data.get('route') in ROUTES and number(data.get('seq'), 1, 2**31-1),
           400, message)
-    fields = EVENT_FIELDS.copy()
+    fields = EVENT_FIELDS | {basis}
     if kind == 'start' and 'test' in data:
         fields.add('test')
         check(type(data['test']) is bool, 400, message)
@@ -223,7 +232,7 @@ def interview(db, raw, owner, item, now):
 
 
 def ingest(db, h, data, uid='', verified=False):
-    """Record counters only. Sessions are unrelated to login cookies."""
+    """Record only allowlisted counters and the server-verified account ID."""
     check(h.get('Origin') == app.DOMAIN and h.get('X-Wenji') == 'admin-v1')
     validate(data)
     now = int(time.time())
@@ -255,29 +264,34 @@ def ingest(db, h, data, uid='', verified=False):
     else:
         rate(db, now, visitor, 90)
     sid = digest('tab:' + data['session'] + ':' + raw)
-    previous = db.execute('''SELECT day,seq,sample_at,reported FROM metric_visits
+    previous = db.execute('''SELECT day,seq,sample_at,reported,at,seconds FROM metric_visits
                      WHERE sid=? ORDER BY day DESC LIMIT 1''', (sid,)).fetchone()
     seq, route = data['seq'], data['route']
     if kind == 'interview':
-        check(previous is not None, 409, '缺少已同意的访问记录。')
+        check(previous is not None, 409, '尚未收到关联访问记录。')
         return interview(db, raw, owner, data['summary'], now)
     if previous and (kind == 'start' or seq <= previous[1]):
         return {'ok': True}
-    if not previous and kind not in ('start', 'view'):
-        return {'ok': True}
+    # An immediate pagehide can reach the server before the start. Count
+    # one visit in either order, crediting no unverified time in that case.
     if kind == 'start' and data.get('test'):
         db.execute('INSERT OR IGNORE INTO metric_test_visits VALUES(?)',(sid,))
-    if uid not in app.ACCOUNTS:
+    if uid not in app.ACCOUNTS and not member(uid):
         uid = ''
-    method = ('github' if verified else 'password') if uid else 'guest'
-    view = int(kind in ('start', 'view'))
+    method = ('github' if verified and uid in app.ACCOUNTS else 'password') if uid else 'guest'
+    view = int(not previous or kind in ('start', 'view'))
     sample_at, reported = (previous[2], previous[3]) if previous else (now, 0)
-    seconds = None
-    # Only elapsed time between timed samples can count. New tab loads and
-    # silent disconnects have unknown duration until a timed sample arrives.
+    # New clients explicitly report a zero baseline. Historical clients
+    # without any timing sample retain the original 'unknown' duration.
+    seconds = 0 if not previous and 'seconds' in data else None
     if 'seconds' in data and previous:
         elapsed = max(0, now-sample_at)
-        seconds = min(max(0, data['seconds']-reported), elapsed, MAX_HEARTBEAT)
+        delta = max(0, data['seconds']-reported)
+        # Client and server clocks round seconds at different boundaries.
+        # Recover at most one lost second without exceeding server wall time.
+        if delta == elapsed + 1 and previous[0] == day:
+            elapsed = min(delta, max(0, now - previous[4] - (previous[5] or 0)))
+        seconds = min(delta, elapsed, MAX_HEARTBEAT)
         sample_at, reported = now, max(data['seconds'], reported)
         if previous[0] < day:
             before = max(seconds-(now-day), 0)
@@ -445,7 +459,7 @@ def report(db, uid, role, verified, data):
         ) SELECT t.first,v.last,v.route,t.pv,t.duration,v.ip,v.uid,v.method,
           v.sid IN (SELECT sid FROM metric_test_visits)
           FROM totals t JOIN metric_visits v ON v.sid=t.sid AND v.day=t.recent
-          ORDER BY v.last DESC,v.rowid DESC LIMIT 100''', (start,)):
+          ORDER BY v.at DESC,v.rowid DESC LIMIT ? OFFSET ?''', (start, PAGE_SIZE, (page-1)*PAGE_SIZE)):
         recents.append(dict(at=at, last=last, route=route, views=views, seconds=seconds,
                             ip=display_ip(ip, full), uid=account, method=method, test=bool(test)))
     for day, cnt in db.execute('''SELECT ((at+28800)/86400)*86400-28800, count(*)
@@ -455,7 +469,8 @@ def report(db, uid, role, verified, data):
             summary['logins'] += cnt
     logins = [dict(at=at, uid=account, method=method, ip=display_ip(ip, full))
               for at, account, method, ip in db.execute('''SELECT at,uid,method,ip
-              FROM metric_logins WHERE at>=? ORDER BY at DESC,rowid DESC LIMIT 100''', (start,))]
+              FROM metric_logins WHERE at>=? ORDER BY at DESC,rowid DESC LIMIT ? OFFSET ?''',
+                      (start, PAGE_SIZE, (page-1)*PAGE_SIZE))]
     records=interviews(db,start,summary,daily,scope,page)
     models,calls=usage(db,start,summary,daily,scope,page)
     return dict(days=days, generatedAt=now, fullIp=full, summary=summary, daily=list(daily.values()),
