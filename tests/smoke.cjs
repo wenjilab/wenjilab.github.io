@@ -58,6 +58,15 @@ async function checkRealCatalog(scripts){
   const cases=realCatalog(scripts);
   const {run,ctx,document,click,get}=makeHarness();
   run(scripts);
+  const shared=cases.find(c=>c.id==='laparoscopic-cholecystectomy');
+  if(shared&&!shared.catalogGroup&&shared.dept==='肝胆胰外科'){
+   await click('nav','cases');await click('category','外科');
+   for(const group of ['普通外科','肝胆胰外科','']){
+    await click('specialty',group);
+    assert.equal(run('visibleCases().filter(d=>d.id==="laparoscopic-cholecystectomy").length'),1);
+   }
+   await click('resetCases')
+  }
   const nativeQuery=document.querySelector;
   document.querySelector=selector=>selector.includes('name="chief"')?{value:'0'}:nativeQuery(selector);
   let total=0;
@@ -123,17 +132,36 @@ assert.equal(run('page'),'cases');
 assert.equal((get('app').innerHTML.match(/class="specialty-icon"/g)||[]).length,45);
 assert.ok(get('app').innerHTML.includes('class="scan-art"'));
 // Secondary filters follow the active catalog, including the older compatibility fixture.
-assert.equal((get('app').innerHTML.match(/data-a="specialty"/g)||[]).length,44);
+assert.equal((get('app').innerHTML.match(/data-a="specialty"/g)||[]).length,41);
 assert.match(run('specialtyRow()'),/data-a="specialty"[^>]*>全部<\/button>/);
 assert.doesNotMatch(run('specialtyRow()'),/data-a="allDepts"/);
-for(const [cat,depts] of run('N.groups')){
+const subgroups=['胃肠外科','结直肠外科','甲状腺外科'];
+for(const [cat,allSections] of run('N.groups')){
+ const depts=allSections.filter(d=>!subgroups.includes(d));
  await click('category',cat);
- if(cat==='外科')assert.match(run('specialtyRow()'),/>全部<[\s\S]*>骨科<[\s\S]*>基本外科<[\s\S]*>肝胆胰外科</);
+ if(cat==='外科'){
+  assert.match(run('specialtyRow()'),/>全部<[\s\S]*>骨科<[\s\S]*>基本外科<[\s\S]*>肝外科</);
+  assert.doesNotMatch(run('specialtyRow()'),/>胃肠外科<|>甲状腺外科<|>结直肠外科</);
+ }
  assert.equal(run('deptFilter'),'');
  assert.equal((get('app').innerHTML.match(/data-a="specialty"/g)||[]).length,depts.length+1);
  for(const dept of depts){
   await click('specialty',dept);
   assert.equal(get('dept').value,dept);
+  if(dept==='普通外科'){
+   assert.match(get('generalBranches').innerHTML,/全部<[\s\S]*本组病例<[\s\S]*胃肠外科<[\s\S]*结直肠外科<[\s\S]*甲状腺外科</);
+   const ids=Array.from(run('visibleCases().map(v=>v.id)')).sort(),partition=[];
+   for(const leaf of ['普通外科',...subgroups]){
+    await click('surgicalLeaf',leaf);
+    assert.equal(run('visibleCases().length'),run('N.byDept.get(generalLeaf).length'));
+    assert.ok(run('visibleCases().every(v=>v.dept===generalLeaf)'));
+    partition.push(...run('visibleCases().map(v=>v.id)'))
+   }
+   assert.deepEqual(partition.sort(),ids);
+   await click('surgicalLeaf','');
+   assert.deepEqual(Array.from(run('visibleCases().map(v=>v.id)')).sort(),ids);
+   continue
+  }
   assert.equal(run('visibleCases().length'),run('N.byDept.get(deptFilter).length'));
   assert.ok(run('visibleCases().every(v=>v.dept===deptFilter)'));
  }
