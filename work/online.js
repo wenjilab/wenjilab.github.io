@@ -5,6 +5,102 @@ const siteRoot=(()=>{
  const slug=[...pageViews().keys()].sort((a,b)=>b.length-a.length).find(s=>s&&path.endsWith('/'+s));
  return slug?path.slice(0,-slug.length):path+'/'
 })();
+// The first HTML script runs before the case catalog, intro and workspace.
+// No access metrics leave an offline copy, mirror, or preview host.
+const siteVisit=(()=>{
+ if(location.origin!=='https://wenjilab.com'||typeof fetch!=='function'||!window.crypto?.getRandomValues)return null;
+ const key='wenji-usage-v1',endpoint='/_wenji/admin/metrics/ingest';
+ const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+ const safe=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x);
+ let memory,active=null,group=()=>{
+  const path=location.pathname.slice(siteRoot.length);
+  return /^admin(?:\/|$)/.test(path)?'admin':/^(?:evaluate|demo)(?:\/|$)/.test(path)?'evaluate':/^(?:cases|build)(?:\/|$)/.test(path)?'cases':'home'
+ },changed=()=>{};
+ // A stored empty object is an earlier withdrawal. Never override it, a
+ // pending erasure or a choice not to share assessment counters.
+ function read(){
+  try{
+   const x=memory||JSON.parse(localStorage.getItem(key));
+   if(safe(x?.erase))return {erase:x.erase};
+   if(safe(x?.visitor)&&(x.consent===true||x.automatic===true))
+    return {visitor:x.visitor,share:x.consent===true&&x.share===true,test:x.test===true,automatic:x.consent!==true}
+  }catch{}
+  return {}
+ }
+ function store(x){
+  if(memory)memory=x;
+  else localStorage.setItem(key,JSON.stringify(x))
+ }
+ const initial=()=>({automatic:true,visitor:token(),share:false,test:false});
+ try{if(localStorage.getItem(key)===null)store(initial())}
+ catch{memory=initial()} // Storage unavailable: one page only, no persistent identifier.
+ async function post(body){
+  try{
+   const res=await fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',
+    keepalive:true,headers:{'Content-Type':'application/json','X-Wenji':'admin-v1'},body:JSON.stringify(body),
+    ...(typeof window.AbortSignal?.timeout==='function'?{signal:AbortSignal.timeout(9000)}:{})});
+   return res.ok?((await res.json()).ok===true?200:503):res.status||503
+  }catch{return 503}
+ }
+ function packet(a,event,seq){
+  return {visitor:a.visitor,session:a.id,event,route:a.route,seq,seconds:Math.floor(a.ms/1000),
+    ...(a.automatic?{automatic:true}:{consent:true}),...(event==='start'&&a.test?{test:true}:{})}
+ }
+ function start(a){
+  if(a.ready)return Promise.resolve(200);
+  if(!a.pending)a.pending=post({...packet(a,'start',1),seconds:0}).then(code=>{
+   a.pending=null;a.ready=code===200;return code
+  });
+  return a.pending
+ }
+ function sync(){
+  const x=read();
+  if(active&&(active.visitor!==x.visitor||active.test!==x.test)){
+   clearTimeout(active.early);clearInterval(active.timer);active=null
+  }
+  if(!active&&x.visitor){
+   const a=active={visitor:x.visitor,id:token(),test:x.test,automatic:x.automatic,seq:1,route:group(),ms:0,
+     last:document.hidden?null:performance.now()};
+   start(a);
+   // Capture a short, entirely idle visit even if the tab is later discarded.
+   a.early=setTimeout(()=>{if(active===a&&!document.hidden)tick('beat')},2500);
+   a.timer=setInterval(()=>{if(active===a&&!document.hidden)tick('beat')},15000)
+  }
+  changed(x,active?.id||'')
+ }
+ function tick(event=''){
+  const a=active;
+  if(!a||event==='end'&&a.last===null)return;
+  if(read().visitor!==a.visitor){sync();return}
+  const now=performance.now();
+  if(a.last!==null)a.ms+=Math.max(0,Math.min(35000,now-a.last));
+  a.last=event==='end'||document.hidden?null:now;
+  if(event!=='end'&&!document.hidden&&group()!==a.route){a.route=group();event='view'}
+  if(!event)return;
+  // Do not await other requests when the page disappears. The sequence
+  // number makes a late heartbeat or duplicated end harmless on the server.
+  if(!a.ready)start(a);
+  post(packet(a,event,++a.seq))
+ }
+ async function interview(id,summary){
+  const a=active;
+  if(!a||a.id!==id||!read().share)return 409;
+  const result=await start(a);
+  if(result!==200)return result;
+  if(active!==a||!read().share)return 409;
+  const code=await post({visitor:a.visitor,session:a.id,event:'interview',route:a.route,consent:true,share:true,seq:++a.seq,summary});
+  if(code===409)a.ready=false;
+  return code
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)tick('end');else{sync();tick()}});
+ window.addEventListener('pagehide',()=>tick('end'));
+ window.addEventListener('pageshow',()=>{sync();tick()});
+ window.addEventListener('storage',e=>{if(e.key===key||!e.key)sync()});
+ window.addEventListener('online',()=>{if(active&&!document.hidden)tick('beat')});
+ sync();
+ return {key,token,safe,read,store,post,sync,tick,interview,persistent:!memory,
+  attach(route,callback){group=route;changed=callback;sync();tick()}}
+})();
 // Pages reads only the public version marker and an immutable JSON catalog, never any user data.
 async function getPublished(previous){
  async function read(path){

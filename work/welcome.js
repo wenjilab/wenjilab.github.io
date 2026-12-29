@@ -105,10 +105,8 @@ function ratingGuide(index){
  modal('第 '+(index+1)+' 步 · '+title,guideContent(body),btn('close','返回')+next)
 }
 function welcomePage(){
- const recent=recentEditing(),draft=recent&&localArchive.hasDraft(recent);
- const tools=recent?btn('continueRecent',draft?'恢复草稿':'继续编辑','clock','resume-work'):'';
  const actions=btn('nav','病例库','folder','primary','cases')+btn('chartPaste','导入病历','clipboard')+btn('create','自建病历','plus');
- return landing(false,tools,actions)
+ return landing(false,'',actions)
 }
 function evaluationHome(){
  const tools=recentRating()?btn('continueRating','继续评价','clock','resume-work'):'';
@@ -179,14 +177,11 @@ const homeClock=(()=>{
 })();
 function landing(rating,tools,actions){
  const title=rating?'问诊评价':'病历编制',steps=rating?ratingSteps:welcomeSteps;
- // Only the online authoring home exposes this entry. The mirror never accepts credentials.
- const management=online&&location.hostname==='wenjilab.com'&&!rating&&page==='home'
-  ?'<a class="maintenance-link" href="'+esc(siteRoot+'admin')+'">管理员维护</a>':'';
  const hint=rating?'搜索问诊记录或病历名':'搜索专科、诊断或主诉';
  const info=rating?'请使用脱敏的模拟问诊资料。问诊记录与评价结果保存在本机。':'每 5 分钟自动保存编辑中的病历，数据仅保存在本机。';
  return `<section class="welcome ${rating?'welcome-evaluation':'welcome-author'}">
  <header class="top site-head"><div class="site-title">${classroom.sideButton()}<div class="heading"><h1>${title}${online?'':'<span class="trial-note">离线版</span>'}</h1></div></div>
- <div class="row controls">${tools+(rating?btn('plans','切换方案','swap','header-link'):btn('localData','打开方案','folder','header-link'))+classroom.buttons()}</div></header>
+ <div class="row controls">${rating?tools+btn('plans','切换方案','swap','header-link')+classroom.buttons()+memberUI.slot(false):btn('load','导入方案','upload','header-link')+classroom.buttons(true)+memberUI.slot(true)}</div></header>
  <section class="welcome-hero">
  <div class="welcome-sky" aria-hidden="true">${traceArt(rating)}</div>
  <h2 class="wordmark" aria-label="问迹 WENJI">${brandMark()}<span>问迹<small lang="en">WENJI</small></span></h2>
@@ -197,12 +192,13 @@ function landing(rating,tools,actions){
  <div id="welcomePopup" hidden><div id="welcomeCount" role="status"></div><div id="welcomeResults" aria-label="搜索结果" role="listbox"></div></div>
  </div>
  <div class="welcome-actions">${actions}</div>
+ ${rating?'':memberUI.welcome()}
  </section>
- <section class="welcome-steps"><div class="between"><h2>${rating?'问诊评价':'病历编制'}流程</h2>${rating?btn('theory','评价依据','book','link'):btn('demo','查看评价示例','chart','link')}</div>
+ ${rating?`<section class="welcome-steps"><div class="between"><h2>${rating?'问诊评价':'病历编制'}流程</h2>${rating?btn('theory','评价依据','book','link'):btn('demo','查看评价示例','chart','link')}</div>
  <div class="welcome-grid">${steps.map(([ic,label,detail],i)=>`<button class="welcome-step" ${act(rating?'ratingGuide':'guide',i)}>
  <span class="welcome-step-icon">${icon(ic)}</span><span class="guide-label"><strong>${label}</strong><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}</div>
- </section>
- <div class="welcome-info">${icon('shield')}<span>${info}</span>${management}${visitStats.link()}
+ </section>`:''}
+ <div class="welcome-info">${icon('shield')}<span>${info}</span>${memberUI.primary?'<span class="wj-privacy">主站记录访问 IP、登录方式和前台停留时长，详见本地数据。</span>':''}
  </div>
  ${rating?'':homeClock.view()}
  </section>`

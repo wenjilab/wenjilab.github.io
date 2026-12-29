@@ -26,7 +26,7 @@ function head(title,desc,bar=''){
  const tab=page==='results'?analysisTab:page,emptyIntake=page==='data'&&!wk().sessions.length;
  const demo=wk().demo?`<button class="demo-warning" ${act('returnPractice')} title="演示修改仅本次有效。点击返回我的方案" aria-label="退出独立示例，返回我的方案"><span>教学示例</span>退出${icon('x')}</button>`:'';
  const header=`<header class="top site-head${emptyIntake?' intake-head':''}"><div class="site-title">${classroom.sideButton()}<div class="heading"><div class="row"><h1>${author?'病历编制':'问诊评价'}</h1>${demo}</div>${desc?'<div class="subhead">'+desc+'</div>':''}</div>
- </div><div class="row controls">${bar}${classroom.buttons()}</div></header>`;
+ </div><div class="row controls">${bar}${classroom.buttons()}${memberUI.slot(false)}</div></header>`;
  if(emptyIntake)return header;
  return header+`<div class="tabbar phase ${author?'build-steps':'review-steps'}"><div class="tabs" role="group" aria-label="工作步骤">${tabsHere.map(([k,n],i)=>'<button class="btn '+(tab===k?'active':'')+'" '+act('phase',k)+(tab===k?' aria-current="step"':'')+'>'+(author?'<span class="step-no">'+(i+1)+'</span>':'')+n+'</button>').join('')}</div></div>`
 }

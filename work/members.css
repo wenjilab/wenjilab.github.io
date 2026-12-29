@@ -1,0 +1,64 @@
+/* A compact identity control shared by the home and the working views. */
+@media screen {
+ #app .welcome-author .site-head .controls{align-items:center;gap:10px}
+ #app .welcome-author .site-head .display-tools{padding:0;border:0;margin:0}
+ #app .welcome-author .display-tools::before,#app .welcome-author .display-tools::after{content:none;display:none}
+ #app .site-head .controls .wj-user[hidden]{display:none!important}
+ #app .site-head .controls .wj-user{display:inline-flex;align-items:center;justify-content:center;gap:7px;max-width:235px;border-radius:10px;border:1px solid #c8d9e7;background:#fff;color:#224f72;font-weight:550;min-width:0;line-height:1.3;white-space:nowrap;text-decoration:none}
+ #app .site-head .controls .wj-user:hover{background:#f2f8fd;border-color:#84a8c3;color:#0c4978;box-shadow:0 3px 10px #264b6910}
+ #app .site-head .wj-user svg{width:17px;flex:none}
+ .wj-handle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:1em}
+ .wj-user small{font-size:12px;color:#4a6781;font-variant-numeric:tabular-nums}
+ #app .welcome-author .welcome-hero{min-height:clamp(423px,calc(100svh - 222px),930px)}
+ #app .welcome-author .welcome-info{flex-wrap:wrap;margin:16px 0 7px;gap:4px 7px;font-size:12px;color:#536b7d}
+ .wj-privacy{font-size:12px;color:#536b7d}
+ #app .welcome-author .wj-greeting{z-index:1;max-width:min(100%,740px);text-align:center;font-size:14px;line-height:1.7;overflow-wrap:anywhere;color:#3c5e78;letter-spacing:.02em;margin:22px 0 0}
+ #app .welcome-author .wj-greeting:empty{display:none}
+ .wj-greeting strong{color:#16496c;font-weight:600;margin-right:.35em}
+ #pop.wj-auth{width:min(432px,calc(100vw - 28px));max-height:calc(100dvh - 26px);border:1px solid #dce6eb;border-radius:21px;box-shadow:0 32px 80px #0c2d4b28}
+ #pop.wj-auth .modalhead{padding:23px 27px 12px;border-bottom:0}
+ #pop.wj-auth .modalhead h2{font-size:21px;letter-spacing:.04em;color:#193d59}
+ #pop.wj-auth .modalbody{padding:4px 27px 23px}
+ #pop.wj-auth .modalfoot:empty{display:none}
+ #pop.wj-auth .wj-field{display:grid;gap:6px;font-size:14px;color:#243f55;font-weight:550;margin:0 0 14px;line-height:1.45}
+ .wj-field small{color:#577188;font-weight:400;font-size:12px}
+ #pop.wj-auth .wj-field input{display:block;width:100%;min-width:0;min-height:44px;line-height:1.4;border:1px solid #c5d4e0;background:#fcfdff;color:#152d44;border-radius:10px;padding:9px 13px;font:inherit;font-weight:400}
+ #pop.wj-auth .wj-field input:focus{outline:3px solid #3a81b31d;border-color:#4684a8;background:#fff}
+ #pop.wj-auth .wj-pair{display:flex;justify-content:space-between;align-items:center;margin-top:-5px}
+ #pop.wj-auth .link{font-weight:500;font-size:13px;color:#235f90;padding:4px;min-height:32px}
+ #pop.wj-auth .wj-help,#pop.wj-auth .wj-consent{font-size:12.5px;color:#516c7e;line-height:1.65;margin:12px 0 2px;overflow-wrap:anywhere}
+ #pop.wj-auth .wj-consent{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+ .wj-consent input[type="checkbox"]{flex:0 0 16px;min-width:16px;height:16px;accent-color:#2c5f84;margin:3px 0 0}
+ #pop.wj-auth .wj-submit{width:100%;min-height:44px;font-size:15px;border:0;color:white;background:#295c81;border-radius:10px;justify-content:center;margin-top:14px}
+ #pop.wj-auth .wj-submit:hover{background:#1d4e73}
+ #pop.wj-auth .wj-submit:disabled{opacity:.7}
+ #wmError:not(:empty){color:#993b33;font-size:13px;line-height:1.6;padding:9px 12px;border-radius:8px;margin:12px 0 0;background:#fff1ed}
+ #wmError.wj-good:not(:empty){color:#145e52;background:#eff8f5}
+ .wj-alt,#wjMyAccount{text-align:center;overflow-wrap:anywhere}
+ .wj-alt{margin-top:9px}
+ #wjMyAccount h3{margin:7px 0;color:#163d5c}
+ #wjMyAccount .wj-uid{font-size:29px;letter-spacing:.06em;color:#1f537b}
+ .wj-profile-icon{display:inline-grid;place-items:center;width:52px;height:52px;background:#edf5fa;border-radius:50%;color:#285977}
+ .wj-profile-icon svg{width:25px;height:25px}
+}
+@media screen and (max-width:920px){
+ #app .welcome-author .welcome-hero{min-height:clamp(390px,calc(100svh - 268px),800px)}
+ #app .site-head .controls .wj-user{max-width:174px}
+ #app .welcome-author .site-head .controls .enter-lecture span{display:inline}
+ #app .welcome-author .site-head .controls .enter-lecture{width:auto}
+ #app .welcome-author .welcome-info{font-size:11.5px;text-align:center;line-height:1.5}
+ .wj-privacy{font-size:11.5px}
+}
+@media screen and (max-width:610px){
+ #app .welcome-author .site-head .controls{gap:3px;flex-wrap:wrap;max-width:100%;margin-left:auto}
+ #app .welcome-author .site-head .controls .btn{padding-inline:5px;font-size:12px}
+ #app .welcome-author .site-head .controls .enter-lecture svg{display:none}
+ #app .welcome-author .welcome-hero{padding-inline:12px;min-height:clamp(345px,calc(100svh - 300px),630px)}
+ #app .welcome-author .wj-greeting{max-width:24em;font-size:12px;line-height:1.65;margin-top:18px}
+ #app .site-head .controls .wj-user{max-width:130px;gap:4px}
+ #app .site-head .controls:has(.wj-user:not([hidden])){flex-wrap:wrap}
+ #app .welcome-author .welcome-info>svg{display:none}
+ #pop.wj-auth .modalhead{padding:15px 18px 10px}
+ #pop.wj-auth .modalbody{padding:6px 18px 16px}
+ #pop.wj-auth .wj-field input{font-size:16px}
+}

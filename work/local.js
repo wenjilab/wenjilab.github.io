@@ -362,7 +362,7 @@ const localArchive=(()=>{
    '<p>同一浏览器配置的使用者可查看记录。清除网站数据或结束无痕浏览可能丢失记录，请定期导出备份。</p><details><summary>保存与隐私说明</summary><p>编辑中的病历每 5 分钟自动保存，确认修改后立即保存。病例设置和清单条目的未提交内容单独保存为草稿，主动关闭编辑窗口将丢弃草稿。</p>'+
    (online?'<p>刷新原标签页可继续编辑病历或查看评价。分享网址不会附带本机记录。</p>':'')+
    '<p>普通评价保存在本机。管理员单独确认模型判读时，会经主站将本次模拟问答和清单发送至阿里云百炼。清除本地数据不会删除已提交的云端教学草稿。</p>'+
-   '</details></section>'+
+   '</details>'+visitStats.link()+'</section>'+
    '<div class="archive-tools"><b>'+list.length+' 个方案 · '+total+' 份问诊</b>'+search('localSearch','','搜索方案、专科或记录名称')+'</div>'+
    '<div id="archiveCards">'+cards()+'</div>'+
    '<p class="archive-foot">另有 '+localCases.size+' 个本地模板、'+bookmarks.size+' 个收藏。独立示例不计入个人方案。</p>',

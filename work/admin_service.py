@@ -184,6 +184,8 @@ def admin(path,h,raw):
         check(h.get('Content-Type','').split(';')[0]==('application/octet-stream' if path=='excel-in' else 'application/json'),415)
         if path.startswith('metrics/'):
             check(len(raw)<=1024,413)
+        if path.startswith('members/'):
+            check(len(raw)<=2048,413)
         data={} if path=='excel-in' else request_json(raw)
         if h.get('X-Wenji-Batch') is not None:
             check(path in ('ai/status','ai/run','ai/result'),403)
@@ -191,8 +193,23 @@ def admin(path,h,raw):
             return batch_request(db,h.get('X-Wenji-Batch'),path[3:],data),None
         entry=db.execute('SELECT state,uid FROM sessions WHERE id=?',(sid,)).fetchone()
         state,uid=entry if entry else ('','')
+        # Member sessions share a cookie slot, never a role or credential
+        # table with the two fixed administrators. Password and GitHub admin
+        # authentication use their original controls and audit log.
+        member_login=False
+        if path.startswith('members/'):
+            import admin_members
+            admin_id=admin_members.administrator(data.get('uid')) if path=='members/login' else None
+            if admin_id:
+                member_login=True
+                path='login'
+                data['uid']=admin_id
+            else:
+                return admin_members.dispatch(db,h,now,begin,path[8:],data,uid,state)
         if path=='metrics/ingest':
             logged=uid if state in ('active','verified') and uid in ACCOUNTS else ''
+            if state=='member' and re.fullmatch(r'[1-9][0-9]{4,17}',uid) and int(uid)>=10200:
+                logged=uid
             return admin_metrics.ingest(db,h,data,logged,state=='verified'),None
         def profile(verified=False,password=True):
             return dict(active=True,verified=verified,password=password,uid=uid,
@@ -237,6 +254,8 @@ def admin(path,h,raw):
                 raise Reject(429,limited) if blocked else Reject(401,failed)
             db.execute('DELETE FROM login_failures WHERE uid=?',(uid,))
             admin_metrics.login(db,h,uid,'password')
+            if member_login:
+                return admin_members.profile(db,now,uid,'active'),begin(uid,'active',TTL)
             return profile(),begin(uid,'active',TTL)
         if path=='logout':
             db.execute('DELETE FROM sessions WHERE id=?',(sid,))
@@ -301,7 +320,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Type','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' if binary else 'application/json;charset=utf-8')
         self.send_header('Content-Length',str(len(body)))
         self.send_header('X-Content-Type-Options','nosniff')
-        if cookie:self.send_header('Set-Cookie',cookie)
+        if cookie:
+            for line in (cookie if isinstance(cookie,tuple) else (cookie,)):
+                self.send_header('Set-Cookie',line)
         self.end_headers()
         self.wfile.write(body)
     def do_POST(self):
@@ -316,6 +337,8 @@ class Handler(BaseHTTPRequestHandler):
                 check(self.path.startswith(API) and 0<n,404)
                 if self.path.startswith(API+'metrics/'):
                     check(n<=1024,413)
+                if self.path.startswith(API+'members/'):
+                    check(n<=2048,413)
                 result,cookie=admin(self.path[len(API):],self.headers,self.rfile.read(n))
             self.reply(200,result,cookie)
         except Reject as e:self.reply(e.code,{'error':e.message})

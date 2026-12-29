@@ -96,7 +96,7 @@ const adminUI=(()=>{
   if(!data.scope)return '';
   const buttons=[['all','全部'],['regular','日常使用'],['test','模拟测试']].map(([code,label])=>
    '<button type="button" data-wa="source" data-wval="'+code+'" aria-pressed="'+(code===metricScope)+'">'+label+'</button>').join('');
-  const note=tab==='usage'?'模拟测试仅含通过主站发起的专项批次。':tab==='visits'?'来源筛选只影响访问统计。管理登录记录独立保留。':
+  const note=tab==='usage'?'模拟测试仅含通过主站发起的专项批次。':tab==='visits'?'来源筛选仅用于访问记录。用户和管理员的成功登录单独计数。':
    '访问和问诊按上报时的标记分类。专项模型调用按测试批次分类。';
   return '<div class="wd-segment"><div class="wd-days" role="group" aria-label="数据来源">'+buttons+'</div><small>'+note+'</small></div>'
  }
@@ -174,7 +174,7 @@ const adminUI=(()=>{
  }
  const stats=(...cards)=>'<div class="wd-stats">'+cards.join('')+'</div>';
  const pair=(left,right)=>'<div class="wd-pair">'+left+right+'</div>';
- const visitorNote='仅统计同意上报的访问，独立访客按浏览器去重。停留时长按页面活跃时间估算，仅对有记录的会话取平均，缺失时显示“—”。';
+ const visitorNote='主站打开即记录，独立访客按浏览器去重。前台停留无需点击，切到后台暂停。短时访问可能显示 0 秒，缺失的旧记录显示“—”。';
  const interviewNote='仅汇总自愿上报的问诊评价次数与要点计数，不含问诊原文、患者信息或个人评分。';
  const modelNote='调用次数含失败请求，不含处理中请求。费用按本地价表估算，失败请求可能计入预留金额。实际费用以百炼账单为准。';
  function overview(data){
@@ -195,11 +195,11 @@ const adminUI=(()=>{
   return stats(metric('独立访客',amount(s.visitors),'页面浏览 '+amount(s.views)+' 次','family'),
    metric('访问次数',amount(s.visits),'按访问会话计数','activity'),
    metric('平均停留',duration(s.avgSeconds),'有效会话 '+amount(s.timed)+' · 累计 '+duration(s.seconds),'clock'),
-   metric('管理登录',amount(s.logins),'仅计成功登录','user'))+
+   metric('成功登录',amount(s.logins),'用户和管理员','user'))+
    '<div class="wd-info"><span>来源 IP 保留 7 天，过期或未采集时显示“—”。'+(canReveal()?'切换页面后恢复脱敏。':'仅通过 GitHub 验证的超级管理员可查看完整 IP。')+'</span>'+access+'</div>'+
-   table('访问明细',['访问时间','最近活动','最近页面','来源 IP','登录方式','账号','浏览量','停留时长'],
-    data.visits.map(r=>[stamp(r.at),stamp(r.last),pageName(r.route)+(r.test?' · 测试':''),r.ip,method(r.method),r.uid||'—',amount(r.views),duration(r.seconds)]),visitorNote+' 最多显示最近 100 条。')+
-   table('管理登录记录',['登录时间','账号','登录方式','来源 IP'],data.logins.map(r=>[stamp(r.at),r.uid,method(r.method),r.ip]),'成功登录时独立记录，用于管理审计。最多显示最近 100 条。')
+   table('访问明细',['访问时间','最后上报','最近页面','来源 IP','登录方式','账号','浏览量','前台停留'],
+    data.visits.map(r=>[stamp(r.at),stamp(r.last),pageName(r.route)+(r.test?' · 测试':''),r.ip,method(r.method),r.uid||'—',amount(r.views),duration(r.seconds)]),visitorNote)+
+   table('登录记录',['登录时间','账号','登录方式','来源 IP'],data.logins.map(r=>[stamp(r.at),r.uid,method(r.method),r.ip]),'成功登录单独记录。两表按时间倒序，每页分别展示最多 100 条。')+pager(data,Math.max(s.visits,s.logins))
  }
  function compareAssessment(s){
   if(!s.initial||!s.interviews)return '';
@@ -272,7 +272,7 @@ const adminUI=(()=>{
   if(!root)return true;
   if(!force&&!free())return false;
   WenjiLists.reset();root.remove();root=null;
-  document.body.classList.remove('wa-open');visitStats.view();
+  document.body.classList.remove('wa-open');visitStats.view();memberUI.refresh();
   for(const id of ['nav','app','lectureStrip'])$(id).inert=false;
   metricPage=1;metricScope='all';target=null;challenge='';restore=[];drafts=[];timeline=[];relatedState=null;return true
  }
@@ -478,6 +478,7 @@ const adminUI=(()=>{
  function setAccount(res){
   if(res.uid!==account.uid)cloud=new WeakMap();
   account=res;
+  if(root)memberUI.adminChanged(res);
   try{if(res.active)sessionStorage.setItem('wenji-maintenance','1');else sessionStorage.removeItem('wenji-maintenance')}catch{}
  }
  function expire(notify=true){
@@ -628,6 +629,15 @@ const adminUI=(()=>{
    }).catch(()=>{})
   }
  }catch{}
- return {open,leave,isOpen:()=>!!root,identity:()=>({...account}),isCopy:()=>copies.has(wk().p),editorTools,currentDraft,saveDraft,issueCase}
+ function acceptUser(res){
+  if(root)return;
+  if(res.active&&['editor','super'].includes(res.role)){
+   if(account.uid&&account.uid!==res.uid)expire(false);
+   const restored=!account.active;
+   setAccount(res);
+   if(restored&&page==='results'&&!$('pop').open&&$('app').querySelector('.review-steps'))draw()
+  }else if(account.active)expire(false)
+ }
+ return {open,leave,acceptUser,isOpen:()=>!!root,identity:()=>({...account}),isCopy:()=>copies.has(wk().p),editorTools,currentDraft,saveDraft,issueCase}
 
 })();
