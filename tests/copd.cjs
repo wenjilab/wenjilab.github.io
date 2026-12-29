@@ -22,13 +22,13 @@ module.exports=function checkCOPD(run){
  const tally=out=>{const c=counts(out.rows);return [c.ok,c.partial,c.review,c.document,eligible(out.rows).length]};
  const original=check(base),out=check(full);
  assert.equal(out.turns.length,42);
- assert.deepEqual(tally(original),[12,3,11,2,26]);
- assert.deepEqual(tally(out),[26,0,0,2,26]);
+ assert.deepEqual(tally(original),[12,3,8,8,23]);
+ assert.deepEqual(tally(out),[26,0,0,5,26]);
  const followups=[16,17,25,28,40];
  const short=check(full.filter((_,i)=>!followups.includes(i+1)));
- assert.deepEqual(tally(short),[21,3,2,2,26]);
+ assert.deepEqual(tally(short),[21,3,2,5,26]);
  const vague=check(full.map((t,i)=>followups.includes(i+1)?{...t,a:'不知道。'}:t));
- assert.deepEqual(tally(vague),[21,5,0,2,26]);
+ assert.deepEqual(tally(vague),[21,5,0,5,26]);
  const polite=check([...base,patient(['还有补充吗？','谢谢。'])]);
  assert.deepEqual(tally(polite),tally(original));
  for(const [key,i] of Object.entries({amount:16,ease:17,freq:25,hours:28,tech:40})){
@@ -64,12 +64,14 @@ module.exports=function checkCOPD(run){
   ['您住哪里？','我在天津市出生。'],['您在哪儿出生？','现在住北京市。'],['什么民族？','我爸是回族。'],
   ['在家吸氧吗？','我没有在家吸氧。'],['医院每天吸氧多久？','医生让每天吸氧八小时。'],['能自己吃饭吗？','我不能自己吃饭。']].map(patient));
  const sparse=paperSheets(absent);
+ assert(sparse.includes(plan.entries['A02.05'].value));
  assert(sparse.includes('家中未使用氧疗'));
- for(const v of ['天津市','北京市','回族','黄痰','青霉素','八小时','可自行进食','周建华','72岁','已选排痰困难'])assert(!sparse.includes(v),v);
+ for(const f of ['name','age','A01.04','A01.05'])assert.equal(paperEntries(absent).identity.get(f),plan.entries[f].value);
+ for(const v of ['黄痰','青霉素','八小时','可自行进食','已选排痰困难'])assert(!sparse.includes(v),v);
  assert(!paperSheets(check([patient(['衣服有变松吗？','裤腰没有变松。'])])).includes('自述裤腰'));
  const topic=check([['您用什么吸入药？','长效吸入药。'],['血压一天量几次？','一天两次。'],['在家用氧气吗？','用，家里有台制氧机。'],['晚上睡得好吗？','能睡八个小时。']].map(patient));
  assert.notEqual(row(topic,'freq').status,'ok');assert.notEqual(row(topic,'hours').status,'ok');
  const conflict=check([['您有痰吗？','有黄痰。'],['现在有痰吗？','没有痰。']].map(patient));
  assert.notEqual(row(conflict,'color').status,'ok');assert(!paperSheets(conflict).includes('现为黄痰'));
- console.log('COPD verified: 30 and 42 turns, 26 patient items, 2 documents, missing and unclear replies, speaker, contradiction, source and checkbox checks.');
+ console.log('COPD verified: 30 and 42 turns, 26 verified items plus 5 document fields, missing and unclear replies, speaker, contradiction, source and checkbox checks.');
 };

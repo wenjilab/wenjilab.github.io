@@ -68,7 +68,7 @@ module.exports=function checkClinical(run){
   assert.equal(row(x,'A03.02').status,'skip');
   assert(!filled(assess(p,[answer,['孩子叫什么名字？','孩子叫李明。','家属']]),'A01.01'));
   assert(!filled(assess(p,[['孩子叫什么名字？','我叫李华。','家属']]),'A01.01'));
-  assert.equal(row(assess(p,[answer],{},false),'A01.03').status,'skip');
+  assert.equal(row(assess(p,[answer],{},false),'A01.03').status,'document');
   p.entries['A01.01'].exam=false;
   assert(filled(assess(p,[answer]),'A01.01')?.supplement);
   p.entries['A01.01'].mode='closed';assert(!filled(assess(p,[answer]),'A01.01'))
