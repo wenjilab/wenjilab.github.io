@@ -1,4 +1,4 @@
-// After python3 build.py, run CHROMIUM_PATH=/path/to/chrome node tests/cms_browser.cjs.
+// After python3 build.py, run CHROMIUM_PATH=/path/to/chrome node tests/members_browser.cjs.
 // The browser sends its normal requests. All origins are intercepted before
 // network access, the production Python handler runs over a pipe with a fresh DB.
 'use strict';
@@ -74,33 +74,61 @@ function fixture(){
   const wait=s=>by(s).waitFor({state:'visible'}),fill=(id,v)=>by('#wm'+id).fill(v);
   const check=async name=>{await page.getByText(name,{exact:true}).first().waitFor({state:'visible'})};
   const closeIntro=async()=>{await wait('#welcomeSearch');if(await by('#introSkip').isVisible())await by('#introSkip').click().catch(()=>{})};
-  const last=async(n,user='护理教学')=>check(user+'欢迎您，这是您今天第'+n+'次登录，请开启病历编制吧！');
+  const firstName='护理教学A';
+  const last=async(n,user=firstName)=>check(user+'欢迎您，这是您今天第'+n+'次登录，请开启病历编制吧！');
+  const readNumber=async expected=>{
+   await wait('.wj-uid');
+   const id=await by('.wj-uid').innerText();
+   assert.equal(id,expected);
+   return id
+  };
+  const identity=async(id,name=firstName)=>{
+   assert.equal(await by('#wjUser .wj-handle').innerText(),name);
+   assert.equal(await by('#wjUser small').innerText(),id)
+  };
   const logout=async()=>{await click('userAccess');await click('memberExit');await wait('#wjUser:has-text("用户登录")')};
   const signIn=async(account,pass)=>{await click('userAccess');await fill('Uid',account);await fill('Password',pass);await click('memberSubmit')};
   const phone='13900000000',password='Q'+randomBytes(10).toString('hex')+'7',newpass=password+'y';
   await page.goto(origin+'/');await closeIntro();
   assert.equal(await page.locator('.welcome-step,.maintenance-link,.welcome [data-a=visitOptions],.welcome [data-a=continueRecent]').count(),0);
+  assert.doesNotMatch(await page.locator('body').innerText(),/主站记录访问\s*IP/);
   assert.deepEqual((await page.locator('.site-head .controls button:visible').allTextContents()).map(x=>x.trim()),['导入方案','课堂演示','用户登录']);
   await capture(page,'home');
   await click('userAccess');await click('memberMode','register');await capture(page,'register');
-  await fill('Name','护理教学');await fill('Phone',phone);await fill('Password','example2');await fill('Again','example2');await by('#wmAgree').check();await click('memberSubmit');
+  assert(await by('#wmName').evaluate(input=>input.required));
+  assert.doesNotMatch(await by('#wmForm').innerText(),/选填|随机/);
+  await fill('Phone',phone);await fill('Password',password);await fill('Again',password);await by('#wmAgree').check();
+  for(const blank of ['', ' 　']){
+   await fill('Name',blank);await click('memberSubmit');
+   assert.match(await by('#wmError').innerText(),/用户名/);
+   assert(!events.some(([p])=>p.endsWith('/members/register')))
+  }
+  await fill('Name',firstName);await fill('Password','example2');await fill('Again','example2');await click('memberSubmit');
   assert.match(await by('#wmError').innerText(),/9 位/);
   await fill('Password',password);await fill('Again',password);await click('memberSubmit');
-  await wait('.wj-uid');assert.equal(await by('.wj-uid').innerText(),'10200');
-  await click('close');await last(1);await capture(page,'welcome');
-  await page.reload();await closeIntro();await last(1);
-  await logout();await signIn('护理教学',password);await last(2);
+  const firstId=await readNumber('10200');
+  await click('close');await last(1);await identity(firstId);await capture(page,'welcome');
+  await page.reload();await closeIntro();await last(1);await identity(firstId);
+  await logout();await signIn(firstName,password);await last(2);await identity(firstId);
   for(const w of [390,320]){
    await page.setViewportSize({width:w,height:800});await capture(page,'mobile'+w);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   }
   await logout();await click('userAccess');await click('memberMode','reset');await fill('Phone',phone);await fill('Password',newpass);await fill('Again',newpass);
-  await click('memberSubmit');await wait('#wmError.wj-good');await fill('Uid','10200');await fill('Password',newpass);await click('memberSubmit');await last(3);
+  await click('memberSubmit');await wait('#wmError.wj-good');await fill('Uid',firstId);await fill('Password',newpass);await click('memberSubmit');await last(3);await identity(firstId);
   await logout();await page.setViewportSize({width:1440,height:900});await signIn('10001',credentials['10001']);await wait('#wdReport .wd-stat');
   await by('[data-wa=back]').click();await last(1,'HF');assert.match(await by('#wjUser').innerText(),/10001/);
   await logout();await click('userAccess');await click('memberMode','register');await fill('Phone',phone);await fill('Password',newpass);await fill('Again',newpass);
-  await by('#wmAgree').check();await click('memberSubmit');await wait('.wj-uid');await click('close');await last(1,'10201');
+  await by('#wmAgree').check();await fill('Name',' 护理教学ａ ');await click('memberSubmit');
+  await wait('#wmError:not(:empty)');assert.match(await by('#wmError').innerText(),/用户名/);
+  assert(events.some(([p,s])=>p.endsWith('/members/register')&&s===409));
+  const secondName='护理教学B';
+  // A rejected duplicate must not consume the next account number.
+  await fill('Name',secondName);await click('memberSubmit');const secondId=await readNumber('10201');
+  assert.notEqual(firstId,secondId);await click('close');await last(1,secondName);await identity(secondId,secondName);
+  await logout();await signIn(secondId,newpass);await last(2,secondName);await identity(secondId,secondName);
+  await logout();await signIn('护理教学a',newpass);await last(4);await identity(firstId);
   await page.goto(mirror+'/');await closeIntro();assert.equal(await by('.wj-user').getAttribute('href'),origin+'/?signin=1');
-  assert.deepEqual(errors,[]);console.log('Passed real browser + handler: first two accounts, phone recovery, username and numeric sign-in, 3 counts, refresh, administrator back, mobile, mirror');
+  assert.deepEqual(errors,[]);console.log('Passed real browser + handler: required and unique usernames, sequential 10200/10201 despite duplicate, name/number sign-in, phone recovery, login counts, refresh, administrator back, mobile, footer, mirror');
  }catch(e){console.error(errors,events.slice(-9));throw e}finally{api.stop();await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
