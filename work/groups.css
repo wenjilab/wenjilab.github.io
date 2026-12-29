@@ -31,3 +31,10 @@
  #wjAdmin #wgRows{max-height:34vh;overflow-y:auto}
  #wjAdmin .wg-list .wa-choice{flex:1 1 190px}
 }
+
+/* One more row only when the umbrella department is open. */
+.catalog .surgical-branches{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;margin:4px 0 8px;padding:5px 6px;border-radius:8px;background:#eff5f9}
+.catalog .surgical-branches .specialty-choice{background:transparent;color:#375874;min-height:32px;font-size:14px;padding:4px 12px}
+.catalog .surgical-branches .specialty-choice:hover{background:#dfebf4;color:#163f61}
+.catalog .surgical-branches .specialty-choice[aria-pressed=true]{color:#114b75;background:#fff;border:1px solid #b9d2e4;box-shadow:0 1px 2px #2249670a}
+@media(max-width:600px){.catalog .surgical-branches{gap:3px;padding:4px}.catalog .surgical-branches .specialty-choice{font-size:13px;padding:5px 7px;min-height:35px}}

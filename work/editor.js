@@ -11,15 +11,32 @@ function currentBanner(){
  return '<div class="catalog-version-note">'+icon('info')+'<span>保留的方案使用'+esc(versionText(p()))+'，新建时采用最新模板。</span>'+btn('phase','查看原方案','arrowRight','link','form')+'</div>'
 }
 // Use the active catalog, including departments introduced by local templates.
-function departmentsInCategory(){
- const tree=CaseGroups.catalog();
- if(typeCat==='全部')return tree.ordered;
- if(typeCat==='已收藏')return CaseGroups.directory([...S.templates.values()].filter(v=>bookmarks.has(v.id))).ordered;
- return tree.sections(typeCat)
+let generalLeaf='';
+function browseRows(){
+ const rows=[...S.templates.values()];
+ if(typeCat==='已收藏')return rows.filter(c=>bookmarks.has(c.id));
+ return typeCat==='全部'?rows:rows.filter(c=>N.surgery.placement(c).category===typeCat)
 }
-// Aliases are for display only. Imported templates and saved cases keep their canonical department IDs.
-function specialtyLabel(d){
- return d==='普通外科'&&!N.byDept.has('基本外科')?'基本外科':d
+function departmentsInCategory(rows=browseRows()){
+ const {general,branches,inGeneral,placement}=N.surgery;
+ const available=new Set();
+ for(const c of rows){
+  const g=placement(c);
+  if(inGeneral(c))available.add(general);
+  if(g.category!=='外科'||!branches.includes(g.section))available.add(g.section)
+ }
+ const order=CaseGroups.directory(rows).ordered;
+ if(available.has(general)&&!order.includes(general))order.unshift(general);
+ return order.filter(s=>available.has(s))
+}
+function specialtyLabel(d){return N.surgery.label(d)}
+function generalRow(rows=browseRows()){
+ if(deptFilter!==N.surgery.general)return '';
+ const {general,branches,placement,inGeneral,sharedGallbladder}=N.surgery;
+ const shown=rows.filter(inGeneral),sections=new Set(shown.map(d=>sharedGallbladder(d)?general:placement(d).section));
+ const tab=(v,label)=>'<button class="btn specialty-choice" '+act('surgicalLeaf',v)+' aria-pressed="'+(generalLeaf===v)+'" aria-controls="caselist">'+esc(label)+'</button>';
+ return '<div class="surgical-branches" role="group" aria-label="基本外科分组">'+tab('','全部')+
+  [general,...branches].filter(s=>sections.has(s)).map(s=>tab(s,s===general?'本组病例':s)).join('')+'</div>'
 }
 function specialtyRow(){
  const list=departmentsInCategory();
@@ -27,7 +44,7 @@ function specialtyRow(){
  const tab=d=>`<button class="btn specialty-choice" ${act('specialty',d)} aria-pressed="${d===deptFilter}" aria-controls="caselist" title="${esc(d||'全部')}">${esc(specialtyLabel(d)||'全部')}</button>`;
  return `<div class="specialty-row" role="group" aria-label="${esc(typeCat)} · 细分专科">
  ${tab('')}<div id="specialtyChoices">${list.map(tab).join('')}</div>
- <div class="specialty-arrows" hidden>${[-1,1].map(dir=>`<button class="iconbtn" ${act('shiftDepts',dir)} aria-controls="specialtyChoices" aria-label="${dir<0?'向左':'向右'}查看更多专科">${icon('chevron')}</button>`).join('')}</div></div>`
+ <div class="specialty-arrows" hidden>${[-1,1].map(dir=>`<button class="iconbtn" ${act('shiftDepts',dir)} aria-controls="specialtyChoices" aria-label="${dir<0?'向左':'向右'}查看更多专科">${icon('chevron')}</button>`).join('')}</div></div><div id="generalBranches">${generalRow()}</div>`
 }
 let specialtyObserver;
 function setupSpecialties(){
@@ -66,19 +83,30 @@ function shiftSpecialties(direction){
  const rail=$('specialtyChoices');
  rail.scrollBy({left:direction*Math.max(70,rail.clientWidth-58),behavior:window.matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
 }
+function chooseSurgicalLeaf(leaf){
+ if(deptFilter!==N.surgery.general||!['',N.surgery.general,...N.surgery.branches].includes(leaf))return;
+ generalLeaf=leaf;
+ $('dept').value=leaf||deptFilter;
+ for(const b of document.querySelectorAll('[data-a="surgicalLeaf"]'))b.setAttribute('aria-pressed',String(b.dataset.v===leaf));
+ $('caselist').innerHTML=caseCards()
+}
 function chooseSpecialty(d,fromSelect=false){
  const tree=CaseGroups.catalog();
- if(d&&!tree.ordered.includes(d))return;
+ const {general,branches}=N.surgery;
+ if(d&&!tree.ordered.includes(d)&&!(d===general&&departmentsInCategory().includes(d)))return;
+ const sub=fromSelect&&branches.includes(d)&&tree.sections('外科').includes(d);
  // The existing cross-category selector can also jump directly into another group.
  if(d&&fromSelect&&(typeCat==='全部'||!departmentsInCategory().includes(d))){
   const parents=tree.cats.filter(c=>tree.sections(c).includes(d));
   typeCat=parents.length===1?parents[0]:'全部'
  }
- deptFilter=d;
+ generalLeaf=sub?d:'';
+ deptFilter=sub?general:d;
  if(fromSelect){
   draw();$('dept').focus?.({preventScroll:true});return
  }
  $('dept').value=d;
+ $('generalBranches').innerHTML=generalRow();
  const rail=document.querySelector('#specialtyChoices');
  for(const b of document.querySelectorAll('[data-a="specialty"]'))b.setAttribute('aria-pressed',String(b.dataset.v===d));
  if(rail?.parentElement)showSpecialty(rail);
@@ -89,7 +117,7 @@ function casesPage(){
  return head('准备病历',activeCatalogPlan()?caseLine():'',btn('create','自建病历','plus')+btn('chartPaste','导入病历','clipboard','primary'))+
  currentBanner()+`<section class="catalog" aria-label="病例库">
  <div class="catalog-tools"><div class="catalog-title between wrap"><div class="row">${scanIllustration()}<h2>病例库</h2><span class="lib-stat">${N.ordered.length} 个专科 <i></i> ${S.templates.size} 个病例</span>${ib('catalogTools','病例库管理','settings')}</div>
- <div class="row wrap find-row">${search('caseSearch',caseQuery,'搜索专科、诊断、简称或主诉')}${sel('dept',[['','全部专科'],...tree.ordered.map(d=>[d,specialtyLabel(d)])],deptFilter,'专科筛选')}
+ <div class="row wrap find-row">${search('caseSearch',caseQuery,'搜索专科、诊断、简称或主诉')}${sel('dept',[['','全部专科'],...tree.ordered.map(d=>[d,N.surgery.branches.includes(d)&&tree.sections('外科').includes(d)?'基本外科 / '+d:specialtyLabel(d)])],generalLeaf&&deptFilter===N.surgery.general?generalLeaf:deptFilter,'专科筛选')}
  <div class="view-control" role="group" aria-label="排列方式">${[['card','grid','卡片视图'],['list','lineList','列表视图']].map(([k,i,n])=>`<button class="iconbtn" aria-pressed="${caseDisplay===k}" title="${n}" aria-label="${n}" ${act('caseDisplay',k)}>${icon(i)}</button>`).join('')}</div></div></div>
  <div id="libraryNotice" role="status">${libraryNotice()}</div><div class="catalog-filter"><div class="tabs" role="group" aria-label="专科大类">${['全部',...tree.cats,'已收藏'].map(k=>`<button class="btn ${typeCat===k?'active':''}" ${act('category',k)} aria-pressed="${typeCat===k}">${k==='已收藏'?icon('star'):''}${esc(k)}${k==='已收藏'?'<span id="bookmark-count">'+bookmarks.size+'</span>':''}</button>`).join('')}</div></div>
  <div id="specialtyFilter">${specialtyRow()}</div></div>
@@ -97,7 +125,10 @@ function casesPage(){
 }
 function visibleCases(){
  return N.ranked(N.ordered.flatMap(d=>N.byDept.get(d).filter(v=>{
-  if(deptFilter&&(v.catalogGroup?.section||d)!==deptFilter)return false;
+  if(deptFilter===N.surgery.general){
+   if(!N.surgery.inGeneral(v))return false;
+   if(generalLeaf&&(N.surgery.sharedGallbladder(v)?N.surgery.general:N.surgery.placement(v).section)!==generalLeaf)return false
+  }else if(deptFilter&&(v.catalogGroup?.section||d)!==deptFilter)return false;
   if(typeCat==='全部')return true;
   if(typeCat==='已收藏')return bookmarks.has(v.id);
   return v.catalogGroup?v.catalogGroup.category===typeCat:N.groups.find(t=>t[0]===typeCat)?.[1].includes(d)
@@ -131,7 +162,7 @@ function caseCards(){
   const chief=v.chiefs.find(c=>terms.some(word=>c.toLowerCase().includes(word)))||current||v.chiefs[0];
   return `<article class="case-item${selected?' selected':''}">
   <button class="case-main" title="${esc(v.dx)} · 模板 v${esc(v.version)}" ${act('setup',v.id)}>
-   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span><span class="case-byline"><span class="dept-name" title="${esc(v.dept)}">${highlight(specialtyLabel(v.catalogGroup?.section||v.dept))}</span>${publisherCredit(v)}</span>${localCases.has(v.id)?'<span class="is-active">本地模板</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
+   <span class="dept-chip"><span class="med-icon c${g}">${specialtyIcon(v.dept)}</span><span class="case-byline"><span class="dept-name" title="${esc(v.dept)}">${highlight(N.surgery.sectionName(v))}</span>${publisherCredit(v)}</span>${localCases.has(v.id)?'<span class="is-active">本地模板</span>':''}${selected?'<span class="is-active">当前</span>':''}</span>
    <strong>${highlight(v.dx)}</strong>
    <span class="case-chief" title="${esc(chief)}">${icon('speech')}<span>${highlight(chief)}</span></span><span class="case-arrow">${icon('chevron')}</span>
   </button>
@@ -155,6 +186,7 @@ function changeBookmark(id){
  $('bookmark-count').textContent=bookmarks.size;
  if(typeCat==='已收藏'){
   if(deptFilter&&!departmentsInCategory().includes(deptFilter)){deptFilter='';$('dept').value=''}
+  if(deptFilter===N.surgery.general&&generalLeaf&&!visibleCases().length){generalLeaf='';$('dept').value=deptFilter}
   $('specialtyFilter').innerHTML=specialtyRow();setupSpecialties()
  }
  $('caselist').innerHTML=caseCards();
@@ -170,7 +202,7 @@ function setup(id){
  const is=old?.p.chief||d.chiefs[0];
  const group=N.groups.findIndex(k=>k[1].includes(d.dept));
  modal('选择主诉',`<div class="chief-heading"><span class="med-icon c${group}">${specialtyIcon(d.dept)}</span>
- <div><div class="dept-chip">${esc(d.dept)} <span class="case-version">v${esc(d.version)}</span>${publisherCredit(d)}</div><h3>${esc(d.dx)}</h3></div></div>
+ <div><div class="dept-chip">${esc(N.surgery.sectionName(d))} <span class="case-version">v${esc(d.version)}</span>${publisherCredit(d)}</div><h3>${esc(d.dx)}</h3></div></div>
  <div class="chief-choices" role="radiogroup" aria-label="主诉及模拟开场白">
  ${d.chiefs.map((c,j)=>`<label class="option"><input type="radio" name="chief" value="${j}" ${c===is?'checked':''}><span>${esc(c)}<small>${d.reporter==='family'?'家属':'患者'}开场　“${esc(d.openings[j])}”</small></span></label>`).join('')}
  <div class="chief-custom"><label class="option"><input type="radio" name="chief" value="other" ${!d.chiefs.includes(is)?'checked':''}>自拟主诉</label><input id="otherChief" aria-label="自拟主诉内容" maxlength="200" placeholder="主要症状与持续时间" value="${esc(!d.chiefs.includes(is)?is:'')}"></div>

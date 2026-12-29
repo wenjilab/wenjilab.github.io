@@ -325,16 +325,16 @@ const adminUI=(()=>{
    (account.verified?'<p>已通过 GitHub 验证。设置密码后可以直接登录，其他管理会话将退出。</p><label>新密码<input type="password" autocomplete="new-password" id="waNew" placeholder="至少 12 个字符" maxlength="128"></label><label>再输入一次<input type="password" autocomplete="new-password" id="waAgain" maxlength="128"></label>'+button('set','保存管理密码','wa-primary'):'<p>要设置或重置密码，请退出登录并通过 GitHub 验证。</p>'+button('out','退出登录'))+'</section>'
  }
  function casesView(){
-  const depts=[...new Set(published.cases.map(x=>x.dept))];
+  const depts=CaseGroups.directory(published.cases).ordered;
   $wa('#waView').innerHTML='<div class="wa-lead"><div><h1>共享病例库</h1><p>'+published.cases.length+' 个病例　·　'+depts.length+' 个专科</p></div><div class="wa-tools">'+button('shortcut','病例分组','','groups')+button('import','导入标准病例')+button('chartPaste','文本导入')+button('new','＋ 新建病历','wa-primary')+'</div></div>'+
    '<div class="wa-focus"><div>'+icon('clipboard')+'<strong>'+esc(target?target.p.title:'选择下方病例，或新建病历')+'</strong></div><div class="wa-tools">'+(target?button('edit','编辑副本')+button('export','导出标准病例'):'')+button('tab','选用问诊清单','wa-primary','lists')+'</div></div>'+
-   '<p class="wd-helper">编辑模板将打开病历编制台。请在「方案与文件」中保存云端草稿，核对后导出署名文件并提交至 GitHub。</p><div class="wa-filter"><input id="waFind" type="search" aria-label="检索病例" placeholder="检索病例名称、专科或编号" value="'+esc(search)+'"><select id="waDept" aria-label="按专科筛选"><option value="">全部专科</option>'+depts.map(d=>'<option '+(d===dept?'selected':'')+'>'+esc(d)+'</option>').join('')+'</select></div><div id="waCases"></div>';
+   '<p class="wd-helper">编辑模板将打开病历编制台。请在「方案与文件」中保存云端草稿，核对后导出署名文件并提交至 GitHub。</p><div class="wa-filter"><input id="waFind" type="search" aria-label="检索病例" placeholder="检索病例名称、专科或编号" value="'+esc(search)+'"><select id="waDept" aria-label="按专科筛选"><option value="">全部专科</option>'+depts.map(d=>'<option value="'+esc(d)+'" '+(d===dept?'selected':'')+'>'+esc(N.surgery.branches.includes(d)?'基本外科 / '+d:specialtyLabel(d))+'</option>').join('')+'</select></div><div id="waCases"></div>';
   renderCases()
  }
  function renderCases(){
   const key=search.toLowerCase().trim();
-  const a=published.cases.filter(d=>(!dept||dept===d.dept)&&[d.id,d.dx,d.dept,CaseGroups.label(CaseGroups.where(d)),...d.chiefs,...(d.aliases||[])].join(' ').toLowerCase().includes(key));
-  $wa('#waCases').innerHTML=a.map(d=>'<article><div><strong>'+esc(d.dx)+'</strong><small>'+esc(d.dept)+(d.catalogGroup?'　·　分组 '+esc(CaseGroups.label(d.catalogGroup)):'')+'　·　'+esc(d.id)+'　·　v'+esc(d.version)+'　·　发布者 '+esc(publisherName(d))+'</small></div><div class="wa-tools">'+button('use','套用清单','wa-plain',d.id)+button('revise','编辑模板','',d.id)+button('copyCase','复制','',d.id)+(account.role==='super'&&d.id!=='copd'?button('shelve','下架文件','wa-plain',d.id):'')+'</div></article>').join('')||'<div class="wa-box">没有符合条件的病例。</div>'
+  const a=published.cases.filter(d=>(!dept||(dept===N.surgery.general?N.surgery.inGeneral(d):dept===CaseGroups.where(d).section))&&[d.id,d.dx,d.dept,N.surgery.sectionName(d),CaseGroups.label(CaseGroups.where(d)),...d.chiefs,...(d.aliases||[])].join(' ').toLowerCase().includes(key));
+  $wa('#waCases').innerHTML=a.map(d=>'<article><div><strong>'+esc(d.dx)+'</strong><small>'+esc(N.surgery.sectionName(d))+(d.catalogGroup?'　·　分组 '+esc(CaseGroups.label(d.catalogGroup)):'')+'　·　'+esc(d.id)+'　·　v'+esc(d.version)+'　·　发布者 '+esc(publisherName(d))+'</small></div><div class="wa-tools">'+button('use','套用清单','wa-plain',d.id)+button('revise','编辑模板','',d.id)+button('copyCase','复制','',d.id)+(account.role==='super'&&d.id!=='copd'?button('shelve','下架文件','wa-plain',d.id):'')+'</div></article>').join('')||'<div class="wa-box">没有符合条件的病例。</div>'
  }
  async function history(){
   const slot=$wa('#waView');

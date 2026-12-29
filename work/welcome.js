@@ -236,7 +236,7 @@ function welcomeMatches(rating,query){
   }
  }
  if(!rating)for(const d of S.templates.values()){
-  items.push(['setup',d.id,d.dx,d.dept,'folder',N.rank(d,query)])
+  items.push(['setup',d.id,d.dx,N.surgery.sectionName(d),'folder',N.rank(d,query)])
  }
  return CaseSearch.ranked(items,item=>item[5])
 }
