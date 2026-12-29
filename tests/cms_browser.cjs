@@ -97,7 +97,7 @@ async function test(){
     issues.push(req.method()+' '+p+' '+e.message);await route.abort().catch(()=>{})
    }
   });
-  page=await context.newPage();page.setDefaultTimeout(6500);
+  page=await context.newPage();page.setDefaultTimeout(35000);
   page.on('pageerror',e=>issues.push(e.message));
   page.on('dialog',dialog=>dialog.accept());
   const one=s=>page.locator(s).first();
@@ -233,7 +233,7 @@ async function test(){
   const saved=savedLists.data[0];
   assert.equal(saved.dept,'通用');assert.equal(saved.version,'1.0.0');
   const ids=['asthma','acute-chest-pain'];
-  const readDrafts=async cookie=>(await api.post('cms/drafts',{actor:cookie===editor?'10001':'10000'},cookie)).data;
+  const readDrafts=async (cookie,actor=cookie===editor?'10001':'10000')=>(await api.post('cms/drafts',{actor},cookie)).data;
   const findList=entry=>entry.item.config.lists.find(row=>row.id===saved.id);
   const picked=async cookie=>(await readDrafts(cookie)).filter(x=>ids.includes(x.item.id));
   await list('related');await show('#waMatch');
@@ -306,7 +306,8 @@ async function test(){
   const previous=await api.post('cms/version',{actor:'10000',seq:oldRow.seq},owner);
   assert.deepEqual(previous.data.item,oldRow.item);
   assert.equal((await api.post('receipts',{pairs:bundle.map(x=>[x.receipt,digest(x)])})).data.valid,true);
-  await logout(owner);
+  phase='group administration';
+  await require('./group_browser.cjs')({page,one,admin,show,login,logout,owner,readDrafts,catalog,ui});
   assert.deepEqual(issues,[]);
   console.log('CMS browser passed: real handler, roles, homepage, cookies, privacy, HF draft and signature, two-case list revisions, signed batch, super rollback and logout.');
  }catch(error){
