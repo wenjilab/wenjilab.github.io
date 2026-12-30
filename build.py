@@ -10,7 +10,7 @@ import subprocess
 BASE = Path(__file__).resolve().parent
 WORK = BASE / 'work'
 OUT = BASE / 'dist'
-MODULES = ('model', 'list_contract', 'contract', 'ingest', 'search', 'engine', 'profile', 'encounter', 'clinical_rules', 'clinical_general', 'clinical_med', 'clinical_surg', 'analysis', 'core', 'scan', 'specialties',
+MODULES = ('model', 'list_contract', 'contract', 'ingest', 'search', 'engine', 'profile', 'encounter', 'practice', 'clinical_rules', 'clinical_general', 'clinical_med', 'clinical_surg', 'analysis', 'core', 'scan', 'specialties',
            'charts', 'editor', 'screen', 'flow', 'feedback', 'interact', 'library', 'local', 'recent', 'welcome', 'teaching', 'routes', 'versions', 'match', 'chart_import', 'paper', 'lists', 'ai_evidence', 'hybrid', 'ai_admin', 'groups', 'admin', 'metrics', 'scenario', 'members', 'actions')
 def read(name):
     return (WORK / name).read_text(encoding='utf-8')

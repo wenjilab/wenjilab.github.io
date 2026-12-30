@@ -15,7 +15,10 @@ function teachingOpening(d,chief){
  const i=d.chiefs.indexOf(chief);return presetHx(d)?.openings?.[i]||d.openings?.[i]
 }
 function attachEncounter(q,d){
- if(presetHx(d)&&!q.importedChart)q.encounterKey=1;
+ if(presetHx(d)&&!q.importedChart){
+  q.encounterKey=1;
+  if(!q.teaching)Studio.setDifficulty(q,'standard')
+ }
  return q
 }
 function isGiven(q,c){
@@ -89,7 +92,7 @@ function candidateSummary(q){
 }
 function patientScript(q){
  const s=Studio,d=s.definition(q),h=currentHx(q)||{},role=s.speaker(q),family=role==='family',given=givenFields(q);
- const all=s.active(q).filter(s.ready),oral=all.filter(c=>c.source===role&&!isGiven(q,c)),other=all.filter(c=>c.source!=='document'&&c.source!==role&&!isGiven(q,c));
+ const all=s.deliveryItems(q).filter(s.ready),oral=all.filter(c=>c.source===role&&!isGiven(q,c)),other=all.filter(c=>c.source!=='document'&&c.source!==role&&!isGiven(q,c));
  const records=all.filter(c=>(!q.importedChart||q.encounterKey===1)&&c.source==='document'&&!isGiven(q,c)&&c.code!=='B06.06');
  const first=oral.find(c=>c.id===s.chiefId(q)),chief=first?s.firstLine(q,first):'';
  const who=family?(d?.reporter==='family'?'陪同就诊的患儿家长':'陪同就诊的家属'):(given['A01.01']||'本病例的患者');
@@ -121,14 +124,14 @@ function patientScript(q){
  section(3);
  const op=s.opening(q);
  const hello=family&&d?.reporter==='family'?'护士您好，我是孩子的家长。':'护士您好。';
- const defaultHello=mode.level==='custom'&&!q.teaching&&!!h.onset;
+ const defaultHello=!q.teaching&&!!h.onset;
  add('开场白',defaultHello?'仅问候时只说「'+hello+'」。问及来意时按主诉回答「'+op+'」。':(op==='您好，我准备好了。'?'仅问候时说「'+hello+'」（等同于「'+op+'」）。':'「'+op+'」'),
- '开放式提问先概括一两点，追问后说具体时间、程度、伴随症状、影响及应对。直接问到细节即可回答，无需先问固定关键词。患者主动说出的信息不等于护生已经核实。',
- '分项披露规则','以下规则优先于第三节中的合并叙述。每次只说当前提问所涉及的一部分。');
+ '直接问到细节即可回答，无需先问固定关键词。患者主动说出的信息不等于护生已经核实。',
+ '分项披露规则','以下规则优先于第三节中的合并叙述。'+(practice?'下列时机约束完整答案。仅标记可引导的项目可提前给一条不完整的口语线索。':'每次只说当前提问所涉及的一部分。'));
  for(const c of oral){
   const label=defaultHello&&c.mode==='opening'?'问及来意时':s.modes[c.mode];
   let extra=c.mode==='follow'?' 触发条件：'+(c.when.trim()||'明确询问这个细节，包括同义说法。'):'';
-  if(practice&&c.mode==='follow'&&c.cue.trim())extra+=' 仅在允许引导时可用线索「'+c.cue.trim()+'」，涉及未披露内容则省略。';
+  if(practice&&c.exam&&!c.code.startsWith('A')&&c!==first)extra+=' · 可引导';
   add('· '+c.name+'｜'+label+extra+(c===first&&s.firstLine(q,c)!==c.value?' 仅供具体追问时核对的完整主诉「'+c.value+'」，不得整句提前披露。':''));
  }
  section(4);

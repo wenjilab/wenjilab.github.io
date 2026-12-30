@@ -56,7 +56,19 @@ function checkProfile(d, q, index) {
   for(const value of Object.values(reg))assert(paper.includes(value),d.id+' header '+value);
   for(const line of [h.onset,h.observe,h.priority,...h.exam.split('；')])assert(!paper.includes(line),d.id+' hidden data in report');
   const titles=run('hxSections');for(const title of titles)assert(prompt.includes('、'+title),d.id+' missing section '+title);
-  assert.equal(opening.replace(/。$/, ''), run('teachingOpening')(d,d.chiefs[index]).trim().replace(/。$/, ''), d.id+' unexpected opening');
+  // A student's first cue is the approved short complaint. A comma can
+  // separate a time phrase from the symptom, so never truncate blindly.
+  const first=S.state(q,S.chiefId(q)),full=run('teachingOpening')(d,d.chiefs[index]).trim();
+  const trimSentence=t=>t.trim().replace(/[。！？!?…]$/,'');
+  assert.equal(q.teaching.mode,'exam',d.id+' default mode');
+  assert.equal(q.teaching.level,'standard',d.id+' default difficulty');
+  assert.equal(trimSentence(first.value),trimSentence(full),d.id+' changed template complaint');
+  assert.equal(trimSentence(opening),trimSentence(S.firstLine(q,first)),d.id+' unexpected opening');
+  assert.ok(trimSentence(opening)&&full.startsWith(trimSentence(opening)),d.id+' invented opening');
+  assert.ok(prompt.includes(full),d.id+' missing full complaint on specific inquiry');
+  assert.equal(S.deliveryItems(q).filter(c=>c.mode==='opening').length,1,d.id+' extra opening');
+  assert.ok(prompt.includes('考试全程不引导')&&!prompt.includes('【练习提示】'),d.id+' coaching in exam');
+  if(d.id==='copd')assert.doesNotMatch(opening,/黄/,d.id+' sputum colour before inquiry');
   assert.ok(!opening.includes(name) && !opening.includes(value('A03.04')), d.id+' personal information in opening');
   assert.ok(prompt.includes('「'+opening+'」'), d.id+' incorrect prompt opening');
   assert.equal(S.speaker(q), family ? 'family' : 'patient', d.id);

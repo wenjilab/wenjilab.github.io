@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const read=vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../work/ingest.js'),'utf8')+'\nreadInterview');
+const {readInterview:read,withoutPracticeHints:clean}=vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../work/ingest.js'),'utf8')+'\n({readInterview,withoutPracticeHints})');
 const fixture=process.argv[2];
 if(fixture&&fs.existsSync(fixture)){
  for(const [i,ss] of JSON.parse(fs.readFileSync(fixture,'utf8')).sessions.entries()){
@@ -22,4 +22,22 @@ assert.equal(mixed.turns.length,1);
 assert.deepEqual(Array.from(mixed.objective,o=>o.row),[41,43,48]);
 assert(!JSON.stringify(mixed).includes('低氧')&&!JSON.stringify(mixed).includes('98%'));
 assert.equal(read('护士：您好\n患者：您好\n【体格检查结果｜当前｜血压】血压正常').objective,undefined);
-console.log('readInterview passed including scoped examination reports');
+const sample='您咳出来的痰是什么颜色的？';
+const hint='【练习提示】可以这样问：“'+sample+'”';
+const pair='护生：怎么不舒服？\n患者：我这两天咳嗽。';
+const repeat='护生：'+sample+'\n患者：白色。';
+for(const prefix of ['','AISP：','系统: ','第3轮 00:32 【患者】：','[00:21] 护生：','【家属】：','[虚拟患者] 12:34:56：']){
+ const guided=pair+'\r\n'+prefix+hint;
+ assert.deepEqual(read(guided),read(pair));
+ assert.deepEqual(read(guided+'\n'+repeat),read(pair+'\n'+repeat));
+ assert.equal(clean(guided).trim(),pair);
+}
+const combined='护生：有没有痰？\n家属：我看他有时吐点痰。';
+assert.deepEqual(read(combined+' 【练习提示】示范问法：护生：'+sample),read(combined));
+assert.deepEqual(read(pair+'\n护生：测血氧。\n'+hint+'\n【体格检查结果｜当前｜血氧】98%'+hint).objective[0].text,'【当前｜血氧】98%');
+assert.equal(read(pair+'\n'+hint+'\n【体格检查结果｜当前｜血氧】98%').objective,undefined);
+assert.throws(()=>read('护生：哪里不舒服？\n患者：'+hint),/至少导入一组/);
+assert.throws(()=>read(pair+'\n'+hint+'\n未知：其他人'),/第 4 行/);
+assert.equal(clean(pair+'\n'+repeat),pair+'\n'+repeat);
+assert.equal(clean('护生：我说的“【练习提示】”是指什么？'),'护生：我说的“【练习提示】”是指什么？');
+console.log('readInterview passed including scoped examination reports and practice hints');
