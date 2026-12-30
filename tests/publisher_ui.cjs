@@ -57,7 +57,8 @@ async function runTest(){
  setup(t.id)`);
  assert.match(get('pop').innerHTML,/发布者 HF/);
  run("spaces.set('publisher-test',startPlan(t));caseChange('publisher-test')");
- for(const mode of ['form','docs']){
+ await click('confirmInformation');
+ for(const mode of ['form','record','docs']){
   await click('phase',mode);
   assert.match(get('app').innerHTML,/发布者 HF/);
   assert(!get('app').innerHTML.includes(link))

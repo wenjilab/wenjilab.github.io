@@ -84,7 +84,7 @@ async function route(r){
   await action('chartBack');await action('chartAnalyze');assert.equal(reqs.length,1);
   assert.equal(await get(item('B01.01')+'textarea').inputValue(),'活动后气促三天');
   await page.setViewportSize({width:360,height:780});await fits();
-  await action('chartApply');
+  await action('chartApply');await get('#app [data-a=confirmInformation]:visible').first().click();
   await get('#questions [data-exam="B01.01"]:checked').waitFor();
   assert.equal(await get('#questions [data-exam]:checked').count(),2);
   await get('#localStatus[data-state=saved]').waitFor({state:'attached'});

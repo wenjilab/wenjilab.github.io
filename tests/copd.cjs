@@ -20,6 +20,12 @@ module.exports=function checkCOPD(run){
  const check=(ts,manual={})=>analyze(plan,{id:'u-case',raw:toText(ts),complete:true,manual});
  const row=(out,id)=>out.rows.find(r=>r.id===id);
  const tally=out=>{const c=counts(out.rows);return [c.ok,c.partial,c.review,c.document,eligible(out.rows).length]};
+ // v3.9.2 supplies the six remaining demographic items by default. Replaying
+ // an existing plan must keep its previous denominator and registration list.
+ const registered=check(base);
+ assert.deepEqual(tally(registered),[12,3,2,14,17]);
+ assert(!eligible(registered.rows).some(r=>r.code.startsWith('A03.')));
+ delete plan.registration;
  const original=check(base),out=check(full);
  assert.equal(out.turns.length,42);
  assert.deepEqual(tally(original),[12,3,8,8,23]);

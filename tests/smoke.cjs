@@ -75,7 +75,7 @@ async function checkRealCatalog(scripts){
     await click('setup',entry.id);
     assert.match(get('pop').innerHTML,/data-a="adopt"/);
     await click('adopt',entry.id);
-    assert.equal(run('page'),'form','Cannot open '+entry.id);
+    assert.equal(run('page'),'info','Cannot open '+entry.id);
     assert.equal(run('def()?.id'),entry.id);
     assert.equal(run('def()?.version'),entry.version);
     assert.equal(run('p().chief'),entry.chiefs[0]);
@@ -83,8 +83,18 @@ async function checkRealCatalog(scripts){
     if(entry.profile&&!entry.config){
       const ids=run('presetProfileIds(p())');
       assert.equal(ids.length,entry.reporter==='family'?15:14,entry.id);
-      for(const id of ids)assert.ok(get('app').innerHTML.includes('data-exam="'+id+'" checked'),entry.id+' unchecked '+id);
+      for(const id of ids){
+        ctx.rowId=id;
+        const c=run('S.state(p(),rowId)');
+        assert(c.exam&&run('isGiven(p(),S.state(p(),rowId))'),entry.id+' registration '+id);
+        assert.ok(get('app').innerHTML.includes('data-info-check="'+c.code+'"'),entry.id+' missing '+id)
+      }
     }
+    await click('phase','form');assert.equal(run('page'),'info');
+    await click('confirmInformation');assert.equal(run('page'),'form',get('msg').textContent);
+    assert.doesNotMatch(get('app').innerHTML,/data-info-field=|data-exam="A01.01"/);
+    await click('nav','record');assert.equal(run('page'),'record');
+    await click('copyRecord');assert.equal(ctx.pasted,run('authoredText()'));
     await click('phase','docs');await click('copy');
     assert.match(ctx.pasted,/分项披露规则/);
     await click('phase','data');
@@ -182,7 +192,8 @@ await click('settings');snap('settings');await click('close');
 
 await click('theory');snap('reference');await click('close');
 await click('setup','copd');snap('chooseChief');await click('close');
-document.querySelector=()=>({value:'0'});await click('adopt','copd');assert.equal(run('page'),'form');
+document.querySelector=()=>({value:'0'});await click('adopt','copd');assert.equal(run('page'),'info');snap('info');
+await click('confirmInformation');assert.equal(run('page'),'form');
 ctx.referenceId=run('activeId');
 await click('phase','form');snap('form');await click('preview');snap('checklist');await click('close');await click('edit','amount');snap('edit');await click('close');
 await click('phase','docs');snap('docs');await click('copy');

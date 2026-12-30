@@ -96,6 +96,7 @@ async function openCOPD(page) {
   await action(page, 'nav', 'cases', '#app');
   await action(page, 'setup', 'copd', '#app');
   await action(page, 'adopt', 'copd', '#pop');
+  await action(page, 'confirmInformation');
 }
 async function continueRecent(page) {
   await welcome(page);
@@ -234,6 +235,7 @@ async function checkRatings(browser, url) {
   await page.fill('#welcomeSearch','慢阻肺');
   await page.locator('#welcomeResults [role=option][data-a=setup][data-v=copd]').click();
   await action(page, 'adopt', 'copd', '#pop');
+  await action(page, 'confirmInformation');
   await action(page, 'settings', undefined, '#nav');
   await page.fill('#planTitle', title);
   await action(page, 'commitSettings');
@@ -254,13 +256,13 @@ async function checkRatings(browser, url) {
   await saved(page);
   const second = (await keys()).find(k=>k!==first);
   assert(second);
-  await show(first, title, '15%');
+  await show(first, title, '29%');
   await action(page, 'phase', 'detail');
-  await show(second, copy.p.title, '23%');
+  await show(second, copy.p.title, '43%');
   assert.equal(await page.inputValue('#session'), copy.sid);
   await evaluationHome(page);
   await action(page, 'continueRating', undefined, '#app');
-  assert.match(await page.innerText('#app .stat.ok .snum'), /23%\s*3 \/ 13 项/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /43%\s*3 \/ 7 项/);
   assert.equal((await keys()).length, 2, 'Returning to a record must not create another shortcut');
 
   await action(page, 'phase', 'data');
@@ -275,7 +277,7 @@ async function checkRatings(browser, url) {
   const batch = page.locator('#nav [data-a="resumeRating"]').filter({hasText:'批量练习一'});
   await batch.click();
   assert.match(await page.innerText('#session option:checked'), /批量练习一/);
-  assert.match(await page.innerText('#app .stat.ok .snum'), /15%\s*2 \/ 13 项/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /29%\s*2 \/ 7 项/);
   assert.doesNotMatch(await page.evaluate(()=>JSON.stringify(sessionStorage)), /模拟记录|纸巾|复核副本|批量练习/);
   await evaluationHome(page);
   await action(page, 'demo', undefined, '#app');
@@ -316,7 +318,7 @@ async function checkRatings(browser, url) {
   assert.equal(await page.locator('#nav input[data-rating]:checked').count(), 0);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await page.setViewportSize({width:1440,height:960});
-  await show(first, title, '15%');
+  await show(first, title, '29%');
   await page.locator('#nav input[data-rating="'+first+'"]').check();
   await page.locator('#nav input[data-rating="'+second+'"]').check();
   await clear(false);
@@ -334,7 +336,7 @@ async function checkRatings(browser, url) {
   await action(page, 'phase', 'data');
   assert.equal(await page.locator('#dataList input[data-incl]:checked').count(), 3);
   await action(page, 'viewResult', copy.sid);
-  assert.match(await page.innerText('#app .stat.ok .snum'), /23%\s*3 \/ 13 项/);
+  assert.match(await page.innerText('#app .stat.ok .snum'), /43%\s*3 \/ 7 项/);
   assert.equal((await bundle(page)).sessions[0].manual.amount.note, note);
   await action(page, 'phase', 'data');
   const include = page.locator('#dataList input[data-incl="'+copy.sid+'"]');
@@ -474,7 +476,7 @@ async function checkShare(page,url,area) {
       await other.waitForURL(expected);
       await other.locator('#welcomeSearch').waitFor();
       await checkBrand(other,area);
-      assert.equal(await other.locator('#session,.stats,.patient-info,#documentText,[data-a=resumeRating],[data-a=resumeEditing]').count(),0);
+      assert.equal(await other.locator('#session,.stats,#info-sheet,#authoredRecord,#documentText,[data-a=resumeRating],[data-a=resumeEditing]').count(),0);
       if(!i)await other.reload()
     }
     await other.close()
@@ -529,35 +531,39 @@ async function checkNavigation(browser,url){
   assert.equal(page.url(),url.href+'cases');
   await action(page,'setup','copd','#app');
   await action(page,'adopt','copd','#pop');
-  await at('build/checklist','.patient-info');
+  await at('build/information','#info-sheet');
   await saved(page);
-  const patient=await page.innerText('.patient-info');
+  const patient=await page.inputValue('#infoField-A01-01');
+  await checkShare(page,url,'build');
+  await action(page,'confirmInformation');
+  await at('build/checklist','#questions');
   await checkShare(page,url,'build');
   await page.fill('#formSearch','痰量');
   await action(page,'edit','amount');
   await page.fill('#e_value','短时输入的清单草稿');
   await saved(page);
   await page.reload();
-  await at('build/checklist','.patient-info');
+  await at('build/checklist','#questions');
   assert.equal(await page.inputValue('#e_value'),'短时输入的清单草稿');
-  assert.equal(await page.innerText('.patient-info'),patient);
+  assert.match(await page.innerText('#nav .editing-panel'),/有待确认的草稿/);
   await action(page,'close',undefined,'#pop');
   await saved(page);
   await action(page,'phase','docs');
   await at('build/documents/patient','#documentText');
   await page.goBack();
-  await at('build/checklist','.patient-info');
+  await at('build/checklist','#questions');
   await page.goForward();
   await at('build/documents/patient','#documentText');
   await saved(page);
   const text=await page.innerText('#documentText');
+  assert(text.includes(patient));
   await page.reload();
   await at('build/documents/patient','#documentText');
   assert.equal(await page.innerText('#documentText'),text);
   // The redirect during a reload creates a fresh document in Chromium.
   // Exercise navigation and open-dialog guards inside that document too.
   await action(page,'phase','form');
-  await at('build/checklist','.patient-info');
+  await at('build/checklist','#questions');
   await action(page,'phase','docs');
   await at('build/documents/patient','#documentText');
   await action(page,'settings',undefined,'#nav');
@@ -686,7 +692,7 @@ async function check(browser, url) {
   let page = await open(ctx, url, 'ready');
   await openCOPD(page);
   // Explicitly switching to the historic trial should keep its scoring scope.
-  assert.equal(await page.locator('.summary-measures b').first().innerText(),'31');
+  assert.equal(await page.locator('.summary-measures b').first().innerText(),'17');
   await action(page,'preset');
   page.once('dialog',dialog=>dialog.accept());
   await action(page,'restore','trial','#pop');
@@ -727,11 +733,8 @@ async function check(browser, url) {
   await page.fill('#planTitle', custom);
   await page.fill('#planDept', '模拟专科');
   await action(page, 'commitSettings');
-  await action(page, 'edit', 'A01.01');
-  await page.fill('#e_value', '模拟对象甲');
-  await page.check('#e_exam');
-  await page.selectOption('#e_mode', 'direct');
-  await action(page, 'saveField', 'A01.01');
+  await page.fill('#infoField-A01-01','模拟对象甲');
+  await action(page,'confirmInformation');
   await saved(page);
   await action(page, 'files', undefined, '#nav');
   await action(page, 'demo', undefined, '#pop');
@@ -760,7 +763,7 @@ async function check(browser, url) {
   await saved(page);
   await page.reload();
   await saved(page);
-  assert.equal(page.url(),url.href+'build/checklist');
+  assert.equal(page.url(),url.href+'build/information');
   assert.match(await page.innerText('#app .caseName'),/旧版方案副本/);
   await verifyReview(page);
   const imported = await bundle(page);
