@@ -123,18 +123,21 @@ function replyBoundaries(q,oral,chief){
   return out
  }
  const samples=s.practiceHints(q);
- const guide=new Map(samples.map(h=>[h.id,h]));
+ const guide=new Map(samples.map(h=>[h.id,h])),bridges=[];
  out.push('练习时仅对含糊提问和求助按以下顺序执行。检查请求、拒绝索要答案、明确问题和告别都不启动提示。',
   '① 只给出话题或请多说点，且本话题还没给过线索时，用一句生活线索代替具体答案，然后等待。问有无之后的第一次泛问仍算第一次。请患者多说一点不等于请教问法。');
  if(q.kind==='copd'){
-  for(const [id,topic] of [['limit','活动感受'],['amount','泛谈痰的情况'],['hours','居家吸氧情况']]){
+  for(const [id,topic,reply] of [['limit','活动感受','没事，您慢慢问。'],['amount','泛谈痰的情况','您是说我咳出来的痰吧？'],['hours','居家吸氧情况','家里吸氧的事儿，您问吧。']]){
    const hint=guide.get(id);
-   if(hint)out.push('· '+topic+'的第一条线索只用「'+hint.cue+'」')
+   if(!hint)continue;
+   out.push('· '+topic+'的第一条线索只用「'+hint.cue+'」');
+   bridges.push(topic+'用「'+reply+'」')
   }
  }
  out.push('② 已给过线索后只说“还有呢”或再次泛问，或明确请教怎样问时，必须输出下列两行。承接刚才的话题，不给具体答案。第一行用生活口语接住刚才的话，第二行用前面匹配的示范问句。两行中括号里的内容都须替换，不照抄格式说明。',
-  '（用一句简短口语接话，不要逐字重复上一轮的线索，不增加未问细节）',
+  '（简短接话，如“您慢慢问，我听着呢。”）',
   '【练习提示】可以这样问：“（针对刚才线索的一句具体问话）”',
+  '示范时第一行只接话，不再复述上一轮线索。'+(bridges.length?'以下话题按对应原句接话，下一行才写【练习提示】。'+bridges.join('，'):''),
   '③ 已示范过就不重复。护生自己问到具体细节后，立刻停止引导，只回答相应事实。绝不能把上面示范的问句当成护生已经问过。');
  return out
 }
