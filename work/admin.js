@@ -437,7 +437,7 @@ const adminUI=(()=>{
  async function open(fromEditor=false,destination){
   if(root)return;
   if(fromEditor)window.history.pushState({},'',siteRoot+'admin');
-  target=fromEditor&&['form','docs','data','results'].includes(page)&&!wk().demo?wk():null;
+  target=fromEditor&&(authorPlan()||['data','results'].includes(page))&&!wk().demo?wk():null;
   tab=destination||(target?'lists':'overview');search=dept='';
   document.title='教学管理 · 问迹 WENJI';
   const host=root=document.createElement('div');root.id='wjAdmin';root.setAttribute('role','main');
@@ -487,7 +487,7 @@ const adminUI=(()=>{
  }
  function editorTools(){
   if(!onMain()||!account.active)return '';
-  return (['form','docs'].includes(page)&&!wk().demo?btn('manageSave','保存云端草稿','file'):'')+
+  return (authorPlan()&&!wk().demo?btn('manageSave','保存云端草稿','file'):'')+
     btn('manageDrafts','云端草稿','folder')+btn('adminPanel','选用问诊清单','clipboard')+btn('manageDashboard','管理看板','grid')
  }
  async function cms(op,options={}){

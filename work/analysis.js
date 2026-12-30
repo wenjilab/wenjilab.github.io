@@ -214,7 +214,7 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
   // A registration field has no interview credit by default. A separate
   // verification explicitly supported by dialogue is still reviewable.
   const given=assessmentSources.get(out).registration;
-  for(const r of rows)if(given[r.code]&&!r.reviewed&&!r.evidence.length){
+  for(const r of rows)if(given[r.code]&&given[r.code]!=='不适用'&&!r.reviewed&&!r.evidence.length){
     Object.assign(r,{status:'document',information:'document',reason:'登记资料直接提供，无须为此补问，不计入问诊分母。',value:'',ask:'na',context:[]})
   }
   // Only rows that the actual report generator can substantiate count as

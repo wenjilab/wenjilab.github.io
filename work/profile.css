@@ -1,47 +1,73 @@
-.panel.patient-info{padding:14px 19px 16px;min-width:0;container-type:inline-size}
-.patient-info .profile-head{gap:8px 16px}
-.profile-head h3{display:flex;align-items:center;gap:8px;font-size:16px;margin:0;color:#142e44;font-weight:650}
-.profile-head h3 svg{color:#15537e;width:19px;height:19px}
-.profile-head h3 small{font-size:12px;font-weight:500;color:#246b78;background:#e7f6f5;padding:1px 7px;border-radius:5px}
-.patient-info .row{font-size:13px;color:#445c6d;gap:14px}
-.patient-info .btn{padding:3px 0;font-size:13px;min-height:28px;color:#15537e}
-.patient-info .btn svg{width:15px;height:15px}
-.patient-fields{margin:10px -5px -4px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
-.patient-fields button{padding:7px 10px;min-width:0;text-align:left;border-radius:5px;line-height:1.45;overflow-wrap:anywhere;position:relative}
-.patient-fields button:hover,.patient-fields button:focus-visible{background:#eef5fe;box-shadow:inset 0 0 0 1px #cbdef7}
-.patient-fields button::after{content:"";position:absolute;top:11px;right:-2px;height:calc(100% - 22px);width:1px;background:#e4ebf4}
-.patient-fields small,.patient-fields strong{display:block}
-.patient-fields small{font-size:12px;color:#445c6d;margin-bottom:3px}
-.patient-fields strong{font-size:14px;font-weight:550;color:#142e44}
-.patient-fields button:last-child::after{display:none}
-@container (min-width:866px){
- .patient-fields button:last-child:nth-child(11){grid-column:span 2}
- .patient-fields button:nth-child(6n)::after{display:none}
+/* Step 2 uses a single editable record. Accessible fields stay visible on touch. */
+#info-sheet .info-sheet{padding:18px 22px;container-type:inline-size;min-width:0}
+#info-sheet .info-heading,#info-sheet .info-heading h3,#info-sheet .info-cell>div,#info-sheet summary{display:flex;align-items:center;gap:9px}
+#info-sheet :is(.info-heading,.info-cell>div){justify-content:space-between}
+#info-sheet .info-heading h3{margin:0;color:#183b58;font-size:17px;line-height:1.4;font-weight:650}
+#info-sheet .info-heading h3 svg{color:#306da1;width:19px;height:19px}
+#info-sheet .info-heading :is(.btn,a){padding:4px 0;min-height:28px;color:#235f91;font-size:14px;font-weight:550}
+#info-sheet .info-guide{color:#586f84;font-size:13px;margin:3px 0 15px;line-height:1.65}
+#info-sheet .info-grid,#info-sheet .info-history-grid,#info-sheet .info-vitals{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 16px}
+#info-sheet label,#info-sheet .info-cell{color:#48647b;font-size:13px;min-width:0;font-weight:500;display:block}
+#info-sheet .info-cell>div label{flex:1;cursor:text}
+#info-sheet .info-cell input[type=checkbox]{width:15px;height:15px;margin:0 2px 0 0;accent-color:#2c659c;cursor:pointer}
+#info-sheet .info-cell:has(input[type=checkbox]:not(:checked)) .info-value:not(:focus){color:#62788a;background:#f7f9fc}
+#app #info-sheet :is(input[type=text],select,textarea){
+ display:block;width:100%;min-width:0;max-width:100%;line-height:1.5;font-size:15px;color:#18384f;font-weight:500;
+ background:#fcfdff;border:1px solid #cedce7;border-radius:7px;margin:4px 0 0;padding:7px 10px;height:39px;box-shadow:none;overflow-wrap:anywhere
 }
-@container (max-width:865px) and (min-width:616px){
- .patient-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
- .patient-fields button:last-child:nth-child(11){grid-column:span 2}
- .patient-fields button:nth-child(4n)::after{display:none}
+#app #info-sheet :is(input[type=text],select,textarea):hover{border-color:#89a8c4;background:#fff}
+#app #info-sheet :is(input[type=text],select,textarea):focus{border-color:#3578ad;background:#fff;box-shadow:0 0 0 3px #3378ad16;outline:none}
+#app #info-sheet :is(input[type=text],textarea)[aria-invalid=true]{border-color:#b4404b;background:#fff9f9}
+#app #info-sheet :is(input[type=text],textarea)::placeholder{font-weight:400;color:#718398}
+#info-sheet .info-policy{border-top:1px solid #dde7ef;margin:17px 0 -7px;padding-top:6px}
+#info-sheet summary{list-style:none;padding:5px 0;cursor:pointer;line-height:1.6;color:#255d8c;font-size:14px;font-weight:600}
+#info-sheet summary::-webkit-details-marker{display:none}
+#info-sheet summary svg{width:16px;height:16px;flex:none}
+#info-sheet summary svg:last-child{margin-left:auto}
+#info-sheet .info-policy[open] summary svg:last-child{transform:rotate(180deg)}
+#info-sheet .info-policy[open]{padding-bottom:8px}
+#info-count{color:#536f87;font-size:13px;font-weight:400}
+#app #info-sheet .info-policy select{appearance:auto;font-size:14px;cursor:pointer}
+#info-sheet .info-vitals{padding:12px 14px 14px;grid-template-columns:1fr 1.18fr 1.18fr 1.6fr 1fr 1.85fr;background:#f0f6fb;border-radius:9px;gap:10px 12px}
+#info-sheet .info-vital>span{display:block;position:relative}
+#info-sheet .info-vital small{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#526e82;font-size:12px;pointer-events:none}
+#app #info-sheet .info-vital input{font-variant-numeric:tabular-nums;font-size:16px;background:#fff;padding-right:27px;font-weight:600}
+#app #info-sheet :is(#hx-p,#hx-r){padding-right:45px}
+#app #info-sheet #hx-bp{padding-right:51px}
+#app #info-sheet #hx-condition{padding-right:9px;font-weight:500;font-size:14px}
+#info-sheet .info-history-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:17px 0 12px;align-items:start}
+#info-sheet .info-span{grid-column:1/-1}
+#app #info-sheet textarea{min-height:42px;height:auto;padding:8px 10px;font-size:15px;line-height:1.65;resize:vertical;overflow:auto;font-weight:400}
+#info-sheet .info-teacher{margin:20px 0 0;border-top:1px solid #dfe8ef;padding-top:16px}
+#info-sheet .info-teacher h3{font-size:16px}
+#info-sheet .info-teacher+.info-history-grid{margin-top:10px}
+@container (max-width:940px){
+ #info-sheet .info-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #info-sheet .info-vitals{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
-@container (max-width:615px) and (min-width:419px){
- .patient-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
- .patient-fields button:nth-child(3n)::after{display:none}
+@container (max-width:704px){
+ #info-sheet .info-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ #info-sheet .info-history-grid{grid-template-columns:minmax(0,1fr);gap:10px}
 }
-@container (max-width:418px){
- .patient-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
- .patient-fields button:last-child:nth-child(odd){grid-column:span 2}
- .patient-fields button:nth-child(2n)::after{display:none}
- .profile-head .row span{display:none}
+@container (max-width:505px){
+ #info-sheet .info-grid,#info-sheet .info-vitals{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ #info-sheet .info-vitals{padding:10px}
+ #info-sheet .info-vital:nth-child(4){grid-row:3;grid-column:1/-1}
+ #info-sheet .info-vital:last-child{grid-column:1/-1}
+ #info-sheet .info-grid .info-cell:nth-child(odd):last-child{grid-column:1/-1}
+ #info-sheet summary{gap:5px;font-size:13px}
+ #info-count{font-size:12px}
+ #app #info-sheet :is(input[type=text],textarea){font-size:16px}
 }
-@media(max-width:640px){.panel.patient-info{padding:12px 14px}}
-
-/* History and observations stay visually separate from scored questions. */
-.hx-head{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;border-top:1px solid #dde7ee;padding:12px 0 2px;font-size:13px;color:#456276}
-.hx-head b{margin-right:12px;color:#203e55}
-.hx-head button{margin-left:auto}
-.hx-stats{font-variant-numeric:tabular-nums;color:#244e67;line-height:1.8}
-.hx-editor textarea{margin:5px 0 12px;min-height:76px;line-height:1.6}
-.hx-editor label{display:block}
-.hx-editor p,.hx-private{font-size:13px;color:#526d7e;line-height:1.7}
-.hx-private{padding:8px 14px;background:#eef5fa;border-left:3px solid #7f9eb6;margin:8px 0 14px}
+@container (max-width:310px){
+ #info-sheet summary>svg:first-child{display:none}
+ #info-sheet summary{flex-wrap:wrap}
+ #info-sheet summary span{order:1;width:100%}
+}
+@media(max-width:640px){
+ #info-sheet .info-sheet{padding:14px}
+ #info-sheet .info-heading h3{font-size:16px}
+ #info-sheet .info-heading :is(.btn,a){font-size:13px}
+}
+.hx-private{font-size:13px;color:#526d7e;line-height:1.7;padding:8px 14px;background:#eef5fa;border-left:3px solid #7f9eb6;margin:8px 0 14px}
 .wp-guide{overflow-wrap:anywhere}

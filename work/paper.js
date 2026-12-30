@@ -160,8 +160,10 @@ function paperSheets(out,selected){
  const guides={
   2:'姓名 '+(identity.get('name')||'________')+'　性别 '+(identity.get('sex')||'____')+'　年龄 '+(identity.get('age')||'____')+'　民族 '+(identity.get('A01.04')||'________')+'　出生地 '+(identity.get('A01.05')||'________')+'　病案号 '+(identity.get('A02.05')||'__________'),
   3:'科室 '+(identity.get('A02.02')||'________')+'　病区／床号 '+(identity.get('A02.03')||'________')+'　入院时间 ______________　方式 ______',
-  4:'职业 ________　文化程度 ________　婚姻状况 ________　住址 ______________',
-  5:'姓名／关系 ________________　联系电话 __________________',
+  4:'职业 '+(identity.get('A03.01')||'________')+'　文化程度 '+(identity.get('A03.03')||'________')+'　婚姻状况 '+(identity.get('spouse')||'________')+'　住址 '+(identity.get('A03.04')||'______________'),
+  5:'姓名／关系 '+(identity.get('A03.05')||'________________')+'　联系电话 __________________',
+  6:identity.has('A04.01')?'病史陈述者 '+identity.get('A04.01'):'',
+  7:identity.has('A04.02')?'代述原因 '+identity.get('A04.02'):'',
   41:'T ____ ℃　P ____ 次/分　R ____ 次/分　BP ____/____ mmHg　SpO₂ ____ %',
   42:'身高 ____ cm　体重 ____ kg　BMI ____ kg/m²　测量时间／来源 __________',
   50:'疼痛部位／程度 ____________　自理能力 ____________　工具／时间 ____________',
@@ -176,7 +178,10 @@ function paperSheets(out,selected){
    const on=marks.has(f.id+'-'+i)||f.id===6&&((i===0&&sources.has('患者'))||(i===1&&sources.has('家属')));
    return '<span class="wp-option"'+(on?' aria-label="已选'+esc(label)+'"':'')+'><i aria-hidden="true" class="wp-box'+(on?' is-marked':'')+'"></i>'+esc(label)+'</span>';
   }).join('');
-  const style=values.length&&f.id!==2&&f.id!==3&&f.id!==5?'':'<div class="wp-guide">'+(guides[f.id]?esc(values.length&&f.id===3?guides[3].split('　方式')[0]:values.length&&f.id===5?'联系电话 __________________':guides[f.id]):'')+'</div>';
+  const registeredRow=f.id===4&&['A03.01','A03.03','spouse','A03.04'].some(id=>identity.has(id))
+   ||f.id===5&&identity.has('A03.05')||f.id===6||f.id===7;
+  const style=values.length&&!registeredRow&&f.id!==2&&f.id!==3&&f.id!==5?'':'<div class="wp-guide">'+
+   (guides[f.id]?esc(values.length&&f.id===3?guides[3].split('　方式')[0]:values.length&&f.id===5&&!registeredRow?'联系电话 __________________':guides[f.id]):'')+'</div>';
   const text=values.map((v,i)=>esc(v)+(values.length>1&&i<values.length-1&&!/[。！？!?]$/.test(v)?'。':'')).join('');
   const fill=(guides[f.id]?style:'')+(text?'<div class="wp-text">'+text+'</div>':'');
   return '<tr data-field="'+f.id+'"><th scope="row">'+esc(f.title)+'</th><td>'+options+fill+'</td></tr>';
@@ -201,3 +206,102 @@ function paperSheets(out,selected){
  return sheet(forms.filter(f=>f.id<19),1)+sheet(forms.filter(f=>f.id>=19&&f.id<41),2)+sheet(forms.filter(f=>f.id>=41),3);
 }
 function printPaper(){window.print()}
+
+// The authored record and the assessed record have different evidence rules.
+// Share one projection between print, preview and copy. Never read a transcript,
+// a checklist prompt, the teacher's answer key, or a role's speaking style here.
+function authoredRows(q){
+ const fields=new Map(),profile=new Map(),d=S.definition(q),h=currentHx(q)||{};
+ const selected=S.active(q).filter(c=>c.exam&&S.ready(c));
+ const ids=new Set(selected.map(c=>c.id)),chief=S.chiefId(q);
+ const add=(key,label,value,group)=>{
+  if(!value?.trim())return;
+  if(!fields.has(key))fields.set(key,{key,label,group,values:new Set()});
+  fields.get(key).values.add(value.trim())
+ };
+ const form=(row,value)=>{
+  const f=S.forms.get(row);
+  if(f&&row!==58)add(row,f.title,value,row<19?1:row<41?2:row<50?3:4)
+ };
+ // Preset prose often repeats several answers. Withhold a paragraph when its
+ // supporting selection changes, while retaining separately edited details.
+ const preset=d?.id==='copd'&&!d.config?[...S.trials.keys()]:S.recommended(q);
+ const omitted=preset.filter(id=>!ids.has(id)).map(id=>S.state(q,id)).filter(c=>c&&
+   c.id!==chief&&!c.code.startsWith('A')&&c.code!=='B06.06');
+ const oralGap=omitted.some(c=>c.source!=='document');
+ const examGap=omitted.some(c=>c.source==='document'&&/^P0[3-8]/.test(c.code));
+ const hx=(key,order,label,group,hide=false)=>{
+  if(h[key]&&(!hide||Object.hasOwn(q.hxEdit||{},key)))add(order,label,h[key],group)
+ };
+ if(selected.length||q.hxEdit){
+  hx('time',7.5,'评估时点',1);
+  hx('onset',9.1,'起病与演变',1,oralGap);
+  hx('impact',9.2,'症状与生活影响',1,oralGap);
+  hx('history',10.5,'既往与诊治经过',1,oralGap||q.kind==='copd'&&!ids.has('history'));
+  hx('concern',35.5,'患者或家属顾虑',2,oralGap);
+  if(h.vitals){
+   const v=h.vitals.slice();
+   // Keep measurements that were verified in step two. If a corresponding
+   // preset measurement was removed in step three, skip its derived copy too.
+   for(const c of omitted){
+    if(c.code==='P02.01')v[0]=v[1]=null;
+    if(c.code==='P02.02')v[2]=v[3]=null;
+    if(c.code==='P02.03')v[4]=v[5]=null
+   }
+   add(40.1,'生命体征',hxString(v),3);
+   add(40.2,'脉搏血氧',oxygenString(v),3)
+  }
+  hx('observe',42.1,'一般观察',3,examGap);
+  hx('exam',42.2,'体格检查',3,examGap)
+ }
+ for(const c of selected){
+  if(Object.hasOwn(profileFields,c.code)){
+   profile.set(c.code,c.value);
+   continue
+  }
+  // The stock COPD main complaint includes the colour of the sputum.
+  // If a dependent answer was removed or revised, don't quote the old line.
+  if(c.id===chief&&d){
+   const stock=teachingOpening(d,q.chief);
+   const shorten=stock&&c.value===stock&&(oralGap||h.detached);
+   form(c.row,shorten?S.firstLine({...q,teaching:q.teaching||{}},{...c,mode:'opening'}):
+    q.entries[c.id]?.value?c.value:c.note||c.value);
+   continue
+  }
+  const text=c.note===c.name+'：'+c.value?c.value:c.note||c.value;
+  if(h.vitals&&c.row===41&&c.source==='document'){
+   add(41,'测量记录',text,3);
+   continue
+  }
+  form(c.row,(c.source==='family'?'家属述　':'')+text)
+ }
+ const groups=['一般资料','病史与诊疗经过','护理健康状况','查体、检查与治疗','评估与护理问题'];
+ const result=groups.map((title,group)=>({title,group,rows:[]}));
+ for(const [code,label] of Object.entries(profileFields)){
+  if(profile.has(code))result[0].rows.push({label,value:profile.get(code)})
+ }
+ for(const item of [...fields.values()].sort((a,b)=>a.key-b.key)){
+  const values=[...item.values];
+  const value=values.map((s,i)=>i&&!/[。！？!?；]$/.test(values[i-1])?'。'+s:s).join('');
+  result[item.group].rows.push({label:item.label,value})
+ }
+ return result.filter(s=>s.rows.length)
+}
+function authoredText(q=p()){
+ const chapters=authoredRows(q);
+ if(!chapters.length)return '';
+ return ['护理评估病历　·　模拟教学',...chapters.map(s=>[s.title,...s.rows.map(r=>r.label+'　'+r.value)].join('\n'))].join('\n\n')
+}
+function authoredRecord(q=p()){
+ const chapters=authoredRows(q);
+ if(!chapters.length)return '<article id="authoredRecord" class="wa-paper wa-empty">暂无可生成的病历内容。请返回问诊清单，勾选已填写并开放的资料。</article>';
+ return '<article id="authoredRecord" class="wa-paper" aria-label="护理评估病历预览">'+
+  '<div class="wa-heading"><span>问迹　WENJI</span><h2>护理评估病历</h2><span>模拟教学</span></div>'+
+  chapters.map((s,i)=>'<section><h3><span>'+fmt(i+1)+'</span>'+s.title+'</h3><dl'+(s.group===0?' class="wa-profile"':'')+'>'+
+   s.rows.map(r=>'<div><dt>'+esc(r.label)+'</dt><dd>'+esc(r.value)+'</dd></div>').join('')+
+  '</dl></section>').join('')+'</article>'
+}
+function printAuthored(){
+ if(!authoredText())return inform('请先勾选已填写并开放的资料');
+ window.print()
+}

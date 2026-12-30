@@ -15,7 +15,8 @@ const scenario=(()=>{
  function apply(q){
   const t=teachingSettings(q.teaching);
   if(wk().sessions.length){
-   const next=makeWork(q);next.custom=copyObj(wk().custom);next.trial=wk().trial;
+   const next=makeWork(q);next.infoConfirmed=wk().infoConfirmed===true;
+   next.custom=copyObj(wk().custom);next.trial=wk().trial;
    next.p.id=newKey();next.p.title=(describe(t)+' · '+q.title).slice(0,100);
    const id='teaching-'+newKey();spaces.set(id,next);caseChange(id,page==='docs'?'docs':'form');
    inform('已另存教学方案，原问诊记录和评价保留在原方案。');return
@@ -112,3 +113,67 @@ const scenario=(()=>{
  }
  return {strip,open,change,setMode,clear(){draft=null}}
 })();
+
+// The plan stores three option IDs only. Never copy arbitrary imported text
+// into the role instructions, the chart or the patient's clinical findings.
+const personaGroups={
+ language:['语言',{
+  normal:['日常口语','像平时聊天一样，用自己熟悉的话回答。'],
+  brief:['简短直接','少用铺垫，能用一句话答清就收住。一次问到多项时逐项答全。'],
+  slow:['语速偏慢','放慢节奏，分成短句，句间可自然停顿，避免逐字拖长。'],
+  hesitant:['略有迟疑','开口前偶尔停一下再说，记得清的事仍要说准。']
+ }],
+ expression:['神态',{
+  normal:['自然','神情自然，听对方说完再回应。'],
+  reserved:['拘谨','刚开始目光略有躲闪，熟悉后可逐渐自在。'],
+  serious:['凝重','神情认真，偶尔微微皱眉，避免反复做同一个动作。'],
+  relaxed:['放松','表情放松，听懂时偶尔点头，需要澄清时照常提出。']
+ }],
+ mood:['心情',{
+  normal:['平静','语气平稳，问到已有顾虑时仍如实表达。'],
+  anxious:['焦虑','语气透出不安，谈到已设定的顾虑时可短暂停顿。对方听懂并回应后，语气可渐缓。'],
+  low:['低落','兴致不高，声音稍轻。给足时间后仍配合回答，不编造低落的原因。'],
+  agitated:['激动','语调起伏明显，偶尔加重语气，但听得进问题。对方耐心回应后可逐渐平复，不辱骂或威胁。']
+ }]
+};
+function readPersona(raw){
+ const keys=Object.keys(personaGroups);
+ if(raw===undefined)return Object.fromEntries(keys.map(k=>[k,'normal']));
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||Object.keys(raw).length!==keys.length||
+    !keys.every(k=>Object.hasOwn(raw,k)&&typeof raw[k]==='string'&&Object.hasOwn(personaGroups[k][1],raw[k])))
+  throw Error('请核对方案中的语言、神态和心情设置。');
+ return Object.fromEntries(keys.map(k=>[k,raw[k]]))
+}
+function personaInstructions(q){
+ const chosen=readPersona(q.persona),family=Studio.speaker(q)==='family';
+ return [family?'家属表现（仅用于代述者，不代表患者的状态）':'患者表现（仅用于交流）',
+  ...Object.entries(personaGroups).map(([k,[name,choices]])=>{
+   const [label,rule]=choices[chosen[k]];
+   return name+' · '+label+'　'+rule
+  }),
+  '用措辞和语气表现，不自报表演标签。纯文字交流时，必要时用括号简述可见神态，不写心理独白。',
+  '以病例中明确的沟通能力、查体结果和披露规则为准。不改变开场白，不增添症状或暗示未问的细节。检查报告只给客观资料。'
+ ].join('\n')
+}
+function personaPanel(){
+ const q=p(),chosen=readPersona(q.persona),family=S.speaker(q)==='family';
+ const ordinary=Object.values(chosen).every(v=>v==='normal');
+ const groups=Object.entries(personaGroups).map(([k,[name,choices]])=>
+  '<div class="pr-line" role="radiogroup" aria-label="'+name+'"><b>'+name+'</b><div>'+
+  Object.entries(choices).map(([key,[label,rule]])=>
+   '<label title="'+esc(rule)+'"><input type="radio" id="persona-'+k+'-'+key+'" name="persona-'+k+'" data-persona="'+k+'" value="'+key+'"'+
+   (chosen[k]===key?' checked':'')+'><span>'+label+'</span></label>').join('')+'</div></div>'
+ ).join('');
+ return '<section class="panel pr-settings" aria-labelledby="personaTitle"><div class="pr-heading">'+
+   '<b id="personaTitle">'+(family?'家属表现':'患者表现')+'</b>'+
+   '<small>'+(family?'只调整代述者的表达，患者资料保持不变。':'仅影响 AISP 对话，不改变病例事实。')+'</small>'+
+   (ordinary?'<span>'+icon('check')+(family?'默认状态':'正常患者')+'</span>':btn('resetPersona','恢复默认','','link'))+
+   '</div>'+groups+'</section>'
+}
+function personaChange(target){
+ const key=target.dataset.persona;
+ if(!target.checked||!Object.hasOwn(personaGroups,key)||!Object.hasOwn(personaGroups[key][1],target.value))return false;
+ const q=p(),chosen=readPersona(q.persona);
+ if(chosen[key]===target.value)return false;
+ q.persona={...chosen,[key]:target.value};q.updated=Date.now();return true
+}
