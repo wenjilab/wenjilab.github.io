@@ -50,12 +50,7 @@ function readHxEdit(x){
 }
 // A closed answer must not leak back via a narrative written for the original
 // scenario. Retain only explicitly reviewed replacements in the affected section.
-function currentHx(q){
- const d=Studio.definition(q);
- const row=q.encounterKey===1&&presetHx(d);
- const edits=q.hxEdit||{};
- if(!row||q.importedChart)return Object.keys(edits).length?{...edits}:null;
- const h={...row};
+function changedHxSections(q,d){
  let oralChanged=!d.chiefs.includes(q.chief)||!!q.entries[Studio.chiefId(q)]?.value||q.entries[Studio.chiefId(q)]?.mode==='closed',objectiveChanged=false;
  for(const [id,e] of Object.entries(q.entries)){
   const item=Studio.bank(q).byId.get(id);
@@ -64,9 +59,18 @@ function currentHx(q){
   const expected=d.kind==='copd'&&['P02.04','lung','orders'].includes(id)?original?.[3]:item.value;
   if((e.mode==='closed'&&expected)||(e.value!==undefined&&e.value!==(expected||''))||e.source&&e.source!==item.source){
    if(item.source==='document'||e.source==='document')objectiveChanged=true;
-   else oralChanged=true
+   if(item.source!=='document')oralChanged=true
   }
  }
+ return {oralChanged,objectiveChanged}
+}
+function currentHx(q,changes){
+ const d=Studio.definition(q);
+ const row=q.encounterKey===1&&presetHx(d);
+ const edits=q.hxEdit||{};
+ if(!row||q.importedChart)return Object.keys(edits).length?{...edits}:null;
+ const h={...row};
+ const {oralChanged,objectiveChanged}=changes||changedHxSections(q,d);
  if(oralChanged||objectiveChanged){
    for(const k of ['priority','check'])delete h[k];
    if(oralChanged)for(const k of ['onset','impact','history','concern'])delete h[k];
@@ -90,8 +94,70 @@ function candidateSummary(q){
   '请先确认身份，了解本次就诊经过与当前状态。需要查体、观察或调阅资料时，请说清项目和时点。',
   '问诊结束后提交【护理评估结论】，写明优先问题、相关因素、已取得的主客观依据、排序理由及仍需核实的资料。无需完成整套健康宣教。'].filter(Boolean).join('\n')
 }
+// End the role prompt with a compact decision order, after the teacher notes.
+// Restrictions describe information types. Actual replies always come from the active case.
+function replyBoundaries(q,oral,chief){
+ const s=Studio,mode=teachingSettings(q.teaching),practice=mode.mode==='practice';
+ const out=['每轮作答前在心里核对，以下规则优先，不向护生解释。只输出当前一轮。',
+  '先判断本轮具体问了什么。问有无只答有无。问一个特征只答这一个。明确多问按顺序逐个答，未知的子项也要说记不清，不得省略或推测。泛问、重复追问和“还有呢”均不能解锁未指明的细节。'];
+ if(chief&&q.teaching&&chief.length<=60)out.push('问来意、哪里不舒服时只说「'+chief+'」，不要背出完整主诉。问起病经过才说演变。既往病史与这一次的处理分开说。');
+ out.push('泛问用药只说类别或用途。只有明确问用量、次数、用法、装置或药名时才分别给出。支数不代表次数或每次吸几下。缺少的资料说不清楚，不另编原因。');
+ if(q.kind==='copd'){
+  const open=new Map(oral.map(c=>[c.id,c])),has=id=>open.has(id);
+  const gated=id=>has(id)&&open.get(id).mode!=='opening'&&(practice||open.get(id).mode!=='broad');
+  if(gated('freq')&&open.get('freq').value==='每天用一支。')out.push('若同时问每日用量、一天几次、每次几吸和药名，要分清所问。已知用量只在明确问量时答。未给次数、每次吸数或名称时，对相应问题明确说记不清一天分几次、一次几下或具体药名，不能只答其中一项。');
+  if(gated('limit')){
+   out.push('活动相关感受、能走的距离、如何缓解、病前活动能力是四个独立问题。“动一动”“活动时”本身只问感受。问到能走多远、走到哪或具体活动受限程度才说地点。问缓解才说如何缓解。');
+   if(!practice&&has('exert')&&open.get('exert').value==='走动的时候喘得厉害。')out.push('只泛问走动或活动时怎么样，整轮只答「走动的时候喘得厉害。」到此停下。')
+  }
+  if(has('sput')||has('amount'))out.push('痰的有无、颜色、稀稠、多少、排出难易五项严格分开。只提“痰”或请继续说，不可报出后四项的任何答案。问外观可答颜色和性状，明确问量或比平常增减才答量和倍数。');
+  if(gated('hours'))out.push('家中是否吸氧和吸氧时间分开。笼统要求多说些不代表问时间，只有问起止、时长或是否中断才说相应细节。');
+  if(has('packs')||has('years'))out.push('询问现在或以前吸烟的情况只说吸烟状态，量与年限分别等问。');
+ }
+ if(!practice){
+  out.push('考试只按规定开场白或明确所问作答。护生要求多说点、继续泛问而未说明想问哪个细节时，只用一句不带信息的口语请对方澄清，随即停止。可说「您能说得再具体一点吗？」或「我不太明白您的意思。」不能举例、提供选项、列举方向或替护生补出可能想问的内容。即使护生求助，也不教他怎么问。');
+  return out
+ }
+ if(!oral.some(c=>c.exam&&!c.code.startsWith('A')&&c.id!==s.chiefId(q))){
+  out.push('当前没有可引导的口述考点，只回应已开放的事实，不示范。');
+  return out
+ }
+ const samples=s.practiceHints(q);
+ const guide=new Map(samples.map(h=>[h.id,h])),bridges=[];
+ out.push('练习时仅对含糊提问和求助按以下顺序执行。检查请求、拒绝索要答案、明确问题和告别都不启动提示。',
+  '① 只给出话题或请多说点，且本话题还没给过线索时，用一句生活线索代替具体答案，然后等待。问有无之后的第一次泛问仍算第一次。请患者多说一点不等于请教问法。');
+ if(q.kind==='copd'){
+  for(const [id,topic,reply] of [['limit','活动感受','没事，您慢慢问。'],['amount','泛谈痰的情况','您是说我咳出来的痰吧？'],['hours','居家吸氧情况','家里吸氧的事儿，您问吧。']]){
+   const hint=guide.get(id);
+   if(!hint)continue;
+   out.push('· '+topic+'的第一条线索只用「'+hint.cue+'」');
+   bridges.push(topic+'用「'+reply+'」')
+  }
+ }
+ out.push('② 已给过线索后只说“还有呢”或再次泛问，或明确请教怎样问时，必须输出下列两行。承接刚才的话题，不给具体答案。第一行用生活口语接住刚才的话，第二行用前面匹配的示范问句。两行中括号里的内容都须替换，不照抄格式说明。',
+  '（简短接话，如“您慢慢问，我听着呢。”）',
+  '【练习提示】可以这样问：“（针对刚才线索的一句具体问话）”',
+  '示范时第一行只接话，不再复述上一轮线索。'+(bridges.length?'以下话题按对应原句接话，下一行才写【练习提示】。'+bridges.join('，'):''),
+  '③ 已示范过就不重复。护生自己问到具体细节后，立刻停止引导，只回答相应事实。绝不能把上面示范的问句当成护生已经问过。');
+ return out
+}
 function patientScript(q){
- const s=Studio,d=s.definition(q),h=currentHx(q)||{},role=s.speaker(q),family=role==='family',given=givenFields(q);
+ const s=Studio,d=s.definition(q),changes=d&&!q.importedChart&&changedHxSections(q,d);
+ const h=currentHx(q,changes)||{},role=s.speaker(q),family=role==='family',given=givenFields(q);
+ // A prewritten complaint may repeat later answers ("痰变黄了"). After
+ // revision use its short opener for every route, including proxy and
+ // document sources. Never rewrite the stored complaint or a teacher's text.
+ // The stock COPD complaint joins several answers into a quotable line.
+ // The structured items and onset already carry these details independently.
+ // Keep the complete line in the authoring plan, never as a patient response.
+ const splitChief=d?.id==='copd'&&!q.importedChart&&!!presetHx(d)&&q.encounterKey===1;
+ if(changes?.oralChanged||splitChief){
+  const id=s.chiefId(q),c=s.state(q,id);
+  if(c&&c.value===teachingOpening(d,q.chief)){
+   const value=s.firstLine({...q,teaching:teachingSettings(q.teaching)},{...c,mode:'opening'});
+   if(value!==c.value)q={...q,entries:{...q.entries,[id]:{...q.entries[id],value}}}
+  }
+ }
  const all=s.deliveryItems(q).filter(s.ready),oral=all.filter(c=>c.source===role&&!isGiven(q,c)),other=all.filter(c=>c.source!=='document'&&c.source!==role&&!isGiven(q,c));
  const records=all.filter(c=>(!q.importedChart||q.encounterKey===1)&&c.source==='document'&&!isGiven(q,c)&&c.code!=='B06.06');
  const first=oral.find(c=>c.id===s.chiefId(q)),chief=first?s.firstLine(q,first):'';
@@ -141,8 +207,9 @@ function patientScript(q){
  add('本节由模拟系统返回，绝不当作患者口述。只有明确请求检查、观察、测量或查阅相应项目时才返回。问感觉不等于查体。未指定时点默认当前；指定入院或既往时只提供该时点结果。',
  '只说“做体格检查”时答【检查请求】请说明部位或项目。查完整系统可合并返回该系统各项，单项不带出其他结果。涉及隐私检查先确认解释、同意与遮挡。',
  '测生命体征仅给体温、脉搏、呼吸和血压，血氧须单独请求或明确评估呼吸及氧合。不同体位、吸氧条件、心率与脉搏分开说明。',
+ '问血氧时应答复所问的全部测量条件。明确要求说明活动状态时，必须写明记录中的静息或活动状态。未给出的条件逐项说明未设置。',
  '每项结果独立成行，格式为【体格检查结果｜当前｜项目】结果 或【辅助检查结果｜时点｜项目】结果，不附诊断、评分或建议。',
- h.observe?'一般观察　'+h.observe:'',h.vitals?'生命体征　'+hxString(h.vitals):'',h.vitals?'血氧及条件　'+oxygenString(h.vitals):'',
+ h.observe?'一般观察　'+h.observe:'',h.vitals?'生命体征　'+hxString(h.vitals):'',h.vitals?'血氧及条件　'+oxygenString(h.vitals)+(h.time?'，测量时点与状态为'+h.time:''):'',
  ...(h.exam?h.exam.split('；').map(x=>'· '+x):[]));
  if(records.length)add('按原时点调阅的检查、医嘱或资料（未回报不推测）',...records.map(c=>'· '+c.name+'　'+c.value));
  add('未设置的复查、操作结果或数值，请答【资料提示】本场景未配置该项资料。不能把文字演示说成已经实测。');
@@ -159,6 +226,12 @@ function patientScript(q){
  h.check?'本例判断边界　'+h.check:'',
  '先排查当前气道、呼吸、循环及安全问题，再结合严重程度、功能影响和本人需要排序。入院急性期、当前与待核问题分开。不能拿医学诊断代替护理诊断，也不能引用尚未询问或调阅的证据。',
  '考生应列当前诊断或待核实问题、相关因素、已取得的依据、优先顺序及理由。允许有依据的其他排序；相同证据不重复计分。评价交由教师或独立评分端完成。');
+ content.push('');
+ const oxygenContext=records.find(c=>c.id==='P02.04');
+ if(q.kind==='copd'&&h.vitals&&oxygenContext&&/静息/.test(oxygenContext.value)&&/静息/.test(h.time||'')){
+  add('本例请求当前血氧和测量条件时，须合并返回「'+oxygenString(h.vitals)+'，静息状态」。未给出的其他时点不得套用这个值。')
+ }
+ add(...replyBoundaries(q,oral,first&&['opening','broad'].includes(first.mode)?chief:''));
  return content.join('\n')
 }
 
