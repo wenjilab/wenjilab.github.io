@@ -237,6 +237,13 @@ function formPage(){
  <div id="questions">${questionTable()}</div></section>
  <div class="between wrap sub question-help"><span>取消勾选后，已开放的内容仍会作为背景资料。若需移除，请将披露时机设为“本例不开放”。</span>${btn('nav','生成提示词','arrowRight','link','docs')}</div>`
 }
+function disclosureChoice(c){
+ if(p().teaching?.mode==='practice'&&c.source===S.speaker(p())&&!c.code.startsWith('A')){
+  const label=c.id===S.chiefId(p())?'开场主诉':c.exam?'可引导':'问及时说';
+  return sel('practiceOpen_'+c.id,[['no','本例不开放'],['yes',label]],c.mode==='closed'?'no':'yes','练习披露 · '+c.name,'smallsel')
+ }
+ return sel('mode_'+c.id,modesFor(c).map(([k,s])=>[k,isGiven(p(),c)&&k===c.mode?'直接给出':s]),c.mode,'披露时机 · '+c.name,'smallsel')
+}
 function questionTable(){
  const all=units(),recommended=S.recommended(p()),query=formQuery.trim().toLowerCase();
  let list=all.filter(c=>(scope==='all'||(scope==='active'&&(c.mode!=='closed'||c.exam))||(scope==='exam'&&c.exam)||(scope==='rec'&&recommended.includes(c.id))||(scope==='missing'&&c.mode!=='closed'&&!c.value))&&(!section||c.code.startsWith(section))&&(!query||[rowName(c),c.name,c.code,c.value,CATALOG.parents[c.code.slice(0,3)]?.name,CATALOG.groups[c.code[0]]].join(' ').toLowerCase().includes(query)));
@@ -248,7 +255,7 @@ function questionTable(){
  <td><button class="namebtn"${act('edit',c.id)}>${esc(rowName(c))}<small>${esc(c.code)} · ${esc(CATALOG.parents[c.code.slice(0,3)]?.name)}</small></button></td>
  <td class="long"><button class="cell" title="${esc(c.value||'待填写')}"${act('edit',c.id)}>${c.value?esc(c.value):'<span class="gold">待填写</span>'}</button></td>
  <td><span class="q-source src-${c.source}">${esc(isGiven(p(),c)?'登记资料':S.sources[c.source])}</span></td>
- <td>${sel('mode_'+c.id,modesFor(c).map(([k,s])=>[k,isGiven(p(),c)&&k===c.mode?'直接给出':s]),c.mode,'披露时机 · '+c.name,'smallsel')}</td>
+ <td>${disclosureChoice(c)}</td>
  <td class="q-section">${esc(S.rowText(c))}</td><td>${ib('edit','编辑'+rowName(c),'pen',c.id)}</td></tr>`).join('')}</tbody></table></div>
  <div class="between toolbar wrap q-pages"><span class="muted">共 ${list.length} 项 · 第 ${pageRows+1} / ${max} 页</span><div class="row">${btn('addRows','勾选本页','','soft')}${pageRows>0?btn('prevRows','上一页'):''}${pageRows<max-1?btn('nextRows','下一页'):''}</div></div>`
 }
@@ -259,12 +266,12 @@ function editField(id){
  <label>项目名称<input class="wide" id="e_name" value="${esc(rowName(c))}" maxlength="90"></label>
  ${field('value','病例事实或角色可答内容',c.value,'资料缺失时请留空',3)}
  <div class="q-source-grid"><div><label for="e_source">资料来源</label>${sel('e_source',locked?[[c.source,S.sources[c.source]]]:objectList(S.sources),c.source,'来源','wide')}</div>
- <div><label for="e_mode">披露时机</label><span id="editModes">${sel('e_mode',modesFor(c),c.mode,'披露时机','wide')}</span></div></div>
+ <div><label for="e_mode">${p().teaching?.mode==='practice'&&!locked?'考试披露时机（关闭对两种模式均生效）':'披露时机'}</label><span id="editModes">${sel('e_mode',modesFor(c),c.mode,'披露时机','wide')}</span></div></div>
  ${field('ask','建议问法或核对内容',v.ask??hints[id]??'', '可填写多种同义问法')}
  ${field('minimum','最低信息要求',c.minimum,'判断资料是否充分的依据')}
  <details ${c.mode==='follow'||c.when||c.cue?'open':''}><summary>追问条件与提示线索</summary>
  ${field('when','触发追问的条件',c.when||c.trial?.trigger||'')}
- ${field('cue','泛问时提供的线索',c.cue)}</details>
+ ${field('cue','练习时提供的线索',c.cue,'用一句生活化的表述，留出一个细节让学生追问')}</details>
  <details><summary>病历填写方式 <small>${esc(S.rowText(c))}</small></summary>
  <label for="e_row">病历栏目</label>${sel('e_row',CATALOG.forms.map(v=>[v.id,v.title]),c.row,'病历栏目','wide')}
  ${field('note','参考病历表述',c.note,'留空时引用病例事实原文')}</details>
@@ -280,12 +287,12 @@ function saveField(id){
  wk().sessions.forEach(s=>delete s.manual[id]);shut();draw();inform('条目已保存，相关复核已重置，结果已重算')
 }
 function preset(){
- modal('预选考点与披露方式',`${publisherCredit(def())}<h3>考点配置</h3><p>恢复配置将重置本例的条目编辑与复核结果，保留已导入的问诊文本。可先在“方案与文件”中导出备份。</p><div class="row wrap">${p().kind==='copd'?btn('restore','17 项试审清单','','','trial'):''}${def()?btn('restore','病例原预选','','','template'):''}${btn('restore','取消全部考查','','','empty')}</div><hr><h3>病例难度与问诊模式</h3><p>预览开场白，逐项调整披露时机。练习与考试可以使用相同的难度。</p>${btn('difficulty','设置难度与模式','sliders','soft')}`)
+ modal('预选考点与披露方式',`${publisherCredit(def())}<h3>考点配置</h3><p>恢复配置将重置本例的条目编辑与复核结果，保留已导入的问诊文本。可先在“方案与文件”中导出备份。</p><div class="row wrap">${p().kind==='copd'?btn('restore','17 项试审清单','','','trial'):''}${def()?btn('restore','病例原预选','','','template'):''}${btn('restore','取消全部考查','','','empty')}</div><hr><h3>病例难度与问诊模式</h3><p>练习模式可预览生活线索与示范问句。考试模式可选容易、中等、较难，逐项微调披露时机。</p>${btn('difficulty','设置难度与模式','sliders','soft')}`)
 }
 function preview(){
  const items=S.active(p()).filter(c=>c.exam);
  modal('清单预览与导出',`<h2>${esc(stageLabel())}</h2><p>${esc([displayChief(p()),p().audience,items.length+' 项考点',publisherLabel(def())].filter(Boolean).join(' · '))}</p>${items.map((c,i)=>`<div class="previewitem"><b>${i+1}. ${esc(rowName(c))}</b> ${chip('document',S.sources[c.source])}<p>${esc(wk().custom[c.id]?.ask??hints[c.id]??c.minimum??'')}</p><div class="answer">采集内容</div></div>`).join('')||'尚未选择考点。'}`,btn('formCSV','导出清单','download')+btn('newCaseFile','导出标准病例','file')+btn('print','打印清单','print','primary'),'printsheet')
 }
 function formCSV(){
- csv(stageLabel()+'_问诊清单',[['编号','细项ID','显示名称','建议问法或核对内容','来源','披露时机','最低信息要求','触发条件','病历栏目','病例事实'],...S.active(p()).filter(c=>c.exam).map(c=>[c.code,c.id,rowName(c),wk().custom[c.id]?.ask??hints[c.id],S.sources[c.source],S.modes[c.mode],c.minimum,c.when||c.trial?.trigger,S.rowText(c),c.value])])
+ csv(stageLabel()+'_问诊清单',[['编号','细项ID','显示名称','建议问法或核对内容','来源','披露时机','最低信息要求','触发条件','病历栏目','病例事实'],...S.deliveryItems(p()).filter(c=>c.exam).map(c=>[c.code,c.id,rowName(c),wk().custom[c.id]?.ask??hints[c.id],S.sources[c.source],S.modes[c.mode],c.minimum,c.when||c.trial?.trigger,S.rowText(c),c.value])])
 }

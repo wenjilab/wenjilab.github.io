@@ -37,7 +37,11 @@ const initP=()=>S.createFromTemplate('copd',DEMO_TEMPLATE.chiefs[0],DEMO_TEMPLAT
 function startPlan(d,chief=d.chiefs[0]){
  const w=makeWork(S.createFromTemplate(d.id,chief,d));
  // New COPD cases include general information. The fixed 17-item demo stays separate.
- if(d.id==='copd'&&!d.config){applyTrial(w.p,presetProfileIds(w.p));w.trial=true}
+ if(d.id==='copd'&&!d.config){
+  const preset=w.p.teaching?.level==='standard';
+  applyTrial(w.p,presetProfileIds(w.p));w.trial=true;
+  if(preset)S.setDifficulty(w.p,'standard')
+ }
  return w
 }
 const initialCase=S.templates.get('copd')||CATALOG.cases[0];

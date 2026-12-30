@@ -1,11 +1,40 @@
-// 只读带角色的逐行文本。话轮编号从 1 开始，原始文本仍由会话单独保存。
-function readInterview(raw){
-  if(typeof raw!=='string'||!raw.trim())throw Error('请先粘贴问诊文本。');
-  if(raw.length>160000)throw Error('单份文本超过 16 万字符，请分段导入并标为片段。');
+const interviewHeaders=(()=>{
   const who=/^(?:(护生|学生|护士|医护|护理学生|医学生|问|Q)|(患者|病人|病患|虚拟患者|虚拟病人|模拟患者|答|A|AISP)|(家属|陪护|照护者|家属代述))$/i;
   const time=/^(?:\[\s*\d{1,3}[:：][0-5]\d(?:[:：][0-5]\d)?(?:[.,]\d{1,3})?\s*\]|【\s*\d{1,3}[:：][0-5]\d(?:[:：][0-5]\d)?(?:[.,]\d{1,3})?\s*】|\d{1,3}[:：][0-5]\d(?:[:：][0-5]\d)?(?:[.,]\d{1,3})?(?!\d))\s*/;
   const round=/^(?:第\s*\d+\s*轮|[Tt]\s*\d+|\d+轮|\d+(?=[.、)）:：\s-]))[、.）)\s:：-]*/;
   const role=/^(?:【([^】]{1,12})】|\[([^\]]{1,12})\]|([A-Za-z\u4e00-\u9fff]{1,12}))\s*/;
+  return {who,time,round,role};
+})();
+
+// 教学示范不是问答证据。仅清除带专用标记的提示，保留原行号、
+// 原始会话和学生之后真正说出的问句，未标记的自然语言原样保留。
+function withoutPracticeHints(raw){
+  const marker='【练习提示】';
+  if(!raw.includes(marker))return raw;
+  const {who,time,round,role}=interviewHeaders;
+  return raw.replace(/[^\r\n\u2028\u2029]+/g,line=>{
+    const offset=line.indexOf(marker);
+    if(offset<0)return line;
+    const before=line.slice(0,offset).trimEnd();
+    const text=before.trimStart().replace(time,'').replace(round,'').replace(time,'');
+    if(!text)return '';
+    const tag=text.match(role);
+    if(tag){
+      const name=(tag[1]||tag[2]||tag[3]).trim(),speaker=name.match(who);
+      const rest=text.slice(tag[0].length).replace(time,'');
+      if((speaker||/^(?:系统|助手|老师|教师|考生|assistant)$/i.test(name))&&/^[:：]?$/.test(rest))return '';
+      if(speaker?.[1])return line;
+    }
+    // AISP may append a marked hint to the answer or an examination result.
+    return /[“‘"']$/.test(before)?line:before;
+  });
+}
+
+// 只读带角色的逐行文本。话轮编号从 1 开始，原始文本仍由会话单独保存。
+function readInterview(raw){
+  if(typeof raw!=='string'||!raw.trim())throw Error('请先粘贴问诊文本。');
+  if(raw.length>160000)throw Error('单份文本超过 16 万字符，请分段导入并标为片段。');
+  const {who,time,round,role}=interviewHeaders;
   const missing=/录音缺失|转写缺失|无法辨认|转写中断|录音中断|未转写|^[（(【\[]?(?:听不清|无应答|无回答|缺失)[）)】\]]?[。.]?$|^[….]+$/;
   const mixed=/(?:^|[\s，,。；;！？!?])(?:护生|学生|护士|医护|护理学生|医学生|患者|病人|病患|虚拟患者|虚拟病人|模拟患者|AISP|家属|陪护|照护者|家属代述|问|答|Q|A|系统|老师|医生|助手|user|assistant)\s*[:：]/i;
   const turns=[],pending=[],errors=[],objective=[];let lastRequest="";
@@ -42,7 +71,7 @@ function readInterview(raw){
     const stem=label.replace(/检查|结果|查体|报告|测量/g,'').trim();
     return stem.length>=2&&q.includes(stem)
   }
-  const lines=raw.replace(/^\uFEFF/,'').split(/\r\n?|\n|\u2028|\u2029/);
+  const lines=withoutPracticeHints(raw).replace(/^\uFEFF/,'').split(/\r\n?|\n|\u2028|\u2029/);
   for(let i=0;i<lines.length;i++){
     const line=lines[i].trim(),n=i+1;
     if(!line||/^(?:第\s*\d+\s*轮|[Tt]\s*\d+)\s*[:：]?$/.test(line))continue;

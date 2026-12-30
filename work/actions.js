@@ -190,6 +190,10 @@ document.addEventListener('change',async e=>{
  if(t.dataset.rating){selectRatings(t.dataset.rating,t.checked);return}
  if(t.dataset.disclose){scenario.change('item',v,t.dataset.disclose);return}
  if(t.dataset.exam){let id=t.dataset.exam;S.setExam(p(),id,t.checked);if(t.checked&&S.state(p(),id).mode==='closed')S.setOpen(p(),id,true);draw();return}
+ if(t.id.startsWith('practiceOpen_')){
+  const id=t.id.slice('practiceOpen_'.length);S.setOpen(p(),id,v==='yes');
+  wk().sessions.forEach(s=>delete s.manual[id]);draw();return
+ }
  if(t.id.startsWith('mode_')){let id=t.id.slice(5);S.write(p(),id,{mode:v});wk().sessions.forEach(s=>delete s.manual[id]);draw();return}
  switch(t.id){
  case 'session':step(v);break;
