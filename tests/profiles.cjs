@@ -65,7 +65,10 @@ function checkProfile(d, q, index) {
   assert.equal(trimSentence(first.value),trimSentence(full),d.id+' changed template complaint');
   assert.equal(trimSentence(opening),trimSentence(S.firstLine(q,first)),d.id+' unexpected opening');
   assert.ok(trimSentence(opening)&&full.startsWith(trimSentence(opening)),d.id+' invented opening');
-  assert.ok(prompt.includes(full),d.id+' missing full complaint on specific inquiry');
+  if(d.id==='copd'){
+    assert(!prompt.includes(full),'never quote combined COPD complaint in the patient role');
+    for(const id of ['color','sput','exert','breath'])assert(prompt.includes(S.state(q,id).value),'missing independent fact '+id);
+  }else assert.ok(prompt.includes(full),d.id+' missing full complaint on specific inquiry');
   assert.equal(S.deliveryItems(q).filter(c=>c.mode==='opening').length,1,d.id+' extra opening');
   assert.ok(prompt.includes('考试全程不引导')&&!prompt.includes('【练习提示】'),d.id+' coaching in exam');
   if(d.id==='copd')assert.doesNotMatch(opening,/黄/,d.id+' sputum colour before inquiry');
