@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.9.1','2026-12-30','细化患者回答与分步引导',
+  '区分问到话题和追问细节，练习时先给生活线索，在学生需要帮助时再示范。修正慢阻肺病例修改或关闭痰色后，原主诉可能带回旧答案的问题。'],
  ['3.9.0','2026-12-30','引导练习与分级考试',
   '练习时，患者或家属先给一条生活线索，学生仍有困难时再示范一句问法。考试分容易、中等、较难三档。可预览本例引导、调整披露时机，导入问诊时自动排除带有专用标记的示范问句。'],
  ['3.8.1','2026-12-29','注册用户名与账号登录',
