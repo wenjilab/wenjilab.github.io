@@ -49,7 +49,7 @@ module.exports=async function checkGroups({page,one,admin,show,login,logout,owne
  assert.equal(signed.length,2);
  assert(signed.every(r=>r.publisher==='10001'));
  await show('#waNotice.wa-ok');
- await admin('openDraft');await show('#questions');
+ await admin('openDraft');await ui('confirmInformation');await show('#questions');
  await ui('files');await ui('manageSave');await show('#releaseGroup');
  assert.match(await one('#releaseGroup option:checked').innerText(),/通用实训 \/ 入门练习/);
  await ui('close');await ui('files');await ui('manageDashboard');

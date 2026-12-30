@@ -2,8 +2,15 @@ document.addEventListener('click',async e=>{
  const el=e.target.closest('[data-a]');if(!el)return;
  const {a,v}=el.dataset;
  try{
+ if(page==='info'&&!$('pop').open&&a!=='confirmInformation'&&!informationVitalsValid()){
+  e.preventDefault();return
+ }
  switch(a){
  case 'nav':if(v==='docs')docTab='patient';if(v==='results'&&page!=='results'){analysisTab='charts';clearFilters()}goto(v);break;
+ case 'confirmInformation':confirmInformation();break;
+ case 'printRecord':printAuthored();break;
+ case 'copyRecord':await copyLocal(authoredText(),'authoredRecord');break;
+ case 'resetPersona':delete p().persona;p().updated=Date.now();draw();$('persona-language-normal')?.focus({preventScroll:true});break;
  case 'userAccess':memberUI.open();break;
  case 'memberMode':memberUI.open(v);break;
  case 'memberAdmin':shut();await adminUI.open(true,'overview');break;
@@ -85,7 +92,7 @@ document.addEventListener('click',async e=>{
  if(!confirm('重新生成当前模拟患者的一般资料？将替换上述个人信息，保留病史、主诉、考点和披露设置。'))return;
  const previous=profileName(p());
  for(let i=0;i<4;i++){seedProfile(p());if(previous!==profileName(p()))break}
- p().updated=Date.now();draw();inform('已重新生成模拟患者资料');break}
+ invalidateInfo();p().updated=Date.now();draw();inform('已重新生成模拟患者资料');break}
  case 'adoptFresh':case 'adopt':{let k=document.querySelector('input[name="chief"]:checked')?.value,d=S.templates.get(v),text=k==='other'?$('otherChief').value.trim():d.chiefs[k];
  if(!text)return inform('请先选择或填写主诉');
  const existing=matchingSpace(d,text);
@@ -108,11 +115,11 @@ document.addEventListener('click',async e=>{
  case 'clearPreviews':clearLocalCases();break;
  case 'settings':configure();break;
  case 'commitSettings':{if(!$('planTitle').value.trim()||($('planChief')&&!$('planChief').value.trim()))return inform('方案名称和主诉不能为空');
- p().title=$('planTitle').value.trim();p().audience=$('audience').value;if($('planDept'))p().department=$('planDept').value.trim();if($('planChief'))S.setChief(p(),$('planChief').value.trim());shut();draw();break}
+ p().title=$('planTitle').value.trim();p().audience=$('audience').value;if($('planDept'))p().department=$('planDept').value.trim();if($('planChief')&&$('planChief').value.trim()!==p().chief){S.setChief(p(),$('planChief').value.trim());invalidateInfo()}shut();draw();break}
  case 'scope':scope=v;pageRows=0;draw();break;
  case 'prevRows':case 'nextRows':pageRows+=a==='prevRows'?-1:1;draw();break;
  case 'hxOpen':openEncounter();break;
- case 'hxSave':applyEncounter();break;
+
  case 'hxUpgrade':upgradeEncounter();break;
  case 'edit':editField(v);break;
  case 'saveField':saveField(v);break;
@@ -125,16 +132,20 @@ document.addEventListener('click',async e=>{
  case 'scReset':case 'scLevel':case 'scMode':case 'scApply':scenario.change(a,v);break;
  case 'restore':{
  if(!confirm('确认更新此病例的考点配置并重置复核结果？'))return;
- let w=wk();if(v==='empty'){for(let c of S.active(p()))if(c.exam)S.setExam(p(),c.id,false)}
+ let w=wk();if(v==='empty'){for(let c of S.active(p()))if(c.exam&&!Object.hasOwn(profileFields,c.code))S.setExam(p(),c.id,false)}
  else{let fresh=def()?S.createFromTemplate(def().id,p().chief,def()):initP();fresh.audience=p().audience;fresh.title=p().title;fresh.id=p().id;fresh.department=p().department;
- if(hasProfile(p()))for(const {id} of profileItems(p())){
-  const current=p().entries[id],preset=fresh.entries[id];
-  if(!current)continue;
-  // Restoring a preset restores its selections without replacing the patient's identity.
-  if(v==='template'&&!def()?.config&&preset)Object.assign(preset,{value:current.value,note:current.note});
-  else fresh.entries[id]=copyObj(current)
+ if(v==='trial')applyTrial(fresh);
+ // A checklist preset must not replace confirmed registration or performance settings.
+ for(const {id} of profileItems(p())){
+  if(p().entries[id])fresh.entries[id]=copyObj(p().entries[id]);
+  else delete fresh.entries[id]
  }
- w.trial=v==='trial';w.p=makeWork(fresh,w.trial).p;w.custom=copyObj(def()?.config?.custom||{})}
+ for(const k of ['registration','persona','encounterKey']){
+  if(p()[k]!==undefined)fresh[k]=copyObj(p()[k]);else delete fresh[k]
+ }
+ delete fresh.hxEdit;
+ if(p().hxEdit)updateHistory(fresh,copyObj(p().hxEdit));
+ w.trial=v==='trial';w.p=fresh;w.custom=copyObj(def()?.config?.custom||{})}
  w.sessions.forEach(s=>s.manual={});shut();scope='exam';section=formQuery='';pageRows=0;clearFilters();draw();break}
  case 'batch':{if(wk().sessions.some(r=>Object.keys(r.manual).length)&&!confirm('批量修改后将重置本方案的复核，请先确认已备份。继续？'))return;let n=S.batch(p(),v);wk().sessions.forEach(s=>s.manual={});shut();draw();inform('已设置 '+n+' 项的披露方式');break}
  case 'formCSV':formCSV();break;
@@ -186,6 +197,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('change',async e=>{
  let t=e.target,v=t.value;
  try{
+ if(personaChange(t)){draw();$(t.id)?.focus({preventScroll:true});return}
  if(t.dataset.editing){selectEditing(t.dataset.editing,t.checked);return}
  if(t.dataset.rating){selectRatings(t.dataset.rating,t.checked);return}
  if(t.dataset.disclose){scenario.change('item',v,t.dataset.disclose);return}

@@ -696,6 +696,8 @@ const Studio = (() => {
     if(obj.teaching!==undefined)p.teaching=teachingSettings(obj.teaching);
     if(obj.encounterKey===1&&p.templateKey)p.encounterKey=1;
     if(obj.hxEdit!==undefined)p.hxEdit=readHxEdit(obj.hxEdit);
+    if(obj.registration!==undefined)p.registration=readRegistration(obj.registration);
+    if(obj.persona!==undefined)p.persona=readPersona(obj.persona);
     p.department=typeof obj.department==='string'?obj.department.slice(0,80):'';
     if(obj.lists||p.caseSnapshot?.config?.lists){
       const lists=obj.lists??p.caseSnapshot.config.lists;checklistExtensions(lists);p.lists=copyObj(lists);

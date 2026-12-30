@@ -157,9 +157,9 @@ async function test(){
   assert.equal(await page.locator('[data-wa=shelve]').count(),0);
   phase='revise and isolate interview';
   await one('#waFind').fill('lgib');
-  await admin('revise','lgib');await show('#questions');
+  await admin('revise','lgib');await ui('confirmInformation');await show('#questions');
   assert.equal(await page.locator('.maintenance-link').count(),0);
-  await ui('nav','docs');await show('#documentText');
+  await ui('nav','record');await ui('nav','docs');await show('#documentText');
   await ui('nav','data');await ui('paste');
   await one('#recordName').fill(title);
   await one('#rawText').fill('护生：您今天哪里不舒服？\n患者：'+prompt+'。');
@@ -202,7 +202,7 @@ async function test(){
   await guard({batch:[{item:{...item,retired:true},seq,base}]},403);
   await guard({batch:[{item:{...item,publisher:'10000'},seq,base}]},400);
   await guard({batch:[{item:{...item,sessions:[]},seq,base}]},400,'save');
-  await admin('openDraft');await show('#questions');
+  await admin('openDraft');await ui('confirmInformation');await show('#questions');
   await ui('files');await ui('manageSave');await show('#releaseId');
   assert.equal(await one('#releaseId').inputValue(),'lgib');
   assert.equal(await one('#releaseVersion').inputValue(),version);

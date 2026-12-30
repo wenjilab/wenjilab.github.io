@@ -49,7 +49,7 @@ const localArchive=(()=>{
  function extras(){return {stars:[...bookmarks],templates:[...localCases.values()]}}
  function view(){return {id:activeId,sid:wk().sid,page,analysisTab,docTab,lastAuthor}}
  function currentEntry(w){
-  return !w.demo&&(w!==placeholder||page==='form'||page==='docs'||stateStamp(w)!==pristine||records.has(activeId))
+  return !w.demo&&(w!==placeholder||authorPlan()||stateStamp(w)!==pristine||records.has(activeId))
  }
  function write(changes,removed,extra,where,done,{draft,drop,checkpoint=false}={}){
   // Check and advance the revision in the SAME read/write transaction.
@@ -94,7 +94,7 @@ const localArchive=(()=>{
  }
  function editingNow(){
   return !deleting&&status!=='loading'&&status!=='error'&&!wk().demo&&
-    (page==='form'||page==='docs'||editor?.id===activeId)
+    (authorPlan()||editor?.id===activeId)
  }
  function tick(){
   const id=timerId;cancelTimer();
@@ -186,7 +186,7 @@ const localArchive=(()=>{
    let draft,checkpoint=false,notify=false;
    if(current){
     const stamp=stateStamp(w);
-    if(timed||prev?.stamp!==stamp){
+    if(timed||prev?.stamp!==stamp||prev?.infoConfirmed!==!!w.infoConfirmed){
      checkpoint=timed&&prev?.stamp===stamp;
      const at=Date.now(),results=checkpoint?prev.results:scores(w);
      notify=timed||!!prev||(w===placeholder&&stamp!==pristine);
@@ -194,7 +194,7 @@ const localArchive=(()=>{
       draft={key:'draft:'+activeId,id:activeId,field:editor.field,values:editorValues(),at};
       drafts.set(activeId,draft);editor.backup=draft
      }
-     records.set(activeId,{at,stamp,results});
+     records.set(activeId,{at,stamp,results,infoConfirmed:!!w.infoConfirmed});
      changes.push({key:'plan:'+activeId,id:activeId,at,plan:copyObj(fullPlan(w)),results})
     }
    }
@@ -204,7 +204,7 @@ const localArchive=(()=>{
    extrasStamp=stamp;viewStamp=here;
    const title=draft?.values.planTitle?.trim()||w.p.title;
    write(changes,[],changed?data:null,where,()=>{
-    if(notify&&(!draft||editor?.backup===draft))showAutoSave(title,changes[0].at,draft?'draft':kind)
+    if(kind!=='inline'&&notify&&(!draft||editor?.backup===draft))showAutoSave(title,changes[0].at,draft?'draft':kind)
    },{draft,checkpoint})
   }catch(e){fail(e)}
  }
@@ -222,7 +222,7 @@ const localArchive=(()=>{
    const w=decodePlan(row.plan);
    if(w.demo||!Number.isFinite(row.at)||!Array.isArray(row.results))throw Error();
    restored.set(row.id,w);
-   meta.set(row.id,{stamp:stateStamp(w),at:row.at,results:row.plan.versions?.rules===RULES_VERSION?row.results:scores(w)})
+   meta.set(row.id,{stamp:stateStamp(w),infoConfirmed:!!w.infoConfirmed,at:row.at,results:row.plan.versions?.rules===RULES_VERSION?row.results:scores(w)})
   }
   if(!Array.isArray(data.stars))throw Error();
   if(visible.size)installDirectory(published,visible);

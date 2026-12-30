@@ -1,5 +1,5 @@
 // Shared build-time and runtime case validation. A teaching template cannot contain sessions.
-const APP_VERSION='3.9.1',LIST_VERSION='20261226',RULES_VERSION='clinical-20261229-r5';
+const APP_VERSION='3.9.2',LIST_VERSION='20261226',RULES_VERSION='clinical-20261229-r5';
 const CASE_SPEC='aisp-case/1';
 const KEY_OK=/^[a-z][a-z0-9_-]{0,62}$/,VER_OK=/^(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})\.(?:0|[1-9]\d{0,5})$/;
 const copyObj=x=>JSON.parse(JSON.stringify(x));

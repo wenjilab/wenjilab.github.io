@@ -22,7 +22,7 @@ async function test(){
    if(![source,'https://home.wenjilab.com'].includes(url.origin)){
     failures.push('external URL '+url.origin);return route.abort()
    }
-   if(req.method()==='GET'&&['/','/admin','/admin/','/cases','/build/checklist','/evaluate','/evaluate/records'].includes(p)){
+   if(req.method()==='GET'&&['/','/admin','/admin/','/cases','/build/checklist','/build/information','/build/record','/evaluate','/evaluate/records'].includes(p)){
     const file=path.join(root,p,'index.html');return route.fulfill({path:file,contentType:'text/html;charset=utf-8'})
    }
    if(req.method()==='GET'&&/^\/data\/(?:index|catalog\.[a-f0-9]{16})\.json$/.test(p))return route.fulfill({path:path.join(root,p),contentType:'application/json'});
@@ -96,12 +96,12 @@ async function test(){
   await lists('save');await show('.wl-list');assert.equal(saved.length,1);
   phase='apply custom';
   await lists('apply');await lists('confirmApply');await gone('#wjAdmin');
-  await show('#questions');assert.equal(address(),'/build/checklist');
+  await ui('confirmInformation');await show('#questions');assert.equal(address(),'/build/checklist');
   await one('#formSearch').fill(code);await show('[data-exam="'+code+'"]');
   assert(await one('[data-exam="'+code+'"]').isChecked());
   await ui('edit',code);await one('#e_value').fill(answer);await ui('saveField');
   phase='personal data';
-  await ui('nav','docs');await show('#documentText');
+  await ui('nav','record');await ui('nav','docs');await show('#documentText');
   assert((await one('#documentText').innerText()).includes(answer));
   await ui('nav','data');await ui('paste');
   await one('#recordName').fill('本机记录');await one('#rawText').fill('护生：您这次哪里不舒服？\n患者：'+transcript+'。');
@@ -121,7 +121,7 @@ async function test(){
   await intoAdmin();await admin('tab','cases');
   const chooser=page.waitForEvent('filechooser');await admin('import');
   await (await chooser).setFiles({name:names.at(-1),mimeType:'application/json',buffer:Buffer.from(JSON.stringify(entry))});
-  await ui('acceptLocalCases');await ui('adopt',entry.id);await one('#formSearch').fill(code);await ui('edit',code);
+  await ui('acceptLocalCases');await ui('adopt',entry.id);await ui('confirmInformation');await one('#formSearch').fill(code);await ui('edit',code);
   assert.equal(await one('#e_value').inputValue(),answer);await ui('close');
   phase='login/logout';
   await intoAdmin();await show('.wl-list');await admin('out');await show('[data-wa=challenge]');

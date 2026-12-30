@@ -1,6 +1,26 @@
 // 两个一级入口共用当前方案。待确认草稿与已确认方案分开保存。
 let lastAuthor='home',lastPractice=activeId,lastLoadPage='form';
-const isAuthoring=()=>['home','cases','form','docs'].includes(page);
+const authorSteps=[['cases','准备病例'],['info','一般信息'],['form','问诊清单'],['record','生成病历'],['docs','提示词设置']];
+const authorPlan=(k=page)=>['info','form','record','docs'].includes(k);
+const isAuthoring=()=>page==='home'||page==='cases'||authorPlan();
+const needsInfo=k=>['form','record','docs'].includes(k)&&!wk().demo&&!wk().infoConfirmed;
+function invalidateInfo(){wk().infoConfirmed=false}
+function confirmInformation(){
+ if(page!=='info'||!informationCommit())return;
+ wk().infoConfirmed=true;
+ goto('form')
+}
+function informationPage(){
+ const confirm=btn('confirmInformation','确认并进入问诊清单','arrowRight','primary wj-next');
+ return head('一般信息',caseLine(),confirm)+informationBody()+
+  '<div class="wj-step-foot">'+btn('phase','返回准备病例','folder','link','cases')+confirm+'</div>'
+}
+function recordPage(){
+ const next=btn('nav','提示词设置','arrowRight','primary wj-next','docs');
+ return head('生成病历',caseLine(),btn('copyRecord','复制病历','copy')+btn('printRecord','打印病历','print')+next)+
+  '<div class="wj-record-intro"><span>'+icon('file')+'<b>病历预览</b></span><span>显示已确认的资料及已勾选的问诊项目。主诉、诊断需在清单中勾选。</span></div>'+
+  authoredRecord()+'<div class="wj-step-foot">'+btn('phase','返回问诊清单','clipboard','link','form')+next+'</div>'
+}
 const newKey=()=>globalThis.crypto?.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
 const brandImage=/*BRAND_IMAGE*/,brandCompact=/*BRAND_COMPACT*/;
 function versionButton(){
@@ -22,7 +42,7 @@ function sidebar(){
  ${localArchive.indicator()}${developerInfo()}`;
 }
 function head(title,desc,bar=''){
- const author=isAuthoring(),tabsHere=author?[['cases','准备病历'],['form','问诊清单'],['docs','病历与提示词']]:[['data','问诊记录'],['charts','图表总览'],['detail','考点明细'],['compare','记录对比'],['review','病历对照'],['draft','采集草稿'],['paper','病历打印']];
+ const author=isAuthoring(),tabsHere=author?authorSteps:[['data','问诊记录'],['charts','图表总览'],['detail','考点明细'],['compare','记录对比'],['review','病历对照'],['draft','采集草稿'],['paper','病历打印']];
  const tab=page==='results'?analysisTab:page,emptyIntake=page==='data'&&!wk().sessions.length;
  const demo=wk().demo?`<button class="demo-warning" ${act('returnPractice')} title="演示修改仅本次有效。点击返回我的方案" aria-label="退出独立示例，返回我的方案"><span>教学示例</span>退出${icon('x')}</button>`:'';
  const header=`<header class="top site-head${emptyIntake?' intake-head':''}"><div class="site-title">${classroom.sideButton()}<div class="heading"><div class="row"><h1>${author?'病历编制':'问诊评价'}</h1>${demo}</div>${desc?'<div class="subhead">'+desc+'</div>':''}</div>
@@ -53,7 +73,10 @@ function changeArea(v){
  if(wk().demo)caseChange(lastPractice,destination);else goto(destination)
 }
 function phase(v){
- if(['cases','form','docs','data'].includes(v)){
+ if(authorPlan(v)&&page==='cases'&&!activeCatalogPlan()){
+   inform('请先选择病例，也可以导入病历或自建病历。');return
+ }
+ if(authorPlan(v)||v==='cases'||v==='data'){
    if(v==='docs')docTab='patient';
    goto(v);return
  }
@@ -79,7 +102,7 @@ function noImportInDemo(){
  modal('在独立方案中导入','<p>您正在查看模拟示例。可以复制当前病历和清单，再导入自己的问诊文本。</p>',btn('returnPractice','返回我的方案')+btn('clone','复制为空白方案','copy','primary'));return true
 }
 function authorChecks(){
- const all=S.active(p()),selected=all.filter(c=>c.exam&&c.source!=='document'&&c.mode!=='closed');
+ const all=S.active(p()),selected=all.filter(c=>c.exam&&checklistItem(c)&&c.source!=='document'&&c.mode!=='closed');
  const missing=selected.filter(c=>!c.value),sources=selected.filter(c=>c.source!==S.speaker(p()));
  let msg=[];
  if(!selected.length)msg.push('尚未勾选可口述的考点。');

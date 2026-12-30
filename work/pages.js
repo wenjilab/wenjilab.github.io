@@ -7,7 +7,9 @@ function pageViews(){
   ['cases',{page:'cases',title:'病例库'}],
   ['admin',{page:'admin',title:'教学管理'}],
   ['evaluate',{page:'evalHome',title:'问诊评价'}],
-  ['build/checklist',{page:'form',title:'问诊清单',local:true}]
+  ['build/information',{page:'info',title:'一般信息',local:true}],
+  ['build/checklist',{page:'form',title:'问诊清单',local:true}],
+  ['build/record',{page:'record',title:'生成病历',local:true}]
  ]);
  for(const [doc,title] of docs)views.set('build/documents/'+doc,{page:'docs',doc,title,local:true});
  for(const prefix of ['evaluate','demo']){

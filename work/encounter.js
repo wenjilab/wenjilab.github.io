@@ -21,12 +21,16 @@ function attachEncounter(q,d){
  }
  return q
 }
+function registrationList(q){
+ if(Array.isArray(q.registration))return q.registration;
+ return !q.importedChart&&q.entries['A02.05']?.value&&hasProfile(q)?registrationCodes:[]
+}
 function isGiven(q,c){
- return !!(registrationCodes.includes(c.code)&&c.exam&&['direct','document'].includes(c.mode)&&c.value&&hasProfile(q)&&!q.importedChart&&q.entries['A02.05']?.value)
+ return !!(c.code.startsWith('A')&&c.exam&&c.value&&['direct','document','family'].includes(c.mode)&&registrationList(q).includes(c.code))
 }
 function givenFields(q){
  const entries={};
- if(q.importedChart||!q.entries['A02.05']?.value||!hasProfile(q))return entries;
+ if(!registrationList(q).length)return entries;
  for(const item of profileItems(q)){
   const c=Studio.state(q,item.id);if(isGiven(q,c))entries[c.code]=c.value
  }
@@ -35,62 +39,165 @@ function givenFields(q){
 function registrationText(q){
  return Object.entries(givenFields(q)).map(([code,x])=>profileFields[code]+'　'+x).join('　｜　')
 }
+const vitalSpec=[
+ ['t','体温 T','℃'],['p','脉搏 P','次/分'],['r','呼吸 R','次/分'],['bp','血压 BP','mmHg'],['spo','血氧 SpO₂','%'],['condition','测量条件','']
+];
 function hxString(v){
- return 'T '+Number(v[0]).toFixed(1)+' ℃，P '+v[1]+' 次/分，R '+v[2]+' 次/分，BP '+v[3]+' mmHg'
+ return [v[0]!=null&&v[0]!==''?'T '+Number(v[0]).toFixed(1)+' ℃':'',v[1]!=null&&v[1]!==''?'P '+v[1]+' 次/分':'',
+   v[2]!=null&&v[2]!==''?'R '+v[2]+' 次/分':'',v[3]?'BP '+v[3]+' mmHg':''].filter(Boolean).join('，')
 }
-function oxygenString(v){return 'SpO₂ '+v[4]+'%（'+v[5]+'）'}
+function oxygenString(v){
+ return v[4]!=null&&v[4]!==''?'SpO₂ '+v[4]+'%'+(v[5]?'（'+v[5]+'）':''):v[5]?'测量条件　'+v[5]:''
+}
+function vitalError(i,raw){
+ const s=String(raw??'').trim();
+ if(!s)return '';
+ if(i===0)return /^\d{2}(?:\.\d)?$/.test(s)&&+s>=20&&+s<=50?'':'请填写体温数值，最多一位小数。';
+ if(i===3){
+  const bp=s.match(/^(\d{1,3})\/(\d{1,3})$/);
+  return bp&&+bp[1]>+bp[2]&&+bp[2]>0?'':'请按收缩压/舒张压填写，如 118/76。收缩压应高于舒张压。'
+ }
+ if(i===5)return s.length<=160&&!/[\r\n]/.test(s)?'':'测量条件限单行 160 字。';
+ const max=i===4?100:i===2?200:400;
+ return /^\d{1,3}$/.test(s)&&+s>=1&&+s<=max?'':'请填写 1 至 '+max+' 之间的整数。'
+}
+function parseVitals(values){
+ if(!Array.isArray(values)||values.length!==6)throw Error('生命体征格式无效。');
+ return Array.from(values,(raw,i)=>{
+  if(raw===null||raw==='')return null;
+  if(!['string','number'].includes(typeof raw)||(i===5&&typeof raw!=='string')||!String(raw).trim()||vitalError(i,raw))throw Error('请核对'+vitalSpec[i][1]+'的格式。');
+  return i===3||i===5?String(raw).trim():Number(raw)
+ })
+}
 function readHxEdit(x){
  if(!x||typeof x!=='object'||Array.isArray(x))throw Error('补充病史格式无效。');
  const result={};
  for(const [key,s] of Object.entries(x)){
+  if(key==='vitals'){result.vitals=parseVitals(s);continue}
   if((key!=='publicNote'&&!Object.hasOwn(hxLabels,key))||typeof s!=='string'||s.length>1800)throw Error('请核对补充病史内容。');
   result[key]=s.trim()
  }
  return result
 }
+// Project only known, matching measurements into the original checklist wording.
+// Preserve different time points, heart rate vs pulse, and independent orders.
+function linkedMeasurement(q,item,text,edits){
+ if(!text||!edits||!q.encounterKey||item.source!=='document')return text;
+ const orig=Object.hasOwn(encounterLibrary,q.templateKey)&&encounterLibrary[q.templateKey],v=edits.vitals;
+ if(!orig)return text;
+ const label=item.code;
+ if(q.templateKey==='copd'){
+  if(item.id==='lung'&&edits.exam!=null)
+   return edits.exam===orig.exam?text:(edits.exam.match(/肺部听诊[｜:：]([^；\n]+)/)?.[1]?.trim()||'');
+  if(label==='P02.04'&&(edits.time!==undefined||v&&v[5]!==orig.vitals[5]))
+   return [edits.time??orig.time,(v||orig.vitals)[5]].filter(Boolean).join('，')
+ }
+ if(!v)return text;
+ const u=orig.vitals;
+ const replace=(s,i)=>v[i]==null||v[i]===u[i]?s:String(v[i]);
+ if(label.startsWith('P02.')||['P10.01','P04.01','P09.01'].includes(label)){
+  text=text.replace(/(\d+(?:\.\d+)?)(?=\s*℃)/g,x=>+x===u[0]&&v[0]!=null&&v[0]!==''?Number(v[0]).toFixed(1):x)
+   .replace(/(脉搏)(\d+)(?=次\/分)/g,(s,a,x)=>+x===u[1]?a+replace(x,1):s)
+   .replace(/(呼吸(?:频率)?)(\d+)(?=次\/分)/g,(s,a,x)=>+x===u[2]?a+replace(x,2):s)
+   .replace(/\d+\/\d+(?=\s*(?:mmHg|毫米汞柱))/g,x=>x===u[3]?replace(x,3):x);
+  if(q.templateKey==='sepsis-adult'&&label==='P02.02')text=text.replace(/(监护复测)(\d+)(?=次\/分)/,(s,a,x)=>+x===u[2]?a+replace(x,2):s);
+  if(label==='P02.03'&&v[5]!==u[5]&&v[5]){
+   const other=text.match(/呼吸\d+次\/分/);
+   return [edits.time??orig.time,oxygenString(v),other?.[0]].filter(Boolean).join('，')
+  }
+  text=text.replace(/(SpO₂\s*|氧饱和度)(\d+)(?=%)/g,(s,a,x)=>+x===u[4]?a+replace(x,4):s)
+ }
+ return text
+}
+function originalHxFact(d,item){
+ return d.kind==='copd'&&['P02.04','lung','orders'].includes(item.id)?d.items.find(r=>r[0]===item.code)?.[3]:item.value
+}
+function updateHistory(q,patch){
+ const d=Studio.definition(q),edits={...q.hxEdit,...patch};
+ if(('vitals' in patch||'exam' in patch||'time' in patch)&&q.encounterKey===1&&presetHx(d)&&!q.importedChart){
+  for(const [id,e] of Object.entries(q.entries)){
+   const item=Studio.bank(q).byId.get(id);
+   if(!item||item.source!=='document'||item.code.startsWith('A'))continue;
+   const base=originalHxFact(d,item);
+   const before=linkedMeasurement(q,item,base,q.hxEdit),after=linkedMeasurement(q,item,base,edits);
+   if(before===after||before!==Studio.state(q,id).value)continue;
+   // Never reopen a closed item or overwrite a separately authored fact.
+   e.value=after;
+   e.note=after?(item.name+'：'+after).slice(0,2000):'';
+   if(typeof wk==='function'&&wk()?.p===q)wk().sessions.forEach(s=>delete s.manual[id])
+  }
+ }
+ q.hxEdit=edits
+}
 // A closed answer must not leak back via a narrative written for the original
 // scenario. Retain only explicitly reviewed replacements in the affected section.
+function markVitalLinks(item,text,blocked){
+ if(!text||item.source!=='document'||!/^P/.test(item.code))return;
+ // Identify the measurements the item actually carries. For example, an
+ // isolated respiratory rate in P02.02 must never suppress blood pressure.
+ if(/\d\s*℃/.test(text))blocked.add(0);
+ if(/脉搏\s*\d/.test(text))blocked.add(1);
+ if(/呼吸(?:频率)?\s*\d/.test(text))blocked.add(2);
+ if(/\d+\/\d+\s*(?:mmHg|毫米汞柱)/.test(text))blocked.add(3);
+ if(/(?:SpO₂|氧饱和度)\s*\d+%/.test(text)){blocked.add(4);blocked.add(5)}
+}
 function changedHxSections(q,d){
+ const blocked=new Set();
+ let lungChanged=false;
  let oralChanged=!d.chiefs.includes(q.chief)||!!q.entries[Studio.chiefId(q)]?.value||q.entries[Studio.chiefId(q)]?.mode==='closed',objectiveChanged=false;
  for(const [id,e] of Object.entries(q.entries)){
   const item=Studio.bank(q).byId.get(id);
   if(!item||item.code.startsWith('A')||id===Studio.chiefId(q)||item.code.startsWith('X'))continue;
-  const original=d.items.find(r=>r[0]===item.code);
-  const expected=d.kind==='copd'&&['P02.04','lung','orders'].includes(id)?original?.[3]:item.value;
+  const expected=linkedMeasurement(q,item,originalHxFact(d,item),q.hxEdit);
   if((e.mode==='closed'&&expected)||(e.value!==undefined&&e.value!==(expected||''))||e.source&&e.source!==item.source){
-   if(item.source==='document'||e.source==='document')objectiveChanged=true;
+   if(item.source==='document'||e.source==='document'){
+    objectiveChanged=true;
+    markVitalLinks(item,originalHxFact(d,item),blocked);
+    if(item.id==='lung')lungChanged=true
+   }
    if(item.source!=='document')oralChanged=true
   }
  }
- return {oralChanged,objectiveChanged}
+ return {oralChanged,objectiveChanged,blocked,lungChanged}
 }
-function currentHx(q,changes){
+function currentHx(q,changes,editing=false){
  const d=Studio.definition(q);
  const row=q.encounterKey===1&&presetHx(d);
  const edits=q.hxEdit||{};
  if(!row||q.importedChart)return Object.keys(edits).length?{...edits}:null;
  const h={...row};
- const {oralChanged,objectiveChanged}=changes||changedHxSections(q,d);
+ const {oralChanged,objectiveChanged,blocked,lungChanged}=changes||changedHxSections(q,d);
  if(oralChanged||objectiveChanged){
    for(const k of ['priority','check'])delete h[k];
    if(oralChanged)for(const k of ['onset','impact','history','concern'])delete h[k];
-   if(objectiveChanged||!d.chiefs.includes(q.chief))for(const k of ['observe','exam','vitals'])delete h[k];
+   if(objectiveChanged||!d.chiefs.includes(q.chief))for(const k of ['observe','exam'])delete h[k];
+   if(!d.chiefs.includes(q.chief))delete h.vitals;
    h.detached=true
  }
- return Object.assign(h,edits)
+ Object.assign(h,edits);
+ // Resolve conflicts only on the output copy. Reopening a question restores
+ // its previous measurement, even after a different field has been edited.
+ if(editing){h.blocked=blocked;return h}
+ if(h.vitals&&blocked?.size)h.vitals=h.vitals.map((x,i)=>blocked.has(i)?null:x);
+ if(h.exam&&lungChanged)h.exam=h.exam.split(/[；\n]/).filter(s=>!/肺部听诊|呼吸音|哮鸣音|啰音/.test(s)).join('；');
+ if(h.exam&&blocked?.has(3)&&q.templateKey==='recurrent-falls')
+  h.exam=h.exam.split('；').filter(s=>!s.includes('卧位血压')).join('；');
+ return h
 }
 function hxReference(q){
  const h=currentHx(q);
  if(!h)return [];
  return ['补充教学资料（固定情境）',...Object.entries(hxLabels).filter(([k])=>h[k]).map(([k,name])=>name+'　'+h[k]),
-  ...(h.vitals?['生命体征　'+hxString(h.vitals),'脉搏血氧　'+oxygenString(h.vitals)]:[]),
+  ...(h.vitals&&hxString(h.vitals)?['生命体征　'+hxString(h.vitals)]:[]),
+  ...(h.vitals&&oxygenString(h.vitals)?['脉搏血氧　'+oxygenString(h.vitals)]:[]),
   ...(h.url?['核对依据　'+h.url]:[]),'以上数值与情境供模拟训练，参考文献不代表本人的检查报告。']
 }
 function candidateSummary(q){
  const h=currentHx(q),reg=registrationText(q);
  const family=Studio.speaker(q)==='family';
  return ['护理健康评估 · 考生摘要',reg||'登记资料按现场提供的内容核对。',h?.time?'评估时点　'+h.time.replace(/[，、]?(?:家属|家长|母亲)代述$/,''):'',
-  h?.publicNote?'教师提示　'+h.publicNote:'',family?'陈述者　患者家属。请注意区分患儿表现与照护者陈述。':'陈述者　患者本人。若有家属补充，请分开记录来源。',
+  h?.publicNote?'教师提示　'+h.publicNote:'',
+  q.registration?'请区分本人陈述与家属补充，分别注明资料来源。':family?'陈述者　患者家属。请注意区分患儿表现与照护者陈述。':'陈述者　患者本人。若有家属补充，请分开记录来源。',
   '请先确认身份，了解本次就诊经过与当前状态。需要查体、观察或调阅资料时，请说清项目和时点。',
   '问诊结束后提交【护理评估结论】，写明优先问题、相关因素、已取得的主客观依据、排序理由及仍需核实的资料。无需完成整套健康宣教。'].filter(Boolean).join('\n')
 }
@@ -209,11 +316,12 @@ function patientScript(q){
  '测生命体征仅给体温、脉搏、呼吸和血压，血氧须单独请求或明确评估呼吸及氧合。不同体位、吸氧条件、心率与脉搏分开说明。',
  '问血氧时应答复所问的全部测量条件。明确要求说明活动状态时，必须写明记录中的静息或活动状态。未给出的条件逐项说明未设置。',
  '每项结果独立成行，格式为【体格检查结果｜当前｜项目】结果 或【辅助检查结果｜时点｜项目】结果，不附诊断、评分或建议。',
- h.observe?'一般观察　'+h.observe:'',h.vitals?'生命体征　'+hxString(h.vitals):'',h.vitals?'血氧及条件　'+oxygenString(h.vitals)+(h.time?'，测量时点与状态为'+h.time:''):'',
+ h.observe?'一般观察　'+h.observe:'',h.vitals&&hxString(h.vitals)?'生命体征　'+hxString(h.vitals):'',h.vitals&&oxygenString(h.vitals)?'血氧及条件　'+oxygenString(h.vitals)+(h.time?'，测量时点与状态为'+h.time:''):'',
  ...(h.exam?h.exam.split('；').map(x=>'· '+x):[]));
  if(records.length)add('按原时点调阅的检查、医嘱或资料（未回报不推测）',...records.map(c=>'· '+c.name+'　'+c.value));
  add('未设置的复查、操作结果或数值，请答【资料提示】本场景未配置该项资料。不能把文字演示说成已经实测。');
  section(6);
+ add(personaInstructions(q));
  add(h.concern?'仅问及顾虑或感受时，可答「'+h.concern+'」':'如实表达已设定的顾虑，未设情绪不另加剧情。',
  '被理解时可以更愿意交流，不因一句安慰就表示顾虑消失。遇到术语可请对方说得通俗些。尊重隐私，必要时询问问题与病情的关系。回答与自身经历不符的判断时，温和纠正，不迎合。',
  '只在被问及理解时复述实际听到的要点，不自行补齐步骤，不宣称真实技能已达标。');
@@ -228,7 +336,7 @@ function patientScript(q){
  '考生应列当前诊断或待核实问题、相关因素、已取得的依据、优先顺序及理由。允许有依据的其他排序；相同证据不重复计分。评价交由教师或独立评分端完成。');
  content.push('');
  const oxygenContext=records.find(c=>c.id==='P02.04');
- if(q.kind==='copd'&&h.vitals&&oxygenContext&&/静息/.test(oxygenContext.value)&&/静息/.test(h.time||'')){
+ if(q.kind==='copd'&&h.vitals&&h.vitals[4]!=null&&oxygenContext&&/静息/.test(oxygenContext.value)&&/静息/.test(h.time||'')){
   add('本例请求当前血氧和测量条件时，须合并返回「'+oxygenString(h.vitals)+'，静息状态」。未给出的其他时点不得套用这个值。')
  }
  add(...replyBoundaries(q,oral,first&&['opening','broad'].includes(first.mode)?chief:''));
@@ -237,30 +345,61 @@ function patientScript(q){
 
 // The candidate excerpt is a separate output, not a CSS-only redaction.
 function encounterPanel(){
- const q=p(),h=currentHx(q);
- if(wk().demo)return '';
- if(!q.encounterKey&&presetHx(def()))return '<div class="row wrap hx-head">这份旧方案保留原始资料。'+btn('hxUpgrade','另建完整病史版','plus','link')+'</div>';
- return '<div class="hx-head"><div><b>病程与查体</b><span>'+esc(h?.time||'可补充接诊时点、病情变化与查体结果')+'</span></div>'+
- (h?.vitals?'<span class="hx-stats">'+esc(hxString(h.vitals)+'，'+oxygenString(h.vitals))+'</span>':'')+
- btn('hxOpen',h?'核对资料':'补充资料','pen','link')+'</div>'+
- (h?.detached?'<p class="check-warn">主诉或清单事实有改动，可能受影响的原版补充段落已停用。请核对后重新补充。</p>':'')
+ const q=p(),h=currentHx(q,null,true)||{},v=h.vitals||[],legacy=!q.encounterKey&&presetHx(def());
+ const field=(k,label=hxLabels[k])=>'<label class="info-history '+(k==='exam'?'info-span':'')+'">'+esc(label)+
+  '<textarea id="hx-'+k+'" data-hx-key="'+k+'" rows="1" maxlength="1800" placeholder="点击填写">'+esc(h[k]||'')+'</textarea></label>';
+ const vitals=vitalSpec.map(([id,label,unit],i)=>
+  '<label class="info-vital"><span>'+label+'</span><span><input id="hx-'+id+'" data-hx-vital="'+i+'" '+
+  (h.blocked?.has(i)?'readonly title="请在问诊清单核对此项" ':'')+'value="'+esc(v[i]??'')+
+  '" type="text" inputmode="'+(i===0?'decimal':[3,5].includes(i)?'text':'numeric')+'" maxlength="'+(i===5?160:10)+
+  '" autocomplete="off" placeholder="'+(i===3?'收缩压/舒张压':i===5?'如室内空气':'待填')+'">'+(unit?'<small>'+unit+'</small>':'')+'</span></label>').join('');
+ return '<section class="panel info-sheet" aria-labelledby="info-hx-heading"><div class="info-heading">'+
+  '<h3 id="info-hx-heading">'+icon('activity')+'病程与查体</h3>'+btn('hxOpen','编辑资料','pen','link')+'</div>'+
+  (legacy?'<div class="info-guide">本方案保留旧版资料。'+btn('hxUpgrade','另建完整病史版','plus','link')+'</div>':'')+
+  (h.detached?'<p class="check-warn">主诉或清单事实已修改，受影响的原版段落已停用。请核对并填写缺失内容。</p>':'')+
+  (h.blocked?.size?'<p class="check-warn">问诊清单已关闭或单独改写'+[...h.blocked].map(i=>vitalSpec[i][1]).join('、')+'。以下保留的原值不参与输出，请到问诊清单调整。</p>':'')+
+  '<p class="info-guide">可直接修改下方资料，修改保存在本机方案中。查体结果须由学生提出相应检查后获取。</p>'+
+  '<div class="info-vitals">'+vitals+'</div><div class="info-history-grid">'+
+  ['time','observe','onset','impact','history','concern','exam'].map(k=>field(k)).join('')+'</div>'+
+  '<div class="info-heading info-teacher"><h3>'+icon('clipboard')+'教学设定</h3>'+
+  (h.url?'<a target="_blank" rel="noopener noreferrer" href="'+esc(h.url)+'">查看病例依据</a>':'')+'</div>'+
+  '<div class="info-history-grid">'+field('priority')+field('check')+'</div>'+
+  field('publicNote','考生可见提示（选填）')+'</section>'
+}
+function setHistoryText(q,key,value){
+ if(!Object.hasOwn(hxLabels,key)&&key!=='publicNote')return;
+ if((currentHx(q,null,true)?.[key]||'')!==value)updateHistory(q,{[key]:value})
+}
+function validateInfoVitals(q,root){
+ const inputs=Array.from(root.querySelectorAll('[data-hx-vital]'));
+ if(inputs.length!==6)return true;
+ const raw=inputs.map((t,i)=>i===3?t.value.trim().replace(/／/g,'/').replace(/\s*\/\s*/g,'/'):t.value.trim());
+ const orig=q.encounterKey===1&&presetHx(Studio.definition(q))&&!currentHx(q)?.detached;
+ let ok=true;
+ inputs.forEach((t,i)=>{
+  const msg=!raw[i]&&orig?'请填写本例的'+vitalSpec[i][1]+'。':vitalError(i,raw[i]);
+  t.setCustomValidity(msg);
+  if(msg){ok=false;t.setAttribute('aria-invalid','true')}else t.removeAttribute('aria-invalid')
+ });
+ if(!ok)return false;
+ const vitals=parseVitals(raw);
+ const h=currentHx(q,null,true),before=h?.vitals||Array(6).fill(null);
+ if(vitals.some((x,i)=>x!==before[i])){
+  const patch={vitals};
+  if(q.templateKey==='recurrent-falls'&&h?.exam&&before[3]!==vitals[3]&&before[3]&&vitals[3]){
+   patch.exam=h.exam.replace('卧位血压'+before[3]+' mmHg','卧位血压'+vitals[3]+' mmHg');
+   $('hx-exam').value=patch.exam
+  }
+  updateHistory(q,patch)
+ }
+ return true
 }
 function openEncounter(){
- const h=currentHx(p())||{};
- const area=(k,name,v)=>'<label>'+esc(name)+'<textarea rows="2" class="wide" maxlength="1800" id="hx-'+k+'">'+esc(v||'')+'</textarea></label>';
- const info=h.vitals?'<p class="hx-stats">'+esc(hxString(h.vitals)+'，'+oxygenString(h.vitals))+'</p>':'';
- modal('病程与查体', '<div class="hx-editor"><p>下列内容用于本地方案及 AISP 后台，不自动作为学生采集的证据。核对原清单后再修改。个人方案 JSON 会保留，标准病例及云端草稿不包含这些本地修改。</p>'+
- info+Object.entries(hxLabels).map(([k,name])=>area(k,name,h[k])).join('')+
- area('publicNote','考生可见提示（选填，可指定公开的护理问题名称及排序）',h.publicNote)+
- (h.url?'<p><a target="_blank" rel="noopener noreferrer" href="'+esc(h.url)+'">查看本例核对依据</a></p>':'')+
- '</div>',btn('close','取消')+btn('hxSave','保存到本方案','check','primary'),'drawer q-field')
+ const field=$('hx-onset');
+ if(field){field.focus();field.select()}
 }
 function applyEncounter(){
- const q=p(),h=currentHx(q)||{},patch={...q.hxEdit};
- for(const k of [...Object.keys(hxLabels),'publicNote']){
-  const s=$('hx-'+k).value.trim();if(s!==(h[k]||''))patch[k]=s
- }
- q.hxEdit=readHxEdit(patch);q.updated=Date.now();shut();draw();inform('已保存本地教学设定')
+ if(informationCommit())inform('已保存本地教学设定')
 }
 function upgradeEncounter(){
  const d=def();if(!presetHx(d))return;
@@ -269,6 +408,6 @@ function upgradeEncounter(){
    const row=original.entries[id];if(!row?.value||!w.p.entries[id]||code==='A02.05')continue;
    Object.assign(w.p.entries[id],{value:row.value,note:row.note||''})
  }
- const id='copy-'+newKey();spaces.set(id,w);caseChange(id,'form');
+ const id='copy-'+newKey();spaces.set(id,w);caseChange(id,'info');
  inform('已另建新版教学方案，原方案和问诊记录未更改')
 }

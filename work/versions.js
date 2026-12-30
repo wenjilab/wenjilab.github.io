@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.9.2','2026-12-30','五步编制与患者表现设置',
+  '一般信息独立成页，直接编辑登记资料、病程、查体及生命体征。确认后勾选问诊项目，单独预览、复制或打印病历，再按语言、神态和心情生成患者提示词。'],
  ['3.9.1','2026-12-30','细化患者回答与分步引导',
   '区分问到话题和追问细节，练习时先给生活线索，在学生需要帮助时再示范。修正慢阻肺病例修改或关闭痰色后，原主诉可能带回旧答案的问题。'],
  ['3.9.0','2026-12-30','引导练习与分级考试',

@@ -56,7 +56,7 @@ const chartImport=(()=>{
     '<p class="ci-tip">未匹配的要点可在问诊清单中补充。查体和病历资料不计入问诊评分。</p>'+
    '</div>',
    '<span id="chartError" role="alert"></span><span id="chartLocal" role="status"></span><span id="chartCount" role="status"></span>'+
-   btn('close','取消')+btn('chartBack','上一步')+btn('chartAnalyze','匹配问诊要点','arrowRight','primary')+btn('chartApply','生成问诊清单','arrowRight','primary'),
+   btn('close','取消')+btn('chartBack','上一步')+btn('chartAnalyze','匹配问诊要点','arrowRight','primary')+btn('chartApply','核对一般信息','arrowRight','primary'),
    'chart-import');
   $('chartTitle').value='导入病历 · '+(Array.from(spaces.keys()).filter(id=>id.startsWith('import-')).length+1);
   $('chartRead').addEventListener('click',()=>$('chartFile').click());
@@ -276,7 +276,7 @@ const chartImport=(()=>{
   if(!n)return message('请至少选择一项。');
   const id='import-'+newKey();
   spaces.set(id,makeWork(q));caseChange(id);
-  inform('已将 '+n+' 项导入新病历，请核对问诊清单。')
+  inform('已将 '+n+' 项导入新病历，请先确认一般信息。')
  }
  return {open,example,review,back,apply}
 })();

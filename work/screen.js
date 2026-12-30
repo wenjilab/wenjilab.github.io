@@ -190,8 +190,8 @@ function docsPage(){
  const directory=docs.map(([id,name],i)=>(i===0?'<h3>病历编制</h3>':i===5?'<h3>问诊后整理</h3>':'')+
   '<button '+act('doc',id)+' class="btn '+(docTab===id?'active':'')+'" aria-pressed="'+(docTab===id)+'">'+icon(['speech','user','list','pen','clipboard','file','pages'][i])+esc(name)+'</button>').join('');
  const hint={summary:'只将本页发给考生。教学用病史、查体结果和教师判断依据保留在后台。',actual:'只列出实际问答中采集到的资料，保留患者主动披露的信息。',scribe:'如有问诊原文，请在复制前核对脱敏情况。',reference:'按病例设置生成，供教师核对。请勿用作学生实际采集的病历。',author:'按当前设置生成，使用前请复核病例事实和披露方式。',collection:'按当前问诊清单生成，使用前请核对考点。'};
- return head('病历与提示词',caseLine(),(post?picker():'')+btn('copy',docTab==='patient'?'复制后台指令':docTab==='summary'?'复制考生摘要':'复制内容','copy','primary')+btn('txt','下载 TXT','download'))+
- `<div class="panel docwrap"><div class="doctabs" role="group" aria-label="文档类型">${directory}</div>
+ return head('提示词设置',caseLine(),(post?picker():'')+btn('copy',docTab==='patient'?'复制后台指令':docTab==='summary'?'复制考生摘要':'复制内容','copy','primary')+btn('txt','下载 TXT','download'))+
+ `${docTab==='patient'?personaPanel():''}<div class="panel docwrap"><div class="doctabs" role="group" aria-label="文档类型">${directory}</div>
  <article><div class="between wrap doc-heading"><h2>${label}</h2>${sel('documentKind',docs,docTab,'文档类型','doc-picker')}${btn('nav','导入问诊文本','upload','soft','data')}</div>
  ${docTab==='patient'?scenario.strip()+authorChecks()+'<p class="hx-private">仅粘贴到 AISP 的隐藏角色指令栏。给考生请单独复制“考生摘要”。'+(p().teaching?.mode==='practice'?'导回问诊时保留【练习提示】标记，系统会跳过示范问句。':'')+'</p>':'<p class="doc-caption">'+hint[docTab]+'</p>'}<pre id="documentText">${documentText().split('\n').map(line=>/^[一二三四五六七八九十]+、|^(开场白|分项披露规则|记录范围|填写规则|本次病例配置|本次问诊原文|病历结构)$/.test(line)?'<strong>'+esc(line)+'</strong>':esc(line)).join('\n')}</pre></article></div>`
 }
@@ -228,7 +228,7 @@ function decodePlan(data){
  if(data?.versions&&(![RULES_VERSION,'clinical-20261229-r4','clinical-20261228-r3','clinical-20261227-r2','clinical-20261227','copd-20261226','copd-20261227'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
  let full=data.schema==='nursing-lab/1',v=full?data.p:data,pp=S.validateImport(v),w=makeWork(pp);
  if(full){
- w.trial=!!data.trial;
+ w.trial=!!data.trial;w.infoConfirmed=data.infoConfirmed===true;
  const samples=pp.kind==='copd'?makeWork(pp,false,true).sessions:[];
  if(!Array.isArray(data.sessions))throw Error('缺少问诊记录。');
  w.sessions=data.sessions.map((s,i)=>{
@@ -250,8 +250,8 @@ function decodePlan(data){
 }
 function loadPlan(data){
  if(data?.schema===CASE_SPEC){stageDefinitions([data]);return}
- const w=decodePlan(data);
+ const w=decodePlan(data);w.infoConfirmed=false;
  const id='draft-'+newKey();spaces.set(id,w);markSaved(w);
  if(lastLoadPage==='data')rememberRatings(id,w.sessions);
- caseChange(id,lastLoadPage==='data'?(w.sessions.some(s=>s.included)?'results':'data'):'form');inform('已独立打开，原方案保留。')
+ caseChange(id,lastLoadPage==='data'?(w.sessions.some(s=>s.included)?'results':'data'):'info');inform('已独立打开，原方案保留。')
 }

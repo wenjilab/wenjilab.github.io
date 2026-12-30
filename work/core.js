@@ -69,9 +69,11 @@ function picker(){return cur()?sel('session',included().map(s=>[s.id,sessionText
 function refreshSession(){if(!cur())wk().sid=included()[0]?.id||''}
 function clearFilters(){chartTopic='';displayedTurn=0;activeChart=null;detailGroup=detailFilter=turnFilter=turnQuery='';graphOffset=0}
 function draw(top=false){
+ if(needsInfo(page))page='info';
  if(page!=='results'||analysisTab!=='charts')activeChart=null;
  refreshSession();rememberEditing();syncRatings();localArchive.capture();sidebar();
- $('app').innerHTML=({home:welcomePage,evalHome:evaluationHome,cases:casesPage,form:formPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+developerInfo(true)+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>默认本地评价，云端判读需单独确认。重要记录请导出备份。</span></footer>';
+ $('app').innerHTML=({home:welcomePage,evalHome:evaluationHome,cases:casesPage,info:informationPage,form:formPage,record:recordPage,data:dataPage,results:resultsPage,docs:docsPage})[page]()+developerInfo(true)+'<footer>问迹 · 护理问诊教学与评价系统 v'+APP_VERSION+' <span>默认本地评价，云端判读需单独确认。重要记录请导出备份。</span></footer>';
+ if(page==='info')informationBind();
  classroom.refresh();setupSpecialties();routes.sync();visitStats.view();
  const selectedStep=$('app').querySelector('.phase [aria-current="step"]');
  if(selectedStep?.parentElement&&selectedStep.parentElement.scrollWidth>selectedStep.parentElement.clientWidth){
@@ -79,9 +81,16 @@ function draw(top=false){
  }
  initChartControls();if(top)window.scrollTo(0,0)
 }
-function goto(k){shut();page=k;if(isAuthoring())lastAuthor=k;draw(true)}
+function goto(k){
+ shut();
+ if(needsInfo(k)){
+  if(page==='info'){inform('请先核对一般信息，点击“确认并进入问诊清单”。');return}
+  k='info'
+ }
+ page=k;if(isAuthoring())lastAuthor=k;draw(true)
+}
 function step(s){wk().sid=s;clearFilters();draw()}
-function caseChange(id,where='form'){if(!spaces.has(id))return;if(!wk().demo)lastPractice=activeId;activeId=id;if(!wk().demo)lastPractice=id;draftText='';scope='exam';formQuery=section='';pageRows=0;dataScope=dataQuery='';docTab='patient';analysisTab='charts';clearFilters();goto(where)}
+function caseChange(id,where='info'){if(!spaces.has(id))return;if(!wk().demo)lastPractice=activeId;activeId=id;if(!wk().demo)lastPractice=id;draftText='';scope='exam';formQuery=section='';pageRows=0;dataScope=dataQuery='';docTab='patient';analysisTab='charts';clearFilters();goto(needsInfo(where)?'info':where)}
 function note(t){return '<div class="hint">'+icon('info')+'<div>'+t+'</div></div>'}
 function tabs(list,chosen,action){return '<div class="tabs">'+list.map(([k,n])=>btn(action,n,'',chosen===k?'active':'',k)).join('')+'</div>'}
 function noResults(){return '<div class="panel">'+empty('当前病例暂无已纳入的记录','在问诊记录中选择一份记录，或导入带说话人标记的模拟问答。',btn('nav','导入问诊文本','filter','primary','data'))+'</div>'}

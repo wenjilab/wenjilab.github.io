@@ -55,8 +55,11 @@ async function checkWorkflow() {
     await dialog('chartApply');
     assert.equal(await page.evaluate(()=>S.validateImport(p()).importedChart),true);
 
-    await find('#questions [data-exam="A01.03"]:checked').waitFor();
+    await find('[data-info-check="A01.03"]:checked').waitFor();
+    await click('#app .site-head','confirmInformation');
     assert.equal(await find('#questions [data-exam="D01.03"]:checked').count(), 0);
+    await click('#app .site-head', 'nav', 'record');
+    assert((await find('#authoredRecord').innerText()).includes(privateFact));
     await click('#app .site-head', 'nav', 'docs');
     const prompt = await find('#documentText').innerText();
     assert(prompt.includes(privateFact) && prompt.includes('72岁'), 'Prompt must include the selected case facts');

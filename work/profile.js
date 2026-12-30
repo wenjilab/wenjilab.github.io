@@ -19,6 +19,7 @@ function presetProfileIds(q){
 function hasProfile(q){
  if(q.templateKey)return !!Studio.definition(q)?.profile;
  if(q.importedChart)return false;
+ if(Array.isArray(q.registration))return true;
  const birth=q.entries['A01.05'],source=q.entries['A04.01'];
  return !!(birth?.value&&source?.value&&(birth.note||source.note))
 }
@@ -26,6 +27,9 @@ function profileName(q){
  return hasProfile(q)?q.entries[q.kind==='copd'?'name':'A01.01']?.value||'':''
 }
 function seedProfile(q,d=Studio.definition(q)){
+ // New plans supply their selected general information to the learner.
+ // A re-roll of an older draft must retain its existing disclosure policy.
+ if(!q.registration&&!q.importedChart&&!q.entries['A01.05']?.value)q.registration=Object.keys(profileFields);
  const range=d?.profile||defaultProfile,choose=list=>list[Math.floor(Math.random()*list.length)];
  const age=range.min+Math.floor(Math.random()*(1+range.max-range.min));
  const years=range.unit==='岁'?age:range.unit==='月'?Math.floor(age/12):Math.floor(age/365);
@@ -75,19 +79,146 @@ function seedProfile(q,d=Studio.definition(q)){
  }
  return q
 }
+function readRegistration(codes){
+ if(!Array.isArray(codes)||codes.length>Object.keys(profileFields).length||
+    codes.some(k=>typeof k!=='string'||!Object.hasOwn(profileFields,k)))throw Error('登记资料的字段设置无效。');
+ return [...new Set(codes)]
+}
+function infoPolicy(q,c){
+ if(!c.exam||c.mode==='closed')return 'closed';
+ return registrationList(q).includes(c.code)&&['direct','document','family'].includes(c.mode)?'given':'ask'
+}
+function infoSelect(q,item,policy){
+ const c=Studio.state(q,item.id),codes=new Set(registrationList(q));
+ const doc=c.source==='document',family=c.source==='family'&&Studio.speaker(q)!=='family';
+ // Registration is a separate channel. Never cast a document as patient speech.
+ if(policy==='given')codes.add(c.code);
+ if(policy==='ask')codes.delete(c.code);
+ q.registration=[...codes];
+ q.entries[c.id]={...q.entries[c.id],exam:policy!=='closed',source:c.source,
+  mode:policy==='closed'?'closed':doc?'document':family?'family':'direct'};
+}
+function infoRows(q){
+ return profileItems(q).map(c=>Studio.state(q,c.id))
+}
 function profilePanel(){
- if(wk().demo)return '';
- const q=p(),seeded=hasProfile(q)&&!activeId.startsWith('import-');
- const items=profileItems(q).filter(c=>q.entries[c.id]).map(c=>S.state(q,c.id)).filter(c=>seeded||c.value);
- if(!items.length)return '';
- const label=c=>c.value.replace(/^(?:患者姓名|姓名|性别|年龄)\s*[：:]\s*/,'');
- const cell=c=>'<button type="button" '+act('edit',c.id)+' title="编辑'+profileFields[c.code]+'"><small>'+profileFields[c.code]+'</small><strong>'+esc(label(c)||'待填写')+'</strong></button>';
- // Never seed a profile from an imported chart or fill in missing personal information.
+ const q=p(),seeded=hasProfile(q)&&!activeId.startsWith('import-'),items=infoRows(q);
  const reroll=seeded&&!wk().sessions.length?btn('reroll','重新生成','swap','link'):'';
- const identity=items.filter(c=>['A01.01','A01.02','A01.03'].includes(c.code)&&c.value).map(c=>esc(label(c))).join('　')||items.length+' 项';
- // New, blank plans start with the generated profile open for immediate editing.
- const old=$('qProfile'),expanded=old?.dataset.plan===activeId?old.open:activeId.startsWith('new-');
- return '<details class="patient-info q-profile" id="qProfile" data-plan="'+esc(activeId)+'"'+(expanded?' open':'')+'>'+
-  '<summary>'+icon('user')+'<span>患者一般资料</span><span class="q-identity">'+identity+'</span><span class="q-profile-more">查看全部</span>'+icon('down')+'</summary>'+
-  '<div class="patient-fields">'+items.map(cell).join('')+'</div><div class="row q-profile-note"><span>勾选的姓名、性别、年龄、民族、出生地、科室、床号和病案号由登记资料提供。点击可修改。</span>'+reroll+'</div></details>'
+ const grid=items.map(c=>{
+  const k=c.code,name=profileFields[k],id='infoField-'+k.replace('.','-');
+  const selected=infoPolicy(q,c)!=='closed';
+  return '<div class="info-cell"><div><label for="'+id+'">'+name+'</label>'+
+   '<input type="checkbox" data-info-check="'+k+'" aria-label="纳入'+name+'"'+(selected?' checked':'')+'></div>'+
+   '<input class="info-value" id="'+id+'" data-info-field="'+k+'" autocomplete="off" maxlength="2000" type="text" value="'+esc(c.value)+'" placeholder="'+(k==='A04.02'?'代述时填写':'点击填写')+'"></div>'
+ }).join('');
+ const options=items.map(c=>{
+  const ask=c.source==='document'?'查阅时给出':c.source==='family'?'询问家属时':'问及时说';
+  return '<label><span>'+profileFields[c.code]+'</span><select data-info-mode="'+c.code+'" aria-label="'+profileFields[c.code]+'披露方式">'+
+   opt([['given','直接给出'],['ask',ask],['closed','不开放']],infoPolicy(q,c))+'</select></label>'
+ }).join('');
+ return '<section class="panel info-sheet" aria-labelledby="info-heading"><div class="info-heading">'+
+  '<h3 id="info-heading">'+icon('user')+'患者一般资料</h3>'+reroll+'</div>'+
+  '<p class="info-guide">点击内容即可修改。勾选的资料写入病历，取消勾选后不向考生或模拟患者提供。</p>'+
+  '<div class="info-grid">'+grid+'</div>'+
+  '<details class="info-policy"><summary>'+icon('sliders')+'一般资料披露原则<span id="info-count">'+infoCount(q)+'</span>'+icon('down')+'</summary>'+
+  '<p class="info-guide">直接给出的项目显示在考生摘要中。需由学生采集的资料，请改为问及或查阅时给出。</p>'+
+  '<div class="info-grid">'+options+'</div></details></section>'
+}
+function infoCount(q){
+ const selected=infoRows(q).filter(c=>infoPolicy(q,c)!=='closed');
+ return selected.length+' 项已选 · '+selected.filter(c=>infoPolicy(q,c)==='given').length+' 项直接给出'
+}
+function informationBody(){
+ return '<div id="info-sheet" data-plan="'+esc(activeId)+'">'+profilePanel()+encounterPanel()+'</div>'
+}
+// Update the existing plan in place, so typing never repaints or steals focus.
+function informationBind(){
+ const root=$('info-sheet');
+ if(!root||root.dataset.plan!==activeId||root.dataset.bound)return;
+ root.dataset.bound='1';
+ const q=p(),items=new Map(profileItems(q).map(c=>[c.code,c]));
+ const fit=t=>{if(t.tagName!=='TEXTAREA')return;t.style.height='auto';t.style.height=(t.scrollHeight+3)+'px'};
+ const fitAll=()=>root.querySelectorAll('textarea').forEach(fit);
+ fitAll();
+ if(typeof ResizeObserver==='function'){
+  let width=root.clientWidth;
+  const obs=new ResizeObserver(()=>{
+   if(!root.isConnected)return obs.disconnect();
+   if(width!==root.clientWidth){width=root.clientWidth;fitAll()}
+  });
+  obs.observe(root)
+ }
+ let timer,dirty=false,stamp=0;
+ const save=()=>{
+  clearTimeout(timer);
+  if(!dirty||!root.isConnected||p()!==q)return;
+  dirty=false;stamp=Date.now();localArchive.capture('inline')
+ };
+ root.addEventListener('focusout',save);
+ function changed(id){
+  if(id)wk().sessions.forEach(s=>delete s.manual[id]);
+  q.updated=Date.now();
+  invalidateInfo();dirty=true;clearTimeout(timer);
+  if(Date.now()-stamp>=500)save();else timer=setTimeout(save,500)
+ }
+ function update(code,policy){
+  const item=items.get(code);
+  infoSelect(q,item,policy);
+  root.querySelector('[data-info-check="'+code+'"]').checked=policy!=='closed';
+  root.querySelector('[data-info-mode="'+code+'"]').value=policy;
+  const field=root.querySelector('[data-info-field="'+code+'"]');
+  field.setCustomValidity('');field.removeAttribute('aria-invalid');
+  $('info-count').textContent=infoCount(q);
+  changed(item.id)
+ }
+ root.addEventListener('change',e=>{
+  const {infoCheck,infoMode}=e.target.dataset;
+  if(infoCheck){
+   const preferred=registrationList(q).includes(infoCheck)?'given':'ask';
+   update(infoCheck,e.target.checked?preferred:'closed')
+  }
+  if(infoMode)update(infoMode,e.target.value)
+ });
+ root.addEventListener('input',e=>{
+  const t=e.target,{infoField:key,hxKey,hxVital}=t.dataset;
+  if(key){
+   const {id}=items.get(key),c=S.state(q,id),value=t.value.trim();
+   const wasEmpty=!c.value&&!q.entries[id]?.mode;
+   if(c.value!==value){
+    q.entries[id]={...q.entries[id],value,note:value?(profileFields[key]+'：'+value).slice(0,2000):''};
+    if(wasEmpty&&value)update(key,'given');
+    else changed(id)
+   }
+   t.setCustomValidity('');t.removeAttribute('aria-invalid')
+  }else if(hxKey){
+   fit(t);
+   setHistoryText(q,hxKey,t.value.trim());changed()
+  }else if(hxVital!==undefined){
+   validateInfoVitals(q,root);changed()
+  }
+ })
+}
+function informationVitalsValid(){
+ const root=$('info-sheet');
+ if(!root||root.dataset.plan!==activeId||validateInfoVitals(p(),root))return true;
+ const bad=root.querySelector('[data-hx-vital]:invalid');
+ if(bad){bad.focus();bad.reportValidity()}
+ return false
+}
+function informationCommit(){
+ const root=$('info-sheet');
+ if(!root||root.dataset.plan!==activeId)return true;
+ const fields=infoRows(p());
+ for(const c of fields){
+  const t=root.querySelector('[data-info-field="'+c.code+'"]');
+  const msg=infoPolicy(p(),c)!=='closed'&&!t.value.trim()?'请填写'+profileFields[c.code]+'，或取消勾选。':'';
+  t.setCustomValidity(msg);
+  if(msg)t.setAttribute('aria-invalid','true');else t.removeAttribute('aria-invalid')
+ }
+ validateInfoVitals(p(),root);
+ const invalid=root.querySelector('input:invalid,textarea:invalid');
+ if(invalid){
+  invalid.focus();invalid.reportValidity();return false
+ }
+ return true
 }

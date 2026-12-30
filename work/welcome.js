@@ -21,7 +21,7 @@ function pruneEditingList(ids){
 function rememberEditing(){
  const old=editingIds.filter(id=>spaces.get(id)?.demo!==false);
  if(old.length)pruneEditingList(old);
- if(wk().demo||!['form','docs'].includes(page))return;
+ if(wk().demo||!authorPlan())return;
  if(editingIds[0]!==activeId){
   editingIds=[activeId,...editingIds.filter(k=>k!==activeId)];storeEditing()
  }
@@ -38,7 +38,7 @@ function clearEditing(){
  const ids=editingChecks.size?[...editingChecks]:[...editingIds];
  if(!ids.length||!confirm('从本次编辑列表移除 '+ids.length+' 份病历？仅清理列表，不会删除本地存档、问诊记录或评分。'))return;
  pruneEditingList(ids);
- if(ids.includes(activeId)&&['form','docs'].includes(page))goto('home');
+ if(ids.includes(activeId)&&authorPlan())goto('home');
  else sidebar();
  inform('已移除 '+ids.length+' 份病历，本地存档保留。')
 }
@@ -64,7 +64,7 @@ function recentEditing(){
 function editingSidebar(){
  const n=editingIds.length,chosen=editingChecks.size;
  const rows=editingIds.map(id=>{
-  const w=spaces.get(id),title=w.p.title,selected=id===activeId&&['form','docs','results','data'].includes(page);
+  const w=spaces.get(id),title=w.p.title,selected=id===activeId&&(authorPlan()||['results','data'].includes(page));
   const who=profileName(w.p);
   const sub=localArchive.hasDraft(id)?'有待确认的草稿':(who?who+' · ':'')+(displayChief(w.p)||w.p.department||'自建病历');
   return '<div class="editing-row'+(selected?' is-current':'')+'">'+
@@ -81,9 +81,9 @@ const markSvg=/*BRAND_MARK*/;
 function brandMark(){return markSvg}
 const welcomeArt=/*WELCOME_ART*/;
 const welcomeSteps=[
- ['folder','准备病历','选择病例、导入或自建','从病例库选择病例，也可自建或导入脱敏模拟病历。粘贴文本或打开 TXT，使用本机匹配，主站管理员还可确认后发送给模型识别。核对原文中的症状、否认情况和资料来源，再生成独立清单。'],
+ ['folder','准备病例','选择病例、导入或自建','从病例库选择病例，也可自建或导入脱敏模拟病历。粘贴文本或打开 TXT，使用本机匹配，主站管理员还可确认后发送给模型识别。核对原文中的症状、否认情况和资料来源，再生成独立清单。'],
  ['sliders','配置问诊清单','设置考点与披露规则','练习模式可预览患者线索和示范追问。考试模式可选容易、中等、较难，逐项调整披露时机。切换模式后请重新复制提示词。'],
- ['pages','生成患者提示词','复制到 AISP 开展问诊','在“病历与提示词”中核对患者提示词，复制到 AISP 问诊平台。问诊结束后，回到“问诊评价”导入对话文本，即可回看问答证据、图表和逐项评价。']
+ ['pages','生成患者提示词','复制到 AISP 开展问诊','在“提示词设置”中核对患者提示词，复制到 AISP 问诊平台。问诊结束后，回到“问诊评价”导入对话文本，即可回看问答证据、图表和逐项评价。']
 ];
 function welcomeGuide(index){
  const [,title,,body]=welcomeSteps[index],hasWork=!!recentEditing();
