@@ -128,6 +128,69 @@ class Accounts(unittest.TestCase):
         self.now+=app.TTL
         self.assertFalse(self.status(jar(cookies))['active'])
 
+    def legacy(self):
+        with closing(app.store()) as db, db:
+            db.execute(members.SCHEMA[0].replace('uid=10009 OR ', ''))
+
+    def teaching_account(self):
+        salt=secrets.token_bytes(24)
+        members.provision_teaching_member('专用测试',salt,app.derive(PASSWORD,salt))
+
+    def test_reserved_member(self):
+        self.legacy()
+        self.teaching_account()
+        with self.assertRaises(app.Reject):
+            self.teaching_account()
+        user, ck = self.login('10009')
+        self.assertEqual((user['role'],user['name'],user['verified']),('member','专用测试',False))
+        c=jar(ck)
+        self.assertEqual(self.status(c),user)
+        for path in ('metrics/report','ai/status','cms/draft','read','password'):
+            self.call(path,{},c,401)
+        cfg=self.call('ai/interview/status',{},c)[0]
+        self.assertEqual((cfg['guest'],cfg['guestLimit'],cfg['remaining']),(False,None,None))
+        self.reset(c,uid='10009',code=400)
+        self.assertEqual(self.login('专用测试')[0]['uid'],'10009')
+        self.assertFalse(metrics.member('10008'))
+        self.assertFalse(metrics.member('10010'))
+        self.assertNotIn('10009',app.ACCOUNTS)
+        self.register('专用测试',code=409)
+        self.register('普通访客',password='short',code=400)
+        self.assertEqual(self.register('普通访客')[0]['uid'],'10200')
+        self.assertEqual(self.register('普通访客二')[0]['uid'],'10201')
+
+    def test_reserved_member_migration(self):
+        self.legacy()
+        user,cookies=self.register()
+        self.register('新生乙')
+        with closing(app.store()) as db, db:
+            db.execute('DELETE FROM members WHERE uid=10201')
+            previous=db.execute('SELECT * FROM members').fetchall()
+        self.teaching_account()
+        self.assertEqual(self.status(jar(cookies)),user)
+        with closing(app.store()) as db:
+            self.assertEqual(previous,db.execute('SELECT * FROM members WHERE uid>=10200').fetchall())
+            self.assertEqual(db.execute('PRAGMA quick_check').fetchone(),('ok',))
+        self.assertEqual(self.register('丙')[0]['uid'],'10202')
+        self.assertEqual(self.login('10009')[0]['role'],'member')
+        self.assertEqual(self.login('10200')[0]['uid'],'10200')
+
+    def test_reserved_member_preserves_unknown_schema(self):
+        self.legacy()
+        with closing(app.store()) as db, db:
+            db.execute('CREATE INDEX extra_name ON members(name)')
+        with self.assertRaises(app.Reject):
+            self.teaching_account()
+        self.assertEqual(self.register()[0]['uid'],'10200')
+
+    def test_reserved_member_with_empty_historic_table(self):
+        self.legacy()
+        self.register()
+        with closing(app.store()) as db,db:
+            db.execute('DELETE FROM members')
+        self.teaching_account()
+        self.assertEqual(self.register()[0]['uid'],'10201')
+
     def test_administrator(self):
         salt = secrets.token_bytes(24)
         app.provision_verifier('10001',salt,app.derive(PASSWORD,salt))

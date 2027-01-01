@@ -215,7 +215,7 @@ def admin(path,h,raw):
                 return admin_members.dispatch(db,h,now,begin,path[8:],data,uid,state)
         if path=='metrics/ingest':
             logged=uid if state in ('active','verified') and uid in ACCOUNTS else ''
-            if state=='member' and re.fullmatch(r'[1-9][0-9]{4,17}',uid) and int(uid)>=10200:
+            if state=='member' and admin_metrics.member(uid):
                 logged=uid
             return admin_metrics.ingest(db,h,data,logged,state=='verified'),None
         def profile(verified=False,password=True):
