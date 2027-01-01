@@ -67,7 +67,11 @@ function assessmentRows(out,selected){
     const t=byId.get(id);
     return t?.role===role&&(r.spoken?t.a.includes(r.value):t.a===r.value)&&substantiveReply(t.a)
   }):proof(facts[r.id],role,r.value).filter(id=>r.evidence.includes(id));
-  if(evidence.length)list.push({...r,evidence})
+  if(evidence.length&&r.parts&&r.ai&&!r.reviewed){
+   // Leave requests to clarify a question in the transcript, not in the clinical text.
+   const parts=r.parts.filter(x=>!/^(?:不好意思[，, ]*)?(?:我)?(?:没明白|没听明白|没听清|没听懂)[，, ]?(?:.{0,6}什么|您说什么|能再说一遍吗)?[？?]$/.test(x.text.trim()));
+   if(parts.length)list.push({...r,parts,value:parts.map(x=>x.text).join('　'),evidence:parts.map(x=>x.turn)})
+  }else if(evidence.length)list.push({...r,evidence})
  }
  for(const r of paperCandidates(out,lookup))if(!selected||selected.has(r.id))list.push(r);
  const order=['duration','breath','cough','sput','oldcolor','color','texture','amount','ease','exert','rest','fever','chest','blood','rescue','relief','relapse','home','history','others','admit','drug','freq','miss','prn','night','hours','flow'];
@@ -97,6 +101,7 @@ function recordText(r,out){
   // Keep the prompt visibly separate from the answer when a bare reply
   // would otherwise lose its subject. Never convert a question into a fact.
   if(t.q&&t.q.length<=70&&((r.id==='B01.01'&&text.length<=26)||
+     (parts.length>1&&/分(?!钟)|分钟|小时|趟|次/.test(text)&&/要是|如果|往楼|上下楼|平道|上下坡/.test(t.q))||
      (text.length<=12&&/^(?:没|有|对|是|不|嗯|能|会|无|偶尔|还行|都|就|好|才|要|得|从来)/.test(text))))
    return '〔问：'+t.q+'〕答：'+text;
   if(text.length>22||
