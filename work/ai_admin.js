@@ -67,7 +67,7 @@ async function mountAiAdmin(root,account,expire){
    '<div class="wam-scroll" tabindex="0" aria-label="各模型调用统计"><table><thead><tr><th>模型</th><th>调用</th><th>失败</th><th>输入</th><th>输出</th><th>费用</th></tr></thead><tbody>'+
    models.map(m=>{const row=s.usage.find(r=>r.model===m.id)||{calls:0,failed:0,input:0,output:0,cost:0};
     return '<tr><th scope="row">'+esc(m.label)+'</th>'+[row.calls,row.failed,row.input,row.output].map(n=>'<td>'+amount(n)+'</td>').join('')+'<td>'+money(row.cost)+'</td></tr>'
-   }).join('')+'</tbody></table></div><p>输入、输出按 Token 统计。费用为用量估算，实际扣款以百炼账单为准。常规日限额用于账号密码登录的调用。GitHub 验证后的管理测试及服务器授权的专项批次可使用全部剩余累计额度。每份均提交完整问答与所选口述清单。</p>'+
+   }).join('')+'</tbody></table></div><p>输入、输出按 Token 统计。费用为用量估算，实际扣款以百炼账单为准。常规日限额仅限制管理功能的密码登录调用。日常问诊使用 DeepSeek，访客每个公网 IP 累计 1 元，登录后无个人额度上限，均受站点累计预算限制。GitHub 验证后的管理测试及服务器授权的专项批次可使用全部剩余累计额度。每份均提交完整问答与所选口述清单。</p>'+
    '<small>判读版本 '+esc(s.version)+'　·　规则 '+esc(RULES_VERSION)+'</small>'
  }
  const settings=()=>({primary:$m('primary').value,secondary:$m('secondary').value,daily:$m('daily').valueAsNumber,limit:$m('limit').valueAsNumber,

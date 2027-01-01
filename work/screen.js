@@ -20,7 +20,7 @@ function dataList(){
  }).join('')}</tbody></table></div><div class="toolbar row wrap eval-batch"><span class="muted">匹配 ${arr.length} 份</span>${btn('inclAll','纳入匹配项','','link')}${btn('exclAll','排除匹配项','','link')}</div>`
 }
 function pasteDialog(){
- modal('粘贴问诊文本',`<p>每行标注说话人。支持护生、护士、患者、AISP、家属等角色。请先去除真实身份信息。</p><label>记录名称<input class="wide" maxlength="64" id="recordName" placeholder="如　小组 1 · 第一次练习"></label><label>逐轮问答<textarea id="rawText" rows="9" spellcheck="false" placeholder="护生：您这几天咳痰吗？&#10;患者：有，咳的是黄痰。">${esc(draftText)}</textarea></label><div id="pastePreview" aria-live="polite"></div><label class="check"><input id="recordFull" disabled type="checkbox">已核实这是完整问诊，保留了全部问答</label>${note('问诊片段可回查已获得的资料，不能直接判为漏问。确认后请留意本地保存状态。共用电脑请在使用后清除本地数据。')}<div id="pasteErr" role="alert"></div>`,btn('close','取消')+btn('addRecord','解析并查看结果','chart','primary'))
+ modal('粘贴问诊文本',assessmentPicker()+`<p>每行标注说话人。支持护生、护士、患者、AISP、家属等角色。请先去除真实身份信息。</p><label>记录名称<input class="wide" maxlength="64" id="recordName" placeholder="如　小组 1 · 第一次练习"></label><label>逐轮问答<textarea id="rawText" rows="9" spellcheck="false" placeholder="护生：您这几天咳痰吗？&#10;患者：有，咳的是黄痰。">${esc(draftText)}</textarea></label><div id="pastePreview" aria-live="polite"></div><label class="check"><input id="recordFull" disabled type="checkbox">已核实这是完整问诊，保留了全部问答</label>${note('问诊片段可回查已获得的资料，不能直接判为漏问。确认后请留意本地保存状态。共用电脑请在使用后清除本地数据。')}<div id="pasteErr" role="alert"></div>`,btn('close','取消')+btn('addRecord','解析并查看结果','chart','primary'))
 }
 function newRecord(title,raw,complete){
  if(!raw.trim())throw Error('请先填写问诊原文。');
@@ -36,6 +36,7 @@ function newRecord(title,raw,complete){
   do{label='导入问诊 '+next++}while(names.has(label))
  }
  const s=initSession('u'+newKey(),label,raw,complete);
+ if(wk().evaluationOnly)s.external=true;
  analysis(s);wk().sessions.push(s);wk().sid=s.id;dataScope=dataQuery='';clearFilters();analysisTab='charts'
 }
 function assessmentDecision(r){
@@ -228,14 +229,14 @@ function decodePlan(data){
  if(data?.versions&&(![RULES_VERSION,'clinical-20261229-r4','clinical-20261228-r3','clinical-20261227-r2','clinical-20261227','copd-20261226','copd-20261227'].includes(data.versions.rules)||data.versions.checklist!==LIST_VERSION))throw Error('清单或规则版本不一致，请用保存该方案的问迹版本复核。');
  let full=data.schema==='nursing-lab/1',v=full?data.p:data,pp=S.validateImport(v),w=makeWork(pp);
  if(full){
- w.trial=!!data.trial;w.infoConfirmed=data.infoConfirmed===true;
+ w.evaluationOnly=data.evaluationOnly===true;w.trial=!!data.trial;w.infoConfirmed=data.infoConfirmed===true;
  const samples=pp.kind==='copd'?makeWork(pp,false,true).sessions:[];
  if(!Array.isArray(data.sessions))throw Error('缺少问诊记录。');
  w.sessions=data.sessions.map((s,i)=>{
  if(typeof s.raw!=='string'||typeof s.title!=='string')throw Error('记录格式有误');
  const parsed=Transcript.parseText(s.raw);
  let re=samples.find(t=>t.id===s.id&&t.raw===s.raw),q=initSession(re?.id||(/^u[A-Za-z0-9-]{1,90}$/.test(String(s.id))?String(s.id):'u'+newKey()),s.title.slice(0,64),s.raw,s.complete===true&&!parsed.ambiguous);
- q.included=s.included!==false;
+ q.included=s.included!==false;if(s.external===true)q.external=true;
  for(const [key,x] of Object.entries(s.manual||{}))if(S.bank(pp).byId.has(key)&&x&&typeof x.note==='string'&&['ok','review','partial','skip','miss'].includes(x.status))q.manual[key]={turn:Number(x.turn)||0,status:x.status,note:x.note.slice(0,2000)};
  if(s.hybrid)WenjiAI.restore(q,s.hybrid);
  analyze(pp,q);return q

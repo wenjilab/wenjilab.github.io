@@ -236,8 +236,8 @@ const adminUI=(()=>{
    table('各模型用量',['模型','调用次数','失败','处理中','输入 Token','输出 Token','预估费用'],
     data.models.map(r=>[r.model,amount(r.calls),amount(r.failed),amount(r.pending),amount(r.input),amount(r.output),cost(r.cost)]),modelNote,shortcut('models','模型管理'))+
    table('调用记录',['调用时间','账号','模型','状态','输入 Token','输出 Token','预估费用','耗时（秒）','测试批次','用途 / 样本'],
-    data.calls.map(r=>[stamp(r.at),r.uid==='qa'?'专项测试':r.uid||'—',r.model,status(r.state),amount(r.input),amount(r.output),cost(r.cost),
-      Number.isFinite(r.elapsed)?(r.elapsed/1000).toFixed(3):'—',r.batch||'—',!r.batch&&r.sample==='chart'?'病历导入':r.sample||'—']),
+    data.calls.map(r=>[stamp(r.at),r.uid==='qa'?'专项测试':r.uid==='guest'?'访客':r.uid||'—',r.model,status(r.state),amount(r.input),amount(r.output),cost(r.cost),
+      Number.isFinite(r.elapsed)?(r.elapsed/1000).toFixed(3):'—',r.batch||'—',!r.batch&&r.sample==='chart'?'病历导入':!r.batch&&r.sample==='interview'?'问诊判读':r.sample||'—']),
      '每次请求单独记录。耗时从服务端发出请求计至完成判读，不含浏览器等待。',pager(data,s.aiCalls+s.aiPending))
  }
  const canReveal=()=>account.role==='super'&&account.verified;
