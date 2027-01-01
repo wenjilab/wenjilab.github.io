@@ -56,7 +56,7 @@ const WenjiAI=(()=>{
  }
  // Express the distinction between required facts and examples in the
  // existing minimum field. No reference answers or inferred facts are sent.
- function interviewRubric(plan,custom){
+ function catalogRubric395(plan,custom){
   const base=catalogRubric394(plan,custom);
   let first=true;
   return base.map(c=>{
@@ -82,6 +82,45 @@ const WenjiAI=(()=>{
     minimum+='【全表取证】先通读每句答语，含开场、插话、临别补充。按各项最低要求逐个找对应事实，标题举例不增加条件。主动说出与问出同样有效。达到即 ok，部分要素明确为 partial，完全没涉及用 absent。结合上下文理解省略、指代、否定和纠正。a 列齐必要答语轮次，含追问前后的症状、限定或变化，同轮可支持多项。quote 逐字摘自其中一轮，保留否定和单位，不得拼接。q 另判，只列确实问该项或复述核实的轮次；泛问时顺带提到其他项用 volunteer、q=[]。';
    }
    return {...c,minimum}
+  })
+ }
+ // A rubric describes a threshold, not a list of equally weighted keywords.
+ // Only split plain parallel clauses. Keep alternatives, predicates and
+ // conditional requirements together when their scope is ambiguous.
+ function facets(text){
+  const src=text.replace(/^(?:请)?(?:分别)?(?:说明|核对|明确|核实|交代|说清|给出|描述|指出)/,'');
+  if(!src||src.length>120||/[（()）]|若|否则|如有|有则|有时|无则|存在时|若有|有痰|没有|有无.{0,4}需/.test(src))return [];
+  const chunks=src.replace(/，(?:缺一|仅有|仅说|不能|不要求|未问|只说|不含).*$/,'').split(/，?以及|，?(?<![涉累所提波顾触普危达殃])及(?!时|其|早)|、|和(?!缓|平|解)|与(?!否|其|家属)/);
+  if(chunks.length<2||chunks.length>6||chunks.some(s=>s.length<2||/^(?:或|到|否|的)|[，；]|(?:后|前|的|或|从|是否|是)$/.test(s)))return [];
+  if(/关系|先后|比较|各自|顺序|相对|联系|同时|或者|任一|至少一|之一|例如|包括|如[一-龥]|等/.test(src))return [];
+  if(src.includes('或')&&!/^[^、]+(?:，及|及)[^、]+$/.test(src))return [];
+  return chunks
+ }
+ function interviewRubric(plan,custom){
+  let first=true;
+  return catalogRubric395(plan,custom).map(c=>{
+   const old=c.minimum.split('【全表取证】')[0];
+   if(!old.startsWith('充分标准仅为：')||S.state(plan,c.id)?.minimum)return c;
+   const chief=c.id==='B01.01'&&c.name==='本次主诉';
+   const core=old.split('。')[0].slice('充分标准仅为：'.length);
+   const parts=chief?[]:facets(core);
+   let minimum=chief?
+    '主诉分两要素：①本次来就诊或需要照护的主要问题，②该问题的起始时间或持续时长。全篇寻找，不要求明说来意。两者对应才充分。只有问题而时间不明判部分。旧病、受伤、手术、化验或入院时间不能代替当前不适的病程。无症状因异常检查就诊，可用异常和发现时间。先定位哪儿、怎么了、何时开始、本次为何加重，再合并成主诉。a 必须收齐分别包含主要不适、具体部位或侧别、起病、近期变化和关键伴随表现的答语轮次，包括简短追答和前面主动补充的轮次。部位或变化未提不另扣分。不要只引起病时间或第一次概述。':
+    old;
+   if(parts.length)minimum+='【分项核对】'+parts.map((v,i)=>(i+1)+'）'+v).join('；')+'。逐项找证据，部分有答且其余未问时为 partial，不能判 absent。';
+   if(!chief){
+    if(/先后|各自|顺序/.test(core))minimum+='若要求先后，生活事件或相对顺序已清楚就足够，无须具体钟点。';
+    if(/单位/.test(core))minimum+='单位单独核实，不得从数值推测。';
+    if(/分别|频次|持续多久|时长|频率|频度/.test(core))minimum+='逐分项看明确否认、口语时长、频度和省略答句。有一项已有回答就不可全判漏问。';
+    if(/有则|若有|有痰|如有/.test(core))minimum+='只有前提成立才需要后续细节，明确否认前提可充分。';
+    if(/影响|困难|感受|变化|经过|发展|过程|比较|具体表现|先后|分布|范围/.test(core))minimum+='a 列齐分散的描述、比较基线和后续补充，不要只取最后一轮。';
+    if(/或/.test(core))minimum+='“或”是可选证据，若为“分别核实”则各查。';
+   }
+   if(first){
+    first=false;
+    minimum+='【各项共同取证要求】先拆解 minimum，再从首句到末句查找每个要素的肯定、否定、指代、实例、追问及补充。同轮可用于多项。只看最低要求，名称中的例子不加条件。按日常含义理解，具体行为可体现功能、需求与困难，描述性数量或频度有效，勿再要求精确数值或专业名词。并列项全取得才 ok，其中任一项有明确答语其余缺失即 partial，全部未问也未说才 absent。按要素在 why 简记证据，如“部位@2，变化@4/6，时长缺”。a 填所有相关回答轮号的并集，含短答所依赖的前文和后续细节，不能只列 quote 所在轮。quote 只取一轮连续原话。q 独立判断，仅限针对本项的真实发问或核实；泛问时顺带披露其他项用 volunteer 和空 q，仍可充分。家属描述受评者、患者本人的家族史和本人对他人的顾虑均按 self 核实。';
+   }
+   return {...c,minimum:minimum.length<=2000?minimum:c.minimum}
   })
  }
  function onlyTurns(turns){return turns.map(({id,q,a,role})=>({id,q,a,role}))}
@@ -163,7 +202,7 @@ const WenjiAI=(()=>{
  // Bind local evidence to exact question text, rubric, teaching version and rules.
  // Revalidate stored rows against the same raw dialogue and ordered rubric on every read.
  function bind(plan,session,items,previous=false){
-  return JSON.stringify([previous?RULES_VERSION:RULES_VERSION+'-interview2',plan.id,plan.templateKey,S.definition(plan)?.version,session.raw,session.complete,items])
+  return JSON.stringify([previous===true?RULES_VERSION:RULES_VERSION+(previous===395?'-interview2':'-interview3'),plan.id,plan.templateKey,S.definition(plan)?.version,session.raw,session.complete,items])
  }
  function restore(s,h){
   if(h?.schema==='wenji-ai/1'&&good(h.bind,400000)&&good(h.at,32)&&JSON.stringify(h).length<=850000)
@@ -171,11 +210,131 @@ const WenjiAI=(()=>{
  }
  // Keep the provider's response immutable. Validators may quarantine evidence,
  // never promote a partial judgement to full credit by local keyword rules.
- function audited(packet,items,turns,legacy=false){
+ // A reason is a pointer, never an additional source of patient facts.
+ // References outside a[] can request a fresh review, not enter the chart.
+ function evidenceNotes(m){
+  return uniq(Array.from(m.why.matchAll(/@(\d+(?:\/\d+)*)/g),a=>a[1].split('/').map(Number)).flat())
+ }
+ function ruleText(c){return c?.minimum?.match(/^充分标准仅为：([^。]+)/)?.[1]||''}
+ function partsFrom(c){
+  return c?.minimum?.match(/【分项核对】([^。]+)/)?.[1].split('；').map(s=>s.replace(/^\d+）/,''))||[]
+ }
+ function missingUnit(c,m,turns){
+  if(!/(?:及|与|和|、|明确|给出|标明)(?:计量)?单位/.test(ruleText(c))||m.state!=='ok')return false;
+  // Accept a unit supplied in the question only when there is an actual reply.
+  const source=turns.filter(t=>m.a.includes(t.id)).map(t=>t.q+' '+t.a).join(' ');
+  return /[0-9一二两三四五六七八九十百]/.test(source)&&
+   !/mmhg|mmol|μmol|umol|mg|kg|g\/|ml|mcg|μg|\b(?:cm|m|mm|g|l|bpm)\b|[％%℃℉]|升|毫[米克摩]|微[克摩]|公斤|千克|千米|米每|公分|厘米|斤|摄氏|华氏|度|次[每/]|国际单位|[一二三四五六七八九十\d]克/i.test(source)
+ }
+ function attribution(c,m,turns){
+  if(!['direct','follow'].includes(m.ask)||!m.q.length||!m.a.length||!['partial','ok'].includes(m.state))return m;
+  // A courtesy or note to self does not amount to a clinical question.
+  const social=text=>{
+   const q=text.trim().replace(/^(?:你好|您好|谢谢您?|好的)[，。！, ]*/,'');
+   if(!q)return true;
+   if(!/[？?]/.test(q)&&/(?:能听见|可以休息|休息一下|慢慢说|先不说|不急|不用起来|别起来|您先坐|先坐下|给您放|给您拿|帮您放|帮您拿)/.test(q)&&!/(?:多久|几次|有没有|什么|怎么|具体|哪里|哪儿|是否)/.test(q))return true;
+   if(/(?:我是|跟着|跟随|实习|护生|老师|门诊)/.test(q)&&/(?:叫到您|叫号|能听见|能听清|能说两句|能聊两句|能听懂|能听到|能说几句)(?:我|吗|吧|了|么|呢|的话|的声音)*[？?。！]?$/.test(q))return true;
+   if(!/[？?吗呢么几哪为何怎是否]/.test(q)&&/(?:我|这[点项个])?(?:记下来?了|记住了|记好了|会记下|记上了|知道了)[.。！!]*$/.test(q))return true;
+   if(!/[？?]/.test(q)&&/^(?:我|咱们?)?(?:还想|再|接着|继续)(?:再)?(?:说说|聊聊|问一句|问问).{0,14}[.。]$/.test(q)&&!/(?:几|吗|呢|怎样|是不是|多久|有没有|会不会|什么|多少)/.test(q))return true;
+   return /^(?:.{0,10}(?:老师|实习|学生|护生|护士).{0,5}[，。])?(?:咱们?|您|我|在这[里儿]?|这[里儿]?)?(?:说话|我说话|讲话)?(?:您)?(?:能听清楚?|听得清楚?|能说几句|能说两句|可以聊聊)(?:吗|么)?[？?。]?$/.test(q)
+  };
+  const qs=turns.filter(t=>m.q.includes(t.id));
+  if(qs.length!==m.q.length||!qs.every(t=>social(t.q)))return m;
+  if(/沟通能力|言语|听力|听觉|说话能力|听清|意识|定向力|交流意愿/.test(c.name))return m;
+  return {...m,rawQ:m.q,rawAsk:m.ask,rawState:m.state,q:[],ask:'volunteer',adjustAttribution:true,
+   audit:'所列提问仅是寒暄、话题衔接或表示已经记录，按主动提供保留回答。'}
+ }
+ function verifyDimensions(c,m,turns){
+  m=attribution(c,m,turns);
+  if(!['ok','partial'].includes(m.state)||m.subject!=='self'||!m.a.length||!m.quote)return m;
+  const source=turns.filter(t=>m.a.includes(t.id)||m.q.includes(t.id)).map(t=>t.q+' '+t.a).join(' ');
+  const rule=ruleText(c);
+  // Current onset or worsening alone is not evidence of a previous diagnosis.
+  // Do not discard reported historical conditions or an explicit past-history inquiry.
+  if(/既往|以前|曾经/.test(c.name)&&/既往.{0,8}(?:确诊|诊断)/.test(rule)&&
+     /(?:确诊|诊断).{0,5}(?:未|缺|不清)|未.{0,6}(?:确诊|诊断)/.test(m.why+' '+m.value)&&
+     /发现|开始|这阵|最近|近来|这半|变化|加重|症状/.test(source)&&
+     !/既往|曾经|就医|看病|门诊|医生|大夫|医院|诊断|确诊|查出|查过|得过|病史|住过院|住院|以前.{0,5}病|从前.{0,6}患|治疗/.test(source)){
+   return {...m,rawState:m.state,rawQuote:m.quote,rawAsk:m.ask,rawQ:m.q,rawA:m.a,rawValue:m.value,
+    q:[],a:[],value:'',quote:'',state:'absent',ask:'none',
+    audit:'所引问答及模型理由均仅涉及本次症状和变化，不能作为既往确诊或诊治经历。'}
+  }
+  // If the minimum explicitly calls for separate functions, evidence of
+  // one cannot substantiate the other. A combined question with a joint
+  // negative answer still counts. Do not apply this to a choice of symptoms.
+  if(m.state==='ok'&&/分别|均需|均须|两者/.test(rule)&&/排尿.{0,3}排便|排便.{0,3}排尿|大小便/.test(rule)&&
+   !/大小便|二便|两便|大便小便|排泄功能/.test(source)&&
+   (/小便|尿|解手|排水/.test(source)!==/大便|排便|便秘|腹泻|拉肚|拉稀|便血|粪便/.test(source))){
+   return {...m,rawState:m.state,state:'partial',audit:'最低要求分别包含排尿与排便，所引问答只支持其中一项。',facetConflict:true}
+  }
+  if(m.state!=='ok'||m.subject!=='self'||!m.a.length||!m.quote)return m;
+  const declared=partsFrom(c).length>1&&/(?:@缺|@未问|@未获|@未提供)/.test(m.why);
+  const unit=missingUnit(c,m,turns);
+  if(!unit&&!declared)return m;
+  return {...m,state:'partial',rawState:m.rawState||m.state,rawAsk:m.rawAsk||m.ask,rawQ:m.rawQ||[...m.q],
+   audit:unit?'最低要求包含计量单位，原问答未能核实单位。':'模型在分项理由中明确标记了缺项，按部分取得处理。',facetConflict:true}
+ }
+ // Only a trigger for the model. No score or printable fact is inferred from
+ // text overlap. Include everyday language for sequence, duration and side.
+ function possibleOverlap(c,turns){
+  const src=turns.map(t=>t.q+' '+t.a).join(' ');
+  return partsFrom(c).some(p=>{
+   const key=p.replace(/是否|当前|核实|有无|有没有|每次|为主|本人|患者|情况|变化/g,'');
+   if(Array.from(key.slice(1)).some((_,i)=>src.includes(key.slice(i,i+2))))return true;
+   if(/时间|时长|多久|几次|多长|持续|何时|频率/.test(p)&&/多久|几次|一直|多长|每次|一回|多会儿|几天|几秒|几分钟|才好|能缓|老是|什么时候/.test(src))return true;
+   return /部位|位置|侧别/.test(p)&&/左边|右边|两边|哪边|哪儿|哪里/.test(src)
+  })
+ }
+ function secondLook(c,m,turns){
+  const parts=partsFrom(c);
+  if(!ruleText(c)&&!c?.minimum?.startsWith('主诉分两要素'))return '';
+  if(m.facetConflict)return '要素缺失';
+  // Background supplied by the interviewer needs independent confirmation.
+  if(m.state==='partial'&&m.quote&&turns.some(t=>m.q.includes(t.id)&&
+    /(?:老师|医生|大夫|资料|病历|记录|听说|提过|看见|看到|写着|说过).{1,35}[，。；].{2,28}[？?]/.test(t.q)))return '提问前提';
+  if(m.state==='partial'&&m.quote&&ruleText(c)&&
+     (m.ask==='volunteer'||!/(未|没有|缺|不知|不详|不清|不明|仅|尚无|不确定|没|拒答|含糊)/.test(m.why)))return '最低要求';
+  if(m.state==='absent'&&/仅|只|已有|提到|提及|问过/.test(m.why)&&
+     /部分|部分取得/.test(ruleText(c))&&!/未提到|未提及/.test(m.why))return '分项漏问';
+  if(m.state==='partial'&&/(?:过于|仅为?|只是|只给出|仅有)(?:大致|口语|估计|模糊)|信息不足|细节未明|未详述|未交代/.test(m.why)&&!/未问|未核实|未询问/.test(m.why))return '最低要求';
+  if(m.state==='partial'&&/缺$/.test(m.why)&&!/未问|未核实|未询问/.test(m.why)&&
+     /表现|影响|支持|帮助|协助|用药|药物|使用|活动|能力/.test(ruleText(c)))return '最低要求';
+  if(m.state==='partial'&&/另评|不要求|不强求|不计入/.test(ruleText(c)))return '最低要求';
+  const chief=c.minimum.startsWith('主诉分两要素');
+  if(chief&&m.state==='ok'&&turns.some(t=>m.a.includes(t.id)&&
+    /手术|开刀|确诊|出院|住院|入院|检查|受伤/.test(t.q)&&/多久|多少天|几天|什么时候|多长时间|哪天/.test(t.q)&&
+    !/不适|症状|出现|难受|开始疼|什么时候开始/.test(t.q))&&
+    !turns.some(t=>m.a.includes(t.id)&&/症状|不适|困难|发生|出现|疼|痛|难受|开始|加重/.test(t.q)&&/多久|什么时候|几天|多长|哪天/.test(t.q)))return '事件时间';
+  if(chief&&m.state==='absent'&&turns.length>1&&turns.some(t=>t.a.length>5&&t.role===(c.source==='patient'?'患者':'家属')))return '主诉缺失';
+  if(m.state==='absent'&&parts.length>1&&possibleOverlap(c,turns))return '分项漏问';
+  if(!['ok','partial'].includes(m.state)||!m.quote||m.subject!=='self')return '';
+  if(evidenceNotes(m).some(n=>!m.a.includes(n)))return '引文轮次';
+  if(chief&&m.state==='ok'&&m.a.length>3)return '主诉范围';
+  if(m.state==='partial'&&chief&&/未明确|未说明|无主诉|未述|不清|未明/.test(m.why))return '主诉缺失';
+  if(m.state==='partial'&&/其他|全部|所有|还[有需]|未穷尽/.test(m.why)&&!/其他|全部|所有/.test(ruleText(c)))return '最低要求';
+  if(m.state==='partial'&&(parts.length>1||/需求|困难|原因|影响|变化|方式|口语|大致|近似/.test(ruleText(c)))&&
+   /(?:未|不)(?:明确|详|具体|说明|交代|说清|够|清楚|描述|提及|提供)|不足|仅口语|仅估|未给出|未明|未答|缺少细节/.test(m.why)&&
+   !/未问|没问|未询问|拒答|只问|未核实|未追问/.test(m.why))return '最低要求';
+  return ''
+ }
+ function narrowedReview(c,reason){
+  const prompt=reason==='提问前提'?'护生在问题开头介绍的病史、转述他人的记录，不是本人答语。只评真正要问的内容和患者回答。若只拿本项当背景，实际所问和回答均在另一主题且没有确认该背景，本项应 absent、q=[]、a=[]，不引用其他主题。若确实问到或有主动回答，按原要求判。':
+   reason==='主诉缺失'||reason==='事件时间'?'不要只看开场，通读每次回答。找出促使患者当前就诊的主要问题或具体功能困难，而非既往诊断或处理。若已说明异常但没说其时长，判部分。说明其开始时间或病程后才充分。':
+   reason==='主诉范围'?'写精简主诉。只选足以说明本次主要问题、必要部位和对应病程的最小答语集合。取含具体症状描述和起始或持续时间的轮次；一次回答够用就不要重复。病情反复时补足本次加重变化。伴随细节、诱因、频度、生活影响、治疗经过和其他话题另有栏目，若不是主要问题就不引。逐一检查每条引用，去掉后不影响主诉就删去该引文。':
+   '先读每句答语，按最低要求反查。明确描述行为、提出请求、表达对疾病或沟通的顾虑即可能符合该项。不要自动要求详细解释所有原因、列全药名或追加频次。名称中超过最低要求的细节不要额外要求，另评项目不要计入本项。未要求具体方式、精确数值、全部种类或确切时刻时不能自行追加；本人表达的信息、实际困难、口语行为或外观描述都可构成证据。用普通语言理解，如对称的两边也能说明侧别。结合相邻回答的指代与转折。从头逐轮复查每项最低要求，逐个写出证据。分别看某一要素是否已明确否认、用生活实例回答、以相对时长说明，前后文是否已互补。缺少非必需细节不应扣分。左右都出现已说明侧别。分别列举时必须逐一核实，不能由单个功能正常推断其他功能。不要用一个事件的时间替代另一个事件，也不要推断单位。';
+  const pieces=partsFrom(c);
+  const fields=pieces.length?'独立检查下列要素，前一项未答不要跳过其余项。'+pieces.map((s,i)=>(i+1)+'）'+s).join('；')+'。':'';
+  const note='【独立复核】'+prompt+fields+'why 逐个标注要素@轮次，必要信息没有答则标@缺。a 列出证据轮号并集。多个必需要素中任何一项已回答且另一项未问，必须为 partial。全部未涉及时才是 absent。尊重提问对象和时点，明确否认有效，quote 仅摘一轮连续原话。';
+  const short=reason==='主诉范围'?'主诉只要求本次主要问题和对应起始时间或病程。':
+   c.minimum.split('【全表取证】')[0].split('【分项核对】')[0];
+  return {...c,minimum:short.length+note.length<=2000?short+note:c.minimum}
+ }
+ function audited(packet,items,turns,legacy=false,prior=false){
   const rubric=new Map(items.map(c=>[c.id,c]));
   return new Map(packet.items.map(m=>{
    const audited=checkOralEvidence(rubric.get(m.id),m,turns,legacy);
-   return [m.id,audited.state==='conflict'||audited.adjustAttribution===true?audited:m]
+   const safe=audited.state==='conflict'||audited.adjustAttribution===true?audited:m;
+   return [m.id,prior||legacy?safe:verifyDimensions(rubric.get(m.id),safe,turns)]
   }))
  }
  function decision(m,turns,complete,c,legacy=false){
@@ -222,11 +381,12 @@ const WenjiAI=(()=>{
  // A failed citation carries no usable judgement. Ask the same engine to
  // reconstruct it once from the original turns, without disclosing its first
  // verdict. Never request a new vote just because an item is partial or missed.
- function recoveryItems(packet,items,turns){
-  const checked=audited(packet,items,turns);
+ function recoveryItems(packet,items,turns,prior=false){
+  const checked=audited(packet,items,turns,false,prior);
   return items.filter(c=>{
    const m=checked.get(c.id);
    if(!m)return false;
+   if(!prior&&secondLook(c,m,turns))return true;
    if(m.state==='conflict'){
     if(!m.a.length&&!m.quote&&/引文|原文校验|未通过来源|模型漏返|模型重复返回|格式不符/.test(m.why))return true;
     return !!m.audit&&/未问|没有问|未涉及|未核实/.test(m.why)&&/只问|仅问|只涉及|仅涉及/.test(m.why)
@@ -235,19 +395,40 @@ const WenjiAI=(()=>{
    const part=m.why.match(/(?:仅|只)(?:询问|问|核实)(?:了)?([^，,。；;]+)/)?.[1];
    return !!part&&Array.from(part.slice(1)).some((_,i)=>c.name.includes(part.slice(i,i+2)))
   }).map(c=>{
+   const reason=!prior&&secondLook(c,checked.get(c.id),turns);
+   if(reason)return narrowedReview(c,reason);
    const hint='【独立复核】按本项要求逐个找原话。亲属代述孩子等受评者的情况，以及患者本人关心家人的诉求，评价对象仍为 self。不要把他人的症状记给本人。只问到部分要素也须返回实际 q、a。当前发病不代表既往史。主动补充用 volunteer 且 q 为空。quote 必须只从一轮回答逐字连续摘录，不能拼接。';
    return {...c,minimum:c.minimum.length+hint.length<=2000?c.minimum+hint:c.minimum}
   })
+ }
+ // A reference in a note can never originate a new fact. When the second
+ // pass drops a turn from its list but still points to it, require the
+ // original certified citation on the same item, speaker and transcript.
+ function reconcileRefs(c,a,b,turns){
+  if(!a||!b||a.id!==c.id||b.id!==c.id||
+    ![a,b].every(m=>m.subject==='self'&&['ok','partial'].includes(m.state)&&m.quote&&m.a.length))return b;
+  const omitted=evidenceNotes(b).filter(n=>!b.a.includes(n));
+  if(!omitted.length||!omitted.every(n=>a.a.includes(n))||!b.a.some(n=>a.a.includes(n)))return b;
+  const ids=uniq([...b.a,...omitted]).sort((x,y)=>x-y);
+  const role=c.source==='patient'?'患者':c.source==='family'?'家属':'';
+  if(!role||!ids.every(n=>{
+   const t=turns[n-1];
+   return t?.id===n&&t.role===role&&substantiveReply(t.a)&&oralClaimAllowed(c,t,t.a)
+  }))return b;
+  const expanded={...b,a:ids,joined:omitted};
+  if(checkOralEvidence(c,expanded,turns).state!==b.state)return b;
+  return verifyDimensions(c,expanded,turns)
  }
  function merge(out,session,plan,custom){
   const h=session.hybrid;
   let items=h.scope==='interview'?interviewRubric(plan,custom):rubric(plan,custom);
   // Old judgements are valid only with their exact original transcript and rubric.
-  const previous=h.bind?.startsWith?.('["'+RULES_VERSION+'",')===true;
-  let legacy=previous;
+  const previous=h.bind?.startsWith?.('["'+RULES_VERSION+'",')?true:
+   h.bind?.startsWith?.('["'+RULES_VERSION+'-interview2",')?395:false;
+  let legacy=previous===true;
   if(h.scope==='interview'&&h.bind!==bind(plan,session,items,previous)){
-   const old=[catalogRubric394(plan,custom),previousRubric(plan,custom)].find(r=>h.bind===bind(plan,session,r,previous));
-   if(old){legacy=true;items=old}
+   const old=[...(previous===395?[catalogRubric395(plan,custom)]:[]),catalogRubric394(plan,custom),previousRubric(plan,custom)].find(r=>h.bind===bind(plan,session,r,previous));
+   if(old){legacy=previous!==395;items=old}
   }
   if(h.schema!=='wenji-ai/1'||h.bind!==bind(plan,session,items,previous)){
    out.warnings.push('问答、清单或判读版本已变更。原模型结果已停用，请重新判读。');return
@@ -258,7 +439,7 @@ const WenjiAI=(()=>{
    if(h.second){
     if(h.recovery===true){
      if(legacy||h.scope!=='interview'||h.second.model!==first.model)throw Error();
-     const allowed=new Set(recoveryItems(first,items,out.turns).map(c=>c.id));
+     const allowed=new Set(recoveryItems(first,items,out.turns,!!previous).map(c=>c.id));
      if(!h.second.items.length||h.second.items.some(i=>!allowed.has(i.id)))throw Error();
      recovery=true
     }
@@ -267,19 +448,46 @@ const WenjiAI=(()=>{
    }
   }catch{out.warnings.push('模型记录未通过校验，请重新判读。');return}
   const criteria=new Map(items.map(c=>[c.id,c]));
-  const checked=audited(first,items,out.turns,legacy),rechecked=second&&audited(second,items,out.turns,legacy);
+  const checked=audited(first,items,out.turns,legacy,!!previous),rechecked=second&&audited(second,items,out.turns,legacy,!!previous);
   const complete=assessmentSources.get(out)?.complete===true;
   let pending=0;
   for(const r of out.rows){
-   const a=checked.get(r.id),b=rechecked?.get(r.id);
+   const a=checked.get(r.id),reply=rechecked?.get(r.id);
    if(!a||r.status==='document'||r.mode==='closed')continue;
+   const criterion=criteria.get(r.id);
+   const b=!previous&&recovery&&criterion?reconcileRefs(criterion,a,reply,out.turns):reply;
    r.ai={first:a,second:b};
+   if(!previous&&!legacy){
+    r.ai.threshold=ruleText(criterion);
+    r.ai.facets=partsFrom(criterion);
+    if(criterion.minimum.startsWith('主诉分两要素'))r.ai.facets=['本次主要问题','对应的起始时间或时长'];
+    if(b&&recovery)r.ai.checkReason=secondLook(criterion,a,out.turns)||'原话或来源'
+   }
    if(r.reviewed||r.status==='skip')continue;
    let vote=decision(a,out.turns,complete,criteria.get(r.id),legacy);
    if(b){
     const check=decision(b,out.turns,complete,criteria.get(r.id),legacy);
     if(recovery){
-     if((check.spoken&&check.evidence.length&&['ok','partial'].includes(check.status))||
+     // Supplemental reviews cannot erase a verified answer. For a
+     // citation-only review preserve the status and reject unsupported swaps.
+     const kind=r.ai.checkReason;
+     const cited=check.spoken&&check.evidence.length&&['ok','partial'].includes(check.status);
+     const fact=vote.spoken&&vote.evidence.length;
+     // A turn previously excluded as unrelated cannot become clinical
+     // evidence through a new interpretation of its neighbouring turns.
+     const excluded=a.state==='absent'&&a.audit&&a.rawA?.length&&
+       cited&&b.a.some(n=>a.rawA.includes(n));
+     const scope=kind==='主诉范围'||kind==='引文轮次';
+     if(excluded||kind&&kind!=='原话或来源'&&(
+       (fact&&!cited&&!(kind==='提问前提'&&check.status==='miss'&&!b.audit&&b.state==='absent'&&!b.quote))||(cited&&evidenceNotes(b).some(n=>!b.a.includes(n)))||
+       (scope&&(vote.status!==check.status||!a.a.some(n=>b.a.includes(n))))||
+       (kind==='主诉范围'&&b.a.length>=a.a.length)||
+       (kind==='最低要求'&&(!a.a.every(n=>b.a.includes(n))||!cited))||
+       (kind==='主诉缺失'&&!cited&&a.state==='absent')||
+       (kind==='事件时间'&&!cited)||
+       (kind==='分项漏问'&&!cited))){
+      r.ai.kept=true
+     }else if(cited||
        (check.status==='miss'&&complete&&b.state==='absent'&&!b.quote&&!b.audit)){
       vote={...check,reason:'补核已通过原话和来源校验。'+check.reason};
       r.ai.recovered=true
@@ -295,14 +503,19 @@ const WenjiAI=(()=>{
    delete r.parts;Object.assign(r,vote);
    if(r.status==='review'&&!isGiven(plan,S.state(plan,r.id)))pending++
   }
-  out.hybrid={first,second,recovery,pending,legacy,at:h.at,fallback:h.fallback===true};
+  out.hybrid={first,second,recovery,pending,legacy:legacy||previous===395,at:h.at,fallback:h.fallback===true};
  }
  function detail(r){
   if(!r.ai)return '';
-  return '<section class="wj-evidence"><h4>模型判读与原话</h4>'+[r.ai.first,r.ai.second].filter(Boolean).map((x,i)=>
+  const threshold=r.ai.threshold?'<p><b>最低要求</b>　'+esc(r.ai.threshold)+'</p>':'';
+  const facets=r.ai.facets?.length?'<p><b>分项核对</b>　'+r.ai.facets.map((v,i)=>esc((i+1)+'．'+v)).join('　')+'</p>':'';
+  const reason=r.ai.checkReason?'<p>补核范围 · '+esc(r.ai.checkReason)+(r.ai.kept?' · 保留首次证据':r.ai.recovered?' · 已采纳补核结果':'')+'</p>':'';
+  const explain=m=>esc(m.why.replace(/@(\d+(?:\/\d+)*)/g,(s,g)=>g.split('/').every(n=>m.a.includes(+n))?'〔第 '+g.replaceAll('/','、')+' 轮〕':'〔轮次未核实〕').replace(/@缺/g,'〔缺项〕'));
+  return '<section class="wj-evidence"><h4>模型判读与原话</h4>'+threshold+facets+reason+[r.ai.first,r.ai.second].filter(Boolean).map((x,i)=>
    '<p><b>'+(i?'复核':'初判')+' · '+esc(stateNames[x.rawState||x.state])+'</b>　'+esc(asks[x.rawAsk||x.ask])+
    ((x.rawQ||x.q).length?' · 提问第 '+(x.rawQ||x.q).join('、')+' 轮':'')+'</p>'+
-   (x.quote||x.rawQuote?'<p>'+(x.rawQuote?'未采纳的引文 · ':'')+'回答第 '+(x.rawA||x.a).join('、')+' 轮　“'+esc(x.rawQuote||x.quote)+'”</p>':'')+'<p>'+esc(x.why)+'</p>'+
+   (x.quote||x.rawQuote?'<p>'+(x.rawQuote?'未采纳的引文 · ':'')+'回答第 '+(x.rawA||x.a).join('、')+' 轮　“'+esc(x.rawQuote||x.quote)+'”</p>':'')+'<p>'+explain(x)+'</p>'+
+   (x.joined?'<p>复核理由提及且初判已核实的回答 · 第 '+x.joined.join('、')+' 轮</p>':'')+
    (x.audit?'<p><b>本机核对 · '+esc(stateNames[x.state])+' · '+esc(asks[x.ask])+'</b>　'+esc(x.audit)+'</p>':'')).join('')+'</section>'
  }
  const failures=new WeakMap();
@@ -365,7 +578,7 @@ const WenjiAI=(()=>{
    '<div class="wj-assessment-head"><b>'+esc(stageLabel())+'</b>　'+turns.length+' 轮问答 · '+items.length+' 个口述考点</div>'+
    '<p>'+esc(s.title)+' · '+(s.complete&&!parsed.ambiguous?'完整问诊':'问诊片段，未提及的项目不认定为漏问')+'</p>'+
    '<p>'+esc(quota)+' 受站点总预算和服务容量限制。</p>'+
-   (management?'':'<p>若个别引文校验失败或判定与理由矛盾，将把这些考点和同一份问答再发给 DeepSeek 补核一次。两次用量合计，访客共用原体验额度。</p>')+
+   (management?'':'<p>若出现分项缺漏、证据范围不清、引文校验失败或判定矛盾，将把这些考点和同一份问答再发给 DeepSeek 补核一次。两次用量合计，访客共用原体验额度。</p>')+
    '<p>确认后，问迹经首尔服务器把以下问答与考点发送至阿里云百炼北京地域，由 '+esc(label(cfg.primary))+' 判读。仅限脱敏模拟资料。提交后关闭窗口不会中止调用。</p>'+
    '<details><summary>核对发送内容及清单</summary><pre class="wj-send">'+esc(JSON.stringify({items,turns},null,2))+'</pre></details>'+
    '<label class="check"><input id="wjAIConsent" type="checkbox">已核实为脱敏模拟资料，同意发送并使用本次额度。</label><p role="status" id="wjAIStatus"></p>',
@@ -428,5 +641,5 @@ const WenjiAI=(()=>{
   if(!pilot()||wk().demo||!cur()||running)return;
   dialog().catch(e=>inform('本次保留本机预览。'+errorText(e)))
  }
- return {main,api,offer,interviewRubric,recoveryItems,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
+ return {main,api,offer,interviewRubric,recoveryItems,facets,partsFrom,evidenceNotes,verifyDimensions,reconcileRefs,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
 })();

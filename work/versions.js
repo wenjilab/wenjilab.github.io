@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.9.6','2027-01-02','复合考点与多轮证据',
+  '对照最低要求分项核实复合考点，区分并列条件、可选条件和条件性追问。主诉合并多轮证据，分别核对本次不适、部位、起病及变化。保留既往判读。'],
  ['3.9.5','2027-01-02','多轮问诊判读与病历原话核对',
   '合并分散在不同轮次的问答，区分患者主动补充和护生追问。按各项最低要求判读，核对家族史和陈述对象。个别引文校验失败或判定与理由矛盾时，自动补核一次并合计用量。病历、明细和导出保留关键否定词、时间及单位。'],
  ['3.9.4','2027-01-01','专科问诊判读与病历核对',
