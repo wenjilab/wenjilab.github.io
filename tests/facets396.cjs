@@ -68,3 +68,13 @@ assert.deepEqual(denial.a,[1,2]);
 assert.equal(A.limitDenial({...denial,quote:moments[1].a},moments).state,'conflict');
 assert.equal(A.limitDenial(denial,[moments[0],{...moments[1],q:'上回发热是什么时候？'}]),denial);
 assert.equal(A.limitDenial({...denial,why:'时间@1/2'},moments).state,'ok');
+// A chart entry mentioned in passing is not a reported fact.
+const past={...j,minimum:'充分标准仅为：既往住院及时间。'};
+const said=[{id:1,q:'老师说您有住院记录。最近散步怎么样？',a:'现在走得慢。',role:'患者'}];
+const maybe={...evidence,quote:'现在走得慢',why:'仅确认有住院，时间缺',state:'partial'};
+assert.equal(A.spokenScope(past,maybe,said).state,'absent');
+assert.equal(A.spokenScope(past,maybe,[{...said[0],a:'对，上个月住院了，现在走得慢。'}]).state,'partial');
+assert.equal(A.spokenScope(past,maybe,[{...said[0],q:'老师说您有住院记录。对吗？'}]).state,'partial');
+const chat=[{...said[0],q:'您好，能听清我说话吗？'}];
+assert.equal(A.spokenScope(j,maybe,chat).ask,'volunteer');
+assert.equal(A.spokenScope({...j,name:'听力'},maybe,chat).ask,'direct');
