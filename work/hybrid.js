@@ -442,6 +442,43 @@ const WenjiAI=(()=>{
    state:safe?'partial':'conflict',a,q,value:'',
    audit:'第 '+uniq(rejected).join('、')+' 轮只交代事件的时间及此后是否再发生，不能确认另一症状为阴性。该轮未用于回填。'}
  }
+ // Keep the speaker and topic of each clause. A chart fact in the
+ // introduction to a different question is not a patient response.
+ function spokenScope(c,m,turns){
+  m=limitDenial(m,turns);
+  if(!c||!m||!['ok','partial'].includes(m.state)||m.subject!=='self'||!m.quote||
+      !m.a.length||!m.q.length||!['direct','follow'].includes(m.ask))return m;
+  const rule=ruleText(c),asked=turns.filter(t=>m.q.includes(t.id));
+  const raw={rawA:m.rawA||m.a,rawQ:m.rawQ||m.q,rawAsk:m.rawAsk||m.ask,rawState:m.rawState||m.state};
+  if(m.state==='partial'&&m.a.length===1&&asked.length===1&&m.a[0]===asked[0].id&&
+    /仅(?:有|说明|确认|提及|得知)|只(?:有|确认|提到)/.test(m.why)&&/未|缺|不明/.test(m.why)){
+   const {q,a}=asked[0],hit=q.match(/^(.{0,30}(?:医生|老师|医师|记录|病历|资料|报告|听说|写着).{1,45}[。；，,])([^。；，,]{2,32}[？?])$/);
+   if(hit&&rule&&!/[？?]/.test(hit[1])&&!/确认|对吗|是不是|是吗|对不对|没错/.test(hit[2])&&
+     !/^(?:是|对|嗯|没错|不|没有|没做|记得|当时|那次)|[\d一二两三四五六七八九十]+(?:年|月|日|周|天)/.test(a.trim())){
+    const overlaps=str=>Array.from(rule.matchAll(/(?=([一-龥]{2}))/g),x=>x[1]).some(v=>str.includes(v));
+    if(overlaps(hit[1])&&!overlaps(hit[2]+a)){
+     return {...m,...raw,rawQuote:m.quote,rawValue:m.value,ask:'none',q:[],a:[],state:'absent',quote:'',value:'',
+       audit:'本项只见于护生转述的背景。实际提问及答语涉及另一主题，没有取得对该背景的确认。'}
+    }
+   }
+  }
+  if(!rule||/听力|听觉|听清|说话能力|交流意愿|意识|定向力/.test(c.name))return m;
+  const social=q=>/(?:能听(?:得)?清楚?|听得清楚?|能听见)(?:我|我的|我说|我说的|我说话|我的话|我的问题|问题|声音)?(?:了|吗|吧|么|呢)*[？?。]?$/.test(q)&&
+    !/平时|平常|之前|最近|相比|两边|哪边|距离/.test(q)||
+    !/[？?]/.test(q)&&/您好|你好|实习|护生|跟班|叫号/.test(q)&&!/多长|多久|哪儿|哪边|说说|讲讲|什么|怎么|有没有|是否/.test(q);
+  const origin=asked.find(t=>m.a.includes(t.id)&&t.a.includes(m.quote)&&social(t.q));
+  if(!origin)return m;
+  // Acknowledging an earlier disclosure before asking about a new topic
+  // does not constitute elicitation of the original fact.
+  const notes=evidenceNotes(m);
+  const aside=t=>t.id>origin.id&&/(?:刚才|前面|前头|之前|刚刚|方才)?.{0,5}您(?:刚才|刚刚|之前)?说.{1,30}[，。]/.test(t.q)&&
+    !/对吗|没错|是不是|对不对|确认/.test(t.q)&&!t.a.includes(m.quote)&&
+    ((notes.length&&notes.every(n=>n===origin.id))||
+      (/合起来|一共|加起来|合计/.test(t.q)&&/夜间|白天|上午|下午|静息|活动时/.test(rule)&&!/合计|一共|合起来/.test(rule)));
+  if(!asked.every(t=>social(t.q)||aside(t)))return m;
+  const a=m.a.filter(n=>!asked.some(t=>t.id===n&&aside(t)));
+  return {...m,...raw,a,q:[],ask:'volunteer',audit:'这项资料由回答者主动提供。寒暄、确认能否交谈或复述后转问其他内容不计为针对本项的提问。'}
+ }
  function merge(out,session,plan,custom){
   const h=session.hybrid;
   let items=h.scope==='interview'?interviewRubric(plan,custom):rubric(plan,custom);
@@ -475,11 +512,11 @@ const WenjiAI=(()=>{
   const complete=assessmentSources.get(out)?.complete===true;
   let pending=0;
   for(const r of out.rows){
-   const a=previous?checked.get(r.id):limitDenial(checked.get(r.id),out.turns),reply=rechecked?.get(r.id);
+   const a=previous?checked.get(r.id):spokenScope(criteria.get(r.id),checked.get(r.id),out.turns),reply=rechecked?.get(r.id);
    if(!a||r.status==='document'||r.mode==='closed')continue;
    const criterion=criteria.get(r.id);
    const joined=!previous&&recovery&&criterion?reconcileRefs(criterion,a,reply,out.turns):reply;
-   const b=previous?joined:limitDenial(joined,out.turns);
+   const b=previous?joined:spokenScope(criterion,joined,out.turns);
    r.ai={first:a,second:b};
    if(!previous&&!legacy){
     r.ai.threshold=ruleText(criterion);
@@ -665,5 +702,5 @@ const WenjiAI=(()=>{
   if(!pilot()||wk().demo||!cur()||running)return;
   dialog().catch(e=>inform('本次保留本机预览。'+errorText(e)))
  }
- return {main,api,offer,interviewRubric,recoveryItems,facets,partsFrom,evidenceNotes,verifyDimensions,reconcileRefs,limitDenial,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
+ return {main,api,offer,interviewRubric,recoveryItems,facets,partsFrom,evidenceNotes,verifyDimensions,reconcileRefs,limitDenial,spokenScope,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
 })();
