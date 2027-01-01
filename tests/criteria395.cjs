@@ -47,3 +47,25 @@ assert.equal(assessmentRows(current).length,0);
 assert(!analyze(w.p,{...s,raw:s.raw+'！'},w.custom).hybrid);
 assert(!analyze(w.p,s,{...w.custom,'B07.02':{name:'醒来时的困难'}}).hybrid);
 console.log('PASS: catalogue thresholds and source, teacher-added oral items, previous results, stale data and print boundaries',fields,generated);
+// The second call is an evidence recovery pass, not a way to retake a
+// sound negative result. The primary packet and the teacher's work survive.
+const data=JSON.parse(JSON.stringify(first));
+const pos=data.items.findIndex(i=>i.id==='B07.03');
+const id=data.items[pos].id;
+const turns=[{id:1,q:'今天早上吃过东西吗？',a:'吃过了。',role:'患者'}];
+assert.equal(WenjiAI.recoveryItems(data,list,turns).length,0);
+Object.assign(data.items[pos],{state:'conflict',why:'未通过来源、轮次或原文校验，请教师复核。'});
+const held=WenjiAI.recoveryItems(data,list,turns);
+assert.equal(held.length,1);assert.equal(held[0].id,id);
+assert(held[0].minimum.includes('独立复核')&&held[0].minimum.length<=2000);
+const second={...first,items:[{id,ask:'direct',q:[1],a:[1],state:'partial',quote:'吃过了。',value:'已吃过',subject:'self',why:'只记录本次进食'}]};
+const recovered=(b=second,manual={})=>analyze(w.p,{...s,manual,hybrid:{...s.hybrid,first:data,recovery:true,second:b}},w.custom);
+const rows=recovered().rows;
+assert.equal(rows.find(r=>r.id===id).status,'partial');
+assert(rows.find(r=>r.id===id).ai.recovered);
+assert.equal(data.items[pos].state,'conflict');
+assert.equal(recovered({...second,items:[{...second.items[0],quote:'吃了饭'}]}).rows.find(r=>r.id===id).status,'review');
+assert(!recovered({...second,items:[{...second.items[0],id:'B07.02'}]}).hybrid);
+assert.equal(recovered(second,{[id]:{status:'review',turn:1,note:'人工保留'}}).rows.find(r=>r.id===id).status,'review');
+assert.equal(recovered(undefined).hybrid.second.items.length,1);
+console.log('PASS: bounded citation repair, rejected citations, unaffected items and reviewed rows');
