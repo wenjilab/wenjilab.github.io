@@ -158,3 +158,7 @@ require('./model_primary.cjs');
 
 require('./thyroid.cjs');
 require('./evidence393.cjs');
+require('./criteria394.cjs');
+require('./criteria395.cjs');
+require('./evidence395.cjs');
+require('./record395.cjs');
