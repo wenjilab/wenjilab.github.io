@@ -44,7 +44,7 @@ const WenjiAI=(()=>{
   const given=new Set(S.active(plan).filter(c=>isGiven(plan,c)).map(c=>c.id));
   return rubric(plan,custom).filter(c=>!given.has(c.id)).map(c=>({...c,minimum:c.minimum||requirements.get(c.name)||''}))
  }
- function interviewRubric(plan,custom){
+ function catalogRubric394(plan,custom){
   const previous=previousRubric(plan,custom);
   if(plan.importedChart)return previous;
   const definition=S.definition(plan);
@@ -52,6 +52,36 @@ const WenjiAI=(()=>{
    if(c.id==='B01.01'&&c.name==='本次主诉'&&c.minimum===requirements.get(c.name))
     return {...c,minimum:'综合全部问答找本次主要症状及对应时长，不要求专问来意。a 必须同时列出描述症状本身、部位与病程的必要回答轮次，不能只列数字、就医或受伤经过。quote 优先摘含具体症状的连续原话。只有症状无时长判部分。多症状先看新近就诊原因，不能用既往史、手术或确诊时间代替。'};
    return c.minimum?c:{...c,minimum:oralCriteria(definition,c)}
+  })
+ }
+ // Express the distinction between required facts and examples in the
+ // existing minimum field. No reference answers or inferred facts are sent.
+ function interviewRubric(plan,custom){
+  const base=catalogRubric394(plan,custom);
+  let first=true;
+  return base.map(c=>{
+   const chief=c.id==='B01.01'&&c.name==='本次主诉'&&!S.state(plan,c.id)?.minimum;
+   if(!chief&&(S.state(plan,c.id)?.minimum||c.minimum&&!c.minimum.startsWith('仅评以下内容：')))return c;
+   let rule=chief?
+    '就诊原因＋时间即充分。合并跨轮的主要不适、部位和起病时间或病程；反复发作看这次变化，无症状就诊可用发现的异常与发现时间。相对起始时间等于病程信息，无须另报时长、明确说来意或专门问主诉。不能仅引时间或用无关旧病代替。a 同时收录描述就诊问题及时间的各轮。':
+    !c.minimum?'按本项名称与适用条件核对明确回答；尊重并列要求，举例不视作全部必答，不借用其他模板。':
+    c.minimum.replace(/^仅评以下内容：/,'').replace(/达到即充分，主动说出同样有效。只得部分要素判部分，完全未涉及才算漏问。$/,'');
+   if(!chief){
+    if(/家族|遗传史|(?:家人|亲属).{0,12}史/.test(c.name))
+     rule+='本项对象是患者本人的家族史，回答亲属情况属于 self，quote 保留亲属关系；不得当作患者本人患病。';
+    if(/分别|各自|均需|两者/.test(rule))
+     rule+='逐个找证据。只答其中一部分判 partial，a 不可漏列分散在其他轮的回答。';
+    if(/需求|希望|影响|困难|能力|帮助|睡眠|顾虑|担心|偏好/.test(rule))
+     rule+='留意主动描述的生活细节或请求，具体实例可以作证；未要求逐项时不追加其他场景。';
+    if(/时间|频度|频率|大致|多久|时长|时段|间隔/.test(rule))
+     rule+='接受符合要求的相对时间、口语估计和由明确先后时间得出的间隔。不另加精度要求。';
+   }
+   let minimum='充分标准仅为：'+rule;
+   if(first){
+    first=false;
+    minimum+='【全表取证】先通读每句答语，含开场、插话、临别补充。按各项最低要求逐个找对应事实，标题举例不增加条件。主动说出与问出同样有效。达到即 ok，部分要素明确为 partial，完全没涉及用 absent。结合上下文理解省略、指代、否定和纠正。a 列齐必要答语轮次，含追问前后的症状、限定或变化，同轮可支持多项。quote 逐字摘自其中一轮，保留否定和单位，不得拼接。q 另判，只列确实问该项或复述核实的轮次；泛问时顺带提到其他项用 volunteer、q=[]。';
+   }
+   return {...c,minimum}
   })
  }
  function onlyTurns(turns){return turns.map(({id,q,a,role})=>({id,q,a,role}))}
@@ -63,7 +93,7 @@ const WenjiAI=(()=>{
    fail('文本或清单疑似含有联系方式、证件号或密钥。请在本机去标识后重新导入。');
  }
  const good=(x,n)=>typeof x==='string'&&x.length<=n;
- function verified(packet,model,items,turns){
+ function verified(packet,model,items,turns,legacy=false){
   if(!label(model)||packet?.model!==model||!Array.isArray(packet.items)||packet.items.length!==items.length||
    !good(packet.version,90)||!packet.version||![packet.input,packet.output].every(v=>Number.isSafeInteger(v)&&v>=0)||
    !Number.isFinite(packet.cost)||packet.cost<0)fail('模型结果不完整，请在后台核对本次用量。');
@@ -81,7 +111,7 @@ const WenjiAI=(()=>{
    const hasQuote=t=>t.role===role&&m.quote.trim()&&t.a.includes(m.quote);
    const proof=m.a.some(n=>hasQuote(refs.get(n)));
    const positive=m.a.some(n=>{
-    const t=refs.get(n);return hasQuote(t)&&substantiveReply(t.a)&&!nonPatientClaim(t.a)
+    const t=refs.get(n);return hasQuote(t)&&substantiveReply(t.a)&&oralClaimAllowed(c,t,m.quote,legacy)
    });
    if((m.quote&&!proof)||m.a.some(n=>refs.get(n).role!==role)||m.q.some(n=>!refs.get(n).q.trim())||
      (m.state==='ok'&&(!positive||!m.value.trim()||m.subject!=='self'||m.ask==='none'||(['direct','follow'].includes(m.ask)&&!m.q.length)))){
@@ -132,8 +162,8 @@ const WenjiAI=(()=>{
  }
  // Bind local evidence to exact question text, rubric, teaching version and rules.
  // Revalidate stored rows against the same raw dialogue and ordered rubric on every read.
- function bind(plan,session,items){
-  return JSON.stringify([RULES_VERSION,plan.id,plan.templateKey,S.definition(plan)?.version,session.raw,session.complete,items])
+ function bind(plan,session,items,previous=false){
+  return JSON.stringify([previous?RULES_VERSION:RULES_VERSION+'-interview2',plan.id,plan.templateKey,S.definition(plan)?.version,session.raw,session.complete,items])
  }
  function restore(s,h){
   if(h?.schema==='wenji-ai/1'&&good(h.bind,400000)&&good(h.at,32)&&JSON.stringify(h).length<=850000)
@@ -141,17 +171,17 @@ const WenjiAI=(()=>{
  }
  // Keep the provider's response immutable. Validators may quarantine evidence,
  // never promote a partial judgement to full credit by local keyword rules.
- function audited(packet,items,turns){
+ function audited(packet,items,turns,legacy=false){
   const rubric=new Map(items.map(c=>[c.id,c]));
   return new Map(packet.items.map(m=>{
-   const audited=checkOralEvidence(rubric.get(m.id),m,turns);
+   const audited=checkOralEvidence(rubric.get(m.id),m,turns,legacy);
    return [m.id,audited.state==='conflict'||audited.adjustAttribution===true?audited:m]
   }))
  }
- function decision(m,turns,complete){
+ function decision(m,turns,complete,c,legacy=false){
   const ids=ns=>uniq(ns).sort((a,b)=>a-b),targeted=['direct','follow'].includes(m.ask);
   const q=ids(m.q),a=ids(m.a),quote=m.quote.trim();
-  const record={ask:m.ask,askedTurns:targeted?q:[],evidence:[],context:ids([...q,...a,...(m.rawQ||[])]),
+  const record={ask:m.ask,askedTurns:targeted?q:[],evidence:[],context:ids([...q,...a,...(m.rawQ||[]),...(m.rawA||[])]),
     information:'review',status:'review',value:'',spoken:false,reason:'模型证据需要核实，请对照原话。'};
   const hold=reason=>({...record,reason});
   if(m.state==='conflict'||m.subject==='other')return hold(m.audit||'陈述冲突、对象不明或原话校验未通过。');
@@ -161,7 +191,7 @@ const WenjiAI=(()=>{
    return {...record,status:'skip',information:'skip',ask:'na',reason:'模型判定本项不适用。请核对触发条件。'};
   if(m.state==='absent'&&m.ask==='none'&&!a.length&&!m.value.trim()){
    if(!complete)return {...record,status:'skip',information:'skip',reason:'记录不完整，不推定漏问。'};
-   return {...record,status:'miss',information:'absent',reason:'模型在完整记录中未找到对应提问或主动披露。可由教师核对。'}
+   return {...record,status:'miss',information:'absent',reason:m.audit||'模型在完整记录中未找到对应提问或主动披露。可由教师核对。'}
   }
   if(targeted&&q.length&&!a.length&&!quote&&!m.value.trim()&&['unknown','absent'].includes(m.state)){
    return {...record,status:'partial',information:'unknown',reason:'已定位提问，未取得有效回答。'}
@@ -171,7 +201,7 @@ const WenjiAI=(()=>{
   if(m.state==='unknown'||(targeted&&m.state==='absent'))
    return {...evidence,status:'partial',information:'unknown',reason:'已有问答，但未获得明确资料。'};
   if(!['ok','partial'].includes(m.state)||m.subject!=='self'||!quote)return hold('缺少有效回答引文或陈述对象不明。');
-  const proof=a.map(n=>turns[n-1]).find(t=>t.a.includes(quote)&&substantiveReply(t.a)&&!nonPatientClaim(t.a));
+  const proof=a.map(n=>turns[n-1]).find(t=>t.a.includes(quote)&&substantiveReply(t.a)&&oralClaimAllowed(c,t,m.quote,legacy));
   if(!proof)return hold('未找到可核实的患者资料，暂不计作充分。');
   // Only original words can reach the printable record. A short value may
   // replace the quote only if literally supported by it (identity fields).
@@ -183,7 +213,7 @@ const WenjiAI=(()=>{
     (m.state==='partial'?'资料不完整，请继续追问。':'资料达到本项要求。')};
   if(!partialProfile&&!identity&&a.length>1){
    const parts=a.map(n=>({turn:n,text:turns[n-1].a}));
-   if(parts.every(x=>substantiveReply(x.text)&&!nonPatientClaim(x.text))){
+   if(parts.every(x=>substantiveReply(x.text)&&oralClaimAllowed(c,turns[x.turn-1],x.text,legacy))){
     row.parts=parts;row.value=parts.map(x=>x.text).join('　')
    }
   }
@@ -192,23 +222,26 @@ const WenjiAI=(()=>{
  function merge(out,session,plan,custom){
   const h=session.hybrid;
   let items=h.scope==='interview'?interviewRubric(plan,custom):rubric(plan,custom);
-  // A saved 3.9.3 decision is valid only for its original transcript and checklist.
-  // Never relabel a prior result as having been assessed with new requirements.
-  const legacy=h.scope==='interview'&&h.bind!==bind(plan,session,items)&&
-   h.bind===bind(plan,session,previousRubric(plan,custom));
-  if(legacy)items=previousRubric(plan,custom);
-  if(h.schema!=='wenji-ai/1'||h.bind!==bind(plan,session,items)){
+  // Old judgements are valid only with their exact original transcript and rubric.
+  const previous=h.bind?.startsWith?.('["'+RULES_VERSION+'",')===true;
+  let legacy=previous;
+  if(h.scope==='interview'&&h.bind!==bind(plan,session,items,previous)){
+   const old=[catalogRubric394(plan,custom),previousRubric(plan,custom)].find(r=>h.bind===bind(plan,session,r,previous));
+   if(old){legacy=true;items=old}
+  }
+  if(h.schema!=='wenji-ai/1'||h.bind!==bind(plan,session,items,previous)){
    out.warnings.push('问答、清单或判读版本已变更。原模型结果已停用，请重新判读。');return
   }
   let first,second;
   try{
-   first=verified(h.first,h.first.model,items,out.turns);
+   first=verified(h.first,h.first.model,items,out.turns,legacy);
    if(h.second){
     const ids=h.second.items.map(i=>i.id);
-    second=verified(h.second,h.second.model,items.filter(i=>ids.includes(i.id)),out.turns)
+    second=verified(h.second,h.second.model,items.filter(i=>ids.includes(i.id)),out.turns,legacy)
    }
   }catch{out.warnings.push('模型记录未通过校验，请重新判读。');return}
-  const checked=audited(first,items,out.turns),rechecked=second&&audited(second,items,out.turns);
+  const criteria=new Map(items.map(c=>[c.id,c]));
+  const checked=audited(first,items,out.turns,legacy),rechecked=second&&audited(second,items,out.turns,legacy);
   const complete=assessmentSources.get(out)?.complete===true;
   let pending=0;
   for(const r of out.rows){
@@ -216,9 +249,9 @@ const WenjiAI=(()=>{
    if(!a||r.status==='document'||r.mode==='closed')continue;
    r.ai={first:a,second:b};
    if(r.reviewed||r.status==='skip')continue;
-   const vote=decision(a,out.turns,complete);
+   const vote=decision(a,out.turns,complete,criteria.get(r.id),legacy);
    if(b){
-    const check=decision(b,out.turns,complete);
+    const check=decision(b,out.turns,complete,criteria.get(r.id),legacy);
     if(check.status!==vote.status||check.information!==vote.information){
      Object.assign(vote,{status:'review',information:'review',spoken:false,value:'',reason:'两次判读不一致，请教师核对。'});
      delete vote.parts
@@ -234,7 +267,7 @@ const WenjiAI=(()=>{
   return '<section class="wj-evidence"><h4>模型判读与原话</h4>'+[r.ai.first,r.ai.second].filter(Boolean).map((x,i)=>
    '<p><b>'+(i?'复核':'初判')+' · '+esc(stateNames[x.rawState||x.state])+'</b>　'+esc(asks[x.rawAsk||x.ask])+
    ((x.rawQ||x.q).length?' · 提问第 '+(x.rawQ||x.q).join('、')+' 轮':'')+'</p>'+
-   (x.quote?'<p>回答第 '+x.a.join('、')+' 轮　“'+esc(x.quote)+'”</p>':'')+'<p>'+esc(x.why)+'</p>'+
+   (x.quote||x.rawQuote?'<p>'+(x.rawQuote?'未采纳的引文 · ':'')+'回答第 '+(x.rawA||x.a).join('、')+' 轮　“'+esc(x.rawQuote||x.quote)+'”</p>':'')+'<p>'+esc(x.why)+'</p>'+
    (x.audit?'<p><b>本机核对 · '+esc(stateNames[x.state])+' · '+esc(asks[x.ask])+'</b>　'+esc(x.audit)+'</p>':'')).join('')+'</section>'
  }
  const failures=new WeakMap();
@@ -315,7 +348,7 @@ const WenjiAI=(()=>{
     const data={schema:'wenji-ai/1',scope:management?'admin':'interview',bind:binding,first,at:new Date().toISOString()};
     if(management&&cfg.review&&cfg.secondary!==cfg.primary){
      const checked=audited(first,items,turns);
-     const held=items.filter(i=>!s.manual?.[i.id]&&decision(checked.get(i.id),turns,s.complete&&!parsed.ambiguous).status==='review');
+     const held=items.filter(i=>!s.manual?.[i.id]&&decision(checked.get(i.id),turns,s.complete&&!parsed.ambiguous,i).status==='review');
      if(held.length){
       if(!current()||!go.isConnected)data.fallback=true;
       else{

@@ -1,5 +1,44 @@
 // 审核提问归属和引文时态，不生成回答、引文或病历。输入为已通过来源校验的模型行。
-function checkOralEvidence(c,m,turns){
+// 检查整轮，避免截下一个片段后把旁人的症状变成患者的症状。
+// 家族史与知识评估分别有自己的陈述对象；不能把这两种例外扩展到查体、症状等栏。
+function oralClaimAllowed(c,t,quote,legacy=false){
+ if(!t?.a||!quote?.trim()||!t.a.includes(quote))return false;
+ if(legacy)return !nonPatientClaim(t.a);
+ if(!c||t.role&&t.role!==(c.source==='family'?'家属':'患者'))return false;
+ const conditionalAdvice=/(?:我(?:不太|不)?知道|我明白|我清楚)(?:假如|如果|要是|万一|一旦).{0,28}(?:报告|告诉|通知|复诊|就医|联系)/;
+ if(!nonPatientClaim(t.a)&&!conditionalAdvice.test(t.a))return true;
+ const relative=/(?:爸爸?|妈妈?|父亲|母亲|父母|爷爷|奶奶|姥姥|姥爷|外公|外婆|哥哥|姐姐|弟弟|妹妹|兄弟|姐妹|女儿|儿子|子女)/g;
+ if(/家族|遗传史|(?:家人|亲属).{0,12}史/.test(c.name)&&
+    !/假如|如果|要是|万一|假设|举例|一旦/.test(t.a)&&relative.test(quote)){
+  return !nonPatientClaim(t.a.replace(relative,'亲属'))
+ }
+ if(/知识|认知|认识|掌握|理解|了解|知晓|学习需求/.test(c.name)&&
+    /(?:我|自己|本人).{0,6}(?:知道|明白|懂|清楚|了解|不太会|不会|不确定|不记得)/.test(quote)){
+  return !nonPatientClaim(t.a.replace(/假如|如果|要是|万一|假设|举例|一旦/g,'…'))
+ }
+ return false
+}
+
+// 仅在护生所有引句都属于寒暄、安排或与所评内容明确不相干的泛问时修正归属。
+// “您好，最近睡得好吗”中的第二小句会阻止整句被当成寒暄。
+function incidentalQuestion(name,text){
+ const clauses=text.split(/[，,。；;！？?!\n]/).map(s=>s.trim()).filter(Boolean);
+ if(!clauses.length)return false;
+ const logistics=/^(?:您好|你好|早上好|下午好|谢谢您?|好[的嘞]?|嗯+|(?:我|咱们?).{0,16}(?:学生|护生|护士|实习生)|(?:我|来|今天).{0,8}(?:办入院|做评估)|.{0,8}(?:先收好|放这儿了|放这里了|请坐|先坐好|先坐下|随时能停|随时可以停)|(?:咱们?|我们?).{0,4}(?:聊聊|聊几分钟|聊一会儿?|说几句)|(?:方便|可以).{0,6}(?:聊聊|聊一会儿?|说几句)吗?)$/;
+ const broad=/^(?:按铃了|您?(?:需要|要)(?:我|我们)?(?:帮忙|帮您)(?:吗|么)?|(?:您|你)?(?:是)?(?:为啥|为什么|怎么).{0,4}(?:来的|来医院|入院|住院|来看病)的?[呢吗]?|(?:您|你)?(?:现在|最近|主要|有)?(?:有)?(?:哪儿|哪里|什么|啥)不舒服[啊吗呢]?)$/;
+ const specific=/睡眠|夜眠|活动耐力|活动时|生活.{0,5}影响|精细动作|如厕|进食量|排便|排尿|家族史|过敏史|服药|用药|职业|婚育|吸烟|饮酒/;
+ const timing=/多久|多长时间|什么时候|啥时候|哪(?:阵|天|年)|几天|几个月|几年|才有的/;
+ return clauses.every(q=>{
+  if(logistics.test(q)||/^我是(?:小|老)[\u3400-\u9fff]{1,2}$/.test(q))return true;
+  if(specific.test(name)&&broad.test(q))return true;
+  if(!timing.test(q))return false;
+  if(/睡眠|夜眠/.test(name))return !/睡|眠|醒|失眠|休息|入梦/.test(q)&&/尿|厕所|跑得|排便|小便/.test(q);
+  return /活动耐力|活动时/.test(name)&&/累|乏力|气促|气短|心慌/.test(q)&&
+   !/活动|走|爬|跑|动一动|楼|路|步|干活|运动|劳动|做事/.test(q)
+ })
+}
+
+function checkOralEvidence(c,m,turns,legacy=false){
  const out={...m,q:[...m.q],a:[...m.a]};
  const key=c.id;
  if(!['patient','family'].includes(c.source)||m.subject!=='self'||
@@ -42,7 +81,7 @@ function checkOralEvidence(c,m,turns){
  if(everyOccurrence((text,at)=>/(?:没有|从未|不曾|并无|不会|不能|不再|否认|没|无|未|不)\s*$/.test(text.slice(Math.max(0,at-8),at))))
   return hold('引文截去了紧邻的否定词，不能据此记录为肯定回答。');
  // 带标记的引导通常已在导入时删除。防止未带标记的示范问句进入单轮或多轮病历。
- if(cited.some(t=>/[【\[]练习提示[】\]：:]|(?:可以|试着|试试)这样问\s*[:：]\s*[“‘"「]?.{1,150}[?？]/.test(t.a)))
+ if(cited.some(t=>!legacy&&/练习提示|示范问句|可以这样问/.test(t.a)||/[【\[]练习提示[】\]：:]|(?:可以|试着|试试)这样问\s*[:：]\s*[“‘"「]?.{1,150}[?？]/.test(t.a)))
   return hold('回答中含练习示范问句，请核对患者实际陈述。');
  // 同一份问诊可以同时包含当前嗓音和对术后的担心，二者必须分别取证。
  if(/(?:术前|当前|目前).{0,5}(?:声音|嗓音|发声|声嘶)/.test(c.name)&&
@@ -55,6 +94,37 @@ function checkOralEvidence(c,m,turns){
       !worry.test(part)&&!future.test(part)&&/现在|目前|眼下|术前|这几天|最近|一直|跟平时|和平时|没变哑|没有变哑/.test(part));
      return worry.test(scope)&&future.test(scope)&&!actual
     }))return hold('引用的是对术后变化的担心，不能作为术前声音基线。');
+ if(!legacy){
+  const questions=turns.filter(t=>m.q.includes(t.id));
+  const context=[...new Set([...questions,...cited])].map(t=>t.q+' '+t.a).join(' ');
+  function unrelated(reason){
+   Object.assign(out,{rawA:[...m.a],rawQuote:m.quote,adjustAttribution:true,
+    state:'absent',ask:'none',a:[],q:[],quote:'',value:''});
+   return note(reason)
+  }
+  // 数量不能推出时长。明确询问了年限但回答不详，或有其他轮次说明烟龄时，不能推定漏问。
+  if(/^(?:(?:累计)?(?:吸烟|抽烟)(?:年限|时长)|烟龄)$/.test(c.name)&&
+     /烟|抽/.test(context)&&/[零一二两三四五六七八九十百半\d](?:来|多)?(?:支|根|包|盒)/.test(context)){
+   const duration=/烟龄|多少年|几年|年头|多久|多[少长]时间|多大|岁|开始|从小|自从|(?:从|打).{0,6}(?:抽|吸)|从没|从不|从来|没(?:有)?(?:抽|吸)过|辈子|[零一二两三四五六七八九十百半\d]来?(?:多)?(?:年|载|个月|周|天了)/;
+   if(!duration.test(context)&&!turns.some(t=>!cited.includes(t)&&
+      (/烟|抽|吸/.test(t.q+t.a)&&duration.test(t.q+t.a)||/年头|年了|年多|烟龄/.test(t.a))))
+    return unrelated('所引问答仅说明用量或当前状态，未涉及累计吸烟年限。')
+  }
+  // 现病史的受伤经过/症状起始，不能单独充当既往手术证据。
+  const surgery=/^(?:既往|以往|相关)?手术(?:史|时间|方式)$/.test(c.name)||
+   (/既往病史/.test(c.name)&&/手术时间(?:及|和|与)方式/.test(c.minimum));
+  if(surgery&&/受伤|摔|跌|撞|发病|症状|不舒服|疼|痛/.test(context)&&
+     /多久|什么时候|那会|几天|之前|[天周月年]前|开始|起病/.test(context)&&
+     !/受伤时间|外伤时间|受伤经过|外伤经过|损伤机制/.test(c.minimum)&&
+     !/哪里|哪儿|部位|位置|哪边|头|眼|耳|鼻|脸|面部|颅|牙|身|颈|胸|腰|腹|背|髋|腿|手|足|脚|膝|肢|骨|脊|肩|臂|肘|踝|诊断|确诊|住院|治疗/.test(context)&&
+     !turns.some(t=>/手术|术前|术后|术式|刀|外科|切除|微创|缝合|固定|植入|置换|重建|修复|内镜/.test(t.q+t.a)))
+   return unrelated('所引问答仅说明发病或受伤经过，未提供既往手术相关资料。');
+  if(['direct','follow'].includes(m.ask)&&questions.length&&questions.length===m.q.length&&
+     m.a.some(n=>m.q.includes(n))&&questions.every(t=>incidentalQuestion(c.name,t.q))){
+   out.ask='volunteer';out.q=[];out.adjustAttribution=true;
+   return note('引句未针对该项提问，保留回答者主动披露的原文。')
+  }
+ }
  // A broad invitation to tell the story is not a question about the
  // location of a lump. Keep the evidence and fix only the attribution.
  if(/肿块位置|肿物位置|包块位置|肿块的侧别和位置/.test(c.name)&&

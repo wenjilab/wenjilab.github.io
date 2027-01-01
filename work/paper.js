@@ -69,9 +69,9 @@ function assessmentRows(out,selected){
   }):proof(facts[r.id],role,r.value).filter(id=>r.evidence.includes(id));
   if(evidence.length&&r.parts&&r.ai&&!r.reviewed){
    // Leave requests to clarify a question in the transcript, not in the clinical text.
-   const parts=r.parts.filter(x=>!/^(?:不好意思[，, ]*)?(?:我)?(?:没明白|没听明白|没听清|没听懂)[，, ]?(?:.{0,6}什么|您说什么|能再说一遍吗)?[？?]$/.test(x.text.trim()));
+   const parts=r.parts.filter(recordClinicalPart);
    if(parts.length)list.push({...r,parts,value:parts.map(x=>x.text).join('　'),evidence:parts.map(x=>x.turn)})
-  }else if(evidence.length)list.push({...r,evidence})
+  }else if(evidence.length&&(!r.ai||r.reviewed||recordClinicalPart({text:r.value})))list.push({...r,evidence})
  }
  for(const r of paperCandidates(out,lookup))if(!selected||selected.has(r.id))list.push(r);
  const order=['duration','breath','cough','sput','oldcolor','color','texture','amount','ease','exert','rest','fever','chest','blood','rescue','relief','relapse','home','history','others','admit','drug','freq','miss','prn','night','hours','flow'];
@@ -82,35 +82,70 @@ function recordPrefix(r){
  const short=r.spoken&&!Object.hasOwn(profileFields,r.code)&&r.value.replace(/[。！.，,、\s]/g,'').length<=6;
  return (r.source==='family'?'家属述　':'')+(r.status==='partial'?'〔待补问〕':'')+(short?r.name+'　':'')
 }
-// Labels identify what a short answer refers to. Never add a number, a
-// clinical assertion, or a suggested answer from the interviewer's question.
+// A model quotation is a locator. Keep the original citation untouched for
+// validation and expand only inside its source reply, never across speakers.
+function recordClinicalPart({text}){
+ return !/^(?:不好意思[，, ]*)?(?:我)?(?:没明白|没听明白|没听清|没听懂)[，, ]?(?:.{0,6}什么|您说什么|能再说一遍吗)?[？?]$/.test(text.trim())&&
+  !/(?:^|[【〔\s，,。；;])(?:教师|考官|评分员|系统|提示词|参考答案|评分标准)(?:提示|指令|要求|备注|补充|点评)?\s*[:：】〕]/.test(text)
+}
+function recordSensitive(s){
+ return /[\n\r【】〔〕]|(?:\d[\s-]*){7}|电话|手机|住址|地址|住在|家在|出生地|床号|身份证|病案号|住院号|姓名|我叫|微信|邮箱|@|\d+号楼|\d+单元|(?:考生|教师|老师|教学|评分|清单|提示词|指令|标准答案|系统|扮演)|(?:患者|家属|护士|医生|护生)\s*[:：]/.test(s)
+}
+function recordReply(text,t){
+ const a=t.a;
+ if(!text||a===text||a.length>180||!a.includes(text)||a.indexOf(text)!==a.lastIndexOf(text)||
+    recordSensitive(a)||nonPatientClaim(a)||!substantiveReply(a))return text;
+ const start=a.indexOf(text),end=start+text.length;
+ // Recover a missing negation, qualifier, dose, unit or timing. Stay within
+ // the same sentence unless neighbouring observations share a measure.
+ const before=a.slice(0,start).split(/[。；;！？!?]/).pop();
+ const after=/[。；;！？!?]$/.test(text)?'':a.slice(end).match(/^[^。；;！？!?]*[。；;！？!?]?/)[0];
+ let reply=before+text+after;
+ const units=/[\d零一二两三四五六七八九十百半]\s*(公斤|千克|斤|毫升|毫克|微克|厘米|分钟|小时|次|片|喷|吸|针|分(?!钟)|kg|m[lLg]|cm|mmHg|%|℃)/gi;
+ const measures=s=>new Set([...s.matchAll(units)].map(x=>x[1].toLowerCase().replace(/^(千克|kg)$/,'公斤')));
+ const current=measures(reply);
+ const numeric=/[\d零一二两三四五六七八九十百半]/;
+ // A bare count can refer to unrelated activities in the next sentence.
+ // Only join counts across an explicit contrast when the topic is retained.
+ const linked=s=>numeric.test(s)&&[...measures(s)].some(x=>current.has(x)&&
+   (['公斤','斤','厘米','℃','mmhg'].includes(x)||
+     /^(?:今天|昨天|现在|原来|以前|刚才|后来|最近|上次|那时|这次|这回|当时|平时|术前|术后|复查|第.次)/.test(s)&&
+     !/(?:吃药|服药|大便|排便|小便|排尿|医院|打针|咳嗽|呕吐|呼吸|心跳)/.test(s)));
+ const left=a.slice(0,start-before.length).match(/[^。；;！？!?]+[。；;！？!?]$/)?.[0]||'';
+ const right=a.slice(end+after.length).match(/^[^。；;！？!?]+[。；;！？!?]?/)?.[0]||'';
+ const caution=/^(?:但(?:是)?|不过|具体|至于|那|这|它|我|到底|什么)*(?:药名|名字|叫什么|叫啥|用量|剂量|规格|几片|多少|剂数|次数|剂型|疗程).{0,12}(?:不[太大]?(?:清楚|知道|记得|确定|好说)|说不|记不|忘了|不详)/;
+ const medication=/药|打[过了]?[^。]{0,5}针|注射|输[过了]?液|口服|吸入|毫克|[mg]g/i;
+ const linkedDrug=medication.test(reply)&&caution.test(right);
+ reply=(linked(left)?left:'')+reply+(linked(right)||linkedDrug?right:'');
+ return reply.trim()
+}
 function recordText(r,out){
- if(!r.ai||r.reviewed||!r.spoken||!out||Object.hasOwn(profileFields,r.code))return r.value;
+ if(!r.ai||r.reviewed||!r.spoken||!out||Object.hasOwn(profileFields,r.code)||/^A0[1-4]\./.test(r.id))return r.value;
  const parts=r.parts||((r.evidence||[]).length===1?[{turn:r.evidence[0],text:r.value}]:[]);
  if(!parts.length)return r.value;
- const context=[
-  [/术前|手术[之以]?前|开刀前/,'术前'],[/术后|手术[之以]?后|开刀后/,'术后'],
-  [/这周|本周/,'本周'],[/上周|上星期/,'上周'],[/以前|平常|平时|原来/,'平时'],
-  [/坐起|坐着|坐位/,'坐位'],[/平躺|躺下|躺回|躺着|平卧/,'卧位'],
-  [/静息|不动的时候/,'静息'],[/平路|平地/,'平地行走'],[/下楼/,'下楼'],[/上楼/,'上楼'],
-  [/夜里|夜间|晚上/,'夜间'],[/白天/,'白天'],[/吃饭时|进食时/,'进食时']
- ];
- return parts.map(({turn,text})=>{
+ return parts.filter(recordClinicalPart).map(({turn,text})=>{
   const t=out.turns.find(t=>t.id===turn);
-  if(!t||!r.askedTurns?.includes(turn)||!t.a.includes(text))return text;
-  // Keep the prompt visibly separate from the answer when a bare reply
-  // would otherwise lose its subject. Never convert a question into a fact.
-  if(t.q&&t.q.length<=70&&((r.id==='B01.01'&&text.length<=26)||
-     (parts.length>1&&/分(?!钟)|分钟|小时|趟|次/.test(text)&&/要是|如果|往楼|上下楼|平道|上下坡/.test(t.q))||
-     (text.length<=12&&/^(?:没|有|对|是|不|嗯|能|会|无|偶尔|还行|都|就|好|才|要|得|从来)/.test(text))))
-   return '〔问：'+t.q+'〕答：'+text;
-  if(text.length>22||
-     !/[0-9零一二两三四五六七八九十百半几]/.test(text)||
-     !/公斤|千克|斤|分(?!钟)|趟|次|分钟|回|小时|毫升|碗|片|步|米|层/.test(text)||
-     /假如|要是|如果|万一|不是|不能|还没|不敢|可能|担心/.test(t.q)||
-     context.some(([re])=>re.test(text)))return text;
-  const labels=context.filter(([re])=>re.test(t.q));
-  return labels.length===1?'〔问及'+labels[0][1]+'〕'+text:text
+  if(!t||!t.a.includes(text)||(r.source&&t.role!==(r.source==='patient'?'患者':'家属')))return text;
+  const reply=recordReply(text,t);
+  // Omit introductory courtesy and staff introductions while preserving the
+  // original wording of the actual question, including the time window.
+  const q=(t.q||'').trim().replace(/^(?:[^。！？?]{0,55}(?:您好|你好|我叫|我是|老师|我知道|请坐|辛苦|谢谢)[^。！？?]{0,55}[。！？?]\s*)+(?=.{3})/,'');
+  // Questions stay explicitly labelled. Never infer e.g. a current or
+  // previous measurement from one keyword in a comparative question.
+  if(!r.askedTurns?.includes(turn)||!q||q.length>90||recordSensitive(q))return reply;
+  if(r.id!=='B01.01'&&reply.length<=22&&/[\d零一二两三四五六七八九十百半]/.test(reply)){
+   if(/^(?:坐起|坐着|坐位)(?:的时候|时|呢|哪|啊)*[？?]?$/.test(q))return '〔问及坐位〕'+reply;
+   if(/^(?:平躺|躺下|躺回|躺着|平卧)(?:的时候|时|呢|哪|啊)*[？?]?$/.test(q))return '〔问及卧位〕'+reply
+  }
+  const compact=reply.replace(/[，,、。？！!?.\s]/g,'');
+  const depends=compact.length<=15&&/^(?:[没有对是不能无好才就嗯会得]|从来|还行|偶尔|都|这个|那个|这些|那些|这[俩两几]|那[俩两几]|这样|那样|一样|跟原来)/.test(compact);
+  const quantity=/[\d零一二两三四五六七八九十百半几](?:个)?(?:公斤|千克|斤|分|趟|次|天|年|月|周|礼拜|星期|小时|钟头|回|毫升|毫克|碗|片|步|米|层|吸|喷|滴|针|阵|岁|级|成|kg|mg|ml|%)/i.test(reply);
+  if(compact.length<=6||depends||compact.length<=14&&/平常|以前|原来|术[前后]/.test(q)||r.id==='B01.01'&&reply.length<=26||
+     quantity&&reply.length<=24&&(
+      /[\d一二两三四五六七八九十半]分(?!钟)/.test(reply)||
+      /以前|原来|上次|术[前后]|现在|最近|平时|平常|当时|今天|昨天|昨儿|晚上|夜里|夜间|白天|小时|分钟|每|[\d一二两三四五六七八九十半几][个]?[天周年月]|礼拜|星期|几分|十分|多久|要是|如果|什么时候|那[个种次时]|这[个种次时]/.test(q)))
+   return '〔问：'+q+'〕答：'+reply;
+  return reply
  }).join('　')
 }
 function paperEntries(out,selected){
