@@ -25,7 +25,7 @@ const revise=(w,overrides={})=>{
   dept:d.dept,dx:d.dx,chief:w.p.chief,change:'修订测试',...overrides}))
 };
 let tested=0,oral=0;
-assert.equal(clinicalRules.size,42);
+assert.equal(clinicalRules.size,43);
 for(const d of original){
  if(!clinicalRules.has(d.id)&&d.id!=='copd')continue;
  S.templates.set(d.id,d);
@@ -93,7 +93,7 @@ for(const d of [...original,...['medicine','surgery','family-care','specialties'
  assert.equal(printed(out,'A01.01')?.value,'王小宁',d.id+' profile');
  assert.equal(printed(out,'chief')?.value,'昨天上午开始一直头痛。',d.id+' complaint');general++
 }
-assert.equal(general,129);
+assert.equal(general,128);
 const base=original.find(x=>x.id==='lgib');
 S.templates.set(base.id,base);
 const w=startPlan(base),id='G01.02',other='G02.03';
@@ -155,3 +155,6 @@ assert.equal(row(analyze(reopened.p,reopened.sessions[0]),id).reason,'教师复�
 console.log('Revision checks passed:',tested,'specialty templates + COPD,',oral,'specialty answers,',general,'general profiles, repeat export, omissions, sources, changed questions, unrelated copies, frozen history and paper.');
 require('./checklist_merge.cjs');
 require('./model_primary.cjs');
+
+require('./thyroid.cjs');
+require('./evidence393.cjs');

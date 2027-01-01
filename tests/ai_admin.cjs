@@ -156,7 +156,7 @@ async function test(){
   sessionWait=new Promise(resolve=>{unlock=resolve});
   const before=sessionRequests;
   await page.reload();await page.locator('#app #radar').waitFor();
-  assert.equal(await hybrid.count(),0);
+  assert.equal(await hybrid.count(),1);assert.equal(await page.locator('[data-a="managementReview"]').count(),0);
   unlock();await hybrid.waitFor();sessionWait=null;
   assert.equal(sessionRequests,before+1);assert.equal(requests.length,5);
   phase='editor and expiry';
