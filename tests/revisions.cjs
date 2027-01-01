@@ -162,3 +162,4 @@ require('./criteria394.cjs');
 require('./criteria395.cjs');
 require('./evidence395.cjs');
 require('./record395.cjs');
+require('./facets396.cjs');
