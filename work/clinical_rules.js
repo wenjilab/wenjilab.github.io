@@ -123,7 +123,16 @@ const clinicalScope=new Map([
  ["ovarian-hyperstimulation",{"dept":"生殖医学科","reporter":"patient"}],
  ["ovulatory-pcos",{"dept":"生殖医学科","reporter":"patient"}],
  ["pancreaticoduodenectomy",{"dept":"普通外科","reporter":"patient"}],
- ["papillary-thyroid-cancer",{"dept":"甲状腺外科","reporter":"patient"}],
+ ["papillary-thyroid-cancer",{"dept":"甲状腺外科","reporter":"patient","since":"1.0.0","fields":{
+   "B02.02":["发现肿块的情境","症状","patient"],
+   "B03.01":["肿块位置","症状","patient"],
+   "B03.02":["肿物触感与疼痛","症状","patient"],
+   "B04.03":["术前声音基线","症状","patient"],
+   "F04.01":["固体及液体吞咽情况","症状","patient"],
+   "H01.02":["平卧及活动时呼吸","症状","patient"],
+   "C02.01":["既往颈部手术","病史","patient"],
+   "E01.03":["对术后功能的顾虑","病史","patient"]
+ }}],
  ["parkinson",{"dept":"神经内科","reporter":"patient"}],
  ["pediatric-gastroenteritis",{"dept":"儿科","reporter":"family","fields":{"G01.02":["询问照护者患儿排便次数、颜色、有无血或黏液","症状","family"],"F05.02":["呕吐开始时间、次数及与进食饮水的关系","症状","family"],"F07.03":["较平时饮水或吃奶的变化","症状","family"],"G04.02":["尿量或湿尿布较平时的变化","症状","family"],"B02.02":["发病前的就餐、旅行或腹泻患者接触情况","病史","family"],"B06.03":["就诊前补液方式或已用药物及时间","病史","family"]}}],
  ["pelvic-endometriosis",{"dept":"妇科","reporter":"patient"}],
@@ -206,7 +215,8 @@ function clinicalTemplate(plan){
 }
 function clinicalBank(d){
  // A new major template edition still needs an explicit clinical review.
- return d?.kind==='custom'&&d.profile&&d.version?.startsWith('1.')&&compareVersions(d.version,'1.1.0')>=0&&reviewedScope(d)?.fields?clinicalRules.get(d.id):null
+ const scope=reviewedScope(d);
+ return scope?.fields&&d.kind==='custom'&&d.profile&&d.version?.startsWith('1.')&&compareVersions(d.version,scope.since||'1.1.0')>=0?clinicalRules.get(d.id):null
 }
 function clinicalFieldMatches(d,c,custom={}){
  const {id,code,item,source,minimum,when,cue}=c;
@@ -233,8 +243,9 @@ function clinicalFormRow(d,id,fallback){
 function reviewHint(plan){
  if(copdRulesApply(plan))return '慢阻肺部分考点支持自动判读，请核对原话。';
  const d=clinicalTemplate(plan);
- if(!d)return '带清单编号的提问可按编号定位。请依据原话逐项复核。';
- return (clinicalBank(d)?'一般资料和本病例的专科考点':'一般资料')+'可按问答原文判读。未识别或有疑问的内容请逐项复核。'
+ if(!d)return '自编或导入的清单可能没有匹配的本机规则。可用主站模型判读或由教师对照原话复核。';
+ return clinicalBank(d)?'本机可按问答原文判读一般资料、主诉和本病例的专科考点。请核对原话。':
+  '本机仅支持本病例的一般资料和主诉。专科考点请使用模型判读或逐项复核。'
 }
 function clinicalReply(a){
  return a.length<=300&&substantiveReply(a)&&!/[?？]|拒绝回答|不愿意说|不方便说|无法作答|无可奉告|不知道怎么回答/.test(a)&&
@@ -298,6 +309,7 @@ function uncertainReply(text){
 }
 function openingQuestion(q){
  if(/(?:碰到|遇到|什么时候|什么情况|何时|哪里|什么姿势|什么环境|哪种|在怎样).{0,12}最(?:让|令)?(?:您|你)?(?:难受|困扰|不舒服|不适)/.test(q))return false;
+ if(/(?:怎么|什么情况|因为什么|为啥|出了什么事).{0,8}(?:来院|来医院|就诊|住院|住进|看病)|(?:这次|今天|这回).{0,6}(?:来院|来医院|就诊|住院|住进|看病).{0,6}(?:什么情况|怎么回事|什么问题)/.test(q))return true;
  return /主诉|主要.{0,8}(?:不舒服|不适|问题|症状|难受)|哪.{0,6}(?:不舒服|不适|难受)|怎么不舒服|(?:为什么|为啥|什么原因|怎么会).{0,6}(?:来(?:到|咱们|这|我们)?(?:医院|院|门诊|急诊|这里|看病)|住院|就诊|看病)|(?:看病|来院|来医院|就诊|住院).{0,5}(?:原因|为了什么|什么事)|怎么了|最(?:让|令)?(?:您|你|孩子|宝宝|他|她)?(?:难受|困扰|不舒服|不适)/.test(q)
 }
 function registrationQuestion(q){
@@ -450,6 +462,23 @@ function clinicalAssessment(plan,d,selected,turns,complete,custom){
  const openings=turns.filter(t=>target(chief.source,t)&&clinicalReply(t.a)&&patientObservation(t)&&
   openingQuestion(t.q)&&!unknownFor(chief,t)&&
   t.a.length>=4&&!/^(?:我)?(?:没什么|没有|无)(?:特别|明显)?(?:不适|不舒服|问题|症状)?[。！!]*$/.test(t.a));
+ // A checked chief complaint needs its own evidence row. An unchecked one
+ // can still appear as a supplement, never as an additional scored item.
+ if(rows.has(chief.id)&&chief.mode!=='closed'&&chief.source!=='document'&&chief.value&&
+    clinicalFieldMatches(d,chief,custom)&&d.version?.startsWith('1.')){
+  const probes=turns.filter(t=>target(chief.source,t)&&openingQuestion(t.q));
+  const context=probes.map(t=>t.id);
+  const replies=openings.filter(t=>compatibleReply(chief,t)&&
+    /痛|疼|喘|咳|痰|憋|闷|吐|呕|热|烧|晕|乏力|无力|麻木|出血|血便|黑便|便血|腹泻|拉肚子|睡不|睡眠|难受|不适|不舒服|吃不|看不|视物|模糊|瘙痒|水肿|肿胀|肿块|疙瘩|结节|包块|鼓包|肿物|长.{0,4}(?:包|块|东西)|摸.{0,8}包|化疗|手术|开刀|穿刺|摔|受伤|骨折/.test(t.a));
+  if(replies.length&&new Set(replies.map(t=>t.a)).size===1){
+   const t=replies[0],timed=/昨天|今天|早上|今早|前天|刚才|前几天|这几天|上个?[周月]|上星期|[\d一二两俩三四五六七八九十半几]+(?:多|来)?个?(?:分[钟]?|小时|钟头|天|日|周|月|年|星期|点|礼拜)/.test(t.a);
+   byId.set(chief.id,{status:timed?'ok':'partial',context,reason:timed?'已询问就诊原因，原话中有主要表现和时间。':'已取得就诊原因，起病时间仍需核实。',...oralParts([t])})
+  }else if(context.length){
+   const uncertain=probes.every(t=>unknownFor(chief,t));
+   byId.set(chief.id,{status:uncertain?'partial':'review',information:uncertain?'unknown':'review',context,askedTurns:context,
+    value:'',evidence:[],reason:uncertain?'已询问就诊原因，回答不详。':'已询问就诊原因，需核对原话。'})
+  }
+ }
  if(chief.mode!=='closed'&&chief.source!=='document'&&!rows.has(chief.id)&&clinicalFieldMatches(d,chief,custom)&&new Set(openings.map(t=>t.a)).size===1){
   const t=openings[0];
   extras.push({id:'chief',code:chief.code,name:'主诉',row:9,source:chief.source,status:'ok',value:t.a,evidence:[t.id],turn:t,supplement:true})
@@ -478,7 +507,25 @@ function clinicalAssessment(plan,d,selected,turns,complete,custom){
    hits.push({t,value:t.a,status})
   }
   const answer=hits[0],evidence=hits.map(h=>h.t.id),context=uniq([...relevant,...evidence]);
-  if(!profile&&rule&&hits.length<=2){
+  // The first answer may be a broad clue, followed by a practice prompt and
+  // then an actual question. Join complementary replies only. Never take an
+  // anatomical detail, denial or measurement from the question or prompt.
+  if(!profile&&d.id==='papillary-thyroid-cancer'&&hits.length===2&&rule.length===4){
+   const [first,last]=hits.map(h=>h.t);
+   const gap=turns.slice(first.id,last.id-1);
+   const linked=!gap.length||gap.length===1&&target(source,gap[0])&&
+     /提示|求助|卡住|接着问|怎么问|接下来问|追问/.test(gap[0].q)&&
+     /^(?:我|您|你)?(?:再)?(?:指给[你您]看|可以|好的|好|说不清|也不太会说|不知道怎么说|不知怎么说|给你指一下|不知道|不知道该怎么说)[吧啊呀呢了.。，！! ]*$/.test(gap[0].a);
+   const dims=t=>rule.slice(2).map(test=>acceptsRule(test,t.a,t.q));
+   const f=dims(first),g=dims(last);
+   const complementary=f[0]!==g[0]&&f[1]!==g[1]&&f[0]!==f[1];
+   const refined=code==='B03.01'&&f[0]&&!f[1]&&g[0]&&g[1]&&
+     !(/前|正面/.test(first.a)&&/背|后面/.test(last.a))&&!(/背|后面/.test(first.a)&&/前|正面/.test(last.a));
+   if(linked&&(complementary||refined)&&['B03.01','B03.02','F04.01','H01.02'].includes(code)&&
+      !/说错|记错|更正|说反|改口/.test(first.a+last.a)){
+    byId.set(id,{status:'ok',context,reason:'两次提问分别取得了本项所需的资料。',...oralParts([first,last])});continue
+   }
+  }else if(!profile&&rule&&hits.length<=2&&d.id!=='papillary-thyroid-cancer'){
    const groups=[];
    for(let k=1;k<details.length;k++){
     const t=details[k-1],u=details[k];
@@ -492,6 +539,26 @@ function clinicalAssessment(plan,d,selected,turns,complete,custom){
    }
   }
   if(!hits.length){
+   // A patient can volunteer a concern while answering an unrelated opening.
+   // Require an explicit first-person fear about a postoperative function.
+   // Keep only the declarative sentence; a question alone is not evidence.
+   if(d.id==='papillary-thyroid-cancer'&&code==='E01.03'&&!unsure.length){
+    const volunteered=[];
+    for(const t of turns.filter(t=>target(source,t)&&!relevant.includes(t.id))){
+     for(const sentence of t.a.match(/[^。！？!?；;]+(?:[。！？!?；;]|$)/g)||[]){
+      const s=sentence.trim();
+      if(!/^我(?:真的?|有点|还是|一直|最|就|特别|挺|很|也|主要|尤其)*(?:怕|害怕|担心|担忧)/.test(s)||
+         !/术后|手术后|开完刀|做完手术|以后|往后|将来/.test(t.a)||
+         !/嗓|声音|变哑|说话|唱歌|吞咽|进食|呼吸/.test(s)||/家人|妈妈|爱人|父亲|母亲|孩子|儿子|女儿/.test(s)||
+         !compatibleReply(c,{...t,a:s})||unknownFor(c,{...t,a:s}))continue;
+      volunteered.push({t,s})
+     }
+    }
+    if(volunteered.length===1){
+     const {t,s}=volunteered[0];
+     byId.set(id,{status:'ok',value:s,context,evidence:[t.id],spoken:true,volunteered:true,reason:'患者主动表达术后功能顾虑，未计为护生主动提问。'});continue
+    }
+   }
    if(unsure.length){
     byId.set(id,{status:'partial',information:'unknown',value:'',context,evidence:unsure,
      reason:'已提问，答者未能确认该项资料。保留提问记录，不作肯定或否定结论。'});continue

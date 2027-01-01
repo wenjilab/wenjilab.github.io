@@ -1,5 +1,5 @@
-// Paid inference is always an explicit, authenticated request on the main site.
-// No fetch at import / redraw. Only the typed transcript and the oral rubric travel.
+// Inference requires per-submission consent. Only the limited interview endpoint is public.
+// Availability check sends no transcript. After confirmation only oral items and de-identified turns travel.
 const WenjiAI=(()=>{
  const defaultModel='deepseek-v4.1-flash-1214';
  const models=[
@@ -11,15 +11,16 @@ const WenjiAI=(()=>{
  const stateNames={ok:'充分',partial:'部分',unknown:'不详',absent:'未取得',conflict:'待核实',na:'不适用'};
  const asks={direct:'主动询问',follow:'追问核实',volunteer:'主动披露',none:'未见针对性提问'};
  const main=()=>online&&location.origin==='https://wenjilab.com';
- const pilot=()=>main()&&adminUI.identity().active;
+ const pilot=()=>main();
+ const assessmentStatus=()=>api('interview/status');
  const fail=m=>{throw Error(m)};
  async function api(path,data={}){
   if(!main())fail('请在问迹主站使用模型服务。');
-  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),16000);
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
   try{
    const r=await fetch('/_wenji/admin/ai/'+path,{method:'POST',cache:'no-store',credentials:'same-origin',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json','X-Wenji':'admin-v1'},body:JSON.stringify(data),signal:ctl.signal});
    const x=await r.json().catch(()=>null);
-   if(!r.ok||!x||x.error)throw Object.assign(Error(x?.error||'模型服务不可用，请查看主站模型管理。'),{status:r.status});
+   if(!r.ok||!x||x.error)throw Object.assign(Error(x?.error||'主站模型服务暂不可用，请稍后重试。'),{status:r.status});
    return x
   }finally{clearTimeout(timer)}
  }
@@ -28,6 +29,20 @@ const WenjiAI=(()=>{
  function rubric(plan,custom){
   return S.active(plan).filter(c=>c.exam&&c.mode!=='closed'&&c.source!=='document')
    .map(c=>({id:c.id,name:custom?.[c.id]?.name||c.name,source:c.source,minimum:c.minimum||'',when:c.when||''}))
+ }
+ // The comparison panel retains its fixed historical rubric. For new
+ // assessments, do not transmit or score registration fields supplied upfront.
+ const requirements=new Map([
+  ['本次主诉','说明主要就诊原因和时间。'],
+  ['肿块位置','核对部位与侧别。'],
+  ['肿物触感与疼痛','触感和疼痛分别核对，只取得其中一项记为部分。'],
+  ['术前声音基线','只认当前嗓音的描述，担心术后变化不能替代。'],
+  ['固体及液体吞咽情况','固体吞咽与饮水呛咳均需核实。仅取得其中一项为部分，询问禁食禁饮不算吞咽评估。'],
+  ['平卧及活动时呼吸','平卧与活动时的呼吸分别核对。仅取得其中一项为部分。']
+ ]);
+ function interviewRubric(plan,custom){
+  const given=new Set(S.active(plan).filter(c=>isGiven(plan,c)).map(c=>c.id));
+  return rubric(plan,custom).filter(c=>!given.has(c.id)).map(c=>({...c,minimum:c.minimum||requirements.get(c.name)||''}))
  }
  function onlyTurns(turns){return turns.map(({id,q,a,role})=>({id,q,a,role}))}
  function checkFields(items,turns){
@@ -66,19 +81,20 @@ const WenjiAI=(()=>{
   });
   return {model,items:parsed,version:packet.version,input:packet.input,output:packet.output,cost:packet.cost}
  }
- async function run(model,items,turns){
+ async function run(model,items,turns,interview=false){
   if(!label(model))fail('请核对后台模型配置。');
   items=items.map(({id,name,source,minimum,when})=>({id,name,source,minimum,when}));
   turns=onlyTurns(turns);
   checkFields(items,turns);
   const requestId=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-  let result=await api('run',{model,items,turns,requestId});
+  const prefix=interview?'interview/':'';
+  let result=await api(prefix+'run',{model,items,turns,requestId,...(interview?{consent:true}:{})});
   if(result.job){
    const job=result.job,until=Date.now()+185000;
    do{
     await new Promise(resolve=>setTimeout(resolve,1250));
     if(Date.now()>until)fail('判读超时，请在模型管理核对用量。不会自动重发。');
-    result=await api('result',{job})
+    result=await api(prefix+'result',{job})
    }while(result.pending)
   }
   return verified(result,model,items,turns)
@@ -119,7 +135,7 @@ const WenjiAI=(()=>{
   const rubric=new Map(items.map(c=>[c.id,c]));
   return new Map(packet.items.map(m=>{
    const audited=checkOralEvidence(rubric.get(m.id),m,turns);
-   return [m.id,audited.state==='conflict'?audited:m]
+   return [m.id,audited.state==='conflict'||audited.adjustAttribution===true?audited:m]
   }))
  }
  function decision(m,turns,complete){
@@ -136,6 +152,9 @@ const WenjiAI=(()=>{
   if(m.state==='absent'&&m.ask==='none'&&!a.length&&!m.value.trim()){
    if(!complete)return {...record,status:'skip',information:'skip',reason:'记录不完整，不推定漏问。'};
    return {...record,status:'miss',information:'absent',reason:'模型在完整记录中未找到对应提问或主动披露。可由教师核对。'}
+  }
+  if(targeted&&q.length&&!a.length&&!quote&&!m.value.trim()&&['unknown','absent'].includes(m.state)){
+   return {...record,status:'partial',information:'unknown',reason:'已定位提问，未取得有效回答。'}
   }
   if(m.ask==='none'||!a.length||a.some(n=>!turns[n-1]?.a.trim()))return hold('未定位到来源相符的回答。');
   const evidence={...record,evidence:a,context:q.filter(n=>!a.includes(n))};
@@ -161,7 +180,7 @@ const WenjiAI=(()=>{
   return row
  }
  function merge(out,session,plan,custom){
-  const h=session.hybrid,items=rubric(plan,custom);
+  const h=session.hybrid,items=h.scope==='interview'?interviewRubric(plan,custom):rubric(plan,custom);
   if(h.schema!=='wenji-ai/1'||h.bind!==bind(plan,session,items)){
    out.warnings.push('问答、清单或判读版本已变更。原模型结果已停用，请重新判读。');return
   }
@@ -190,7 +209,7 @@ const WenjiAI=(()=>{
     }
    }
    delete r.parts;Object.assign(r,vote);
-   if(r.status==='review')pending++
+   if(r.status==='review'&&!isGiven(plan,S.state(plan,r.id)))pending++
   }
   out.hybrid={first,second,pending,at:h.at,fallback:h.fallback===true};
  }
@@ -202,16 +221,26 @@ const WenjiAI=(()=>{
    (x.quote?'<p>回答第 '+x.a.join('、')+' 轮　“'+esc(x.quote)+'”</p>':'')+'<p>'+esc(x.why)+'</p>'+
    (x.audit?'<p><b>本机核对 · '+esc(stateNames[x.state])+' · '+esc(asks[x.ask])+'</b>　'+esc(x.audit)+'</p>':'')).join('')+'</section>'
  }
+ const failures=new WeakMap();
+ let running=null,opening=false;
  function banner(s,out){
-  const active=pilot()&&!wk().demo;
-  if(!s.hybrid&&!active)return '';
-  const h=out.hybrid;
-  const title=h?'模型主判 · '+label(h.first.model)+(h.second?' + '+label(h.second.model):''):(s.hybrid?'模型记录已停用':'本机预览 · 尚未使用模型');
-  let text=h?('需人工核对 '+h.pending+' 项 · 本次估算 ¥'+(h.first.cost+(h.second?.cost||0)).toFixed(5)+(h.fallback?' · 复核模型未完成，分歧项留给教师。':'')):'确认后按完整问答逐项判读，本机核验原话并计算充分率。';
-  if(s.hybrid&&!h)text+=' 已停用旧判读。';
-  return '<section class="wj-hybrid between wrap"><div><strong>'+esc(title)+'</strong><p>'+esc(text)+'</p></div><div class="row wrap">'+
-    (h&&h.pending?btn('status','核对原话','lineList','','review'):'')+(s.hybrid?btn('aiClear','恢复本地判读','','link'):'')+
-    (active?btn('hybrid',h?'重新判读':'使用模型判读','activity','primary'):'')+'</div></section>'
+  if(wk().demo)return '';
+  const active=pilot(),h=out.hybrid;
+  const pending=running===s;
+  const many=eligible(out.rows);
+  const unchecked=many.length&&many.every(r=>r.status==='review');
+  const name=h?label(h.first.model)+(h.second?' + '+label(h.second.model):''):'';
+  const title=pending?'模型正在判读，当前结果尚未更新':h?'模型主判 · '+name:(s.hybrid?'原模型结果已停用 · 本机预览':'本机预览 · 未使用模型');
+  let text=h?('本次估算 ¥'+(h.first.cost+(h.second?.cost||0)).toFixed(5)+' · 输入 '+(h.first.input+(h.second?.input||0))+' / 输出 '+(h.first.output+(h.second?.output||0))+' Token · 需复核 '+h.pending+' 项'+(h.fallback?' · 二次复核未完成':'')):
+   active?'确认后将用 DeepSeek 对照当前清单判读，原话可逐项核对。':'仅在问迹主站提供模型判读，当前使用本机规则。';
+  if(unchecked)text=h?'所有证据均需复核，请先核对清单、发言人和引文，不按零分处理。 '+text:'本机未能核实这些考点。请核对病例和发言人。'+text;
+  if(pending)text='请保留此页，完成后自动更新图表。';
+  const failed=failures.get(s);
+  return '<section class="wj-hybrid between wrap"><div><strong>'+esc(title)+'</strong><p>'+esc(text)+'</p>'+
+    (failed?'<p class="gold" role="alert">'+esc(failed)+'</p>':'')+'</div><div class="row wrap">'+
+    (h&&h.pending?btn('status','核对原话','lineList','','review'):'')+(s.hybrid&&!pending?btn('aiClear','恢复本地判读','','link'):'')+
+    (active&&!pending&&adminUI.identity().active?btn('managementReview','按管理配置判读','','link'):'')+
+    (active&&!pending?btn('hybrid',h?'重新判读':'使用 DeepSeek 判读','activity','primary'):'')+'</div></section>'
  }
  function clear(){
   if(cur()?.hybrid&&confirm('清除本次模型判读并恢复本地结果？教师复核意见会保留。')){
@@ -220,51 +249,86 @@ const WenjiAI=(()=>{
    draw()
   }
  }
- let busy=false;
- async function dialog(){
-  if(!pilot()||wk().demo||!cur()||busy)return;
-  const w=wk(),s=cur(),plan=w.p,items=rubric(plan,w.custom),binding=bind(plan,s,items);
+ function errorText(e){
+  return e?.name==='AbortError'?'请求超时，请稍后核对调用状态。':e instanceof TypeError?'网络连接异常，请稍后再试。':e.message
+ }
+ async function dialog(management=false){
+  if(!pilot()||wk().demo||!cur()||opening)return;
+  if(running)return inform('上一份问诊仍在判读，请稍候。');
+  if(management&&!adminUI.identity().active)return;
+  const getItems=management?rubric:interviewRubric;
+  const w=wk(),s=cur(),plan=w.p,items=getItems(plan,w.custom),binding=bind(plan,s,items);
   const parsed=Transcript.parseText(s.raw.trim()),turns=onlyTurns(parsed.turns);
-  const current=()=>cur()===s&&wk()===w&&plan===w.p&&pilot()&&binding===bind(plan,s,rubric(plan,w.custom));
-  checkFields(items,turns);
-  const cfg={primary:defaultModel,...await status()};
-  if(!current()||page!=='results')return;
-  if(!cfg.enabled||!cfg.configured)fail('模型服务未启用，请在主站「模型管理」中核对配置。');
-  modal('模型主判 · 模拟教学',
-   '<p><b>'+esc(s.title)+'</b>　'+turns.length+' 轮问答 · '+items.length+' 个口述考点</p>'+
-   '<p>经问迹首尔服务器向阿里云百炼北京地域发送本次问答和清单。请移除真实姓名、住址、联系方式及其他身份信息。仅限模拟问诊。</p>'+
-   '<p>本次主判使用 '+esc(label(cfg.primary))+(cfg.review?'。有证据冲突时会再用 '+esc(label(cfg.secondary))+' 核对相关考点，第二次也会发送完整对话。':'。')+'按实际用量计费。关闭弹窗不会撤销已提交的调用。</p>'+
-   '<details><summary>核对拟发送的完整内容</summary><pre class="wj-send">'+esc(JSON.stringify({items,turns},null,2))+'</pre></details>'+
-   '<label class="check"><input id="wjAIConsent" type="checkbox">已核实为脱敏模拟资料，同意发送并按上述方式计费。</label><p role="status" id="wjAIStatus"></p>',
-   btn('close','取消')+'<button type="button" class="btn primary" disabled id="wjAIRun">确认判读</button>');
+  const current=()=>cur()===s&&wk()===w&&plan===w.p&&pilot()&&binding===bind(plan,s,getItems(plan,w.custom));
+  const onPage=()=>current()&&page==='results'&&analysisTab==='charts';
+  let cfg;
+  opening=true;
+  try{
+   checkFields(items,turns);
+   cfg=await (management?status():assessmentStatus());
+   if(!cfg.enabled||!cfg.configured)fail('主站模型服务尚未启用，请联系管理员。');
+   if(!management&&(cfg.primary!==defaultModel||typeof cfg.guest!=='boolean'||(cfg.guest&&!Number.isFinite(cfg.remaining))))fail('模型服务版本不匹配，请刷新页面。')
+  }catch(e){
+   if(onPage()){
+    failures.set(s,'尚未发送问诊。'+errorText(e));if(!$('pop').open)draw();inform(failures.get(s))
+   }
+   return
+  }finally{opening=false}
+  if(!onPage()||$('pop').open)return;
+  const quota=management?'使用管理员配置和管理调用额度。'+(cfg.review?'有疑问的条目会向 '+label(cfg.secondary)+' 再发送完整问答进行复核。':''):cfg.guest?'访客按公网 IP 累计共用 1 元体验额度，剩余 ¥'+cfg.remaining.toFixed(5)+'。提交前会预留费用，额度不足可登录后继续。':'已登录，不设个人费用上限。';
+  modal(management?'按管理配置判读':'确认使用 DeepSeek 判读',
+   '<div class="wj-assessment-head"><b>'+esc(stageLabel())+'</b>　'+turns.length+' 轮问答 · '+items.length+' 个口述考点</div>'+
+   '<p>'+esc(s.title)+' · '+(s.complete&&!parsed.ambiguous?'完整问诊':'问诊片段，未提及的项目不认定为漏问')+'</p>'+
+   '<p>'+esc(quota)+' 受站点总预算和服务容量限制。</p>'+
+   '<p>确认后，问迹经首尔服务器把以下问答与考点发送至阿里云百炼北京地域，由 '+esc(label(cfg.primary))+' 判读。仅限脱敏模拟资料。提交后关闭窗口不会中止调用。</p>'+
+   '<details><summary>核对发送内容及清单</summary><pre class="wj-send">'+esc(JSON.stringify({items,turns},null,2))+'</pre></details>'+
+   '<label class="check"><input id="wjAIConsent" type="checkbox">已核实为脱敏模拟资料，同意发送并使用本次额度。</label><p role="status" id="wjAIStatus"></p>',
+   btn('close','仅看本机结果')+'<button type="button" class="btn primary" disabled id="wjAIRun">确认判读</button>');
   const ok=$('wjAIConsent'),go=$('wjAIRun'),msg=$('wjAIStatus');
-  ok.onchange=()=>go.disabled=!ok.checked||busy;
+  if(cfg.guest&&cfg.remaining<=0){ok.disabled=true;msg.textContent='此 IP 体验额度已用完，请登录后再试。';return}
+  ok.onchange=()=>go.disabled=!ok.checked||!!running;
   go.onclick=async()=>{
-   if(busy||!ok.checked||!current())return;
-   busy=true;go.disabled=ok.disabled=true;msg.textContent='初判中，请稍候…';
+   if(running||!ok.checked||!current())return;
+   running=s;failures.delete(s);go.disabled=ok.disabled=true;msg.textContent='正在逐项判读，请稍候…';
    try{
-    const first=await run(cfg.primary,items,turns);
-    const checked=audited(first,items,turns);
-    const held=items.filter(i=>!s.manual?.[i.id]&&decision(checked.get(i.id),turns,s.complete&&!parsed.ambiguous).status==='review');
-    const data={schema:'wenji-ai/1',bind:binding,first,at:new Date().toISOString()};
-    if(held.length&&cfg.review&&cfg.primary!==cfg.secondary&&current()&&!go.isConnected)data.fallback=true;
-    if(held.length&&cfg.review&&cfg.primary!==cfg.secondary&&current()&&go.isConnected){
-     msg.textContent='正在复核 '+held.length+' 个考点…';
-     try{data.second=await run(cfg.secondary,held,turns)}catch{data.fallback=true}
+    const first=await run(cfg.primary,items,turns,!management);
+    if(!w.sessions.includes(s)||plan!==w.p||binding!==bind(plan,s,getItems(plan,w.custom))){
+      inform('问诊或考点已经改变，本次判读未应用。');return
     }
-    if(!current())return;
+    const data={schema:'wenji-ai/1',scope:management?'admin':'interview',bind:binding,first,at:new Date().toISOString()};
+    if(management&&cfg.review&&cfg.secondary!==cfg.primary){
+     const checked=audited(first,items,turns);
+     const held=items.filter(i=>!s.manual?.[i.id]&&decision(checked.get(i.id),turns,s.complete&&!parsed.ambiguous).status==='review');
+     if(held.length){
+      if(!current()||!go.isConnected)data.fallback=true;
+      else{
+       msg.textContent='正在复核 '+held.length+' 个考点…';
+       try{data.second=await run(cfg.secondary,held,turns)}catch{data.fallback=true}
+      }
+     }
+    }
+    const preview=analyze(plan,{...s,hybrid:data},w.custom);
+    if(!preview.hybrid)fail('结果未能与当前问诊匹配，请核对记录。');
+    if(preview.hybrid.pending===items.length)fail('本次模型返回的证据均未通过原话核验，请检查问答和病例。');
     s.hybrid=data;
-    if(typeof visitStats!=='undefined')visitStats.update?.(s);
-    if(go.isConnected)shut();draw();inform('模型判读完成，已按原话校验并更新评分。')
-   }catch(e){msg.textContent='未替换原有结果。'+e.message;if(!go.isConnected)inform('本次判读未完成，已保留原结果。')}
-   finally{busy=false}
+    if(current()&&typeof visitStats!=='undefined')visitStats.update?.(s);
+
+    if(go.isConnected)shut();
+    inform(current()?'模型判读完成，已按原话更新结果。':'原问诊记录已完成判读，请返回对应方案查看。')
+   }catch(e){
+    const text='未替换原有结果。'+errorText(e);
+    failures.set(s,text);msg.textContent=text;
+    if(!go.isConnected)inform(text)
+   }finally{
+    running=null;
+    if(current()&&page==='results')draw()
+    else localArchive.captureResult(w)
+   }
   }
  }
- // A single new import opens the consent step for an authorized operator.
- // Neither preview nor cancellation starts a billed request.
  function offer(){
-  if(!pilot()||wk().demo||!cur()||busy)return;
-  dialog().catch(e=>inform('本次保留本机预览。'+e.message))
+  if(!pilot()||wk().demo||!cur()||running)return;
+  dialog().catch(e=>inform('本次保留本机预览。'+errorText(e)))
  }
- return {api,offer,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
+ return {main,api,offer,interviewRubric,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
 })();

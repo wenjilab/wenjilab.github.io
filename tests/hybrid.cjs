@@ -102,6 +102,7 @@ if(process.argv.includes('--browser'))(async()=>{
    }
    const data=req.postDataJSON();
    requests.push([p,data]);
+   if(p.endsWith('/ai/interview/status'))return r.fulfill({json:{enabled:true,configured:true,primary:models[2].id,guest:false,review:false}});
    if(p.endsWith('/ai/status'))return r.fulfill({json:{enabled:true,configured:true,primary:models[2].id,secondary:models[1].id,review:true}});
    if(p.endsWith('/metrics/ingest'))return r.fulfill({json:{ok:true}});
    if(p.endsWith('/admin/status')||p.endsWith('/members/status'))return r.fulfill({json:{active:true,uid:'10001',role:'editor',name:'沙盒'}});
@@ -122,7 +123,7 @@ if(process.argv.includes('--browser'))(async()=>{
    await page.waitForSelector('#wjAIConsent');
    assert.equal(sent.length,0);assert(await page.locator('#wjAIRun').isDisabled());
    await page.click('[data-a="close"]:visible');assert.equal(sent.length,0);
-   await btn.click();await page.check('#wjAIConsent');await page.click('#wjAIRun');
+   await page.click('[data-a="managementReview"]');await page.check('#wjAIConsent');await page.click('#wjAIRun');
    await page.waitForSelector('[data-a="aiClear"]');
    assert.equal(sent.length,2);
    assert.deepEqual(sent.map(x=>x.model),[models[2].id,models[1].id]);
@@ -136,6 +137,6 @@ if(process.argv.includes('--browser'))(async()=>{
    assert.equal(sent.length,2)
   }
   assert.deepEqual(failures,[]);
-  console.log('PASS local browser, admin-only on main, opt-in, no mirror calls, payload, escalation, revert')
+  console.log('PASS local browser, public opt-in and separate admin review on main, opt-in, no mirror calls, payload, escalation, revert')
  }finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1});

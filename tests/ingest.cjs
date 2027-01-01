@@ -41,3 +41,14 @@ assert.throws(()=>read(pair+'\n'+hint+'\n未知：其他人'),/第 4 行/);
 assert.equal(clean(pair+'\n'+repeat),pair+'\n'+repeat);
 assert.equal(clean('护生：我说的“【练习提示】”是指什么？'),'护生：我说的“【练习提示】”是指什么？');
 console.log('readInterview passed including scoped examination reports and practice hints');
+const plain='护生：怎么不舒服？\n患者：我这两天咳嗽。';
+for(const tagged of [
+ '[2027-01-01 11:20:00] 我：怎么不舒服？\n【2027-01-01 11:20:01】AISP患者：我这两天咳嗽。 [练习提示] 可以问痰色',
+ '考生 11:20:00：怎么不舒服？\n虚拟病人： [11:20:03] 我这两天咳嗽。\n【练习提示：可以问痰色】',
+ '11:20:00\n实习护士\n怎么不舒服？\nAISP\n我这两天咳嗽。',
+ '用户：怎么不舒服？\nAI患者：我这两天咳嗽。\n我：【护理评估结论】未核实\n我：走路气短吗\n患者：会',
+ '护理实习生：怎么不舒服？\n病人：我这两天咳嗽。'
+])assert.deepEqual(read(tagged),read(plain));
+for(const invalid of ['护生：\n患者：怎么了','今天早上开始\n有点咳嗽','我：在哪？ AISP：在这里','我：\n其他人：好的'])assert.throws(()=>read(plain+'\n'+invalid));
+assert.equal(read('考生：几点开始？\n患者：08:30开始。').turns[0].a,'08:30开始。');
+console.log('PASS labelled exports: dated timestamps, speaker rows, practice hints and conclusion boundaries.');

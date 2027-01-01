@@ -24,6 +24,7 @@ document.addEventListener('click',async e=>{
  case 'theory':case 'logic':referencePage();break;
  case 'files':filesDialog();break;
  case 'hybrid':await WenjiAI.dialog();break;
+ case 'managementReview':await WenjiAI.dialog(true);break;
  case 'aiClear':WenjiAI.clear();break;
  case 'adminPanel':shut();adminUI.open(true);break;
  case 'versions':versionHistory();break;
@@ -153,7 +154,11 @@ document.addEventListener('click',async e=>{
  case 'cancelFiles':pendingFiles=[];shut();break;
  case 'acceptFiles':acceptFiles();break;
  case 'paste':if(!noImportInDemo())pasteDialog();break;
- case 'addRecord':try{newRecord($('recordName').value,$('rawText').value,$('recordFull').checked);draftText='';goto('results');visitStats.summarize([cur()]);WenjiAI.offer()}catch(er){$('pasteErr').textContent=er.message}break;
+ case 'addRecord':{
+ const revert=prepareAssessment();
+ try{newRecord($('recordName').value,$('rawText').value,$('recordFull').checked)}
+ catch(er){revert();$('pasteErr').textContent=er.message;break}
+ draftText='';goto('results');visitStats.summarize([cur()]);WenjiAI.offer();break}
  case 'resetData':dataQuery=dataScope='';draw();break;
  case 'inclAll':case 'exclAll':{
  const matches=filteredData();

@@ -1,6 +1,8 @@
 // One entry per published website version, newest first. Dates use UTC+8.
 // Keep past entries literal so a future APP_VERSION never relabels an old release.
 const websiteReleases=[
+ ['3.9.3','2027-01-01','问诊文本判读与访客体验',
+  '主站导入问诊后可确认使用 DeepSeek 判读。每个访客公网 IP 共用 1 元体验额度，已登录用户不设个人费用上限。增加清单选择、来源和用量说明，改进甲状腺癌口语问诊、练习提示和多轮证据核对。'],
  ['3.9.2','2026-12-30','五步编制与患者表现设置',
   '一般信息独立成页，直接编辑登记资料、病程、查体及生命体征。确认后勾选问诊项目，单独预览、复制或打印病历，再按语言、神态和心情生成患者提示词。'],
  ['3.9.1','2026-12-30','细化患者回答与分步引导',

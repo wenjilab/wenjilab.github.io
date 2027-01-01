@@ -149,10 +149,10 @@ def request_json(data):
         raise ValueError('需要 JSON 对象。')
     return obj
 
-def cookie_value(headers):
+def cookie_value(headers,name=COOKIE):
     jar=http.cookies.SimpleCookie()
     jar.load(headers.get('Cookie',''))
-    value=jar[COOKIE].value if COOKIE in jar else ''
+    value=jar[name].value if name in jar else ''
     return value if re.fullmatch(r'[a-f0-9]{64}',value) else ''
 
 def version(v):
@@ -186,6 +186,8 @@ def admin(path,h,raw):
             check(len(raw)<=1024,413)
         if path.startswith('members/'):
             check(len(raw)<=2048,413)
+        if path.startswith('ai/interview/'):
+            check(len(raw)<=256*1024,413,'问诊数据过大，请分开提交。')
         data={} if path=='excel-in' else request_json(raw)
         if h.get('X-Wenji-Batch') is not None:
             check(path in ('ai/status','ai/run','ai/result'),403)
@@ -193,6 +195,11 @@ def admin(path,h,raw):
             return batch_request(db,h.get('X-Wenji-Batch'),path[3:],data),None
         entry=db.execute('SELECT state,uid FROM sessions WHERE id=?',(sid,)).fetchone()
         state,uid=entry if entry else ('','')
+        if path.startswith('ai/interview/'):
+            # This restricted facade never grants access to management,
+            # model configuration, chart matching or other sessions' jobs.
+            from admin_ai import interview
+            return interview(db,h,state,uid,sid,path[len('ai/interview/'):],data)
         # Member sessions share a cookie slot, never a role or credential
         # table with the two fixed administrators. Password and GitHub admin
         # authentication use their original controls and audit log.
@@ -339,6 +346,8 @@ class Handler(BaseHTTPRequestHandler):
                     check(n<=1024,413)
                 if self.path.startswith(API+'members/'):
                     check(n<=2048,413)
+                if self.path.startswith(API+'ai/interview/'):
+                    check(n<=256*1024,413,'问诊数据过大，请分开提交。')
                 result,cookie=admin(self.path[len(API):],self.headers,self.rfile.read(n))
             self.reply(200,result,cookie)
         except Reject as e:self.reply(e.code,{'error':e.message})

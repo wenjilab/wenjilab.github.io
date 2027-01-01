@@ -2,13 +2,57 @@
 function checkOralEvidence(c,m,turns){
  const out={...m,q:[...m.q],a:[...m.a]};
  const key=c.id;
- if(c.source!=='patient'||!['texture','color','sput','freq','drug'].includes(key)||m.subject!=='self'||
+ if(!['patient','family'].includes(c.source)||m.subject!=='self'||
     !['ok','partial'].includes(m.state)||!m.quote.trim()||!m.a.length)return out;
- const proof=turns.filter(t=>m.a.includes(t.id)&&t.role==='患者'&&t.a.includes(m.quote));
- if(!proof.length)return out;
+ const role=c.source==='patient'?'患者':'家属';
+ const cited=turns.filter(t=>m.a.includes(t.id)&&t.role===role);
+ const proof=cited.filter(t=>t.a.includes(m.quote));
+ if(!proof.length)return out; // 缺失引文及来源错误由上游验证器处理。
  function note(audit){
   return Object.assign(out,{rawAsk:m.ask,rawQ:[...m.q],rawState:m.state,rawValue:m.value,audit})
  }
+ function hold(reason){out.state='conflict';out.value='';return note(reason)}
+ // 即便摘录字面一致，也不能把“没开过刀”截成“开过刀”。
+ // 同一字符串可能出现两次，只在所有匹配处均截去否定词时拦截。
+ const quote=m.quote.trim();
+ function everyOccurrence(test){
+  return proof.every(t=>{
+   for(let at=t.a.indexOf(quote);at>=0;at=t.a.indexOf(quote,at+1)){
+    if(!test(t.a,at))return false
+   }
+   return true
+  })
+ }
+ if(everyOccurrence((text,at)=>/(?:没有|从未|不曾|并无|不会|不能|不再|否认|没|无|未|不)\s*$/.test(text.slice(Math.max(0,at-8),at))))
+  return hold('引文截去了紧邻的否定词，不能据此记录为肯定回答。');
+ // 带标记的引导通常已在导入时删除。防止未带标记的示范问句进入单轮或多轮病历。
+ if(cited.some(t=>/[【\[]练习提示[】\]：:]|(?:可以|试着|试试)这样问\s*[:：]\s*[“‘"「]?.{1,150}[?？]/.test(t.a)))
+  return hold('回答中含练习示范问句，请核对患者实际陈述。');
+ // 同一份问诊可以同时包含当前嗓音和对术后的担心，二者必须分别取证。
+ if(/(?:术前|当前|目前).{0,5}(?:声音|嗓音|发声|声嘶)/.test(c.name)&&
+    everyOccurrence((text,at)=>{
+     const prefix=text.slice(0,at).split(/[。！？；!?;]/).pop();
+     const scope=prefix+quote;
+     const worry=/担心|害怕|最怕|就怕|生怕|怕.{0,6}(?:手术|开刀|术后)|万一|会不会/;
+     const future=/术后|术以后|术之后|开完刀|开刀后|以后|将来/;
+     const actual=(prefix.split(/[，,]/).pop()+quote).split(/[，,。！？；!?;]/).some(part=>
+      !worry.test(part)&&!future.test(part)&&/现在|目前|眼下|术前|这几天|最近|一直|跟平时|和平时|没变哑|没有变哑/.test(part));
+     return worry.test(scope)&&future.test(scope)&&!actual
+    }))return hold('引用的是对术后变化的担心，不能作为术前声音基线。');
+ // A broad invitation to tell the story is not a question about the
+ // location of a lump. Keep the evidence and fix only the attribution.
+ if(/肿块位置|肿物位置|包块位置|肿块的侧别和位置/.test(c.name)&&
+    ['direct','follow'].includes(m.ask)&&m.q.length){
+  const broad=/怎么.*(?:住进|住院|来医院|来了|入院|来看|就诊)|为什么.*(?:住院|来看|就诊|入院)|(?:住院|就诊|入院).{0,5}(?:原因|怎么回事)|哪里不舒服|哪儿不舒服|什么情况.*住院|主要.*不舒服/;
+  const location=/位置|部位|一边|哪边|左|右|偏|领口|衣领|具体在|指一下|正中|脖子|颈部|包块|肿块|疙瘩/;
+  const qs=m.q.map(id=>turns.find(t=>t.id===id)?.q||'');
+  if(qs.every(q=>broad.test(q)&&!location.test(q))&&m.a.some(n=>m.q.includes(n))&&
+    !turns.some(t=>location.test(t.q)&&/位置|部位|哪一?边|左|右|偏|领口|衣领|指一下|正中|哪[里儿]|在哪/.test(t.q))){
+   out.ask='volunteer';out.q=[];out.adjustAttribution=true;
+   return note('所引问句只涉及就诊原因，位置由回答者主动提及。')
+  }
+ }
+ if(c.source!=='patient'||!['texture','color','sput','freq','drug'].includes(key))return out;
  if(key==='drug'){
   // 只放行原考点已明确覆盖的实用类别。保留原值，不从另一轮补药名。
   if(c.name!=='吸入药及装置'||c.minimum!=='药物或装置、实际使用频次分别记录；取决于病例允许的资料来源。')return out;

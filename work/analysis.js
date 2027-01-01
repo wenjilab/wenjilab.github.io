@@ -144,7 +144,8 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
       context=matches.map(t=>t.id);
       if(absent) {status='skip';reason='病例事实尚未设定，需教师核对。'}
       else if(!complete&&!matches.length){status='skip';reason='问诊片段中未定位到本项，暂不评价。';}
-      else reason=matches.length?'已按清单编号定位，需教师核对回答是否达到要求。':'未按清单编号定位，请教师核对问答原文。';
+      else reason=matches.length?'已按清单编号定位，需教师核对回答是否达到要求。':
+        code==='B01.01'&&clinical?'未定位到明确的就诊原因，请核对开场问答。':'此项暂无匹配的本机判读规则，请用主站模型判读或由教师核实。';
     }else if(['off','cannot','inaudible','refused','outside'].includes(label)){
       status='skip';
       reason=({off:'本次未触发该项追问条件。',cannot:'现有记录不足以判断是否漏问。',inaudible:'录音或转写缺失，暂不评价。',refused:'患者拒答，暂不评价。'})[label]||'未纳入当前判定范围。';
@@ -191,14 +192,14 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
     const na=['document','skip'].includes(status);
     const candidate=sortIds([...(f?.asked||[]),...(f?.verified||[]),...matches.map(t=>t.id)]);
     const oral=clinical?.byId.get(id);
-    const askedTurns=na?[]:sortIds(candidate.concat(oral?.askedTurns||[],oral?.spoken?oral.evidence:[],oral?.information==='unknown'?oral.evidence:[]));
+    const askedTurns=na||oral?.volunteered?[]:sortIds(candidate.concat(oral?.askedTurns||[],oral?.spoken?oral.evidence:[],oral?.information==='unknown'?oral.evidence:[]));
     const uncertain=information==='unknown'||label==='unknown'||status==='partial'&&!value&&evidence.some(n=>unknownFor(c,byTurn.get(n)));
     if(!information)information=status==='miss'?'absent':status==='partial'&&uncertain?'unknown':
       status==='review'&&!reviewed&&complete&&!badTranscript&&!askedTurns.length&&!evidence.length&&
        (label==='candidate'||oral?.reason?.startsWith('未识别到来源相符'))?'absent':status;
     const ask=na?'na':status==='miss'?'none':askedTurns.length?
       (askedTurns.length>1||f?.verified?.length||evidence.some(i=>i<askedTurns[0])?'follow':'direct'):
-      label==='vol'&&status==='ok'?'volunteer':information==='absent'?'none':'uncertain';
+      (label==='vol'||oral?.volunteered)&&status==='ok'?'volunteer':information==='absent'?'none':'uncertain';
     return {id,code,name,group,status,reason,value,evidence,context,hint,source,minimum,mode,row,reviewed,spoken,
       ask,askedTurns,information,...(parts?{parts}:{})};
   });
@@ -210,13 +211,23 @@ function analyze(plan,session={},custom=Studio.definition(plan)?.config?.custom)
   // supplementary-record path just because it has no matching rules.
   const manualOnly=primary||(!copd&&!d&&!!(template?.profile||template?.config));
   assessmentSources.set(out,{registration:givenFields(plan),copd,result,blocked,clinical,manualOnly,complete:complete&&!badTranscript});
-  if(session.hybrid)WenjiAI.merge(out,session,plan,custom);
+  if(session.hybrid){
+    WenjiAI.merge(out,session,plan,custom);
+    // An invalidated packet is not a successful model run. Recompute only
+    // from the current text; do not leave neutral placeholders as results.
+    if(!out.hybrid){
+      const local=analyze(plan,{...session,hybrid:null},custom);
+      local.warnings=uniq([...out.warnings,'当前展示本机依据问答原文重新判读的结果。',...local.warnings]);
+      return local
+    }
+  }
   // A registration field has no interview credit by default. A separate
   // verification explicitly supported by dialogue is still reviewable.
   const given=assessmentSources.get(out).registration;
   for(const r of rows)if(given[r.code]&&given[r.code]!=='不适用'&&!r.reviewed&&!r.evidence.length){
     Object.assign(r,{status:'document',information:'document',reason:'登记资料直接提供，无须为此补问，不计入问诊分母。',value:'',ask:'na',context:[]})
   }
+  if(session.external===true)assessmentSources.get(out).registration={};
   // Only rows that the actual report generator can substantiate count as
   // printable. Unscored supplements are never counted as oral achievements.
   const recorded=new Set(assessmentRows(out).filter(r=>!r.supplement).map(r=>r.id));

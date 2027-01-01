@@ -111,16 +111,41 @@ function authorChecks(){
  if(!msg.length)return '<p class="doc-caption">复制到 AISP 平台配置患者，问诊结束后导入对话文本。</p>';
  return '<div class="check-warn"><div>'+esc(msg.join(''))+'</div><div class="row wrap">'+missing.slice(0,6).map(c=>btn('edit',rowName(c),'pen','link',c.id)).join('')+btn('nav','核对清单','clipboard','link','form')+'</div></div>'
 }
+// Choose the rubric before importing, never infer a diagnosis from the transcript.
+function assessmentPicker(){
+ const entries=[...S.templates.values()].sort((a,b)=>(a.dept+a.dx).localeCompare(b.dept+b.dx,'zh-CN'));
+ const saved=[...spaces].filter(([id,w])=>id!==activeId&&!w.demo);
+ return '<label>本次评价清单<select class="wide" id="evalRubric">'+
+   '<option value="">当前方案 · '+esc(stageLabel())+'（'+WenjiAI.interviewRubric(p(),wk().custom).length+' 个口述考点）</option>'+
+   (saved.length?'<optgroup label="本机其他方案">'+saved.map(([id,w])=>'<option value="saved:'+esc(id)+'">'+esc(w.p.title+' · '+profileName(w.p))+'</option>').join('')+'</optgroup>':'')+
+   '<optgroup label="从病例库新建评价方案">'+entries.map(d=>'<option value="new:'+esc(d.id)+'">'+esc(d.dept+' · '+d.dx)+'</option>').join('')+'</optgroup></select></label>'+
+   '<p class="sub">请核对病例。选择病例库模板会新建独立方案，使用该病例的预设清单，不把随机登记资料写入问诊结果。</p>'
+}
+function prepareAssessment(){
+ const choice=$('evalRubric')?.value||'',prior=activeId;
+ if(!choice)return ()=>{};
+ const isNew=choice.startsWith('new:');
+ const id=isNew?'case-'+newKey():choice.slice(6);
+ if(isNew){
+  const d=S.templates.get(choice.slice(4));if(!d)throw Error('病例库有更新，请重新选择。');
+  const w=startPlan(d);
+  if(!d.config&&d.kind==='custom'&&w.p.entries['B01.01'])S.setExam(w.p,'B01.01',true);
+  w.evaluationOnly=true;spaces.set(id,w)
+ }
+ if(!spaces.has(id)||spaces.get(id).demo)throw Error('方案已不可用，请重新选择。');
+ activeId=id;
+ return ()=>{activeId=prior;if(isNew)spaces.delete(id)}
+}
 function uploadPanel(){
  return `<section class="importpanel workspace-intake">
  <div class="intake-main panel"><h2>导入问诊对话</h2>
  <p class="sub">导入 AISP 导出的文本，或直接粘贴逐轮问答。每行请标明说话人。</p>
  <label id="dropzone" tabindex="0" for="textFile"><span>${lessonArt(true,0)}</span><b>选择或拖入 TXT 文件</b><small>支持批量导入 · UTF-8 编码 · 每个文件一份问诊</small></label>
  <div class="row wrap">${btn('paste','粘贴问诊文本','speech','primary')}${btn('load','打开方案 JSON','folder')}</div>
- <div class="intake-privacy">${icon('shield')}<span>仅导入脱敏模拟资料。导入后先在本机预览，主站管理员确认后使用模型判读。共用电脑请在使用后清除。</span></div></div>
+ <div class="intake-privacy">${icon('shield')}<span>仅导入脱敏模拟资料。${WenjiAI.main()?'先在本机预览，确认后再发送给 DeepSeek。访客每个公网 IP 共用 1 元体验额度，登录后不设个人费用上限。':'当前仅本机判读。使用 DeepSeek 请在主站 wenjilab.com 导入。'}</span></div></div>
  <div class="intake-side panel"><div class="between wrap"><h3>本次评价</h3>${btn('plans','切换方案','swap','link')}</div>
  <h2>${esc(stageLabel())}</h2><p class="sub">${esc(displayChief(p())||p().department||'自建方案')}</p>
- <div class="minirow">${chip('ok',S.metrics(p()).assessed+' 个已选考点')}${btn('nav','查看清单','clipboard','link','form')}</div>
+ <div class="minirow">${chip('ok',WenjiAI.interviewRubric(p(),wk().custom).length+' 个口述考点')}${btn('nav','查看清单','clipboard','link','form')}</div>
  <p class="sub">${reviewHint(p())}</p>
  <div class="sample-action"><span>${icon('lecture')}课堂示例</span><p>使用独立的模拟记录，演示如何从图表回查问答证据。</p>${btn('demo','查看慢阻肺示例','chart','soft')}</div></div></section>`
 }
@@ -144,24 +169,25 @@ async function stageFiles(input){
     if(!/\.(txt|md)$/i.test(f.name)&&f.type!=='text/plain')throw Error('请选择 UTF-8 编码的 TXT 文本');
     const raw=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
     const parsed=readInterview(raw),title=f.name.replace(/\.[^.]+$/,'').slice(0,64);
-    if(wk().sessions.some(r=>r.raw.trim()===raw.trim()&&r.title===title)||group.some(r=>r.raw.trim()===raw.trim()&&r.title===title))throw Error('同名同内容记录已存在');
+    if(wk().sessions.some(r=>r.raw.trim()===raw.trim()&&r.title===title))errs.push(title+' · 当前方案存在同名同内容记录，请选其他方案或取消。');
+    if(group.some(r=>r.raw.trim()===raw.trim()&&r.title===title))throw Error('同名同内容记录已存在');
     group.push({title,raw,n:parsed.turns.length,ambiguous:parsed.ambiguous||title.endsWith('_片段')})
   }catch(error){errs.push(f.name+' · '+error.message)}
  }
  if(wid!==activeId||stamp!==fileSeq)return;
  pendingFiles=group;
- modal('核对导入记录','<p>尚未写入方案。只勾选已经核实完整的问诊。其余按片段处理，不能据此认定漏问。</p>'+
+ modal('核对导入记录',assessmentPicker()+'<p>尚未写入方案。只勾选已经核实完整的问诊。其余按片段处理，不能据此认定漏问。</p>'+
  (group.filter(r=>!r.ambiguous).length>1?'<label class="check"><input type="checkbox" id="allFull">所有可勾选记录都已核实为完整问诊</label>':'')+
  group.map((r,i)=>'<label class="check filecheck"><input type="checkbox" id="full_'+i+'" '+(r.ambiguous?'disabled':'')+'><span>'+esc(r.title)+'<small>'+r.n+' 轮 · '+(r.ambiguous?'有缺失或标为片段':'勾选为完整问诊')+'</small></span></label>').join('')+
  errs.map(s=>'<p role="alert">'+esc(s)+'</p>').join(''),btn('cancelFiles','取消')+(group.length?btn('acceptFiles','导入 '+group.length+' 份记录','upload','primary'):''))
 }
 function acceptFiles(){
- const saved=wk().sessions.length,old=wk().sid;
+ const revert=prepareAssessment(),saved=wk().sessions.length,old=wk().sid;
  try{
   for(let [i,r] of pendingFiles.entries())newRecord(r.title,r.raw,!r.ambiguous&&$('full_'+i).checked);
   rememberRatings(activeId,wk().sessions.slice(saved));
   const n=pendingFiles.length;pendingFiles=[];goto(n===1?'results':'data');inform('已导入 '+n+' 份问诊。');visitStats.summarize(wk().sessions.slice(saved));if(n===1)WenjiAI.offer()
- }catch(e){wk().sessions.length=saved;wk().sid=old;modal('请核对文件','<p>'+esc(e.message)+'</p>',btn('close','关闭'))}
+ }catch(e){wk().sessions.length=saved;wk().sid=old;revert();modal('请核对文件','<p>'+esc(e.message)+'</p>',btn('close','关闭'))}
 }
 async function copyLocal(text,id){
  try{await navigator.clipboard.writeText(text);inform('已复制')}

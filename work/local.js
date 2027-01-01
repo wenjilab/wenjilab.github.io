@@ -208,6 +208,21 @@ const localArchive=(()=>{
    },{draft,checkpoint})
   }catch(e){fail(e)}
  }
+ // An async model response can land after switching to a different plan.
+ // Save only the originating, still-open plan and preserve the current view.
+ function captureResult(w){
+  if(w===wk())return capture();
+  if(status==='loading'||status==='error'||deleting||w.demo)return;
+  const id=[...spaces].find(([,v])=>v===w)?.[0];
+  if(!id||!records.has(id))return;
+  try{
+   const stamp=stateStamp(w);
+   if(stamp===records.get(id).stamp)return;
+   const at=Date.now(),results=scores(w),plan=copyObj(fullPlan(w));
+   records.set(id,{at,stamp,results,infoConfirmed:!!w.infoConfirmed});
+   write([{key:'plan:'+id,id,at,plan,results}],[],null,null)
+  }catch(e){fail(e)}
+ }
  function restore(items){
   const restored=new Map(),meta=new Map();
   const data=items.find(i=>i.key==='extras')?.value||{stars:[],templates:[]};
@@ -381,7 +396,7 @@ const localArchive=(()=>{
   if(status==='error')return anyUnsaved();
   return pending>0||[...spaces.values()].some(w=>w.demo&&stateStamp(w)!==savedStates.get(w))
  }
- return {start,capture,indicator,manage,resume,remove,message,needsWarning,recover,
+ return {start,capture,captureResult,indicator,manage,resume,remove,message,needsWarning,recover,
   canResume:id=>!deleting&&status!=='error'&&confirmed.has(id),openDraft,
   list:ordered,savedAt:id=>confirmed.get(id)||0,hasDraft:id=>drafts.has(id),finishEditor,resumeDraft,removeSelected}
 })();

@@ -13,6 +13,9 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
    const u=new URL(r.request().url()),p=u.pathname;
    if([origin,mirror].includes(u.origin)&&r.request().isNavigationRequest())return r.fulfill({contentType:'text/html;charset=utf-8',body:src});
    if(u.origin===origin&&/^\/_wenji\/admin\/(?:members\/)?status$/.test(p))return r.fulfill({json:{active:false}});
+   if(u.origin===origin&&p==='/_wenji/admin/ai/interview/status'){
+    assert.deepEqual(r.request().postDataJSON(),{});return r.fulfill({json:{configured:false,enabled:false}})
+   }
    if(u.origin===origin&&p==='/_wenji/admin/metrics/ingest'){
     const data=r.request().postDataJSON();
     if(r.request().headers()['x-wenji']!=='admin-v1'||r.request().headers().referer)errors.push('header');
