@@ -78,6 +78,36 @@ function recordPrefix(r){
  const short=r.spoken&&!Object.hasOwn(profileFields,r.code)&&r.value.replace(/[。！.，,、\s]/g,'').length<=6;
  return (r.source==='family'?'家属述　':'')+(r.status==='partial'?'〔待补问〕':'')+(short?r.name+'　':'')
 }
+// Labels identify what a short answer refers to. Never add a number, a
+// clinical assertion, or a suggested answer from the interviewer's question.
+function recordText(r,out){
+ if(!r.ai||r.reviewed||!r.spoken||!out||Object.hasOwn(profileFields,r.code))return r.value;
+ const parts=r.parts||((r.evidence||[]).length===1?[{turn:r.evidence[0],text:r.value}]:[]);
+ if(!parts.length)return r.value;
+ const context=[
+  [/术前|手术[之以]?前|开刀前/,'术前'],[/术后|手术[之以]?后|开刀后/,'术后'],
+  [/这周|本周/,'本周'],[/上周|上星期/,'上周'],[/以前|平常|平时|原来/,'平时'],
+  [/坐起|坐着|坐位/,'坐位'],[/平躺|躺下|躺回|躺着|平卧/,'卧位'],
+  [/静息|不动的时候/,'静息'],[/平路|平地/,'平地行走'],[/下楼/,'下楼'],[/上楼/,'上楼'],
+  [/夜里|夜间|晚上/,'夜间'],[/白天/,'白天'],[/吃饭时|进食时/,'进食时']
+ ];
+ return parts.map(({turn,text})=>{
+  const t=out.turns.find(t=>t.id===turn);
+  if(!t||!r.askedTurns?.includes(turn)||!t.a.includes(text))return text;
+  // Keep the prompt visibly separate from the answer when a bare reply
+  // would otherwise lose its subject. Never convert a question into a fact.
+  if(t.q&&t.q.length<=70&&((r.id==='B01.01'&&text.length<=26)||
+     (text.length<=12&&/^(?:没|有|对|是|不|嗯|能|会|无|偶尔|还行|都|就|好|才|要|得|从来)/.test(text))))
+   return '〔问：'+t.q+'〕答：'+text;
+  if(text.length>22||
+     !/[0-9零一二两三四五六七八九十百半几]/.test(text)||
+     !/公斤|千克|斤|分(?!钟)|趟|次|分钟|回|小时|毫升|碗|片|步|米|层/.test(text)||
+     /假如|要是|如果|万一|不是|不能|还没|不敢|可能|担心/.test(t.q)||
+     context.some(([re])=>re.test(text)))return text;
+  const labels=context.filter(([re])=>re.test(t.q));
+  return labels.length===1?'〔问及'+labels[0][1]+'〕'+text:text
+ }).join('　')
+}
 function paperEntries(out,selected){
  const fields=new Map(),sources=new Set(),identity=new Map(),marks=new Set();
  const add=(row,value)=>{
@@ -91,7 +121,7 @@ function paperEntries(out,selected){
   sources.add(role);
   const prefix={duration:'本次病程',tech:'吸入装置使用情况　',night:'居家',hours:'居家氧疗　',miss:'吸入药',freq:'日常吸入药　'};
   const key=alias[r.id]||r.id;
-  const text=recordPrefix(r)+(r.reviewed?'':prefix[key]||'')+v;
+  const text=recordPrefix(r)+(r.reviewed?'':prefix[key]||'')+recordText(r,out);
   if(r.row===2&&(role==='患者'||r.spoken)&&['name','age','sex','A01.04','A01.05'].includes(key)&&v.length<=36&&!r.reviewed){
    identity.set(key,v)
   }else if(r.row===4&&['A03.01','A03.03','spouse','A03.04'].includes(key)&&!r.reviewed){

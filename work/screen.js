@@ -76,6 +76,23 @@ function resultsPage(){
  if(analysisTab==='paper')return html+paperView(out);
  if(analysisTab==='draft')return html+evidencedDraft(out);
  if(analysisTab==='compare')return html+comparison();
+ if(analysisTab==='charts'&&!out.hybrid&&out.turns.length&&!wk().demo){
+  const oral=eligible(out.rows),plan=p(),items=WenjiAI.interviewRubric(plan,wk().custom);
+  const manual=out.rows.some(r=>r.reviewed);
+  if(!manual&&items.length&&oral.every(r=>r.status==='review')){
+   // No automatic decisions yet: show the parsed conversation rather than
+   // implying the missing classifier has judged the learner's performance.
+   const online=WenjiAI.main();
+   const info=online?'确认脱敏后可使用 DeepSeek 逐项判读，也可以按清单人工复核。':
+     '此处仅提供本机预览。可按清单人工复核，或前往问迹主站重新导入脱敏对话。';
+   const warnings=out.warnings.filter(v=>v!==reviewHint(plan));
+   return html+WenjiAI.banner(s,out)+(warnings.length?note(esc(warnings.join(' '))):'')+
+    '<div class="chartgrid"><section class="panel" style="grid-column:1/-1"><div class="toolbar between wrap"><h2>已识别 '+out.turns.length+' 轮问答 · '+items.length+' 项待判读</h2>'+
+    btn('phase','人工复核','lineList','soft','detail')+'</div><p>本机尚未得出可用结论，暂不计算充分率。'+info+'</p>'+
+    '<div class="between wrap"><h3>问答预览</h3>'+btn('transcript','查看完整问答','speech','link')+'</div>'+
+    out.turns.slice(0,3).map(t=>quote(t)).join('')+'</section></div>'
+  }
+ }
  if(out.warnings.length)html+=note(esc(out.warnings.join(' ')));
  if(analysisTab==='review')return html+contrast(out);
  if(analysisTab==='charts')html+=WenjiAI.banner(s,out)+stats(out)+outcomeSplit(out)+charts(out);
@@ -90,7 +107,7 @@ function evidencedDraft(out){
   if(!fields.has(r.row))fields.set(r.row,[]);
   fields.get(r.row).push(r);
  }
- const item=source=>'<span class="draft-line"><button class="draft-focus" '+(source.supplement?act('turn',source.evidence[0]):act('detail',source.id))+'>'+esc(source.name)+'</button><span>'+esc(recordPrefix(source)+source.value)+'</span><span class="turn-refs">'+source.evidence.map(n=>'<button class="draft-cite" aria-label="查看第 '+n+' 轮问答" '+act('turn',n)+'>第 '+n+' 轮</button>').join('')+'</span></span>';
+ const item=source=>'<span class="draft-line"><button class="draft-focus" '+(source.supplement?act('turn',source.evidence[0]):act('detail',source.id))+'>'+esc(source.name)+'</button><span>'+esc(recordPrefix(source)+recordText(source,out))+'</span><span class="turn-refs">'+source.evidence.map(n=>'<button class="draft-cite" aria-label="查看第 '+n+' 轮问答" '+act('turn',n)+'>第 '+n+' 轮</button>').join('')+'</span></span>';
  let section='',body='';
  for(const f of CATALOG.forms){
   if(!fields.has(f.id))continue;
@@ -172,7 +189,7 @@ function draft(){
  for(let sec of uniq(CATALOG.forms.map(x=>x.section))){
  const fields=CATALOG.forms.filter(x=>x.section===sec&&list.some(r=>r.row===x.id));if(!fields.length)continue;
  lines.push(sec);
- for(const f of fields)lines.push(f.title,...list.filter(r=>r.row===f.id).map(r=>'  '+r.name+'　'+recordPrefix(r)+r.value+'〔第 '+r.evidence.join('、')+' 轮〕'));
+ for(const f of fields)lines.push(f.title,...list.filter(r=>r.row===f.id).map(r=>'  '+r.name+'　'+recordPrefix(r)+recordText(r,current)+'〔第 '+r.evidence.join('、')+' 轮〕'));
  lines.push('');
  }
  if(!list.length)lines.push('当前没有可写入的问诊资料。');

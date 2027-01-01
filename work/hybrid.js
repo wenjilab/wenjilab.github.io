@@ -40,9 +40,19 @@ const WenjiAI=(()=>{
   ['固体及液体吞咽情况','固体吞咽与饮水呛咳均需核实。仅取得其中一项为部分，询问禁食禁饮不算吞咽评估。'],
   ['平卧及活动时呼吸','平卧与活动时的呼吸分别核对。仅取得其中一项为部分。']
  ]);
- function interviewRubric(plan,custom){
+ function previousRubric(plan,custom){
   const given=new Set(S.active(plan).filter(c=>isGiven(plan,c)).map(c=>c.id));
   return rubric(plan,custom).filter(c=>!given.has(c.id)).map(c=>({...c,minimum:c.minimum||requirements.get(c.name)||''}))
+ }
+ function interviewRubric(plan,custom){
+  const previous=previousRubric(plan,custom);
+  if(plan.importedChart)return previous;
+  const definition=S.definition(plan);
+  return previous.map(c=>{
+   if(c.id==='B01.01'&&c.name==='本次主诉'&&c.minimum===requirements.get(c.name))
+    return {...c,minimum:'综合全部问答找本次主要症状及对应时长，不要求专问来意。a 必须同时列出描述症状本身、部位与病程的必要回答轮次，不能只列数字、就医或受伤经过。quote 优先摘含具体症状的连续原话。只有症状无时长判部分。多症状先看新近就诊原因，不能用既往史、手术或确诊时间代替。'};
+   return c.minimum?c:{...c,minimum:oralCriteria(definition,c)}
+  })
  }
  function onlyTurns(turns){return turns.map(({id,q,a,role})=>({id,q,a,role}))}
  function checkFields(items,turns){
@@ -180,7 +190,13 @@ const WenjiAI=(()=>{
   return row
  }
  function merge(out,session,plan,custom){
-  const h=session.hybrid,items=h.scope==='interview'?interviewRubric(plan,custom):rubric(plan,custom);
+  const h=session.hybrid;
+  let items=h.scope==='interview'?interviewRubric(plan,custom):rubric(plan,custom);
+  // A saved 3.9.3 decision is valid only for its original transcript and checklist.
+  // Never relabel a prior result as having been assessed with new requirements.
+  const legacy=h.scope==='interview'&&h.bind!==bind(plan,session,items)&&
+   h.bind===bind(plan,session,previousRubric(plan,custom));
+  if(legacy)items=previousRubric(plan,custom);
   if(h.schema!=='wenji-ai/1'||h.bind!==bind(plan,session,items)){
    out.warnings.push('问答、清单或判读版本已变更。原模型结果已停用，请重新判读。');return
   }
@@ -211,7 +227,7 @@ const WenjiAI=(()=>{
    delete r.parts;Object.assign(r,vote);
    if(r.status==='review'&&!isGiven(plan,S.state(plan,r.id)))pending++
   }
-  out.hybrid={first,second,pending,at:h.at,fallback:h.fallback===true};
+  out.hybrid={first,second,pending,legacy,at:h.at,fallback:h.fallback===true};
  }
  function detail(r){
   if(!r.ai)return '';
@@ -233,6 +249,7 @@ const WenjiAI=(()=>{
   const title=pending?'模型正在判读，当前结果尚未更新':h?'模型主判 · '+name:(s.hybrid?'原模型结果已停用 · 本机预览':'本机预览 · 未使用模型');
   let text=h?('本次估算 ¥'+(h.first.cost+(h.second?.cost||0)).toFixed(5)+' · 输入 '+(h.first.input+(h.second?.input||0))+' / 输出 '+(h.first.output+(h.second?.output||0))+' Token · 需复核 '+h.pending+' 项'+(h.fallback?' · 二次复核未完成':'')):
    active?'确认后将用 DeepSeek 对照当前清单判读，原话可逐项核对。':'仅在问迹主站提供模型判读，当前使用本机规则。';
+  if(h?.legacy)text+=' · 按原清单保留，重新判读可使用细化标准。';
   if(unchecked)text=h?'所有证据均需复核，请先核对清单、发言人和引文，不按零分处理。 '+text:'本机未能核实这些考点。请核对病例和发言人。'+text;
   if(pending)text='请保留此页，完成后自动更新图表。';
   const failed=failures.get(s);
