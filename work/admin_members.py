@@ -5,6 +5,8 @@ recovery credential. Matching the supplied phone alone is never sufficient.
 No raw phone numbers, passwords, cookies or verification codes are retained.
 Back up member.key separately with the DB, under the service account.
 """
+from contextlib import closing
+import time
 import hashlib
 import hmac
 import http.cookies
@@ -21,6 +23,7 @@ from admin_service import Reject, check
 
 
 FIRST = 10200
+TEACHING_ID = int(metrics.TEACHING_MEMBER)
 DEVICE = '__Host-wenjidevice'
 DEVICE_TTL = 90 * 86400
 NUM = re.compile(r'[1-9][0-9]{4,17}')
@@ -30,8 +33,8 @@ TEMP_ERROR = '账号服务暂时不可用，请稍后再试。'
 LIMIT_ERROR = '操作过于频繁，请稍后再试。'
 # The nullable alias preserves accounts created without a name before 3.8.1.
 SCHEMA = (
-    """CREATE TABLE IF NOT EXISTS members(
-         uid INTEGER PRIMARY KEY AUTOINCREMENT CHECK(uid>=10200),
+    f"""CREATE TABLE IF NOT EXISTS members(
+         uid INTEGER PRIMARY KEY AUTOINCREMENT CHECK(uid={TEACHING_ID} OR uid>={FIRST}),
          name TEXT NOT NULL, alias TEXT UNIQUE, phone_key TEXT NOT NULL,
          salt BLOB NOT NULL,
          verifier BLOB NOT NULL, created_at INTEGER NOT NULL)""",
@@ -142,7 +145,7 @@ def lookup(db, label):
 
 
 def profile(db, now, uid, state):
-    if state == 'member' and NUM.fullmatch(uid) and int(uid) >= FIRST:
+    if state == 'member' and metrics.member(uid):
         row = db.execute('SELECT name FROM members WHERE uid=?', (uid,)).fetchone()
         if not row:
             return {'active': False}
@@ -224,10 +227,10 @@ def dispatch(db, h, now, begin, path, data, uid, state):
         # The enclosing service transaction acquires a write lock before
         # lookup. SQLite AUTOINCREMENT never recycles released identifiers.
         assigned = db.execute('''INSERT INTO members(uid,name,alias,phone_key,salt,verifier,created_at)
-                            VALUES(CASE WHEN NOT EXISTS(
-                                 SELECT 1 FROM sqlite_sequence WHERE name='members') THEN 10200 END,
+                            VALUES(CASE WHEN COALESCE((
+                                 SELECT seq FROM sqlite_sequence WHERE name='members'),0) < ? THEN ? END,
                                  ?,?,?,?,?,?)''',
-                         (name,name.casefold(),mobile_digest,salt,verifier,now)).lastrowid
+                         (FIRST,FIRST,name,name.casefold(),mobile_digest,salt,verifier,now)).lastrowid
         return success(assigned)
 
     # A number is only a matching value, never proof of possession. Restrict
@@ -264,3 +267,48 @@ def dispatch(db, h, now, begin, path, data, uid, state):
     db.execute('DELETE FROM member_rate WHERE k IN (?,?)',
                (marker, hashlib.sha256(('login:'+account).encode()).hexdigest()))
     return {'reset': True}, None
+
+
+def provision_teaching_member(name, salt, verifier):
+    """Operator-only, one-time installation. Never exposed as a web route.
+
+    Preserve the existing account rows, their device bindings and the high
+    water mark even if the last account had been removed. No phone is bound.
+    """
+    name = new_name(name)
+    check(isinstance(salt, bytes) and len(salt) == 24 and
+          isinstance(verifier, bytes) and len(verifier) == 64, 400)
+    ident = str(TEACHING_ID)
+    check(ident not in app.ACCOUNTS and metrics.member(ident), 409)
+    with closing(app.store()) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        prepare(db)
+        check(not lookup(db, ident) and not lookup(db, name) and
+              not db.execute('SELECT 1 FROM accounts WHERE uid=?', (ident,)).fetchone(),
+              409, 'Reserved number or account name is already in use')
+        # Only convert the exact original schema. Unknown custom indexes,
+        # triggers or constraints must be reviewed rather than discarded.
+        schema = db.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='members'").fetchone()[0]
+        expected = SCHEMA[0].replace('IF NOT EXISTS ', '')
+        old = expected.replace(f'uid={TEACHING_ID} OR ', '')
+        normalize = lambda x: ''.join(x.split()).casefold()
+        if normalize(schema) != normalize(expected):
+            check(normalize(schema) == normalize(old) and not db.execute(
+                "SELECT 1 FROM sqlite_master WHERE tbl_name='members' AND type!='table' AND sql IS NOT NULL"
+            ).fetchone(), 409, 'Unexpected member schema')
+            seq = db.execute("SELECT seq FROM sqlite_sequence WHERE name='members'").fetchone()
+            columns = 'uid,name,alias,phone_key,salt,verifier,created_at'
+            db.execute(expected.replace('members(', 'members_stage('))
+            db.execute(f'INSERT INTO members_stage({columns}) SELECT {columns} FROM members')
+            check(not db.execute(f'SELECT {columns} FROM members EXCEPT SELECT {columns} FROM members_stage LIMIT 1').fetchone(), 500)
+            db.execute('DROP TABLE members')
+            db.execute('ALTER TABLE members_stage RENAME TO members')
+            if seq:
+                db.execute("UPDATE sqlite_sequence SET seq=max(seq,?) WHERE name='members'", seq)
+        key(create=True)
+        # An empty key cannot match the non-empty HMAC generated for recovery.
+        db.execute('INSERT INTO members(uid,name,alias,phone_key,salt,verifier,created_at) VALUES(?,?,?,?,?,?,?)',
+                   (TEACHING_ID, name, name.casefold(), '', salt, verifier, int(time.time())))
+        db.execute('DELETE FROM sessions WHERE uid=?', (ident,))
+        db.execute('DELETE FROM member_devices WHERE uid=?', (TEACHING_ID,))
+        check(db.execute('PRAGMA quick_check').fetchone() == ('ok',), 500)

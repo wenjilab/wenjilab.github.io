@@ -128,8 +128,14 @@ def prune(db, now=None):
     db.execute('DELETE FROM metric_revoked WHERE expires<=?', (now,))
 
 
+# One operations-provisioned student account, outside the public allocation range.
+# Membership still requires a valid session and a real row in members.
+TEACHING_MEMBER = '10009'
+
+
 def member(uid):
-    return isinstance(uid, str) and re.fullmatch('[1-9][0-9]{4,18}', uid) and int(uid) >= 10200
+    return isinstance(uid, str) and (uid == TEACHING_MEMBER or
+            bool(re.fullmatch('[1-9][0-9]{4,18}', uid) and int(uid) >= 10200))
 
 
 def login(db, h, uid, method):
