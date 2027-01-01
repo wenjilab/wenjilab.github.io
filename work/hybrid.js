@@ -219,6 +219,26 @@ const WenjiAI=(()=>{
   }
   return row
  }
+ // A failed citation carries no usable judgement. Ask the same engine to
+ // reconstruct it once from the original turns, without disclosing its first
+ // verdict. Never request a new vote just because an item is partial or missed.
+ function recoveryItems(packet,items,turns){
+  const checked=audited(packet,items,turns);
+  return items.filter(c=>{
+   const m=checked.get(c.id);
+   if(!m)return false;
+   if(m.state==='conflict'){
+    if(!m.a.length&&!m.quote&&/引文|原文校验|未通过来源|模型漏返|模型重复返回|格式不符/.test(m.why))return true;
+    return !!m.audit&&/未问|没有问|未涉及|未核实/.test(m.why)&&/只问|仅问|只涉及|仅涉及/.test(m.why)
+   }
+   if(m.state!=='absent'||m.ask!=='none'||m.a.length||m.q.length)return false;
+   const part=m.why.match(/(?:仅|只)(?:询问|问|核实)(?:了)?([^，,。；;]+)/)?.[1];
+   return !!part&&Array.from(part.slice(1)).some((_,i)=>c.name.includes(part.slice(i,i+2)))
+  }).map(c=>{
+   const hint='【独立复核】按本项要求逐个找原话。亲属代述孩子等受评者的情况，以及患者本人关心家人的诉求，评价对象仍为 self。不要把他人的症状记给本人。只问到部分要素也须返回实际 q、a。当前发病不代表既往史。主动补充用 volunteer 且 q 为空。quote 必须只从一轮回答逐字连续摘录，不能拼接。';
+   return {...c,minimum:c.minimum.length+hint.length<=2000?c.minimum+hint:c.minimum}
+  })
+ }
  function merge(out,session,plan,custom){
   const h=session.hybrid;
   let items=h.scope==='interview'?interviewRubric(plan,custom):rubric(plan,custom);
@@ -232,10 +252,16 @@ const WenjiAI=(()=>{
   if(h.schema!=='wenji-ai/1'||h.bind!==bind(plan,session,items,previous)){
    out.warnings.push('问答、清单或判读版本已变更。原模型结果已停用，请重新判读。');return
   }
-  let first,second;
+  let first,second,recovery=false;
   try{
    first=verified(h.first,h.first.model,items,out.turns,legacy);
    if(h.second){
+    if(h.recovery===true){
+     if(legacy||h.scope!=='interview'||h.second.model!==first.model)throw Error();
+     const allowed=new Set(recoveryItems(first,items,out.turns).map(c=>c.id));
+     if(!h.second.items.length||h.second.items.some(i=>!allowed.has(i.id)))throw Error();
+     recovery=true
+    }
     const ids=h.second.items.map(i=>i.id);
     second=verified(h.second,h.second.model,items.filter(i=>ids.includes(i.id)),out.turns,legacy)
    }
@@ -249,10 +275,19 @@ const WenjiAI=(()=>{
    if(!a||r.status==='document'||r.mode==='closed')continue;
    r.ai={first:a,second:b};
    if(r.reviewed||r.status==='skip')continue;
-   const vote=decision(a,out.turns,complete,criteria.get(r.id),legacy);
+   let vote=decision(a,out.turns,complete,criteria.get(r.id),legacy);
    if(b){
     const check=decision(b,out.turns,complete,criteria.get(r.id),legacy);
-    if(check.status!==vote.status||check.information!==vote.information){
+    if(recovery){
+     if((check.spoken&&check.evidence.length&&['ok','partial'].includes(check.status))||
+       (check.status==='miss'&&complete&&b.state==='absent'&&!b.quote&&!b.audit)){
+      vote={...check,reason:'补核已通过原话和来源校验。'+check.reason};
+      r.ai.recovered=true
+     }else{
+      vote={...vote,status:'review',information:'review',spoken:false,value:'',reason:'补核仍无可靠证据，请教师核对。'};
+      delete vote.parts
+     }
+    }else if(check.status!==vote.status||check.information!==vote.information){
      Object.assign(vote,{status:'review',information:'review',spoken:false,value:'',reason:'两次判读不一致，请教师核对。'});
      delete vote.parts
     }
@@ -260,7 +295,7 @@ const WenjiAI=(()=>{
    delete r.parts;Object.assign(r,vote);
    if(r.status==='review'&&!isGiven(plan,S.state(plan,r.id)))pending++
   }
-  out.hybrid={first,second,pending,legacy,at:h.at,fallback:h.fallback===true};
+  out.hybrid={first,second,recovery,pending,legacy,at:h.at,fallback:h.fallback===true};
  }
  function detail(r){
   if(!r.ai)return '';
@@ -278,7 +313,7 @@ const WenjiAI=(()=>{
   const pending=running===s;
   const many=eligible(out.rows);
   const unchecked=many.length&&many.every(r=>r.status==='review');
-  const name=h?label(h.first.model)+(h.second?' + '+label(h.second.model):''):'';
+  const name=h?label(h.first.model)+(h.recovery?' · 补核 '+h.second.items.length+' 项':h.second?' + '+label(h.second.model):''):'';
   const title=pending?'模型正在判读，当前结果尚未更新':h?'模型主判 · '+name:(s.hybrid?'原模型结果已停用 · 本机预览':'本机预览 · 未使用模型');
   let text=h?('本次估算 ¥'+(h.first.cost+(h.second?.cost||0)).toFixed(5)+' · 输入 '+(h.first.input+(h.second?.input||0))+' / 输出 '+(h.first.output+(h.second?.output||0))+' Token · 需复核 '+h.pending+' 项'+(h.fallback?' · 二次复核未完成':'')):
    active?'确认后将用 DeepSeek 对照当前清单判读，原话可逐项核对。':'仅在问迹主站提供模型判读，当前使用本机规则。';
@@ -330,6 +365,7 @@ const WenjiAI=(()=>{
    '<div class="wj-assessment-head"><b>'+esc(stageLabel())+'</b>　'+turns.length+' 轮问答 · '+items.length+' 个口述考点</div>'+
    '<p>'+esc(s.title)+' · '+(s.complete&&!parsed.ambiguous?'完整问诊':'问诊片段，未提及的项目不认定为漏问')+'</p>'+
    '<p>'+esc(quota)+' 受站点总预算和服务容量限制。</p>'+
+   (management?'':'<p>若个别引文校验失败或判定与理由矛盾，将把这些考点和同一份问答再发给 DeepSeek 补核一次。两次用量合计，访客共用原体验额度。</p>')+
    '<p>确认后，问迹经首尔服务器把以下问答与考点发送至阿里云百炼北京地域，由 '+esc(label(cfg.primary))+' 判读。仅限脱敏模拟资料。提交后关闭窗口不会中止调用。</p>'+
    '<details><summary>核对发送内容及清单</summary><pre class="wj-send">'+esc(JSON.stringify({items,turns},null,2))+'</pre></details>'+
    '<label class="check"><input id="wjAIConsent" type="checkbox">已核实为脱敏模拟资料，同意发送并使用本次额度。</label><p role="status" id="wjAIStatus"></p>',
@@ -346,6 +382,18 @@ const WenjiAI=(()=>{
       inform('问诊或考点已经改变，本次判读未应用。');return
     }
     const data={schema:'wenji-ai/1',scope:management?'admin':'interview',bind:binding,first,at:new Date().toISOString()};
+    if(!management){
+     const held=recoveryItems(first,items,turns).filter(i=>!s.manual?.[i.id]);
+     if(held.length){
+      if(!current()||!go.isConnected)data.fallback=true;
+      else{
+       msg.textContent='正在核对 '+held.length+' 个考点的原话，请稍候…';
+       try{
+        data.second=await run(cfg.primary,held,turns,true);data.recovery=true
+       }catch{data.fallback=true}
+      }
+     }
+    }
     if(management&&cfg.review&&cfg.secondary!==cfg.primary){
      const checked=audited(first,items,turns);
      const held=items.filter(i=>!s.manual?.[i.id]&&decision(checked.get(i.id),turns,s.complete&&!parsed.ambiguous,i).status==='review');
@@ -380,5 +428,5 @@ const WenjiAI=(()=>{
   if(!pilot()||wk().demo||!cur()||running)return;
   dialog().catch(e=>inform('本次保留本机预览。'+errorText(e)))
  }
- return {main,api,offer,interviewRubric,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
+ return {main,api,offer,interviewRubric,recoveryItems,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
 })();
