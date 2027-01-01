@@ -419,6 +419,29 @@ const WenjiAI=(()=>{
   if(checkOralEvidence(c,expanded,turns).state!==b.state)return b;
   return verifyDimensions(c,expanded,turns)
  }
+ // "Nothing since then" answers the timing question. It does not by
+ // itself deny an additional symptom. Remove only the mismatched citation.
+ function limitDenial(m,turns){
+  if(!m||!['ok','partial'].includes(m.state)||m.subject!=='self'||!m.quote||!m.a.length)return m;
+  const rejected=[];
+  for(const hit of m.why.matchAll(/([一-龥]{2,12}?)(?:明确|已|均)?(?:否认|阴性|未见)@(\d+)(?![\d/])/g)){
+   const n=Number(hit[2]),t=turns[n-1];
+   if(!m.a.includes(n)||!t||t.id!==n||!/最后|上次|上回|多久|什么时候|哪天|多长时间/.test(t.q))continue;
+   if(!/(?:后来|之后|以后|再|从那|打那|一直).{0,6}(?:没|未)/.test(t.a)||
+      !/(?:小时|分钟|钟头|天|周|月|早上|昨|前|点钟)/.test(t.a))continue;
+   // Do not discard a separately named symptom or a direct inquiry.
+   const term=hit[1].replace(/^(?:明确|已|均)/,'');
+   if((t.q+t.a).includes(term)||/有无|有没有|是否|伴随|带不带/.test(t.q))continue;
+   if(!/(?:没|未)(?:有|了|再|过|出现|发生|来|呢|啦|啊|也|得|见|[。！!，,\s])*$/.test(t.a))continue;
+   rejected.push(n)
+  }
+  if(!rejected.length)return m;
+  const a=m.a.filter(n=>!rejected.includes(n)),q=m.q.filter(n=>!rejected.includes(n));
+  const safe=a.some(n=>turns[n-1].a.includes(m.quote))&&(!m.q.length||q.length);
+  return {...m,rawState:m.rawState||m.state,rawQ:m.rawQ||m.q,rawA:m.rawA||m.a,
+   state:safe?'partial':'conflict',a,q,value:'',
+   audit:'第 '+uniq(rejected).join('、')+' 轮只交代事件的时间及此后是否再发生，不能确认另一症状为阴性。该轮未用于回填。'}
+ }
  function merge(out,session,plan,custom){
   const h=session.hybrid;
   let items=h.scope==='interview'?interviewRubric(plan,custom):rubric(plan,custom);
@@ -452,10 +475,11 @@ const WenjiAI=(()=>{
   const complete=assessmentSources.get(out)?.complete===true;
   let pending=0;
   for(const r of out.rows){
-   const a=checked.get(r.id),reply=rechecked?.get(r.id);
+   const a=previous?checked.get(r.id):limitDenial(checked.get(r.id),out.turns),reply=rechecked?.get(r.id);
    if(!a||r.status==='document'||r.mode==='closed')continue;
    const criterion=criteria.get(r.id);
-   const b=!previous&&recovery&&criterion?reconcileRefs(criterion,a,reply,out.turns):reply;
+   const joined=!previous&&recovery&&criterion?reconcileRefs(criterion,a,reply,out.turns):reply;
+   const b=previous?joined:limitDenial(joined,out.turns);
    r.ai={first:a,second:b};
    if(!previous&&!legacy){
     r.ai.threshold=ruleText(criterion);
@@ -479,7 +503,7 @@ const WenjiAI=(()=>{
        cited&&b.a.some(n=>a.rawA.includes(n));
      const scope=kind==='主诉范围'||kind==='引文轮次';
      if(excluded||kind&&kind!=='原话或来源'&&(
-       (fact&&!cited&&!(kind==='提问前提'&&check.status==='miss'&&!b.audit&&b.state==='absent'&&!b.quote))||(cited&&evidenceNotes(b).some(n=>!b.a.includes(n)))||
+       (fact&&!cited&&!(kind==='提问前提'&&check.status==='miss'&&!b.audit&&b.state==='absent'&&!b.quote))||(cited&&evidenceNotes(b).some(n=>!b.a.includes(n)&&!b.rawA?.includes(n)))||
        (scope&&(vote.status!==check.status||!a.a.some(n=>b.a.includes(n))))||
        (kind==='主诉范围'&&b.a.length>=a.a.length)||
        (kind==='最低要求'&&(!a.a.every(n=>b.a.includes(n))||!cited))||
@@ -641,5 +665,5 @@ const WenjiAI=(()=>{
   if(!pilot()||wk().demo||!cur()||running)return;
   dialog().catch(e=>inform('本次保留本机预览。'+errorText(e)))
  }
- return {main,api,offer,interviewRubric,recoveryItems,facets,partsFrom,evidenceNotes,verifyDimensions,reconcileRefs,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
+ return {main,api,offer,interviewRubric,recoveryItems,facets,partsFrom,evidenceNotes,verifyDimensions,reconcileRefs,limitDenial,models,defaultModel,status,configure,run,copd,merge,restore,banner,detail,dialog,clear,rubric,bind}
 })();
