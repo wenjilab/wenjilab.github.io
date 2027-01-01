@@ -136,7 +136,7 @@ function detailList(out){
  return `<section class="panel outcome-table checks"><div class="between toolbar wrap">
  <h3>考点明细 <small>${detailFilter||detailGroup?'已筛选 '+filtered.length+' / '+out.rows.length+' 项':summary}</small></h3>
  <div class="row wrap">${sel('detailGroup',[['','全部主题'],...groups.map(v=>[v,v])],detailGroup,'选择主题')}${sel('detailFilter',[['','全部状态'],...objectList(states).map(([id,name])=>[id,name+' '+c[id]])],detailFilter,'选择状态')}${btn('clearFilter','重置','','link')}</div></div>
- ${filtered.length?`<div class="scroll"><table><thead><tr><th>问诊细项</th><th>判定</th><th>采集内容或判定说明</th><th>证据轮次</th><th>复核</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><button class="namebtn"${act('detail',r.id)}>${esc(r.name)}<small>${esc(r.code)} · ${esc(r.group)}</small></button></td><td>${chip(r.status)}<small class="wj-sub">${esc(assessmentDecision(r).info)}</small></td><td class="long">${esc(r.value||r.reason)}</td><td data-label="证据轮次">${turnRefs(r)}</td><td>${btn('detail',r.reviewed?'已复核':'复核','','link',r.id)}</td></tr>`).join('')}</tbody></table></div>`:empty('没有符合条件的细项','可切换主题或判定状态。',btn('clearFilter','查看全部'))}</section>`
+ ${filtered.length?`<div class="scroll"><table><thead><tr><th>问诊细项</th><th>判定</th><th>采集内容或判定说明</th><th>证据轮次</th><th>复核</th></tr></thead><tbody>${filtered.map(r=>`<tr><td><button class="namebtn"${act('detail',r.id)}>${esc(r.name)}<small>${esc(r.code)} · ${esc(r.group)}</small></button></td><td>${chip(r.status)}<small class="wj-sub">${esc(assessmentDecision(r).info)}</small></td><td class="long">${esc(recordText(r,out)||r.reason)}</td><td data-label="证据轮次">${turnRefs(r)}</td><td>${btn('detail',r.reviewed?'已复核':'复核','','link',r.id)}</td></tr>`).join('')}</tbody></table></div>`:empty('没有符合条件的细项','可切换主题或判定状态。',btn('clearFilter','查看全部'))}</section>`
 }
 function comparison(){
  const sessions=included(),data=sessions.map(analysis),array=data[0].rows;
@@ -151,7 +151,7 @@ function comparison(){
  ${array.map(r=>`<tr class="${changed.has(r.id)?'different':'identical'}"><td>${esc(r.name)}</td>${mapped.map((statuses,i)=>{return `<td><button ${act('matrix',i+'|'+r.id)}>${chip(statuses.get(r.id))}</button></td>`}).join('')}</tr>`).join('')}</tbody></table></div></section>${note('点击判定可回查原话。各列按实际触发的考点计算充分率，脚本间差异不能说明教学效果。')}`
 }
 function contrast(out){
- return `<section class="panel outcome-table crosscheck"><div class="between wrap toolbar"><h3>病历对照</h3>${btn('actual','采集草稿','file','soft')}</div><div class="scroll"><table><thead><tr><th>问诊要点</th><th>病例预设资料</th><th>实际采集</th><th>反馈</th></tr></thead><tbody>${out.rows.map(r=>{let c=S.state(p(),r.id);return `<tr><td><button class="namebtn" ${act('detail',r.id)}>${esc(r.name)}<small>${esc(S.rowText(c))}</small></button></td><td class="long" data-label="病例预设">${esc(c.value||'尚未设定')}</td><td class="long" data-label="实际采集">${esc(r.value||'—')}${r.evidence.length?turnRefs(r):''}</td><td><button class="eval-evidence" ${act('detail',r.id)} aria-label="回查${esc(r.name)}，${esc(states[r.status])}">${chip(r.status)}${icon('chevron')}</button></td></tr>`}).join('')}</tbody></table></div></section>${note('病例预设只用于教学对照。病历草稿仅采用本次有问答证据且资料充分的考点。')}`
+ return `<section class="panel outcome-table crosscheck"><div class="between wrap toolbar"><h3>病历对照</h3>${btn('actual','采集草稿','file','soft')}</div><div class="scroll"><table><thead><tr><th>问诊要点</th><th>病例预设资料</th><th>实际采集</th><th>反馈</th></tr></thead><tbody>${out.rows.map(r=>{let c=S.state(p(),r.id);return `<tr><td><button class="namebtn" ${act('detail',r.id)}>${esc(r.name)}<small>${esc(S.rowText(c))}</small></button></td><td class="long" data-label="病例预设">${esc(c.value||'尚未设定')}</td><td class="long" data-label="实际采集">${esc(recordText(r,out)||'—')}${r.evidence.length?turnRefs(r):''}</td><td><button class="eval-evidence" ${act('detail',r.id)} aria-label="回查${esc(r.name)}，${esc(states[r.status])}">${chip(r.status)}${icon('chevron')}</button></td></tr>`}).join('')}</tbody></table></div></section>${note('病例预设只用于教学对照。病历草稿仅采用本次有问答证据且资料充分的考点。')}`
 }
 function quote(t,loc=''){
  return `<div class="quote outcome-quote"><div class="between"><button ${act('turn',t.id)} class="link">第 ${t.id} 轮</button><span class="muted">${esc(loc)}</span></div><p><b>护生</b>${esc(t.q||'（无对应提问）')}</p><p><b>${esc(t.role)}</b>${esc(t.a||'（未记录回答）')}</p></div>`
@@ -163,7 +163,7 @@ function showDetail(id){
  const question=wk().custom[id]?.ask||r.hint;
  const editable=r.status!=='document'&&r.mode!=='closed';
  modal(r.name,`<div class="between">${chip(r.status)}<span class="muted">${esc(r.code)} · ${esc(S.rowText(c))}</span></div>
- ${decisionBlock(r)}${WenjiAI.detail(r)}<h4>判定说明</h4><p>${esc(r.reason)}</p>${r.value?`<div class="callout">${esc(r.value)}</div>`:''}
+ ${decisionBlock(r)}${WenjiAI.detail(r)}<h4>判定说明</h4><p>${esc(r.reason)}</p>${r.value?`<div class="callout">${esc(recordText(r,out))}</div>`:''}
  ${r.minimum?`<h4>最低信息要求</h4><p>${esc(r.minimum)}</p>`:''}
  ${question&&!['ok','skip','document'].includes(r.status)?`<h4>补问或核对建议</h4><p>${esc(question)}</p>`:''}
  <div class="between"><h4>问答依据</h4>${btn('transcript','查看全部原话','','link')}</div>${snip||'<p class="muted">尚无可直接关联的原话。</p>'}
@@ -239,7 +239,7 @@ function outputDialog(){
 }
 function resultCsv(all){
  let a=[['病例','记录','来源','完整性','考点编号','细项ID','主题','考点','判定','采集资料','判定依据','证据轮次','相关话轮','可评价','已人工复核','模板编号','模板版本','清单版本','规则版本','问迹版本','提问方式','提问轮次','资料获取','病历采纳']];
- for(const s of all?included():[cur()])for(const r of analysis(s).rows)a.push([stageLabel(),s.title,isSample(s)?'模拟':'导入',s.complete?'完整':'片段',r.code,r.id,r.group,r.name,states[r.status],r.value,r.reason,r.evidence.join('、'),r.context.join('、'),eligible([r]).length?'是':'否',r.reviewed?'是':'否',...Object.values(recordVersions(p())),assessmentDecision(r).ask,(r.askedTurns||[]).join('、'),assessmentDecision(r).info,assessmentDecision(r).paper]);
+ for(const s of all?included():[cur()]){const out=analysis(s);for(const r of out.rows)a.push([stageLabel(),s.title,isSample(s)?'模拟':'导入',s.complete?'完整':'片段',r.code,r.id,r.group,r.name,states[r.status],recordText(r,out),r.reason,r.evidence.join('、'),r.context.join('、'),eligible([r]).length?'是':'否',r.reviewed?'是':'否',...Object.values(recordVersions(p())),assessmentDecision(r).ask,(r.askedTurns||[]).join('、'),assessmentDecision(r).info,assessmentDecision(r).paper])}
  csv(stageLabel()+(all?'_纳入记录':'_'+cur().title)+'_逐项判定',a)
 }
 function decodePlan(data){
