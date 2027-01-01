@@ -58,3 +58,13 @@ assert.equal(A.reconcileRefs(j,x,y,[dialogue[0],{...dialogue[1],role:'家属'}])
 assert.equal(A.reconcileRefs(j,{...x,id:'other'},y,dialogue),y);
 assert.equal(A.reconcileRefs(j,x,{...y,why:'另一次@9'},dialogue).a.length,1);
 assert.match(A.detail({ai:{first:{...x,why:'<b>@8</b>'}}}),/\&lt;b\&gt;〔轮次未核实〕/);
+// A temporal negative does not supply an unasked second negative.
+const moments=[dialogue[0],{id:2,role:'患者',q:'上回是什么时候？',a:'两个钟头前，之后就没再有了。'}];
+const denial={...x,why:'起病@1，发热否认@2'};
+const narrowed=A.limitDenial(denial,moments);
+assert.deepEqual(Array.from(narrowed.a),[1]);
+assert.equal(narrowed.state,'partial');
+assert.deepEqual(denial.a,[1,2]);
+assert.equal(A.limitDenial({...denial,quote:moments[1].a},moments).state,'conflict');
+assert.equal(A.limitDenial(denial,[moments[0],{...moments[1],q:'上回发热是什么时候？'}]),denial);
+assert.equal(A.limitDenial({...denial,why:'时间@1/2'},moments).state,'ok');
